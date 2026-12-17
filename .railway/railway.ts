@@ -62,6 +62,5 @@ export default defineRailway(() => {
       }),
       cron("cron", "0 9 * * *", { DATABASE_URL: db.env.DATABASE_URL }),
     ],
-    variables: { ignore: ["Postgres/*"] },
   });
 });
