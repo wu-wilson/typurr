@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /settings
+Disallow: /account
+
+Sitemap: https://typurr.dev/sitemap.xml

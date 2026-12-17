@@ -1,0 +1,60 @@
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
+
+import { Key } from './Key';
+import { Shelf, ShelfMessage } from './Shelf';
+import { Button } from '../common/Button';
+
+import { useBreakpoint } from '../../hooks/useBreakpoint';
+import { usePlayer } from '../../store/player';
+
+import { isFocusLost } from '../../lib/focus';
+
+import { CAST_BY_ID } from '../../constants/cats';
+
+interface LeftAloneProps {
+  /** Starts a fresh test. */
+  onStartAgain: () => void;
+}
+
+/**
+ * What a test left 10 seconds without a key says on the shelf, over the dimmed words.
+ * @param props - What Start again does, which Tab also does with Quick restart on
+ * @returns The message on the shelf, which takes focus and comes into view as it appears
+ */
+export const LeftAlone: React.FC<LeftAloneProps> = ({ onStartAgain }) => {
+  const phone = useBreakpoint() === 'phone';
+  const name = usePlayer((state) => (state.worn ? CAST_BY_ID.get(state.worn)?.name : undefined));
+  const quickRestart = usePlayer((state) => state.settings.quickRestart);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useLayoutEffect(() => {
+    headingRef.current?.focus({ preventScroll: true });
+    headingRef.current?.scrollIntoView({ block: 'nearest' });
+  }, []);
+
+  // A window crossing 768px swaps Start again for the other layout's, so focus on it comes back to the message.
+  useEffect(() => {
+    if (isFocusLost()) headingRef.current?.focus({ preventScroll: true });
+  }, [phone]);
+
+  return (
+    <Shelf
+      actions={
+        <>
+          <Button size="lg" className="w-full md:w-auto" onClick={onStartAgain}>
+            Start again
+          </Button>
+          {quickRestart === 'tab' && (
+            <span className="flex items-center gap-1.5 text-label max-md:hidden [@media(pointer:coarse)]:hidden">
+              <Key>tab</Key> works too
+            </span>
+          )}
+        </>
+      }
+    >
+      <ShelfMessage title={`You wandered off (${name ? `${name} dozed off` : "the room didn't mind"})`} headingRef={headingRef}>
+        No keys for 10 seconds, so this one won&apos;t count.
+      </ShelfMessage>
+    </Shelf>
+  );
+};

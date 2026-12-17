@@ -1,0 +1,42 @@
+import React from 'react';
+
+import { usePlayer } from '../../store/player';
+
+interface ProfileCatProps {
+  /** The profile cat's id, or null before the first cat, which shows the account's initial. */
+  id: string | null;
+  /** 34px with the cat at 1x, as in the header and the menu, or 64px at 2x, as on the Account page. */
+  size?: 'md' | 'lg';
+  className?: string;
+}
+
+/**
+ * The profile picture: the cat sitting in a square on the look's avatar backing, cut off at the bottom.
+ * @param props - The cat, or null for the account's initial on the wash, the size and classes
+ * @returns The picture, hidden from screen readers since the name beside it or the button around it speaks for it
+ */
+export const ProfileCat: React.FC<ProfileCatProps> = ({ id, size = 'md', className = '' }) => {
+  const initial = usePlayer((state) => (state.name ?? state.email ?? '').trim().charAt(0).toUpperCase());
+  const large = size === 'lg';
+  const box = large ? 'h-16 w-16' : 'h-[34px] w-[34px]';
+
+  if (!id) {
+    return (
+      <span aria-hidden="true" className={`grid flex-none place-items-center rounded bg-wash-2 font-medium text-ink-3 ${box} ${large ? 'text-[24px]' : 'text-[14px]'} ${className}`}>
+        {initial}
+      </span>
+    );
+  }
+  return (
+    <span aria-hidden="true" className={`flex flex-none justify-center overflow-hidden rounded bg-cat-bg ${box} ${className}`}>
+      <img
+        src={`/art/cats/poses/${id}-sit.svg`}
+        alt=""
+        draggable={false}
+        width={large ? 64 : 32}
+        height={large ? 64 : 32}
+        className={`pixelated block flex-none ${large ? 'mt-1' : 'mt-[3px]'}`}
+      />
+    </span>
+  );
+};

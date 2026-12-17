@@ -1,0 +1,59 @@
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
+
+import { config } from '../config';
+
+import type { Request, Response } from 'express';
+
+/** Each bucket's window. */
+const HOUR_MS = 60 * 60 * 1000;
+
+/** A provider hands each IPv6 customer a block of addresses to rotate through, so the whole /56 shares one count. */
+const IPV6_SUBNET = 56;
+
+/**
+ * Key a request on its account when signed in, else on its IPv4 address or IPv6 /56.
+ * @param req - The request, whose IP keys a guest
+ * @param res - The response, whose `locals.session` keys an account
+ * @returns The request's bucket key
+ */
+function accountOrIp(req: Request, res: Response): string {
+  const session = res.locals.session;
+  return session ? `user:${session.userId}` : `ip:${ipKeyGenerator(req.ip ?? '', IPV6_SUBNET)}`;
+}
+
+/**
+ * Make an hourly bucket of requests, keyed on the account when signed in, else on the IP.
+ * @param limit - The requests allowed an hour
+ * @param byIp - Whether to key on the IP alone, even when signed in
+ * @returns The limiter middleware
+ */
+function bucket(limit: number, byIp = false) {
+  return rateLimit({
+    windowMs: HOUR_MS,
+    limit,
+    ...(byIp ? { ipv6Subnet: IPV6_SUBNET } : { keyGenerator: accountOrIp }),
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Too many requests. Try again later.' },
+  });
+}
+
+// Writes have separate buckets, so a long run of tests can't block the shop and settings can't use up saving tests.
+
+/** Test saves, `config.writeRateLimitPerHour` an hour. */
+export const testsLimiter = bucket(config.writeRateLimitPerHour);
+
+/** Box openings, `config.writeRateLimitPerHour` an hour. */
+export const boxesLimiter = bucket(config.writeRateLimitPerHour);
+
+/** Settings patches, `config.writeRateLimitPerHour` an hour. */
+export const settingsLimiter = bucket(config.writeRateLimitPerHour);
+
+/** The other account changes (wearing, the profile cat, seats, sign out and delete), `config.writeRateLimitPerHour` an hour. */
+export const accountLimiter = bucket(config.writeRateLimitPerHour);
+
+/** Sign in, `config.signInRateLimitPerHour` an hour per IP, sized so a classroom behind one address can still sign in. */
+export const signInLimiter = bucket(config.signInRateLimitPerHour, true);
+
+/** Every read, `config.readRateLimitPerHour` an hour. */
+export const readLimiter = bucket(config.readRateLimitPerHour);

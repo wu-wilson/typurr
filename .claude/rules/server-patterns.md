@@ -1,0 +1,57 @@
+---
+paths:
+  - "server/src/**/*.ts"
+  - "cron-cleanup/src/**/*.ts"
+---
+
+# Server Patterns
+
+## Routes
+
+- One `Router` per resource in `server/src/routes/` (`auth`, `me`, `tests`, `stats`, `cats`, `shop`, `boxes`, `account`), each mounted at `/api` in `index.ts` with a docstring naming its endpoints.
+- A handler reads the session with `sessionOf(res)` (a public 401 without one), parses its input with a schema's `safeParse` and answers a failure with 400 and a short `{ error }` (logging only each issue's path and code, through `formatIssues`), then calls its services and shapes their answer. The one exception is `GET /api/cats/:id`, where an id that fails its schema answers 404 like any cat not met. SQL and business logic live in `server/src/services/`, never in a handler.
+- Handlers are async with no try/catch. Express 5 passes a rejection to the tail `errorHandler`.
+- A service reports an expected refusal as a result the route turns into a status: `openBox`'s `short`, `noStarter` and `allMet` answer 409 (`short` with the balance), and `chooseCat` or `seatCats` returning `false` answers 404. An implausible test still answers 200, with `status: 'refused'` and zeroed results. 403 is only for the origin check.
+- Every error body has an `error` string, and an unknown path answers a JSON 404.
+
+## Validation
+
+- One schema per input in `server/src/schemas/` (`{Name}BodySchema`, `CatParamsSchema`, `StatsQuerySchema`), with shared fields in `fields.ts`. The game's limits (the lengths, the seats, a words test's longest run) come from `constants.ts`, and caps that only guard the input, like a test's most characters and keys, sit beside their schema.
+- `POST /api/tests` carries one test (`TestInputSchema`) and the device's time zone. The zone is only capped in length, since a zone the server can't use is ignored, never refused. A settings patch drops unknown keys, and a null removes a key. An account reads back only the settings a patch takes (`loadAccount`), so a stored key that names none never reaches `GET /api/me` or the file.
+- Never trust the browser's numbers. `lib/typing.ts` recomputes wpm, raw and accuracy and runs the plausibility checks, a test's `finished_at` is the server's clock, and the balance is counted from rows.
+
+## Database
+
+- Parameterized SQL only (`$1`, `$2`) through `query` in `services/db.ts`, with no ORM. Pass lists as arrays (`= ANY($2::text[])`, `array_position($2::text[], cat_id)`).
+- The pool is `max: 10`, with a 5s connect timeout, a 10s `statement_timeout`, a 15s client `query_timeout`, and every session in UTC. Its type parsers return `bigint` and `numeric` as numbers and `date` as its `YYYY-MM-DD` text.
+- `transaction(work)` runs writes in one read committed transaction, and `snapshot(read)` runs a request's reads in one read-only repeatable read snapshot so separate queries agree. Every `query` inside joins it through `AsyncLocalStorage`.
+- A write that saves a test, opens a box or changes an account's seats calls `lockUser` first (`SELECT ... FOR NO KEY UPDATE`), so writers take turns. Wearing a cat, picking the profile cat and patching settings are one `UPDATE` each, which takes the same row lock.
+- The balance is never stored. `countKibble` counts it from two indexes (tests with an earning slot, cats with no starter slot), inside the caller's transaction or snapshot.
+- An `ON CONFLICT` names its target (`ON CONFLICT (google_sub)`), so a clash on another key raises an error instead of passing quietly. A save looks up its `clientId` and a box its `requestId` under the lock before inserting, so a retry answers with the first result. The seat key isn't deferrable, so `seatCats` sends every cat home before seating the list in order.
+- Postgres down or slow answers 503: `query` wraps a lost connection or a statement timeout in `DatabaseUnavailableError` and keeps the cause for the logs. The pool connects on first use, so the server starts even when Postgres is unreachable (`probeDb` only logs whether it answered), and the health check (`GET /`) needs no database.
+- `schema.sql` is the one schema and stays idempotent: identity ids, `text` with `CHECK (... IN (...))` instead of enum types, `IF NOT EXISTS`, and seeds with `ON CONFLICT`. A change after launch goes in as an idempotent statement before the code that needs it.
+
+## Time
+
+- A test's local day is its finish time in the account's zone, worked out by Postgres (`now() AT TIME ZONE`). Sign in and every test send the device's zone, and `updateTimeZone` keeps it outside any transaction: it resets a stored zone that a Postgres upgrade dropped to UTC, then maps legacy names through `lib/timeZone.ts` and ignores an incoming zone Node's `Intl` or Postgres doesn't know. `Intl` checks first, since Postgres reads an unknown name with an offset, like `Abc/Def+100`, as a POSIX rule.
+- Times go out as ISO 8601 in UTC, and dates as `YYYY-MM-DD`.
+
+## Security
+
+- `app.set('trust proxy', 1)`: Railway is the one hop in front, so `req.ip` is the client's address.
+- Every `/api` response is `no-store`. A state changing request needs an `Origin` on `config.allowedOrigins` and a JSON body, or `checkOrigin` answers 403. CORS allows the same origins with credentials, `GET`, `POST`, `PUT` and `DELETE`, and the `Content-Type` header.
+- `securityHeaders` sends `nosniff`, a trimmed referrer and `frame-ancestors 'none'`, the same three as `serve.json`.
+- JSON bodies are capped at 100 KB and parsed after the origin check, so a request that would be refused is never read.
+- Rate limits (`express-rate-limit`, in memory, per hour) key on the account when signed in and on the IP otherwise, with IPv6 grouped by /56. Writes have four buckets at `config.writeRateLimitPerHour` (test saves, boxes, settings, and other account changes, sign out and delete among them). Sign in keys on the IP at `config.signInRateLimitPerHour`. Reads share one bucket at `config.readRateLimitPerHour`. Every `/api` route takes one, and `loadSession` runs before them.
+- The session cookie is `__Host-session` in production and `session` in development (Safari drops Secure cookies on localhost): `HttpOnly`, `SameSite=Lax`, `Secure` in production, holding 32 random bytes in base64url. The database keeps only the token's SHA-256, and a session slides once a day with a fresh `Max-Age`. Signing in issues a new token and ends the one the request carried, and deleting the account clears the cookie.
+- `verifyGoogleCredential` checks the ID token against `config.googleClientId` with no client secret, and sign in answers 404 when no client id is set, so a token is never checked without an audience. The account keeps Google's `sub`, email and `given_name` (or `name`), refreshed at each sign in. Google out of reach is a public 503.
+- **Never leak raw errors.** `errorHandler` sends `err.message` only when the error carries `isPublic: true` (`HttpError`, `DatabaseUnavailableError`). Otherwise a 4xx says "Bad request" (413 "Request too large") and a 5xx "Something went wrong. Try again." It logs a 5xx's status, type and message with its cause or stack, a 4xx that isn't public (bad JSON, a body over the cap) by status and type alone, and a public 4xx not at all, since its request's line already shows it. A thrown value that isn't an Error answers 500 and logs its value with no stack. It never logs the error object, since body-parser hangs the raw body on its errors and a sign in's body holds a Google token.
+
+## Environment and Logging
+
+- Env vars are read once at startup into a typed `config`, each with a working local default. A production start (`NODE_ENV=production`, which Railpack sets) stops when a required one is missing (`DATABASE_URL`, `ALLOWED_ORIGINS` and `GOOGLE_CLIENT_ID` on the server, `DATABASE_URL` in the cron), and a malformed number falls back to its default.
+- `requestLogger` logs one line per request as its response closes (method, path, status and duration), with `closed early` in place of the status when the client leaves before the answer. Routes and services log an outcome by account id (`Signed in: account 12`, `Test refused for account 12: speed`), never a name, email, token, body or header.
+
+## The Cleanup Cron
+
+- `cron-cleanup` is a one-shot with no HTTP surface: it deletes sessions past `expires_at`, logs the count, closes its pool and exits, with 1 on a database failure. Its pool is `max: 1` with a 5s connect timeout, a 30s statement timeout and a 45s query timeout, and a 5s grace timer forces the exit if a half-closed socket would keep the process alive. Railway runs it daily at 09:00 UTC and never restarts it.

@@ -1,0 +1,30 @@
+import React from 'react';
+
+interface PageStateProps {
+  /** A cat or boxes on a hairline above the words, like Not found's cat walking off. */
+  art: React.ReactNode;
+  /** What happened, as the page's h1. */
+  title: string;
+  /** Takes the heading, for a page that swaps in with no route change and moves focus to it. */
+  headingRef?: React.Ref<HTMLHeadingElement>;
+  /** What's safe. */
+  children: React.ReactNode;
+  /** One way forward: the page's one primary button, and at most a quiet link beside it. */
+  actions: React.ReactNode;
+}
+
+/**
+ * A state that replaces a whole page, like a missing page, one that broke or a deleted account.
+ * @param props - The art on its hairline, the heading and its ref, what's safe and the way forward
+ * @returns The state, centered in the column and the space under the header, its way forward full width on a phone
+ */
+export const PageState: React.FC<PageStateProps> = ({ art, title, headingRef, children, actions }) => (
+  <div className="flex flex-1 flex-col items-center justify-center pb-10 text-center">
+    {art}
+    <h1 ref={headingRef} tabIndex={-1} className="mt-7 text-balance text-headline focus:outline-none">
+      {title}
+    </h1>
+    <p className="mt-2 text-body text-ink-2">{children}</p>
+    <div className="mt-[22px] flex w-full flex-col gap-[18px] md:w-auto md:flex-row md:flex-wrap md:items-center md:justify-center">{actions}</div>
+  </div>
+);

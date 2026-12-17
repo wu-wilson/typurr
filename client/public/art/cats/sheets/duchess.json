@@ -1,0 +1,1412 @@
+{
+ "frames": [
+  {
+   "filename": "duchess/idle/0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 1100
+  },
+  {
+   "filename": "duchess/idle/1",
+   "frame": {
+    "x": 64,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 800
+  },
+  {
+   "filename": "duchess/blink/0",
+   "frame": {
+    "x": 0,
+    "y": 40,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 60
+  },
+  {
+   "filename": "duchess/blink/1",
+   "frame": {
+    "x": 64,
+    "y": 40,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 100
+  },
+  {
+   "filename": "duchess/blink/2",
+   "frame": {
+    "x": 128,
+    "y": 40,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 60
+  },
+  {
+   "filename": "duchess/tail-flick/0",
+   "frame": {
+    "x": 0,
+    "y": 80,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 80
+  },
+  {
+   "filename": "duchess/tail-flick/1",
+   "frame": {
+    "x": 64,
+    "y": 80,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 60
+  },
+  {
+   "filename": "duchess/tail-flick/2",
+   "frame": {
+    "x": 128,
+    "y": 80,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 100
+  },
+  {
+   "filename": "duchess/stand/0",
+   "frame": {
+    "x": 0,
+    "y": 120,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 120
+  },
+  {
+   "filename": "duchess/turn-left/0",
+   "frame": {
+    "x": 0,
+    "y": 160,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 100
+  },
+  {
+   "filename": "duchess/turn-right/0",
+   "frame": {
+    "x": 0,
+    "y": 200,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 100
+  },
+  {
+   "filename": "duchess/walk-left/0",
+   "frame": {
+    "x": 0,
+    "y": 240,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 70
+  },
+  {
+   "filename": "duchess/walk-left/1",
+   "frame": {
+    "x": 64,
+    "y": 240,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 70
+  },
+  {
+   "filename": "duchess/walk-left/2",
+   "frame": {
+    "x": 128,
+    "y": 240,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 70
+  },
+  {
+   "filename": "duchess/walk-left/3",
+   "frame": {
+    "x": 192,
+    "y": 240,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 70
+  },
+  {
+   "filename": "duchess/walk-left/4",
+   "frame": {
+    "x": 256,
+    "y": 240,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 70
+  },
+  {
+   "filename": "duchess/walk-left/5",
+   "frame": {
+    "x": 320,
+    "y": 240,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 70
+  },
+  {
+   "filename": "duchess/walk-left/6",
+   "frame": {
+    "x": 384,
+    "y": 240,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 70
+  },
+  {
+   "filename": "duchess/walk-left/7",
+   "frame": {
+    "x": 448,
+    "y": 240,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 70
+  },
+  {
+   "filename": "duchess/walk-right/0",
+   "frame": {
+    "x": 0,
+    "y": 280,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 70
+  },
+  {
+   "filename": "duchess/walk-right/1",
+   "frame": {
+    "x": 64,
+    "y": 280,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 70
+  },
+  {
+   "filename": "duchess/walk-right/2",
+   "frame": {
+    "x": 128,
+    "y": 280,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 70
+  },
+  {
+   "filename": "duchess/walk-right/3",
+   "frame": {
+    "x": 192,
+    "y": 280,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 70
+  },
+  {
+   "filename": "duchess/walk-right/4",
+   "frame": {
+    "x": 256,
+    "y": 280,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 70
+  },
+  {
+   "filename": "duchess/walk-right/5",
+   "frame": {
+    "x": 320,
+    "y": 280,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 70
+  },
+  {
+   "filename": "duchess/walk-right/6",
+   "frame": {
+    "x": 384,
+    "y": 280,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 70
+  },
+  {
+   "filename": "duchess/walk-right/7",
+   "frame": {
+    "x": 448,
+    "y": 280,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 70
+  },
+  {
+   "filename": "duchess/hop/0",
+   "frame": {
+    "x": 0,
+    "y": 320,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 120
+  },
+  {
+   "filename": "duchess/hop/1",
+   "frame": {
+    "x": 64,
+    "y": 320,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 80
+  },
+  {
+   "filename": "duchess/hop/2",
+   "frame": {
+    "x": 128,
+    "y": 320,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 110
+  },
+  {
+   "filename": "duchess/hop/3",
+   "frame": {
+    "x": 192,
+    "y": 320,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 80
+  },
+  {
+   "filename": "duchess/hop/4",
+   "frame": {
+    "x": 256,
+    "y": 320,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 100
+  },
+  {
+   "filename": "duchess/hop/5",
+   "frame": {
+    "x": 320,
+    "y": 320,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 80
+  },
+  {
+   "filename": "duchess/stretch/0",
+   "frame": {
+    "x": 0,
+    "y": 360,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 200
+  },
+  {
+   "filename": "duchess/stretch/1",
+   "frame": {
+    "x": 64,
+    "y": 360,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 240
+  },
+  {
+   "filename": "duchess/stretch/2",
+   "frame": {
+    "x": 128,
+    "y": 360,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 300
+  },
+  {
+   "filename": "duchess/stretch/3",
+   "frame": {
+    "x": 192,
+    "y": 360,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 360
+  },
+  {
+   "filename": "duchess/stretch/4",
+   "frame": {
+    "x": 256,
+    "y": 360,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 700
+  },
+  {
+   "filename": "duchess/stretch/5",
+   "frame": {
+    "x": 320,
+    "y": 360,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 240
+  },
+  {
+   "filename": "duchess/stretch/6",
+   "frame": {
+    "x": 384,
+    "y": 360,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 200
+  },
+  {
+   "filename": "duchess/stretch/7",
+   "frame": {
+    "x": 448,
+    "y": 360,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 160
+  },
+  {
+   "filename": "duchess/doze/0",
+   "frame": {
+    "x": 0,
+    "y": 400,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 600
+  },
+  {
+   "filename": "duchess/doze/1",
+   "frame": {
+    "x": 64,
+    "y": 400,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 450
+  },
+  {
+   "filename": "duchess/doze/2",
+   "frame": {
+    "x": 128,
+    "y": 400,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 200
+  },
+  {
+   "filename": "duchess/doze/3",
+   "frame": {
+    "x": 192,
+    "y": 400,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 260
+  },
+  {
+   "filename": "duchess/doze/4",
+   "frame": {
+    "x": 256,
+    "y": 400,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 320
+  },
+  {
+   "filename": "duchess/doze/5",
+   "frame": {
+    "x": 320,
+    "y": 400,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 300
+  },
+  {
+   "filename": "duchess/doze/6",
+   "frame": {
+    "x": 384,
+    "y": 400,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 300
+  },
+  {
+   "filename": "duchess/sleep/0",
+   "frame": {
+    "x": 0,
+    "y": 440,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 1400
+  },
+  {
+   "filename": "duchess/sleep/1",
+   "frame": {
+    "x": 64,
+    "y": 440,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 1400
+  },
+  {
+   "filename": "duchess/sleep-twitch/0",
+   "frame": {
+    "x": 0,
+    "y": 480,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 120
+  },
+  {
+   "filename": "duchess/sleep-twitch/1",
+   "frame": {
+    "x": 64,
+    "y": 480,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 160
+  },
+  {
+   "filename": "duchess/sleep-twitch/2",
+   "frame": {
+    "x": 128,
+    "y": 480,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 120
+  },
+  {
+   "filename": "duchess/wake/0",
+   "frame": {
+    "x": 0,
+    "y": 520,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 550
+  },
+  {
+   "filename": "duchess/wake/1",
+   "frame": {
+    "x": 64,
+    "y": 520,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 200
+  },
+  {
+   "filename": "duchess/wake/2",
+   "frame": {
+    "x": 128,
+    "y": 520,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 160
+  },
+  {
+   "filename": "duchess/wake/3",
+   "frame": {
+    "x": 192,
+    "y": 520,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 140
+  },
+  {
+   "filename": "duchess/wake/4",
+   "frame": {
+    "x": 256,
+    "y": 520,
+    "w": 64,
+    "h": 40
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 40
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 40
+   },
+   "duration": 160
+  }
+ ],
+ "meta": {
+  "app": "typurr",
+  "image": "duchess.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 512,
+   "h": 560
+  },
+  "scale": "1",
+  "cell": {
+   "w": 64,
+   "h": 40
+  },
+  "pivot": {
+   "x": 32,
+   "y": 40
+  },
+  "frameTags": [
+   {
+    "name": "idle",
+    "from": 0,
+    "to": 1,
+    "direction": "forward",
+    "play": "loop",
+    "row": 0
+   },
+   {
+    "name": "blink",
+    "from": 2,
+    "to": 4,
+    "direction": "forward",
+    "play": "once",
+    "row": 1
+   },
+   {
+    "name": "tail-flick",
+    "from": 5,
+    "to": 7,
+    "direction": "forward",
+    "play": "once",
+    "row": 2
+   },
+   {
+    "name": "stand",
+    "from": 8,
+    "to": 8,
+    "direction": "forward",
+    "play": "once",
+    "row": 3
+   },
+   {
+    "name": "turn-left",
+    "from": 9,
+    "to": 9,
+    "direction": "forward",
+    "play": "once",
+    "row": 4
+   },
+   {
+    "name": "turn-right",
+    "from": 10,
+    "to": 10,
+    "direction": "forward",
+    "play": "once",
+    "row": 5
+   },
+   {
+    "name": "walk-left",
+    "from": 11,
+    "to": 18,
+    "direction": "forward",
+    "play": "loop",
+    "row": 6
+   },
+   {
+    "name": "walk-right",
+    "from": 19,
+    "to": 26,
+    "direction": "forward",
+    "play": "loop",
+    "row": 7
+   },
+   {
+    "name": "hop",
+    "from": 27,
+    "to": 32,
+    "direction": "forward",
+    "play": "once",
+    "row": 8
+   },
+   {
+    "name": "stretch",
+    "from": 33,
+    "to": 40,
+    "direction": "forward",
+    "play": "once",
+    "row": 9
+   },
+   {
+    "name": "doze",
+    "from": 41,
+    "to": 47,
+    "direction": "forward",
+    "play": "once",
+    "row": 10
+   },
+   {
+    "name": "sleep",
+    "from": 48,
+    "to": 49,
+    "direction": "forward",
+    "play": "loop",
+    "row": 11
+   },
+   {
+    "name": "sleep-twitch",
+    "from": 50,
+    "to": 52,
+    "direction": "forward",
+    "play": "once",
+    "row": 12
+   },
+   {
+    "name": "wake",
+    "from": 53,
+    "to": 57,
+    "direction": "forward",
+    "play": "once",
+    "row": 13
+   }
+  ]
+ }
+}

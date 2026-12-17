@@ -1,0 +1,463 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Fonts, self-hosted from public/fonts (SIL Open Font License, see OFL.txt): Lexend for the interface and Chivo Mono for
+   the words and every figure, each one variable file in its Latin subset. */
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-weight: 300 600;
+  font-display: block;
+  src: url('/fonts/lexend.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Chivo Mono';
+  font-style: normal;
+  font-weight: 300 500;
+  font-display: block;
+  src: url('/fonts/chivo-mono.woff2') format('woff2');
+}
+
+/* Google Sans Flex, for Typurr's copy of Google's sign in button alone, so it holds only that button's letters. */
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/google-sans-flex-500.woff2') format('woff2');
+}
+
+/* Every value once. Tailwind maps the ones classes use in tailwind.config.js. */
+:root {
+  color-scheme: light;
+
+  --page: #ffffff;
+  --surface: #ffffff;
+
+  --ink: #1e1a17;
+  --ink-2: #4f4944;
+  --ink-3: #6f6862;
+  /* Quiet only: axes, units, disabled text, the accuracy figure. Never the only carrier of meaning. */
+  --ink-4: #a39c95;
+
+  --line-strong: #d9d3cc;
+  --line: #ece8e3;
+  --line-soft: #f4f1ed;
+  --wash: #f6f4f1;
+  --wash-2: #efece8;
+
+  --err: #b8352b;
+  --err-line: #e8bdb8;
+  --err-box: #fffbfa;
+  --err-box-line: #f0cfcb;
+
+  /* The one primary button, in ink in every look. */
+  --btn-bg: #1e1a17;
+  --btn-fg: #ffffff;
+
+  /* Rarity, fixed whatever the worn cat. */
+  --rar-common: #857c75;
+  --rar-rare: #3d6fb6;
+  --rar-legendary: #a86e0f;
+
+  /* A cat not met yet: its silhouette and the floor under it. */
+  --unmet: #e4ded6;
+  --unmet-floor: #ddd6ce;
+
+  /* The key map's middle heat step. The first takes the tint and the third the accent's text color. */
+  --heat-2-bg: #f7d9be;
+  --heat-2-fg: #7a3d17;
+
+  --sh-card: 0 1px 2px rgb(30 26 23 / 0.04), 0 10px 28px -18px rgb(30 26 23 / 0.16);
+  --sh-pop: 0 1px 2px rgb(30 26 23 / 0.06), 0 18px 44px -18px rgb(30 26 23 / 0.3);
+  --sh-modal: 0 24px 60px -24px rgb(30 26 23 / 0.32);
+  --scrim: rgb(30 26 23 / 0.34);
+  --scrim-phone: rgb(30 26 23 / 0.3);
+
+  /* The one invisible border every page aligns to: 1200px at most, with gutters that clear a notch held sideways. */
+  --gutter: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --col: min(1200px, calc(100% - 2 * var(--gutter)));
+  --header-h: 56px;
+  --pbar-h: 52px;
+  --tabbar-h: 64px;
+
+  /* The worn cat's look, which useTheme replaces. This is the gray one, before the first cat and for a guest. */
+  --rail: #f4f2ef;
+  --rail-line: #e6e2dc;
+  --rail-ink: #1e1a17;
+  --rail-ink-2: #5b554f;
+  --tint: #f2efeb;
+  --tint-line: #e2ddd6;
+  --acc: #1e1a17;
+  --acc-t: #1e1a17;
+  --cat-bg: #eeeae5;
+  --untyped: #a69f98;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: max(24px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+}
+
+@layer base {
+  /* The sticky header covers the page's top, so a scroll to something stops clear of it. */
+  html {
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+    background: var(--page);
+    scroll-padding-top: calc(var(--header-h) + 16px + env(safe-area-inset-top));
+  }
+
+  /* A phone's tab bar is fixed over the page's foot, so whatever focus or a scroll brings into view stops clear of it. */
+  html:has(.tab-bar) {
+    scroll-padding-bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom));
+  }
+
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+    font-size: 14px;
+    line-height: 1.45;
+    overscroll-behavior: none;
+  }
+
+  /* Buttons, tiles, tabs, links and avatars: a 2px accent ring outside a 2px gap. The guest's accent is ink. */
+  :focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
+  }
+
+  /* Key hints, like tab restart. */
+  kbd {
+    @apply inline-block rounded-xs bg-surface px-[5px] font-mono text-[11px] leading-4 text-ink-3 shadow-strong;
+  }
+}
+
+@layer utilities {
+  .pixelated {
+    image-rendering: pixelated;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Runs out of the column to the window's edges, as the Cafe's room band does. */
+  .bleed {
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+  }
+}
+
+@layer components {
+  /* A .tap control's target reaches 44px each way, centered on it, however small it looks: below md, and wherever the
+     pointer is a finger, as on a tablet. */
+  @media not all and (min-width: 768px), (pointer: coarse) {
+    .tap::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(44px, 100%);
+      height: max(44px, 100%);
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  /* Buttons: one primary per screen, in ink, then secondary, ghost and danger. 8px corners, never pills. */
+  .btn {
+    @apply relative inline-flex h-9 flex-none items-center justify-center gap-2 whitespace-nowrap rounded px-3.5 text-ui font-medium leading-none;
+  }
+
+  .btn-sm {
+    @apply h-[30px] px-[11px] text-small;
+  }
+
+  .btn-lg {
+    @apply h-[42px] px-[18px] text-[14px];
+  }
+
+  .btn-primary {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+  }
+
+  .btn-secondary {
+    @apply bg-surface text-ink shadow-strong;
+  }
+
+  .btn-ghost {
+    @apply text-ink-2;
+  }
+
+  .btn-danger {
+    @apply bg-surface text-err shadow-[inset_0_0_0_1px_var(--err-line)];
+  }
+
+  .btn-danger-filled {
+    @apply bg-err text-white;
+  }
+
+  @media (hover: hover) {
+    .btn-primary:not(:disabled, [aria-disabled='true']):hover {
+      background: #2e2925;
+    }
+
+    :is(.btn-secondary, .btn-ghost, .btn-danger):not(:disabled, [aria-disabled='true']):hover {
+      @apply bg-wash;
+    }
+  }
+
+  .btn-primary:not(:disabled, [aria-disabled='true']):active {
+    background: #110e0c;
+  }
+
+  :is(.btn-secondary, .btn-ghost, .btn-danger):not(:disabled, [aria-disabled='true']):active {
+    @apply bg-wash-2;
+  }
+
+  /* Disabled: a quiet fill and no outline, with a label that still says why. */
+  .btn:is(:disabled, [aria-disabled='true']) {
+    @apply cursor-default bg-wash text-ink-4 shadow-none;
+  }
+
+  /* A key hint inside the primary button, as in Next test tab. */
+  .btn-primary kbd {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+    color: rgb(255 255 255 / 0.75);
+  }
+
+  /* Text links: ink, underlined in the strong line, which darkens on hover. */
+  .lnk {
+    @apply font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-[3px];
+  }
+
+  @media (hover: hover) {
+    .lnk:hover {
+      @apply decoration-ink-3;
+    }
+  }
+
+  /* Fields and dropdown triggers take an ink line and a tint halo when focused or open, instead of the ring. */
+  .field-ring:focus-visible,
+  .field-ring[aria-expanded='true'] {
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 3px var(--tint);
+  }
+
+  /* Unmet cats: a sitting cat's outline, filled with the current color. */
+  .sil {
+    display: block;
+    flex: none;
+    background: currentColor;
+    mask: url('/art/silhouettes/sit.svg') 0 0 / 100% 100% no-repeat;
+  }
+
+  /* The Cafe room's palette: the wall takes the look's tint, the wood floor stays warm, and before the first cat the
+     whole room is gray (.room-gray). */
+  .room {
+    --room-wall: var(--tint);
+    --room-wainscot: color-mix(in srgb, var(--tint), var(--tint-line));
+    --room-rail: var(--tint-line);
+    --room-skirting: #e8cbac;
+    --room-floor: #f2dfcb;
+  }
+
+  .room-gray {
+    --room-wall: #f4f2ef;
+    --room-wainscot: #eeebe7;
+    --room-rail: #e3dfd9;
+    --room-skirting: #ded9d2;
+    --room-floor: #eae6e0;
+  }
+
+  /* Google's sign in button as Typurr draws it, copying Google's own large outline button so one takes the other's place
+     unseen, its one rounded corner included, because it's Google's mark. Its 4px margin holds the 44px Google's iframe
+     takes. */
+  .gbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    margin-bottom: 4px;
+    padding: 0 12px;
+    background: #ffffff;
+    color: #3c4043;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    font: 500 14px/18px 'Google Sans Flex', arial, sans-serif;
+    /* Google's 0.25px, and a little more, since Google Sans Flex sets these words a hair narrower than Google Sans. */
+    letter-spacing: 0.28px;
+    white-space: nowrap;
+    flex: none;
+  }
+
+  /* One that can't be pressed yet stays focusable, so focus waits on it. */
+  .gbtn[aria-disabled='true'] {
+    cursor: default;
+  }
+
+  /* Waiting, in Google's own disabled style. */
+  .gbtn-wait {
+    background: #ffffff61;
+    border-color: #1f1f1f1f;
+    color: #1f1f1f61;
+  }
+
+  /* Google's G as Google's own button draws it: its color field, cut to the G's shape. */
+  .gbtn-g {
+    display: block;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3CclipPath id='g'%3E%3Cpath d='M44.72,20h-20.72v8h11.93l-.09.51c-.51,2.75-2.06,5.08-4.39,6.64-1.97,1.32-4.49,2.1-7.45,2.1-5.73,0-10.58-3.87-12.31-9.07-.44-1.32-.69-2.73-.69-4.18s.25-2.86.69-4.18c1.73-5.2,6.58-9.07,12.31-9.07,3.23,0,6.13,1.11,8.41,3.29l6.31-6.31c-3.81-3.55-8.79-5.73-14.72-5.73C15.4,2,7.96,6.93,4.34,14.12c-1.49,2.97-2.34,6.33-2.34,9.88s.85,6.91,2.34,9.88c3.62,7.19,11.06,12.12,19.66,12.12,5.94,0,10.92-1.97,14.56-5.33,4.16-3.83,6.56-9.47,6.56-16.17,0-1.56-.14-3.06-.4-4.5Z'/%3E%3C/clipPath%3E%3Cimage width='48' height='48' clip-path='url(%23g)' href='data:image/png;base64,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'/%3E%3C/svg%3E")
+      0 0 / 100% 100% no-repeat;
+  }
+}
+
+/* Google keeps a stand-in for its button in this page, in a font the page doesn't have, until its own button shows in
+   its iframe, so the stand-in shows only when that never happens (`data-stand-in`, set by useGoogleButton). It sits
+   outside the layers, so Tailwind keeps it, since only Google's script names the stand-in's class. */
+.gsi-host:not([data-stand-in]) .nsm7Bb-HzV7m-LgbsSe {
+  display: none;
+}
+
+/* The bars go quiet during a test and come back over 200ms. Reduce motion makes the change instant. */
+.fade {
+  transition: opacity 200ms ease;
+}
+
+/* Cats breathe, blink and nap from their loop sheet: 3 by 3 cells of 64 by 40, idle on row 0, the blink on row 1 and the
+   nap on row 2. A sitting sprite (32 by 32) and a nap (48 by 32) sit 16px in and 8px down in a cell, and no frame draws
+   outside that box, so the box clips the cell's empty margin and a cat by the screen's edge never widens the page.
+   Each cat sets its own --d so a room doesn't breathe in unison. */
+.cat-anim {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow: hidden;
+}
+
+.cat-anim > i {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-size: 300% 300%;
+  background-position: 0 0;
+  animation-timing-function: step-end;
+  animation-iteration-count: infinite;
+  animation-delay: var(--d, 0ms);
+}
+
+.cat-sit > i {
+  left: -50%;
+  top: -25%;
+  width: 200%;
+  height: 125%;
+  animation-name: cat-idle;
+  animation-duration: 5920ms;
+}
+
+.cat-nap > i {
+  left: -33.333%;
+  top: -25%;
+  width: 133.333%;
+  height: 125%;
+  background-position: 0 100%;
+  animation-name: cat-nap;
+  animation-duration: 2800ms;
+}
+
+/* Idle 1100ms and 800ms, three times, then the blink: 60, 100 and 60ms. 5920ms in all. */
+@keyframes cat-idle {
+  0% {
+    background-position: 0% 0%;
+  }
+  18.581% {
+    background-position: 50% 0%;
+  }
+  32.095% {
+    background-position: 0% 0%;
+  }
+  50.676% {
+    background-position: 50% 0%;
+  }
+  64.189% {
+    background-position: 0% 0%;
+  }
+  82.77% {
+    background-position: 50% 0%;
+  }
+  96.284% {
+    background-position: 0% 50%;
+  }
+  97.297% {
+    background-position: 50% 50%;
+  }
+  98.986% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+/* The nap: 1400ms each way. */
+@keyframes cat-nap {
+  0% {
+    background-position: 0% 100%;
+  }
+  50% {
+    background-position: 50% 100%;
+  }
+  100% {
+    background-position: 50% 100%;
+  }
+}
+
+/* A cat mid move (common/MovingCat): one 64 by 40 cell of a sheet over the box its still pose has, 16 art pixels left
+   and 8 up, which Web Animations step through its frames. The room it stands in clips whatever reaches past its edges. */
+.cat-move,
+.cat-fx {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+}
+
+/* An effect from fx.png over the cat, drawn through its mask in one color: the look's accent, or gray for the poof. */
+.cat-fx {
+  background-color: var(--acc);
+  mask-repeat: no-repeat;
+  opacity: 0;
+}
+
+/* Reduce motion: html's data-motion holds the setting. On holds every cat on its first frame and makes the bars' fades
+   instant, Device follows the device's own preference, and Off keeps everything moving. */
+html[data-motion='on'] .cat-anim > i {
+  animation: none;
+}
+
+html[data-motion='on'] .fade {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='off']) .cat-anim > i {
+    animation: none;
+  }
+
+  html:not([data-motion='off']) .fade {
+    transition: none;
+  }
+}

@@ -1,0 +1,85 @@
+import express from 'express';
+
+import { config } from './config';
+import { createCorsMiddleware } from './middleware/cors';
+import { errorHandler } from './middleware/errorHandler';
+import { noStore } from './middleware/noStore';
+import { checkOrigin } from './middleware/originCheck';
+import { requestLogger } from './middleware/requestLogger';
+import { securityHeaders } from './middleware/securityHeaders';
+import { loadSession } from './middleware/session';
+import { accountRouter } from './routes/account';
+import { authRouter } from './routes/auth';
+import { boxesRouter } from './routes/boxes';
+import { catsRouter } from './routes/cats';
+import { meRouter } from './routes/me';
+import { shopRouter } from './routes/shop';
+import { statsRouter } from './routes/stats';
+import { testsRouter } from './routes/tests';
+import { probeDb } from './services/db';
+
+import { describeError } from './lib/describeError';
+
+const app = express();
+
+// Resolves req.ip to the client behind Railway's proxy.
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
+// Middleware
+app.use(requestLogger);
+app.use(securityHeaders);
+app.use(createCorsMiddleware());
+
+// Health check (Railway healthcheckPath). It needs no database, so the checker always reaches it.
+app.get('/', (_req, res) => {
+  res.json({ status: 'ok' });
+});
+
+// Every API response is no-store. A state changing request needs an allowed Origin and a JSON body, and the session
+// loads before the limiters, which key on the account when there is one.
+app.use('/api', noStore, checkOrigin, loadSession);
+
+// Bodies are parsed after the origin check, so a request that would be refused is never read.
+app.use('/api', express.json({ limit: '100kb' }));
+
+// Routes
+app.use('/api', authRouter);
+app.use('/api', meRouter);
+app.use('/api', testsRouter);
+app.use('/api', statsRouter);
+app.use('/api', catsRouter);
+app.use('/api', shopRouter);
+app.use('/api', boxesRouter);
+app.use('/api', accountRouter);
+
+// Unknown paths answer in JSON like everything else.
+app.use((_req, res) => {
+  res.status(404).json({ error: 'Not found' });
+});
+
+// Error handler (tail)
+app.use(errorHandler);
+
+/**
+ * Log why the API could not start and exit non-zero.
+ * @param err - The failure, logged as its code and message
+ */
+function fail(err: unknown): void {
+  console.error(`Failed to start Typurr API: ${describeError(err)}`);
+  process.exit(1);
+}
+
+// Start (after the DB connection probe)
+probeDb()
+  .then(() => {
+    // Express 5 calls back with the error when the port can't be bound, rather than rejecting.
+    app.listen(config.port, (err?: Error) => {
+      if (err) {
+        fail(err);
+        return;
+      }
+      console.log(`Typurr API running on port ${config.port}${config.googleClientId ? '' : ', with sign in off'}`);
+    });
+  })
+  .catch(fail);

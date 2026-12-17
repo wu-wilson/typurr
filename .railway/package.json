@@ -1,0 +1,8 @@
+{
+  "name": "typurr-railway",
+  "private": true,
+  "description": "Railway infrastructure as code for Typurr",
+  "dependencies": {
+    "railway": "^3.22.0"
+  }
+}

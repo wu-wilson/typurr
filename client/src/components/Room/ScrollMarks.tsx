@@ -1,0 +1,44 @@
+import React, { useEffect, useState } from 'react';
+
+interface ScrollMarksProps {
+  /** The element that scrolls sideways. */
+  scroller: React.RefObject<HTMLElement | null>;
+}
+
+/**
+ * Pan marks under a room that pans sideways: one for each half screen it pans, plus one, with the one in view darker.
+ * @param props - The scrolling element
+ * @returns The marks, decorative as the room is, or nothing when everything fits
+ */
+export const ScrollMarks: React.FC<ScrollMarksProps> = ({ scroller }) => {
+  const [view, setView] = useState({ marks: 1, mark: 0 });
+
+  useEffect(() => {
+    const element = scroller.current;
+    if (!element) return;
+    const update = (): void => {
+      const travel = element.scrollWidth - element.clientWidth;
+      const marks = travel > 1 ? Math.ceil((2 * travel) / element.clientWidth) + 1 : 1;
+      setView({ marks, mark: travel > 1 ? Math.round((element.scrollLeft / travel) * (marks - 1)) : 0 });
+    };
+    update();
+    // The room inside too, which takes its new width only once the page has laid it out for a resized window.
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    for (const child of element.children) observer.observe(child);
+    element.addEventListener('scroll', update, { passive: true });
+    return () => {
+      observer.disconnect();
+      element.removeEventListener('scroll', update);
+    };
+  }, [scroller]);
+
+  if (view.marks < 2) return null;
+  return (
+    <div aria-hidden="true" className="pointer-events-none mt-[9px] flex justify-center gap-1">
+      {Array.from({ length: view.marks }, (_, index) => (
+        <i key={index} className={`block h-[3px] w-3.5 rounded-2xs ${index === view.mark ? 'bg-ink-3' : 'bg-line-strong opacity-60'}`} />
+      ))}
+    </div>
+  );
+};

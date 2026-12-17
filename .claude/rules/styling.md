@@ -1,0 +1,64 @@
+---
+paths:
+  - "client/src/**/*.tsx"
+  - "client/src/**/*.css"
+  - "client/tailwind.config.js"
+---
+
+# Styling
+
+Clean, calm and professional, on a white page, with the cats as the pixel art (the cats, the mystery box with its peeking cat and the logo). Everything else is flat: furniture, icons and the kibble glyph. Look and feel come first, and less is more: small, dense type, with interface text at 12 to 15px. No UI component libraries. Build with Tailwind and the shared components in `components/common/`.
+
+## Tokens and theming
+
+- Every color, size and layer is a token: custom properties in `index.css`, mapped in `tailwind.config.js`. Never hardcode hex in a component (no `bg-[#ABC]`), and use the type scale (`text-body`, `text-ui`, `font-mono text-stat`) rather than raw sizes where a role fits. The `design-tokens` skill lists them.
+- The worn cat's look is ten custom properties (`constants/themes.ts`), set on `:root` by `useTheme`. The page stays white in every look: the cat's color goes only to the header's tint, selection, the caret, the chart's line, the nav underline, checked boxes, progress and accent text. A dark cat darkens only the header.
+- The only literal colors in `index.css` are the tokens (the fixed ones, and the gray look the page starts in), the room's warm floor and its gray palette, the primary button's hover and pressed shades and its key hint, and Google's button.
+- Tokens are hex, so Tailwind's opacity modifiers don't apply. A translucent color is `color-mix` in an arbitrary value.
+
+## Visual language
+
+- Nothing that reads as generated: no `·`, `•` or `∙` separators (use spacing, a comma, "with" or separate elements), no pills or `rounded-full`, no glass, `backdrop-filter` or blur, no gradients or glows, no sparkle icons or emoji, and no colored status dots or badges. A new best is said in words.
+- The rarity stars (`RarityStars`) are the one deliberate colored mark: one flat five point star, fixed in color whatever the look, common one #857C75, rare two #3D6FB6, legendary three #A86E0F, 1px apart, 11px on cafe tiles and 12px elsewhere. The word follows 6px after wherever there's room (Siamese, two stars, Rare), and tiles show stars alone with the word in their spoken name.
+- Corners stop at 8px (`rounded`), with 6px rows and segments and 4px checkboxes and swatches. Shadows are `shadow-card`, `shadow-pop` and `shadow-modal`, with `shadow-raised` for a chosen Settings segment, and 1px outlines are inset shadows (`shadow-line`, `shadow-strong`, `shadow-tint`). Google's sign in button keeps Google's own look, and so does Typurr's copy of it (`.gbtn`), which holds its place until Google's shows. Google's own stand-in in the page stays hidden unless its button never shows (`.gsi-host`).
+- One filled button per screen: `Button` in `primary`, in ink. The rest are `secondary`, `ghost`, `danger`, or `dangerFilled`, the red fill a typed confirm's button takes once it's ready, which counts as the screen's filled one. Text links are `.lnk`.
+- Icons (`Icon`, a 16 grid with round ends) only where they help a control read: icon-only buttons (`IconButton`), the search field, chevrons, ticks, the tab bar and the kibble glyph. Text buttons, menu rows and messages carry none.
+- Cards are `Card`. A cat always rests on a visible surface with its feet on the line: a card's top edge (`CatPerch`), a hairline (`CatStand`) or the room's floor.
+- Messages are `Message`: a `line` beside what it's about, or a `note` on the wash for a page's own lines (`Notices` and `WearLine`), with the title in `err` when something failed.
+
+## Components
+
+The shared components in `components/common/` carry these sizes, so a screen uses them rather than restyling.
+
+- **Buttons** (`Button`, `ButtonLink`), 8px corners and Lexend 500, in three sizes: `sm` 30px (padding 0 11, 13px), `md` 36 (0 14, 13.5) and `lg` 42 (0 18, 14). Primary is the ink fill, secondary white with a 1px `line-strong` inset, ghost no fill in `ink-2`, danger `err` text with a 1px `--err-line` inset, and danger filled the red fill a typed confirm takes once it's ready. `full` runs one the width of its card, as the shop's buy button, a cat page's buttons and every phone primary do. A key hint (`kbd`) inside a primary follows its label, as in Next test tab.
+- **Header** (`DesktopBar`): 56px plus a 1px `rail-line` hairline, sticky, on the look's `rail`, its contents in the column: the logo, then Type, Cafe, Shop and Stats (the current one in `rail-ink` with a 2px `acc` underline on the hairline), then kibble and the profile cat, or Sign in. **A phone** gets a 52px top bar and a 64px tab bar with four 20px icons over 11px labels. Both go to 0.24 while a test runs.
+- **Dropdown** (`Dropdown`): a 32px trigger (44 on a phone) with a 14px chevron, opening a 240px menu 6px below with 32px rows, the chosen row on the tint with `acc-t` text and a check. On a phone every picker is a sheet.
+- **Checkbox** (`Checkbox`): a 14px box (18 on a phone) with 4px corners, filled `acc-t` with a white tick once checked, in a 32px row (44 on a phone) that is all hit area.
+- **Segmented** (`Segmented`): a `wash-2` track with 2px padding and 28px segments (40 in a phone's sheet). The chosen one is the tint with `acc-t` text in test and filter controls, and raised white in Settings.
+- **Tabs and search** (`Tabs`, `SearchField`): text tabs 22px apart with counts in Chivo Mono, the current one in ink, with no underline, pill or fill. The search field is a 240 by 30 underline (full width and 44px on a phone).
+- **Card** (`Card`): white, a 1px `line` border, 8px corners and `shadow-card`, positioned so a cat can perch on it.
+- **Cat tile** (`CatTile`): the 2x sprite on a 52px hairline, the name in 12.5/500 and a 15px footer, 8px corners with a 1px `line` inset. Out is the tint with Out in `acc-t`, and the tile whose page is open has a 2px `acc` ring. An unmet tile is the wash with the silhouette.
+- **Account menu** (`AccountMenu`): 248px with 34px rows (48 in a phone's sheet), the avatar, name and email at its head.
+- **Sheet** (`Sheet`): white with 8px top corners, a 36 by 4 grab bar, the title and a 44px Done, over a 0.30 scrim.
+- **The reveal**: the only modal, a 520px card over a 0.34 scrim that covers the whole window, the new cat at 4x on its top edge.
+- **Messages**: in place, never a toast or a popup.
+
+## Typography
+
+- Lexend sets the interface and Chivo Mono the typing words and every figure: stats, the timer, kibble, prices, odds and lengths. Numbers inside sentences stay in Lexend. Large figures are light (300). Chivo Mono's characters are all one width, so figures line up on their own.
+- Both faces are self-hosted from `public/fonts` as one variable file each with `font-display: block`, and `index.html` preloads them and Google Sans Flex, cut down to the letters of Typurr's copy of Google's button. No pixel font, no font from a CDN and no font picker.
+
+## Interactive states
+
+- Focus shows only from `:focus-visible`: a 2px accent outline 2px out, on buttons, tiles, tabs, links and avatars. Boxed fields and dropdown triggers take `.field-ring` instead: an ink line and a tint halo while focused or open. The search field's underline turns ink.
+- Hover applies only where a pointer can hover (`hoverOnlyWhenSupported`, `@media (hover: hover)`): secondary, ghost and danger buttons and rows fill the wash, tabs go to ink and the header's places to its own ink, and a text link's underline darkens. Pressed darkens, with no movement or scale.
+- Disabled is the wash with `ink-4` text and no outline, through `aria-disabled` where it must keep focus, and its label still says why.
+- Selected is the tint with `acc-t` text, with its inset line on a chosen segment or a tile that's out and a check on a dropdown row, or a 2px accent ring (`shadow-picked`, `shadow-ring`). State lives in attributes: `aria-pressed`, `aria-expanded`, `aria-selected`, `checked`.
+
+## Motion
+
+- Pixel art moves in steps and never eases. Cats play their loop sheets on `step-end` keyframes (`cat-idle`, `cat-nap`), each from its own random point (`--d`), and their moves through Web Animations (`MovingCat`). The durations in `constants/animations.ts` match the keyframes.
+- Interface motion is a 200ms fade (`.fade`), like the header and a phone's bars going to 0.24 while a test runs.
+- A new look repaints the page in a pixel wipe (`useLookWipe`): a view transition whose stepped diamond grows from the cat it's from in 10 steps over 400ms. Under Reduce motion it's a 150ms fade, and without view transitions the look changes at once.
+- Reduce motion (`on`, `off` or `device`) belongs to the device, kept in `localStorage` and written to `<html data-motion>` by `useMotionSetting`. CSS holds the cats and makes the fades instant on it, and Web Animations check `useReducedMotion()`.
+- Inline `style` is for what Tailwind can't express: sizes and places in art pixels times the scale, custom properties, seed colors and the caret's em sizes. Fixed values go in `className`.

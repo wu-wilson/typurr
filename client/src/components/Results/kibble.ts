@@ -1,0 +1,100 @@
+import { fromAnotherAccount } from '../../hooks/useTestResult';
+
+import { BOX_COST } from '../../constants/economy';
+
+import type { TestResult } from '../../hooks/useTestResult';
+import type { SavedTest } from '../../types/player';
+
+/** Why a signed in test didn't save: it didn't reach the account, the server refused it, or the session ended first. */
+export type UnsavedReason = 'failed' | 'refused' | 'signedOut';
+
+/** What a result says where the kibble goes. */
+export type KibbleNews =
+  /** A guest's test, or one before the first cat once signed out: the starter boxes wait behind signing in. */
+  | { kind: 'guest' }
+  /** Before the first cat: the three starter boxes wait here. */
+  | { kind: 'boxes' }
+  /** The account hasn't answered yet, which a slow save says after a second. */
+  | { kind: 'saving' }
+  /** The test didn't save. A failed save offers Try again, and says so while it tries. */
+  | { kind: 'unsaved'; reason: UnsavedReason; retrying: boolean }
+  | {
+      kind: 'kibble';
+      /** The balance after this test. */
+      kibble: number;
+      /** What this test earned, in bold. */
+      lead: string;
+      /** What's left for a new cat. */
+      toNext: string | null;
+      /** Enough for a new cat, which offers the shop. */
+      enough: boolean;
+      /** The daily rule in one sentence, on the fifth test of the day and the ones after it. */
+      rule: string | null;
+    };
+
+/** Each reason a test didn't save, in words: what happened, then what's safe. */
+export const UNSAVED_LINES: Record<UnsavedReason, { title: string; body: string }> = {
+  failed: { title: "This test didn't save.", body: 'Your other tests are safe.' },
+  refused: { title: "That test didn't add up, so it wasn't saved.", body: 'Your other tests are safe.' },
+  // An account deleted on another device ends its session too, so this promises nothing about the account.
+  signedOut: { title: "You were signed out, so this test wasn't saved.", body: '' },
+};
+
+/**
+ * Works out the kibble line for a saved test.
+ * @param saved - How the test saved
+ * @param catsLeft - Whether a cat is left to unlock, without which there's no next cat to save for
+ * @returns What it earned and what's left for a new cat, the rule once the day's five are used, or why it earned
+ *   nothing
+ */
+function kibbleNews(saved: SavedTest, catsLeft: boolean): KibbleNews {
+  const enough = catsLeft && saved.kibble >= BOX_COST;
+  if (saved.earned === 0) {
+    return {
+      kind: 'kibble',
+      kibble: saved.kibble,
+      lead: 'No kibble this time.',
+      toNext: null,
+      enough,
+      rule: "Kibble comes from your first five tests each day, so it's back tomorrow. This test still counts in your stats.",
+    };
+  }
+  let toNext: string | null = null;
+  if (catsLeft) toNext = enough ? 'Enough for a new cat.' : `${BOX_COST - saved.kibble} more for a new cat.`;
+  return {
+    kind: 'kibble',
+    kibble: saved.kibble,
+    lead: `+${saved.earned} kibble.`,
+    toNext,
+    enough,
+    rule: saved.earnsLeftToday === 0 ? 'Kibble comes from your first five tests each day. That was the fifth.' : null,
+  };
+}
+
+/**
+ * Works out what a result says where the kibble goes.
+ * @param result - The result
+ * @param sub - The account signed in now, or null signed out
+ * @param catsLeft - Whether a cat is left to unlock
+ * @param hasCat - Whether the account signed in now has unlocked a cat
+ * @returns A guest's sign in, the server's answer once it lands, or why the test didn't save. Null for a guest's test
+ *   once they've signed in, since it was never sent, for another account's test, and for a test before the first cat
+ *   once its account has one
+ */
+export function resultNews(result: TestResult, sub: string | null, catsLeft: boolean, hasCat: boolean): KibbleNews | null {
+  const { save } = result;
+  const signedIn = sub !== null;
+  if (result.sub === null) return signedIn ? null : { kind: 'guest' };
+  if (fromAnotherAccount(result, sub)) return null;
+  if (save.status === 'saving') return { kind: 'saving' };
+  if (save.status === 'saved') {
+    if (!save.saved.beforeFirstCat) return kibbleNews(save.saved, catsLeft);
+    // A test before the first cat offers the boxes while its account has none, and signed out asks for a sign in.
+    if (!signedIn) return { kind: 'guest' };
+    return hasCat ? null : { kind: 'boxes' };
+  }
+  if (save.status === 'refused') return { kind: 'unsaved', reason: 'refused', retrying: false };
+  // Signed back in after the session ended, the same test can be sent again.
+  if (!signedIn) return { kind: 'unsaved', reason: 'signedOut', retrying: false };
+  return { kind: 'unsaved', reason: 'failed', retrying: save.status === 'failed' && save.retrying };
+}

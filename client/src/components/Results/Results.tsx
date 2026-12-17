@@ -1,0 +1,88 @@
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+
+import { GuestNote } from './GuestNote';
+import { KibbleNews } from './KibbleNews';
+import { ResultActions } from './ResultActions';
+import { ResultCard } from './ResultCard';
+import { Notices } from '../Notices/Notices';
+
+import { useBreakpoint } from '../../hooks/useBreakpoint';
+import { useResultView } from '../../hooks/useResultView';
+import { useShareImage } from '../../hooks/useShareImage';
+import { numbersOf } from '../../hooks/useTestResult';
+import { usePlayer } from '../../store/player';
+
+import { isFocusLost } from '../../lib/focus';
+
+import type { ShareCard } from './shareCard';
+import type { TestResult } from '../../hooks/useTestResult';
+
+interface ResultsProps {
+  result: TestResult;
+  onNext: () => void;
+  onSameWords: () => void;
+  /** Opens the starter boxes, before the first cat. */
+  onMeetFirstCat: () => void;
+  /** Sends a test that didn't save again. */
+  onRetry: () => void;
+}
+
+/**
+ * The results in place after each test: the card with the worn cat reacting, a guest's note, the news and the actions.
+ * @param props - The result and what Next test, Same words, Unlock your first cat and Try again do
+ * @returns The results
+ */
+export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, onMeetFirstCat, onRetry }) => {
+  const phone = useBreakpoint() === 'phone';
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const view = useResultView(result);
+  // The image draws the cat on the card, worn now, as after a guest signs in from the note to an account with cats.
+  const worn = usePlayer((state) => state.worn);
+  const { input, finishedAt } = result;
+  const { wpm, accuracy } = numbersOf(result);
+  const card = useMemo<ShareCard>(() => ({ wpm, accuracy, kind: input, best: view.best, catId: worn, finishedAt }), [wpm, accuracy, input, view.best, worn, finishedAt]);
+  const share = useShareImage(card);
+  const { news } = view;
+  const guest = news?.kind === 'guest';
+
+  // Before paint they open at the top, as a new screen does, wherever the test left the page, with the cat over the
+  // card whole under the sticky header. A window too short for them keeps Next test below the fold.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    headingRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  // A phone turned on its side, or a window crossing 768px, swaps the layout and what had focus in it, so focus falls
+  // back to the heading rather than to the page.
+  useEffect(() => {
+    if (isFocusLost()) headingRef.current?.focus({ preventScroll: true });
+  }, [phone]);
+
+  // A guest's note sits under the card instead.
+  const line = news && news.kind !== 'guest' && <KibbleNews news={news} onMeetFirstCat={onMeetFirstCat} onRetry={onRetry} headingRef={headingRef} />;
+  const actions = <ResultActions share={share} phone={phone} onNext={onNext} onSameWords={onSameWords} headingRef={headingRef} />;
+
+  return (
+    <section aria-labelledby="result-heading" className="flex w-full flex-col max-md:mb-auto max-md:pt-5 md:relative">
+      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="sr-only">
+        Your result
+      </h2>
+      <ResultCard result={result} view={view} phone={phone} />
+      {guest && <GuestNote />}
+      {phone ? (
+        <>
+          {line && <div className="mt-3">{line}</div>}
+          {actions}
+        </>
+      ) : (
+        // A long kibble line wraps beside the actions, and only a narrow window drops them below it, still at the end. With
+        // no line, as for a guest, they keep the row to themselves.
+        <div className="mt-4 flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2">
+          {line && <div className="min-w-0 grow basis-96">{line}</div>}
+          {actions}
+        </div>
+      )}
+      <Notices spacing="pt-4" signInStep={!guest} />
+    </section>
+  );
+};

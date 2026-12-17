@@ -1,0 +1,101 @@
+import type { Best } from './api';
+import type { OwnedCat } from './cat';
+import type { Notice } from './notice';
+import type { ReduceMotion, Settings } from './settings';
+import type { TestInput, TestRecord } from './test';
+
+/** Whether a player is signed in, or `loading` until `GET /api/me` first answers, which the screens wait for. */
+type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
+
+/** Where a sign in stands: waiting on Google's window, posting the credential, or not finished. */
+type SignInStatus = 'idle' | 'waiting' | 'signingIn' | 'failed';
+
+/** A finished test's result, for the results screen. A guest's comes from the client's math and isn't kept. */
+export interface SavedTest {
+  /** Its speed and accuracy, the server's for an account and the device's for a guest, and whether it set a best. */
+  record: Pick<TestRecord, 'wpm' | 'raw' | 'accuracy' | 'best'>;
+  /** Kibble this test earned, 20 or 0. */
+  earned: number;
+  /** Saved before the account's first cat, which is why it earned nothing. */
+  beforeFirstCat: boolean;
+  /** The balance after it. */
+  kibble: number;
+  /** Earning tests left today after it, 0 to 5. */
+  earnsLeftToday: number;
+  /** The best it was compared with, or null for a guest or the first test in its combination. */
+  previousBest: number | null;
+}
+
+/** An action that changed nothing. */
+type Failed = {
+  ok: false;
+  /** `failed` when it didn't reach the account or was refused, `stale` when its session ended before it answered or was made. */
+  reason: 'failed' | 'stale';
+};
+
+/** How saving a finished test went. A failed save can be retried with the same input, which saves it once. */
+export type SaveOutcome = { ok: true; saved: SavedTest } | { ok: false; reason: 'refused' } | Failed;
+
+/** How an action that needs the server went. */
+type ServerOutcome = { ok: true } | Failed;
+
+/** How Download my data went: the name the file saved under, or nothing saved. */
+type DownloadOutcome = { ok: true; name: string } | Failed;
+
+/** How a change to the account went, `replaced` when a later change to the same thing settles it, so no line says so. */
+export type ChangeOutcome = ServerOutcome | { ok: false; reason: 'replaced' };
+
+/** How opening a box went: its cat, or too little kibble, with the account already showing the balance after it. */
+export type BoxOutcome = { ok: true; cat: OwnedCat } | { ok: false; reason: 'short' } | Failed;
+
+/** What the screens read about the player: the account the server confirmed with changes on their way, or a guest. */
+export interface PlayerState {
+  auth: AuthStatus;
+  signInStatus: SignInStatus;
+  /** Google's id for the account, null for a guest. */
+  sub: string | null;
+  /** Google's given name, or null for a guest or an account Google gave none. */
+  name: string | null;
+  /** Null for a guest. */
+  email: string | null;
+  kibble: number;
+  /** Every cat met, oldest first. */
+  cats: OwnedCat[];
+  worn: string | null;
+  /** The profile picture, falling back to the worn cat until one is picked. */
+  profile: string | null;
+  /** Every setting, with the defaults filled in for this device. A guest always has the defaults. */
+  settings: Settings;
+  /** Only the settings the player chose. */
+  chosenSettings: Partial<Settings>;
+  /** Kept on this device in `localStorage`, never on the account. */
+  reduceMotion: ReduceMotion;
+  /** Starter boxes that can still open: those not opened, but no more than the cats not met yet, which each one needs. */
+  startersLeft: number;
+  earnsLeftToday: number;
+  bests: Best[];
+  testCount: number;
+  timeTypedMs: number;
+  notices: Notice[];
+}
+
+/** What the screens can do, each change to the account showing at once and rolling back with a line if refused. */
+export interface PlayerActions {
+  saveTest: (input: TestInput) => Promise<SaveOutcome>;
+  openBox: (kind: 'starter' | 'shop') => Promise<BoxOutcome>;
+  wear: (catId: string) => Promise<ChangeOutcome>;
+  setProfile: (catId: string) => Promise<ChangeOutcome>;
+  /** Cat ids in seat order, eight at most. */
+  setOut: (catIds: string[]) => Promise<ChangeOutcome>;
+  setSetting: <K extends keyof Settings>(key: K, value: Settings[K] | null) => Promise<ChangeOutcome>;
+  setReduceMotion: (value: ReduceMotion) => void;
+  signIn: (credential: string) => Promise<void>;
+  cancelSignIn: () => void;
+  /** Always lands signed out, even when the request can't reach the server. */
+  signOut: () => Promise<void>;
+  deleteAccount: () => Promise<ServerOutcome>;
+  download: () => Promise<DownloadOutcome>;
+  dismissNotice: (id: number) => void;
+  /** Takes a line down for the control saying the same beside itself, bringing back the line of its kind it replaced. */
+  claimNotice: (id: number) => void;
+}
