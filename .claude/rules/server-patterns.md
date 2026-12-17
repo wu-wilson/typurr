@@ -1,7 +1,7 @@
 ---
 paths:
   - "server/src/**/*.ts"
-  - "cron-cleanup/src/**/*.ts"
+  - "cron/src/**/*.ts"
 ---
 
 # Server Patterns
@@ -54,4 +54,4 @@ paths:
 
 ## The Cleanup Cron
 
-- `cron-cleanup` is a one-shot with no HTTP surface: it deletes sessions past `expires_at`, logs the count, closes its pool and exits, with 1 on a database failure. Its pool is `max: 1` with a 5s connect timeout, a 30s statement timeout and a 45s query timeout, and a 5s grace timer forces the exit if a half-closed socket would keep the process alive. Railway runs it daily at 09:00 UTC and never restarts it.
+- `cron` is a one-shot with no HTTP surface: it deletes sessions past `expires_at`, logs the count, closes its pool and exits, with 1 on a database failure. Its pool is `max: 1` with a 5s connect timeout, a 30s statement timeout and a 45s query timeout, and a 5s grace timer forces the exit if a half-closed socket would keep the process alive. Railway runs it daily at 09:00 UTC and never restarts it.

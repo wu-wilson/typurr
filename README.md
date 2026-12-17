@@ -22,7 +22,7 @@
 └────────────────────────┬──────────┘
                          │
       ┌──────────────────┴───────────────────┐    ┌────────────────┐
-      │               Postgres               │←───│  Cron Cleanup  │
+      │               Postgres               │←───│      Cron      │
       │  (cats, users, sessions,             │    │    (daily)     │
       │   user_cats, tests)                  │    │expired sessions│
       └──────────────────────────────────────┘    └────────────────┘
@@ -45,7 +45,7 @@
 - google-auth-library
 - express-rate-limit
 
-#### Cron Cleanup
+#### Cron
 
 - Node.js script
 - pg driver
@@ -80,7 +80,7 @@ The script installs dependencies on first run, applies `schema.sql` when the dat
 
 With no env files a guest's test works, and everything else needs an account. To sign in locally, put a web client id in `client/.env` as `VITE_GOOGLE_CLIENT_ID` and in `server/.env` as `GOOGLE_CLIENT_ID`, both or neither. The client must allow `http://localhost` and `http://localhost:5173` as JavaScript origins.
 
-The cron isn't started by `launch.sh`. It's a scheduled job on Railway. To run it once locally: `cd cron-cleanup && npm install && npm run build && npm start`.
+The cron isn't started by `launch.sh`. It's a scheduled job on Railway. To run it once locally: `cd cron && npm install && npm run build && npm start`.
 
 ## ☁️ Deployment
 
@@ -94,7 +94,7 @@ Deployed on [Railway](https://railway.app) as three services and a database, all
 
 Every variable the server and client read in development ships with a working default, so `./launch.sh` runs on a fresh clone with no env files. Override only to change a default.
 
-- **Local dev:** create `client/.env`, `server/.env` or `cron-cleanup/.env` (all gitignored).
+- **Local dev:** create `client/.env`, `server/.env` or `cron/.env` (all gitignored).
 - **Production (Railway):** variables are declared in `.railway/railway.ts`.
 
 #### Client (`client/`)
@@ -119,7 +119,7 @@ Every variable the server and client read in development ships with a working de
 | `READ_RATE_LIMIT_PER_HOUR`    | `1000`                               | Reads per account or IP. |
 | `NODE_ENV`                    | none                                 | `production` stops a start that's missing a required variable and sends the cookie as a `Secure` `__Host-session`. Set by Railpack. |
 
-#### Cron Cleanup (`cron-cleanup/`)
+#### Cron (`cron/`)
 
 | Variable       | Default                              | Description |
 | -------------- | ------------------------------------ | ----------- |

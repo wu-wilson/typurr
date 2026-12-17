@@ -10,7 +10,7 @@ The design system lives in this repo: `.claude/rules/styling.md` holds the visua
 
 - **client/**: React 19 + Vite 8 + TypeScript (strict). Tailwind CSS v3. Zustand 5 for shared state: `usePlayer` (`store/player.ts`) holds the signed in account in memory and makes every call that changes it, `useUi` holds what the shell has open (the account menu and sign in), a look previewed for a moment and the changes a control shows its own line for, and `useTestOptions` (`store/test.ts`) the test picked on the words card. React Router 7 (`react-router`). `lib/api.ts` sends each request with the session cookie and a timeout, and `lib/google.ts` loads Google's own sign in button. Lexend and Chivo Mono (and Google Sans Flex for Typurr's copy of Google's sign in button) are self-hosted from `public/fonts`, the art is served from `public/art`, and charts are hand-drawn SVG. Production is `serve -s dist` with `serve.json`, which caches the hashed `assets/` for a year and sends `index.html`, `art/` and `fonts/` with `no-cache`.
 - **server/**: Express 5 + TypeScript (strict). `pg` with its built-in pool, Zod 4 on every input, `google-auth-library` to check Google ID tokens, `express-rate-limit`, `cors` and `cookie`. Route files under `/api` (`auth`, `me`, `tests`, `stats`, `cats`, `shop`, `boxes`, `account`) over services that hold the SQL and the rules. It serves JSON only.
-- **cron-cleanup/**: TypeScript Node script that deletes expired sessions and exits. Railway runs it daily at 09:00 UTC.
+- **cron/**: TypeScript Node script that deletes expired sessions and exits. Railway runs it daily at 09:00 UTC.
 - **schema.sql**: the Postgres 18 schema and the 28 seeded cats, idempotent, which `launch.sh` applies on every start when the database is reachable.
 - **.railway/railway.ts**: the whole Railway project (Postgres, the client at `typurr.dev`, the server at `api.typurr.dev` and the cron), with a `package.json` for the SDK alone.
 
@@ -52,11 +52,11 @@ The design system lives in this repo: `.claude/rules/styling.md` holds the visua
 
 ## Rules (path scoped, loaded when editing matching files)
 
-- `.claude/rules/code-style.md`: TypeScript, docstrings, imports, naming and error handling. Loads for `client/src/**/*.{ts,tsx}`, `server/**/*.ts` and `cron-cleanup/**/*.ts`.
+- `.claude/rules/code-style.md`: TypeScript, docstrings, imports, naming and error handling. Loads for `client/src/**/*.{ts,tsx}`, `server/**/*.ts` and `cron/**/*.ts`.
 - `.claude/rules/component-patterns.md`: file structure, state and the account store, data loading, focus and Esc, and messages. Loads for `client/src/**/*.{ts,tsx}`.
 - `.claude/rules/styling.md`: the visual language, tokens and the look, the shared components and their sizes, corners and shadows, type, interactive states and motion. Loads for `client/src/**/*.{tsx,css}` and `client/tailwind.config.js`.
 - `.claude/rules/responsive.md`: breakpoints, the column, the header and a phone's bars, the room's scale, tap targets and safe areas. Loads for `client/src/**/*.{tsx,css}`.
-- `.claude/rules/server-patterns.md`: routes, validation, the database, security and the cron. Loads for `server/src/**/*.ts` and `cron-cleanup/src/**/*.ts`.
+- `.claude/rules/server-patterns.md`: routes, validation, the database, security and the cron. Loads for `server/src/**/*.ts` and `cron/src/**/*.ts`.
 
 ## Skills
 

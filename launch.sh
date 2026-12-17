@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Launches the Typurr server and client for local development.
 #
-# The cleanup cron is NOT started here. It's a scheduled job on Railway. Run it once from its package:
-#   npm install && npm run build && npm start
+# The cleanup cron is NOT started here. It's a scheduled job on Railway. Run it once with:
+#   cd cron && npm install && npm run build && npm start
 
 set -e
 

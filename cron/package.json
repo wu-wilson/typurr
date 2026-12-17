@@ -1,5 +1,5 @@
 {
-  "name": "typurr-cron-cleanup",
+  "name": "typurr-cron",
   "version": "1.0.0",
   "engines": {
     "node": "26.x"

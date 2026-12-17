@@ -3,7 +3,7 @@ paths:
   - "client/src/**/*.ts"
   - "client/src/**/*.tsx"
   - "server/**/*.ts"
-  - "cron-cleanup/**/*.ts"
+  - "cron/**/*.ts"
 ---
 
 # Code Style
