@@ -2,6 +2,7 @@ import React from 'react';
 import { flushSync } from 'react-dom';
 
 import { CatTile, UnmetTile } from './CatTile';
+import { GRID } from './grid';
 import { CatStand } from '../common/CatPerch';
 import { LiveRegion } from '../common/LiveRegion';
 import { Silhouette } from '../common/Silhouette';
@@ -13,9 +14,6 @@ import { CAST } from '../../constants/cats';
 import type { TileMode } from './CatTile';
 import type { CafeTile } from '../../hooks/useCafeGrid';
 import type { CafeFilter } from '../../hooks/useCafeView';
-
-/** The grid's columns: 3 on a phone, and from desktop up as many 103px tiles as fit with 10px gaps, at most 10. */
-export const GRID = 'grid grid-cols-3 gap-2.5 md:grid-cols-[repeat(auto-fill,minmax(max(103px,calc((100%_-_90px)/10)),1fr))]';
 
 /** How the no results line names each filter, like Nobody out matches tuna. All needs no words. */
 const FILTER_WORDS: Record<CafeFilter, string> = { all: '', out: 'out ', notMet: 'left to unlock ' };

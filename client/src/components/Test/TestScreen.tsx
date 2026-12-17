@@ -11,7 +11,6 @@ import { useOnboarding, useOnboardingStage } from '../../hooks/useOnboarding';
 import { useRequestedTest } from '../../hooks/useRequestedTest';
 import { useTestKeys } from '../../hooks/useTestKeys';
 import { useTypingTest } from '../../hooks/useTypingTest';
-import { useWearLine } from '../../hooks/useWear';
 
 /**
  * The typing test, Type in the navigation, with its results in place after each test.
@@ -22,7 +21,6 @@ export const TestScreen: React.FC = () => {
   const phone = useBreakpoint() === 'phone';
   const stage = useOnboardingStage();
   const meet = useOnboarding((state) => state.meet);
-  const clearWearLine = useWearLine((state) => state.clear);
   const { phase, restart, replay, retrySave } = test;
   const ended = phase === 'done' || phase === 'abandoned';
   // Results and a test left alone stay on screen whatever the boxes' stage, as when a box opened in another tab turns
@@ -32,11 +30,6 @@ export const TestScreen: React.FC = () => {
   useTestKeys(test, shown);
   // A test another page asks for in the route's state starts at once.
   useRequestedTest();
-
-  // The line about a changed look shows once, until the first keystroke.
-  useEffect(() => {
-    if (phase === 'running') clearWearLine();
-  }, [phase, clearWearLine]);
 
   // The boxes can open over a result, from Unlock your first cat or a guest signing in from its line, and a fresh test
   // waits under them.

@@ -13,7 +13,7 @@ import { useWear } from '../../hooks/useWear';
 
 import { CAST_BY_ID } from '../../constants/cats';
 
-/** A cat's page or `NotMet` beside the cafe grid from desktop up: a 360px card pinned 16px under the header's hairline and above the foot. */
+/** A cat's page or `NotMet` beside the desktop cafe grid, in the room it leaves: pinned 16px under the header's hairline and above the foot. */
 export const PANEL = 'sticky top-[calc(var(--header-h)+17px+env(safe-area-inset-top))] mb-4 flex max-h-[calc(100dvh-var(--header-h)-33px-env(safe-area-inset-top))] flex-col overflow-y-auto rounded border border-line bg-surface shadow-card focus:outline-none';
 
 /** Where Close sits, at the stage's top right. */

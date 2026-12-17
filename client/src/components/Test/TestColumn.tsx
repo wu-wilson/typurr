@@ -7,7 +7,6 @@ import { Paused } from './Paused';
 import { Shelf, ShelfPerched } from './Shelf';
 import { TestHeader } from './TestHeader';
 import { TypingArea } from './TypingArea';
-import { WearLine } from './WearLine';
 import { WornCat } from './WornCat';
 import { Card } from '../common/Card';
 import { LiveRegion } from '../common/LiveRegion';
@@ -78,7 +77,6 @@ export const TestColumn: React.FC<TestColumnProps> = ({ test, phone, onboarding,
       <div style={{ minHeight: linesHeight }}>
         <div ref={linesRef} className="flow-root">
           <Notices spacing="pb-3" signInStep={signInStep} />
-          <WearLine />
         </div>
       </div>
       <ShelfPerched.Provider value={perched}>

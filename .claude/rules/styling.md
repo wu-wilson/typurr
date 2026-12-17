@@ -24,7 +24,7 @@ Clean, calm and professional, on a white page, with the cats as the pixel art (t
 - One filled button per screen: `Button` in `primary`, in ink. The rest are `secondary`, `ghost`, `danger`, or `dangerFilled`, the red fill a typed confirm's button takes once it's ready, which counts as the screen's filled one. Text links are `.lnk`.
 - Icons (`Icon`, a 16 grid with round ends) only where they help a control read: icon-only buttons (`IconButton`), the search field, chevrons, ticks, the tab bar and the kibble glyph. Text buttons, menu rows and messages carry none.
 - Cards are `Card`. A cat always rests on a visible surface with its feet on the line: a card's top edge (`CatPerch`), a hairline (`CatStand`) or the room's floor.
-- Messages are `Message`: a `line` beside what it's about, or a `note` on the wash for a page's own lines (`Notices` and `WearLine`), with the title in `err` when something failed.
+- Messages are `Message`: a `line` beside what it's about, or a `note` on the wash for a page's own lines (`Notices`), with the title in `err` when something failed.
 
 ## Components
 

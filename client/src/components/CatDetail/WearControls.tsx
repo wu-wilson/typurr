@@ -11,7 +11,6 @@ import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useCafeView } from '../../hooks/useCafeView';
 import { useChangeLine } from '../../hooks/useChangeLine';
 import { onSeatsChange, useOutToggle } from '../../hooks/useOutToggle';
-import { useWearLine } from '../../hooks/useWear';
 import { usePlayer } from '../../store/player';
 
 import { CAST_BY_ID } from '../../constants/cats';
@@ -39,6 +38,12 @@ const FullLine: React.FC<FullLineProps> = ({ name, onChoose }) => (
   </Message>
 );
 
+/** A change of look made on the page: the cat worn now, and where the cat worn before went. */
+interface WearLine {
+  cat: string;
+  previous: string;
+}
+
 interface WearControlsProps {
   id: string;
   /** Wears the cat, resolving once the server answers. */
@@ -54,7 +59,6 @@ export const WearControls: React.FC<WearControlsProps> = ({ id, onWear }) => {
   const navigate = useNavigate();
   const phone = useBreakpoint() === 'phone';
   const worn = usePlayer((state) => state.worn);
-  const line = useWearLine((state) => state.line);
   const draft = useCafeView((state) => state.draft);
   const waiting = useCafeView((state) => state.waiting);
   // Moving to the next cat keeps these controls, so each change is named for its cat. A wear's line holds while the
@@ -63,6 +67,7 @@ export const WearControls: React.FC<WearControlsProps> = ({ id, onWear }) => {
   const wearChange = useChangeLine(id, (state) => state.worn ?? '');
   // The cat that found the cafe full, so moving to the next cat doesn't carry its line along.
   const [fullFor, setFullFor] = useState<string | null>(null);
+  const [line, setLine] = useState<WearLine | null>(null);
   const name = CAST_BY_ID.get(id)?.name ?? id;
   const wearing = worn === id;
   const previous = line?.cat === id ? CAST_BY_ID.get(line.previous)?.name : undefined;
@@ -74,7 +79,17 @@ export const WearControls: React.FC<WearControlsProps> = ({ id, onWear }) => {
   // the grid or another cat's page.
   useEffect(() => onSeatsChange(() => setFullFor(null)), []);
 
-  const handleWear = (): void => void wearChange.send(id, onWear);
+  // A chain of changes keeps the first cat's name as where the last cat went, and wearing that cat again clears it.
+  const handleWear = (): void => {
+    const before = line?.previous ?? worn;
+    const next = before && before !== id ? { cat: id, previous: before } : null;
+    setLine(next);
+    void wearChange.send(id, onWear).then((saved) => {
+      // The line before may be from a wear that didn't save either, so it comes back only while it names the worn cat.
+      const back = line?.cat === usePlayer.getState().worn ? line : null;
+      if (!saved) setLine((now) => (now === next ? back : now));
+    });
+  };
   // While choosing, the box ticks the cat as its tile does, kept only at Done. A full cafe leaves the box as it is and
   // says why under it until the seats change.
   const handleToggle = (): void => {

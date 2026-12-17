@@ -1,8 +1,8 @@
 import React from 'react';
 
-import { GRID } from './CafeGrid';
 import { CafeHeader } from './CafeHeader';
 import { UnmetTile } from './CatTile';
+import { GRID } from './grid';
 import { StarterCafe } from '../Onboarding/StarterCafe';
 
 import { CAST } from '../../constants/cats';

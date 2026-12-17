@@ -32,7 +32,7 @@ export const Odds: React.FC<OddsProps> = ({ odds, left }) => {
         <>
           <dl className="mt-2.5">
             {rarities.map((rarity) => (
-              <div key={rarity} className="flex h-10 items-baseline justify-between border-b border-line-soft text-body text-ink-2">
+              <div key={rarity} className="grid h-10 grid-cols-[1fr_auto] content-center items-baseline border-b border-line-soft text-body text-ink-2">
                 <dt>
                   <RarityStars rarity={rarity} word />
                 </dt>

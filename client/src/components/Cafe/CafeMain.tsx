@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { useNavigate } from 'react-router';
 
 import { CafeControls } from './CafeControls';
 import { CafeGrid } from './CafeGrid';
 import { CafeHeader } from './CafeHeader';
+import { gridBesidePage } from './grid';
 import { SelectBar } from './SelectBar';
 import { CatPanel } from '../CatDetail/CatPanel';
 import { NotMet } from '../CatDetail/NotMet';
@@ -15,6 +16,7 @@ import { CafeRoom } from '../Room/CafeRoom';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useCafeNav } from '../../hooks/useCafeNav';
 import { useCafeView } from '../../hooks/useCafeView';
+import { useElementWidth } from '../../hooks/useElementWidth';
 import { useOutToggle } from '../../hooks/useOutToggle';
 import { usePlayer } from '../../store/player';
 
@@ -36,6 +38,34 @@ const OutRow: React.FC<{ out: number; onChoose: () => void }> = ({ out, onChoose
     </button>
   </div>
 );
+
+interface GridRowProps {
+  /** A cat's page or `NotMet` beside the grid from desktop up, or null. */
+  panel: React.ReactNode;
+  children: React.ReactNode;
+}
+
+/**
+ * The row under the room, the grid and any page beside it, measured on its own so a resize redraws only the row.
+ * @param props - The page beside the grid, and the grid's column
+ * @returns The row, its tiles as wide beside a page as without one
+ */
+const GridRow: React.FC<GridRowProps> = ({ panel, children }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const width = useElementWidth(ref);
+
+  return (
+    <div
+      ref={ref}
+      className={`mt-[5px] md:mt-[18px] ${panel ? 'md:grid md:items-start md:gap-6' : ''}`}
+      // Beside a page, the grid keeps the tiles it has without one, and the page takes the rest of the row.
+      style={panel && width ? { gridTemplateColumns: `${gridBesidePage(width)}px minmax(0, 1fr)` } : undefined}
+    >
+      {children}
+      {panel}
+    </div>
+  );
+};
 
 interface CafeMainProps {
   grid: UseCafeGridResult;
@@ -81,7 +111,7 @@ export const CafeMain: React.FC<CafeMainProps> = ({ grid, open, notMet }) => {
       <CafeRoom cats={seated} linked />
       {phone && <Notices spacing="pt-4" />}
       {phone && !draft && <OutRow out={out.length} onChoose={handleChoose} />}
-      <div className={`mt-[5px] md:mt-[18px] ${panel ? 'md:grid md:grid-cols-[minmax(0,1fr)_360px] md:items-start md:gap-6' : ''}`}>
+      <GridRow panel={panel}>
         {/* The page's end spacing sits inside the row, so a cat's page beside the grid stays pinned through the end. */}
         <div className="min-w-0 pb-10">
           {draft ? <SelectBar out={out} onSeat={seat} /> : <CafeControls counts={grid.counts} />}
@@ -99,8 +129,7 @@ export const CafeMain: React.FC<CafeMainProps> = ({ grid, open, notMet }) => {
             />
           </div>
         </div>
-        {panel}
-      </div>
+      </GridRow>
     </>
   );
 };
