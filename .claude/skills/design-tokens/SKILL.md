@@ -20,7 +20,7 @@ The page is white. These never change with the worn cat.
 | `--line-strong` #D9D3CC | `line-strong` | Control outlines, hairline floors, the chart's raw line |
 | `--line` #ECE8E3 | `line` | Card borders |
 | `--line-soft` #F4F1ED | `line-soft` | Dividers inside cards |
-| `--wash` #F6F4F1, `--wash-2` #EFECE8 | `wash`, `wash-2` | Notes, unmet tiles, disabled buttons; segmented tracks |
+| `--wash` #F6F4F1, `--wash-2` #EFECE8 | `wash`, `wash-2` | Notes, unmet tiles and disabled buttons (`wash`), and segmented tracks (`wash-2`) |
 | `--err` #B8352B | `err` | Wrong letters, a failed save, danger text. `--err-line` outlines the danger button, and `err-box` with `--err-box-line` draws the delete box |
 | `--btn-bg` #1E1A17 | `.btn-primary` | The one primary button, in every look |
 | `--rar-common`, `--rar-rare`, `--rar-legendary` | `rar-*` | The rarity stars: #857C75, #3D6FB6, #A86E0F |
@@ -48,7 +48,7 @@ The page stays light in every look. A dark cat only darkens the header.
 
 ### Deriving a look
 
-`constants/themes.ts` holds every cat's six seed colors (`SEEDS`: bg, panel, ink, sub, acc and blush, in the swatches' order), the four looks tuned by eye (Miso, Soot, Juniper and Pepper), and the rule for the other 24 (`deriveLook`), whose colors `lib/color.ts` mixes and measures:
+`constants/themes.ts` holds every cat's six seed colors (`SEEDS`: bg, panel, ink, sub, acc and blush, in the swatches' order), the four looks tuned by eye (Miso, Soot, Juniper and Pepper), and the rule for the rest (`deriveLook`), whose colors `lib/color.ts` mixes and measures:
 
 1. `acc` is the seed accent. With its luminance at 0.2 or more the tints are 14% (`rail`), 10% (`tint`), 30% (`tint-line`) and 20% (`cat-bg`) of it over white, and below 0.2 they're 8, 6, 20 and 12%. `rail-line` is 24% (or 16%) of it over white, then 3% toward ink.
 2. `acc-t` steps from the accent toward ink in 1% steps until it reads at 4.5 to 1 on white and on the tint.
@@ -60,7 +60,7 @@ A tuned value wins where it differs from the rule. Every look's `acc-t` and `err
 
 ## Type
 
-**Lexend** sets the interface (`font-sans`, the default) and **Chivo Mono** the typing words and every figure (`font-mono`, light at large sizes, with a plain zero). Both are one variable woff2 each in `client/public/fonts`, Latin only, `font-display: block`. Google Sans Flex sets only Typurr's copy of Google's sign in button. No pixel font and no font picker.
+**Lexend** sets the interface (`font-sans`, the default) and **Chivo Mono** the typing words and every figure (`font-mono`, light at large sizes, with a plain zero). Both are one variable woff2 each in `client/public/fonts`, Latin only, `font-display: block`. Google Sans Flex sets only Continue with Google. No pixel font and no font picker.
 
 The scale is Tailwind's `fontSize` (each role sets size, line height, tracking and weight):
 
@@ -88,7 +88,7 @@ Numbers inside sentences stay in Lexend. Chivo Mono sets every character at the 
 ## Shapes, shadows and layers
 
 - Corners stop at 8px: `rounded` (8) for buttons, fields, cards, tiles, menus and a sheet's top, `rounded-sm` (6) for segments, menu and dropdown rows and keys, `rounded-xs` (4) for checkboxes, swatches and `kbd`, `rounded-2xs` (2) for thin bars like the meter, the grab bar and the nav underline, and `rounded-px` (1) for the caret and the charts' legends. No pills.
-- Shadows are three: `shadow-card` (always with a 1px `border-line`), `shadow-pop` (menus, tips; `shadow-menu` adds its hairline ring) and `shadow-modal` (the reveal and sheets). 1px outlines that take no room are inset shadows: `shadow-line`, `shadow-strong`, `shadow-tint`. Shadow color utilities are off (`corePlugins`), since these share names with colors. `shadow-picked` is a selected tile's 2px accent ring, `shadow-ring` the chosen avatar's, and `shadow-raised` lifts the chosen segment in Settings. No gradients, glows or blur.
+- Shadows are three: `shadow-card` (always with a 1px `border-line`), `shadow-pop` (menus and tips, with `shadow-menu` adding its hairline ring) and `shadow-modal` (the reveal and sheets). 1px outlines that take no room are inset shadows: `shadow-line`, `shadow-strong`, `shadow-tint`. Shadow color utilities are off (`corePlugins`), since these share names with colors. `shadow-picked` is a selected tile's 2px accent ring, `shadow-ring` the chosen avatar's, and `shadow-raised` lifts the chosen segment in Settings. No gradients, glows or blur.
 - Layers (`z-*`): `perch` 2, `tip` 5, `dropdown` 10, `header` 20, `modal` 40, `scrim` 45, `sheet` 50.
 
 ## The column and the room

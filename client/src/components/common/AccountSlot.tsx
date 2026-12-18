@@ -12,7 +12,6 @@ import { usePlayer } from '../../store/player';
 import { useUi } from '../../store/ui';
 
 import { isFocusLost } from '../../lib/focus';
-import { isSignInAvailable } from '../../lib/google';
 
 /** The menu's id, for its button's `aria-controls`. */
 const MENU_ID = 'account-menu';
@@ -53,9 +52,9 @@ const AccountDropdown: React.FC<AccountDropdownProps> = ({ buttonRef }) => {
     };
   }, [buttonRef, closeMenu]);
 
-  // Opened from a Sign in in the page, focus comes up to its button, one Tab before Google's. Closed, focus in it or
-  // fallen to the page goes back there. A layout effect's cleanup runs while the menu is still on the page, so it can
-  // tell where focus is.
+  // Opened from a Sign in in the page, focus comes up to its button, one Tab before Continue with Google. Closed, focus
+  // in it or fallen to the page goes back there. A layout effect's cleanup runs while the menu is still on the page, so
+  // it can tell where focus is.
   useLayoutEffect(() => {
     const menu = menuRef.current;
     if (document.activeElement?.closest('main')) buttonRef.current?.focus();
@@ -96,7 +95,7 @@ export const AccountSlot: React.FC<AccountSlotProps> = ({ compact = false }) => 
 
   // The open dropdown it controls, which a phone's sheet isn't.
   const controls = menuOpen && !compact ? MENU_ID : undefined;
-  let trigger: React.ReactNode = null;
+  let trigger: React.ReactNode;
   if (signedIn) {
     trigger = (
       <button
@@ -113,8 +112,8 @@ export const AccountSlot: React.FC<AccountSlotProps> = ({ compact = false }) => 
         {!compact && <Icon name="down" size={14} />}
       </button>
     );
-  } else if (isSignInAvailable()) {
-    // The same menu, with Google's button in it, unless this build can't sign in.
+  } else {
+    // The same menu, with Continue with Google in it.
     trigger = (
       <Button
         ref={buttonRef}
@@ -135,8 +134,8 @@ export const AccountSlot: React.FC<AccountSlotProps> = ({ compact = false }) => 
     <div className={`relative ml-auto flex flex-none items-center ${compact ? 'gap-3' : 'gap-[18px]'}`}>
       <KibbleSlot compact={compact} />
       {trigger}
-      {trigger && menuOpen && !compact && <AccountDropdown buttonRef={buttonRef} />}
-      {trigger && compact && (
+      {menuOpen && !compact && <AccountDropdown buttonRef={buttonRef} />}
+      {compact && (
         <Sheet open={menuOpen} onClose={closeMenu} title={signedIn ? 'Account menu' : 'Sign in'} bare>
           <AccountMenu sheet />
         </Sheet>

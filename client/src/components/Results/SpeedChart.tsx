@@ -1,6 +1,7 @@
 import React, { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { chartGeometry } from './chart';
+import { formatSpeed } from './format';
 
 import { useElementWidth } from '../../hooks/useElementWidth';
 
@@ -77,8 +78,8 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
   const above = phone && room >= tipHeight + TIP_RISE;
   const geometry = useMemo(() => chartGeometry(points, width, height, phone), [points, width, height, phone]);
   const point = picked === null ? null : points[picked];
-  const slowest = Math.round(Math.min(...points.map((item) => item.wpm)));
-  const fastest = Math.round(Math.max(...points.map((item) => item.wpm)));
+  const slowest = formatSpeed(Math.min(...points.map((item) => item.wpm)));
+  const fastest = formatSpeed(Math.max(...points.map((item) => item.wpm)));
   const errorSeconds = points.filter((item) => item.errors > 0).length;
 
   // The tip is as big as its numbers, so it's measured before paint to keep it inside the chart and clear of the
@@ -150,7 +151,7 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
             <b className="font-medium">Second {point.second}</b>
             <br />
             <span className="text-[color-mix(in_srgb,white_70%,transparent)]">
-              {Math.round(point.wpm)} wpm, {Math.round(point.raw)} raw, {point.errors} {point.errors === 1 ? 'error' : 'errors'}
+              {formatSpeed(point.wpm)} wpm, {formatSpeed(point.raw)} raw, {point.errors} {point.errors === 1 ? 'error' : 'errors'}
             </span>
           </p>
         )}

@@ -2,22 +2,9 @@ import { useEffect, useRef } from 'react';
 
 import { usePlayer } from '../store/player';
 
+import { keepsKeys } from '../lib/focus';
+
 import type { TypingTest } from './useTypingTest';
-
-/** Elements that take keys themselves, so typing doesn't reach the test while one has focus. */
-const CONTROLS = 'a[href], button, input, select, textarea, summary, [contenteditable="true"], [role="button"], [role="switch"], [tabindex]:not([tabindex="-1"])';
-
-/** Overlays, which keep every key while focus is inside them. */
-const OVERLAYS = '[role="dialog"], [role="menu"]';
-
-/**
- * Whether focus sits on a control or in an overlay, where keys belong to it and not to the test.
- * @param element - The focused element
- * @returns True for a control or anything in an overlay, false for the page, `main` or a heading
- */
-function controlHasFocus(element: Element | null): boolean {
-  return element instanceof HTMLElement && (element.matches(CONTROLS) || element.closest(OVERLAYS) !== null);
-}
 
 /**
  * Routes keys that land outside the typing input to the test, and pauses a running test when the page is hidden.
@@ -35,7 +22,7 @@ export function useTestKeys(test: TypingTest, shown: boolean): void {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
       const { test: current, quickRestart: restartKey, shown: reachable } = latest.current;
-      if (!reachable || event.defaultPrevented || event.isComposing || controlHasFocus(document.activeElement)) return;
+      if (!reachable || event.defaultPrevented || event.isComposing || keepsKeys(document.activeElement)) return;
       const phase = current.phaseRef.current;
       const tab = event.key === 'Tab' && !event.shiftKey && restartKey === 'tab';
       const plain = event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey;

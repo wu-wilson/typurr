@@ -28,7 +28,7 @@ export type KibbleNews =
       toNext: string | null;
       /** Enough for a new cat, which offers the shop. */
       enough: boolean;
-      /** The daily rule in one sentence, on the fifth test of the day and the ones after it. */
+      /** The daily rule, on the fifth test of the day and the ones after it. */
       rule: string | null;
     };
 

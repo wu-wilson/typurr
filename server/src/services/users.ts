@@ -136,18 +136,15 @@ export async function lockUser(userId: number): Promise<LockedUser> {
 
 /**
  * Count an account's balance from its rows: 20 for each test that earned, less 100 for each shop cat.
- * @param userId - The account
- * @returns The balance in kibble, never below 0 since a box opens only when the balance covers it, or a thrown public
- *   401 when the account was deleted meanwhile
+ * @param userId - The account, already locked or loaded in the caller's transaction or snapshot, so it's still there
+ * @returns The balance in kibble, never below 0 since a box opens only when the balance covers it
  */
 export async function countKibble(userId: number): Promise<number> {
   // Two index-only counts: the earning slots' partial index, and the starter slot key, which holds a shop cat's NULL.
   const { rows } = await query<{ kibble: number }>(
     `SELECT $2 * (SELECT count(*) FROM tests WHERE user_id = $1 AND earn_date IS NOT NULL)
-          - $3 * (SELECT count(*) FROM user_cats WHERE user_id = $1 AND starter_slot IS NULL) AS kibble
-       FROM users WHERE id = $1`,
+          - $3 * (SELECT count(*) FROM user_cats WHERE user_id = $1 AND starter_slot IS NULL) AS kibble`,
     [userId, KIBBLE_PER_TEST, BOX_COST],
   );
-  if (rows.length === 0) throw new HttpError(401, 'Not signed in');
   return rows[0].kibble;
 }

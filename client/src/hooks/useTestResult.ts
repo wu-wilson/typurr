@@ -6,6 +6,7 @@ import { testNumbers } from '../lib/typing';
 
 import type { FinishedTest } from '../components/Test/engine';
 import type { Run } from '../components/Test/run';
+import type { SpeedPoint } from '../components/Test/speed';
 import type { TestNumbers } from '../lib/typing';
 import type { SavedTest, SaveOutcome } from '../types/player';
 import type { TestInput } from '../types/test';
@@ -25,7 +26,8 @@ type SaveState =
 /** A finished test on the results screen. */
 export interface TestResult {
   input: TestInput;
-  finished: FinishedTest;
+  /** Each second's speed and errors, for the chart. */
+  points: SpeedPoint[];
   /** The words shown, for Same words. */
   words: string[];
   /** ISO time it finished, on this device's clock. */
@@ -127,13 +129,13 @@ export function useTestResult(): UseTestResult {
 
   const show = useCallback(
     (run: Run, finished: FinishedTest): boolean => {
-      const { counts, durationMs, consistency, keyCounts } = finished;
+      const { counts, durationMs, consistency, keyCounts, points } = finished;
       if (counts.correctChars + counts.incorrectChars + counts.extraChars === 0) return false;
       const input: TestInput = { clientId: crypto.randomUUID(), wordList: 'english', ...run.kind, durationMs, ...counts, consistency, keyCounts };
       shownRef.current = input;
       setResult({
         input,
-        finished,
+        points,
         words: [...run.engine.session.words],
         finishedAt: new Date().toISOString(),
         sub: usePlayer.getState().sub,

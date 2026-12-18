@@ -21,7 +21,7 @@
      │              │               │
 ┌────┴─────┐  ┌─────┴───────────────┴─────┐
 │  Google  │  │          Postgres         │
-│(ID token)│  │    (users, cats, tests)   │
+│ (OAuth)  │  │    (users, cats, tests)   │
 └──────────┘  └───────────────────────────┘
 ```
 
@@ -75,7 +75,7 @@ The script installs dependencies on first run, applies `schema.sql` when the dat
 
 > Requires Node.js 26.
 
-Without env files only a guest's test works. To sign in locally, set a Google web client id as `VITE_GOOGLE_CLIENT_ID` in `client/.env` and `GOOGLE_CLIENT_ID` in `server/.env`, with `http://localhost` and `http://localhost:5173` as its JavaScript origins.
+Without env files only a guest's test works. To sign in locally, set a Google web client's id and secret as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `server/.env`, with `http://localhost:3001/api/auth/google/callback` as an authorized redirect URI.
 
 `launch.sh` doesn't start the cron. To run it once: `cd cron && npm install && npm run build && npm start`.
 
@@ -95,7 +95,6 @@ Every variable ships with a working default for development, so `./launch.sh` ru
 | Variable                | Default                 | Description |
 | ----------------------- | ----------------------- | ----------- |
 | `VITE_API_URL`          | `http://localhost:3001` | API server URL, baked in at **build time**. A production build fails without it. |
-| `VITE_GOOGLE_CLIENT_ID` | empty                   | Google sign in's web client id, baked in at build time. Empty hides sign in, and a production build fails without it. |
 | `PORT`                  | none                    | Port for `npm start`, which serves the build. Set by Railway. |
 
 #### Server (`server/`)
@@ -104,13 +103,15 @@ Every variable ships with a working default for development, so `./launch.sh` ru
 | ----------------------------- | ------------------------------------ | ----------- |
 | `PORT`                        | `3001`                               | API listen port. Set by Railway in production. |
 | `DATABASE_URL`                | `postgresql://localhost:5432/typurr` | Postgres connection. Required in production. |
-| `ALLOWED_ORIGINS`             | `http://localhost:5173`              | Comma-separated origins for CORS and the origin check. `https://typurr.dev` in production, where it's required. |
-| `GOOGLE_CLIENT_ID`            | empty                                | Checks Google ID tokens. Empty turns sign in off, and its route answers 404. Required in production. |
+| `ALLOWED_ORIGINS`             | `http://localhost:5173`              | Comma-separated origins for CORS and the origin check. The first is where sign in returns. `https://typurr.dev` in production, where it's required. |
+| `API_URL`                     | `http://localhost:3001`              | The API's public URL, where Google sends sign in back. `https://api.typurr.dev` in production, where it's required. |
+| `GOOGLE_CLIENT_ID`            | empty                                | Google sign in's web client id. Sign in is on only with it and its secret. Required in production. |
+| `GOOGLE_CLIENT_SECRET`        | empty                                | The client's secret, which exchanges sign in's code. Set in Railway's Variables tab, never in `railway.ts`. Required in production. |
 | `SESSION_DAYS`                | `180`                                | Days an idle session lasts. Each day's visit renews it. |
 | `WRITE_RATE_LIMIT_PER_HOUR`   | `1000`                               | Each write bucket (test saves, boxes, settings, other account changes), per account or IP. |
-| `SIGN_IN_RATE_LIMIT_PER_HOUR` | `100`                                | Sign in per IP. |
+| `SIGN_IN_RATE_LIMIT_PER_HOUR` | `100`                                | Sign in's requests per IP, two for each sign in. |
 | `READ_RATE_LIMIT_PER_HOUR`    | `1000`                               | Reads per account or IP. |
-| `NODE_ENV`                    | none                                 | `production` stops a start that's missing a required variable and sends the cookie as a `Secure` `__Host-session`. Set by Railpack. |
+| `NODE_ENV`                    | none                                 | `production` stops a start that's missing a required variable and sends the cookies `Secure`, as `__Host-session` and `__Host-sign-in`. Set by Railpack. |
 
 #### Cron (`cron/`)
 

@@ -45,6 +45,18 @@ export const SEEDS: Record<string, Seeds> = {
   pip: ['#382319', '#4A3022', '#F4EEE6', '#ADA198', '#6DBE5E', '#D79A8A'],
   catnip: ['#F2E8DD', '#E6D2BB', '#4A3020', '#8A7668', '#4E7A4A', '#E09A92'],
   pita: ['#F9EED8', '#F4DFB3', '#5A3A1C', '#967E63', '#B5652E', '#E8A0A0'],
+  churro: ['#EBD5CA', '#D8AD97', '#3E1E12', '#806458', '#2E6FAE', '#E8A090'],
+  pickle: ['#FFFEFD', '#FFFEFB', '#3A2616', '#85786E', '#4E8C40', '#F2A0A0'],
+  maple: ['#392016', '#4C2C20', '#F4EEE6', '#ADA097', '#E07A3A', '#D8968A'],
+  dumpling: ['#FFFEFD', '#FFFEFB', '#3A3A40', '#858488', '#3E78B8', '#F2A0A0'],
+  purl: ['#1C1A1F', '#28262C', '#F4EEE6', '#A29D9A', '#E46F8A', '#C98A8E'],
+  peaches: ['#FCEEE4', '#F9DFCA', '#6A3E2A', '#A18171', '#D9708A', '#F29A9A'],
+  boba: ['#DEDFE4', '#BFC1CA', '#2E2C34', '#717077', '#9A6A3E', '#E2A2A2'],
+  nutmeg: ['#F3E3D2', '#E7C7A6', '#3A2412', '#806D5B', '#8A6A3A', '#F2A0A0'],
+  yuzu: ['#FDFCFA', '#FBF8F6', '#4A3E4C', '#8E868E', '#B8962A', '#F2A0A0'],
+  hazel: ['#E7D9CD', '#CFB59E', '#3A2414', '#7C695A', '#5E4A8A', '#F2A0A0'],
+  laurel: ['#121A15', '#1C2A21', '#F4EEE6', '#9E9D97', '#E2B04A', '#E8A8A8'],
+  admiral: ['#0F1826', '#1A2638', '#F4EEE6', '#9D9D9D', '#E2B04A', '#F2A0A0'],
 };
 
 /** Before the first cat, and for a guest: warm gray with the lights off, and the accent in ink. */

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Typurr</title>
+    <script>
+      // Sign in's window lands here from the API, with #ok= and the account's Google id when it signed in. The app's
+      // tabs hear on their channel, so the tab that opened the window says how it went, and the window closes.
+      const sub = location.hash.startsWith('#ok=') ? decodeURIComponent(location.hash.slice(4)) : null;
+      new BroadcastChannel('typurr').postMessage({ kind: 'signInDone', sub });
+      setTimeout(() => window.close(), 100);
+    </script>
+  </head>
+  <body>
+    <p style="font: 15px system-ui, sans-serif">You can close this window.</p>
+  </body>
+</html>

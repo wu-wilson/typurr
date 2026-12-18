@@ -1,54 +1,132 @@
+import { timingSafeEqual } from 'node:crypto';
+
+import { parse, serialize } from 'cookie';
 import { Router } from 'express';
+import { z } from 'zod';
 
 import { config } from '../config';
 import { accountLimiter, signInLimiter } from '../middleware/rateLimiter';
 import { readSessionToken, setSessionCookie } from '../middleware/session';
-import { SignInBodySchema } from '../schemas/signInBody';
-import { verifyGoogleCredential } from '../services/google';
-import { getMe } from '../services/me';
+import { TimeZoneSchema } from '../schemas/fields';
+import { finishGoogleSignIn, isGoogleSignInOn, startGoogleSignIn } from '../services/google';
 import { createSession, endSession } from '../services/sessions';
 import { findOrCreateUser, updateTimeZone } from '../services/users';
 
-import { formatIssues } from '../lib/formatIssues';
+import { describeError } from '../lib/describeError';
+import { HttpError } from '../lib/httpError';
 
 import type { NextFunction, Request, Response } from 'express';
 
-/** Auth routes: `POST /api/auth/google` signs in with a Google ID token, and `POST /api/auth/sign-out` ends the session. */
+/** Sign in's window: Google sign in's start and answer, which read their own cookies alone and land back on any failure. */
+export const signInRouter = Router();
+
+/** Auth route: `POST /api/auth/sign-out`. */
 export const authRouter = Router();
 
+/** The cookie keeping a sign in on its way while Google's page is open. `__Host-` in production, as the session's. */
+const PENDING_COOKIE = config.production ? '__Host-sign-in' : 'sign-in';
+
+/** How long (s) a sign in may stay on Google's page. */
+const PENDING_SECONDS = 10 * 60;
+
+/** The app's page sign in's window lands back on, which tells the app how it went and closes. */
+const LANDING = `${config.allowedOrigins[0]}/signed-in.html`;
+
+/** An OAuth error code, as Google names a refusal in its answer (`access_denied`). */
+const GOOGLE_ERROR = /^[a-z_]{1,64}$/;
+
+/** A sign in on its way, as its cookie keeps it: the state and PKCE verifier Google's answer is checked against. */
+const PendingSchema = z.object({ state: z.string(), verifier: z.string(), zone: TimeZoneSchema.nullable() });
+
+type Pending = z.infer<typeof PendingSchema>;
+
 /**
- * Answer 404 for sign in when no Google client id is configured, so a token is never checked without an audience.
- * @param _req - Express request (unused)
- * @param res - The response, sent the 404
- * @param next - Called when sign in is on
+ * Keep a sign in on its way in its cookie, or clear it, alongside any cookie the response already sets.
+ * @param res - The response
+ * @param pending - The sign in, or `null` to clear the cookie
  */
-function requireGoogleClient(_req: Request, res: Response, next: NextFunction): void {
-  if (!config.googleClientId) {
-    res.status(404).json({ error: 'Not found' });
-    return;
-  }
-  next();
+function setPending(res: Response, pending: Pending | null): void {
+  const value = pending ? Buffer.from(JSON.stringify(pending)).toString('base64url') : '';
+  res.append(
+    'Set-Cookie',
+    serialize(PENDING_COOKIE, value, {
+      httpOnly: true,
+      secure: config.production,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: pending ? PENDING_SECONDS : 0,
+    }),
+  );
 }
 
-authRouter.post('/auth/google', requireGoogleClient, signInLimiter, async (req, res) => {
-  const parsed = SignInBodySchema.safeParse(req.body);
-  if (!parsed.success) {
-    console.warn(`Invalid sign in: ${formatIssues(parsed.error.issues)}`);
-    res.status(400).json({ error: 'Invalid sign in' });
+/**
+ * Read the sign in on its way from its cookie.
+ * @param req - The request Google's answer arrived on
+ * @returns The sign in, or `null` when there's no cookie or it can't be read
+ */
+function readPending(req: Request): Pending | null {
+  const value = parse(req.get('cookie') ?? '')[PENDING_COOKIE];
+  if (!value) return null;
+  try {
+    const parsed = PendingSchema.safeParse(JSON.parse(Buffer.from(value, 'base64url').toString()));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Tell whether Google's answer carries the state its sign in started with, in constant time.
+ * @param answered - The state in Google's answer
+ * @param kept - The state kept in the cookie
+ * @returns True when they match
+ */
+function sameState(answered: string, kept: string): boolean {
+  const a = Buffer.from(answered);
+  const b = Buffer.from(kept);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/**
+ * Send sign in's window back to the app, its sign in cleared, naming the account it signed in.
+ * @param res - The response, sent the redirect
+ * @param sub - The account's Google id, which the app's tabs compare with their own, or `null` when it didn't finish.
+ *   It rides in the fragment, which never reaches a server
+ */
+function landBack(res: Response, sub: string | null): void {
+  setPending(res, null);
+  res.redirect(303, `${LANDING}#${sub === null ? 'error' : `ok=${encodeURIComponent(sub)}`}`);
+}
+
+signInRouter.get('/auth/google/start', signInLimiter, async (req, res) => {
+  if (!isGoogleSignInOn()) {
+    landBack(res, null);
     return;
   }
-  const { credential, timeZone } = parsed.data;
+  const zone = TimeZoneSchema.safeParse(req.query.tz);
+  const { url, state, verifier } = await startGoogleSignIn();
+  setPending(res, { state, verifier, zone: zone.success ? zone.data : null });
+  res.redirect(302, url);
+});
 
-  const profile = await verifyGoogleCredential(credential);
+signInRouter.get('/auth/google/callback', signInLimiter, async (req, res) => {
+  const pending = readPending(req);
+  const { code, state, error } = req.query;
+  if (!pending || typeof code !== 'string' || typeof state !== 'string' || !sameState(state, pending.state)) {
+    // Google's own refusal, as when the player cancels on its page, comes back with no code and its error code, the one
+    // part of the query that reaches the logs.
+    const why = typeof error === 'string' && GOOGLE_ERROR.test(error) ? error : 'no matching sign in';
+    console.warn(`Sign in didn't finish: ${why}`);
+    landBack(res, null);
+    return;
+  }
+  const profile = await finishGoogleSignIn(code, pending.verifier);
   if (!profile) {
-    res.status(401).json({ error: "Sign in didn't work. Try again." });
+    landBack(res, null);
     return;
   }
-
   const userId = await findOrCreateUser(profile);
-  await updateTimeZone(userId, timeZone);
-  // The account loads before any session changes, so a sign in that fails leaves the browser as it was.
-  const me = await getMe(userId);
+  if (pending.zone !== null) await updateTimeZone(userId, pending.zone);
   const token = await createSession(userId);
   // A new token every time, and the session the request carried ends, so signing in as someone else signs the first
   // account out and a held sign out never ends this one.
@@ -56,8 +134,24 @@ authRouter.post('/auth/google', requireGoogleClient, signInLimiter, async (req, 
   if (carried !== null) await endSession(carried);
   setSessionCookie(res, token);
   console.log(`Signed in: account ${userId}`);
-  res.json({ me });
+  landBack(res, profile.sub);
 });
+
+/**
+ * Land sign in's window back unfinished on any failure on its way, since the window has no page to show an error on.
+ * @param err - The failure: the rate limit's refusal, logged as a warning, or any other, logged as an error by its cause
+ *   when it wraps one, such as why the database is out of reach
+ * @param _req - Express request (unused but required by the 4-arg signature)
+ * @param res - The response, sent the redirect
+ * @param _next - Express next (unused but required by the 4-arg signature)
+ */
+function landBackOnFailure(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
+  if (err instanceof HttpError && err.status === 429) console.warn(`Sign in didn't finish: ${err.message}`);
+  else console.error(`Sign in failed: ${describeError(err instanceof Error && err.cause !== undefined ? err.cause : err)}`);
+  landBack(res, null);
+}
+
+signInRouter.use('/auth/google', landBackOnFailure);
 
 authRouter.post('/auth/sign-out', accountLimiter, async (req, res) => {
   const token = readSessionToken(req);

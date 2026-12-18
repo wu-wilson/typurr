@@ -4,13 +4,13 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 
 /** Variables a production build bakes in, which have only local defaults, so leaving one out fails the build. */
-const PRODUCTION_ENV = ['VITE_API_URL', 'VITE_GOOGLE_CLIENT_ID'] as const;
+const PRODUCTION_ENV = ['VITE_API_URL'] as const;
 
 /** This folder, where the `.env` files live. */
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig(({ command, mode }) => {
-  // A production build would otherwise bake in the API on localhost, or no sign in at all.
+  // A production build would otherwise bake in the API on localhost.
   if (command === 'build' && mode === 'production') {
     const env = loadEnv(mode, ROOT, 'VITE_');
     for (const name of PRODUCTION_ENV) {
@@ -30,7 +30,7 @@ export default defineConfig(({ command, mode }) => {
     },
     server: {
       port: 5173,
-      // The Google origin and the API's CORS allowlist both name this port, so never drift to another.
+      // The API's allowlist names this port, and sign in's window lands back on it, so never drift to another.
       strictPort: true,
     },
   };

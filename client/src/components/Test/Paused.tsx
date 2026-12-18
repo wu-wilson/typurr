@@ -25,7 +25,7 @@ export const Paused: React.FC<PausedProps> = ({ run, onStartOver }) => {
   const phone = useBreakpoint() === 'phone';
   const touch = useMediaQuery('(pointer: coarse)');
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
-  const { left } = useTestClock(run, false);
+  const { left } = useTestClock(run, false, false);
   const { kind } = run;
   const at = kind.mode === 'time' ? String(left) : `word ${run.engine.session.typed.length} of ${kind.length}`;
   // A touch screen has no keys to type with, so it says to tap. With keys and Quick restart on, Tab starts over, and

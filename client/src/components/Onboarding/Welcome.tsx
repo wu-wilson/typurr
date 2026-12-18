@@ -30,51 +30,34 @@ export const Welcome: React.FC = () => {
   const { status, retry } = useImageStatus(MYSTERY_BOX_ART);
   const capsLock = useCapsLock();
   const { line, cancel } = useSignInLines();
-  const [retried, setRetried] = useState(false);
+  const [tries, setTries] = useState(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
   // A retry keeps the line and its button, quiet while it waits, so focus stays on it.
-  const retrying = retried && status === 'loading';
+  const retrying = tries > 0 && status === 'loading';
   const failed = status === 'failed' || retrying;
 
   // Once the boxes are in, the line goes with its button, and once a guest is asked to sign in, Unlock your first cat
   // goes, so focus lands on the heading rather than nowhere.
   useEffect(() => {
-    if ((asking || (retried && status === 'loaded')) && isFocusLost()) headingRef.current?.focus({ preventScroll: true });
-  }, [asking, retried, status]);
+    if ((asking || (tries > 0 && status === 'loaded')) && isFocusLost()) headingRef.current?.focus({ preventScroll: true });
+  }, [asking, tries, status]);
 
   const handleRetry = (): void => {
-    setRetried(true);
+    setTries((count) => count + 1);
     retry();
   };
 
-  // Caps lock's note stands in the line's place, and Try again keeps its own. From desktop up the line is as tall as
-  // Try again, so one line centers on it. Its key keeps React from reusing Try again as Unlock your first cat, so
-  // focus goes to the heading as the boxes come in.
-  if (failed) {
-    return (
-      <Shelf
-        key="failed"
-        note={capsLock && <CapsLockNote />}
-        actions={
-          <Button variant="secondary" size="sm" aria-disabled={retrying} onClick={retrying ? undefined : handleRetry}>
-            {retrying ? 'Trying again' : 'Try again'}
-          </Button>
-        }
-      >
-        <Message title="The boxes didn't load." className="md:min-h-[30px]">
-          Typing works while we try again. Your three cats aren&apos;t going anywhere.
-        </Message>
-      </Shelf>
-    );
-  }
-  // While the art loads the boxes hold their place unseen and the button waits.
-  const boxes = <BoxRow count={STARTER_BOXES} className={status === 'loaded' ? '' : 'invisible'} />;
+  // While the art loads the boxes hold their place unseen and the button waits. Each try draws them afresh, since a
+  // picture that failed stays broken.
+  const boxes = <BoxRow key={tries} count={STARTER_BOXES} className={status === 'loaded' ? '' : 'invisible'} />;
   // Caps lock's note stands in the aside's place, which the aside keeps unseen in a slot as tall as the note, and from
-  // desktop up as tall as Google's button, so neither moves the words. While the boxes load, their loading line keeps
-  // the slot.
+  // desktop up as tall as Continue with Google, so neither moves the words. While the boxes load, their loading line
+  // keeps the slot.
   const caps = capsLock && status !== 'loading';
-  // The step: Unlock your first cat, or Google's button once a guest is asked to sign in, and the aside. Beside
-  // Google's wider button the aside takes two lines from desktop up, so the step is no wider than the resting one.
+  // The step: Unlock your first cat, or Continue with Google once a guest is asked to sign in, and the aside. Beside
+  // the wider Continue with Google the aside takes two lines from desktop up, so the step is no wider than the resting
+  // one. On a phone, where the step stacks, Unlock your first cat holds the 44px Continue with Google takes, so it's no
+  // taller either.
   const step = (signIn: boolean): React.ReactNode => {
     let aside: React.ReactNode = "Or just start typing. They'll wait.";
     if (signIn) aside = <>Or just start typing. <br className="max-md:hidden" />They&apos;ll wait.</>;
@@ -88,7 +71,7 @@ export const Welcome: React.FC = () => {
             <GoogleButton full bare />
           </div>
         ) : (
-          <Button size="lg" className="w-full md:w-auto" disabled={status !== 'loaded'} onClick={meet}>
+          <Button size="lg" className="w-full max-md:mb-0.5 md:w-auto" disabled={status !== 'loaded'} onClick={meet}>
             Unlock your first cat
           </Button>
         )}
@@ -100,33 +83,61 @@ export const Welcome: React.FC = () => {
     );
   };
 
-  // Once a guest is asked to sign in, Google's step stands over the resting one, which keeps its room unseen from
-  // desktop up, so both wrap at the same widths and the words stay put. The sign in's line takes the message's place,
-  // as the shelf's notes do.
-  return (
+  const resting = (
+    <ShelfMessage title="Three cats are waiting for you." headingRef={asking ? undefined : headingRef}>
+      They promise to stay off your keyboard (they&apos;re lying).
+    </ShelfMessage>
+  );
+  // Once a guest is asked to sign in, the sign in's message and Google's step stand over the resting ones, which keep
+  // their room unseen, so both steps wrap at the same widths and the words stay put, on a phone too. The sign in's line
+  // takes the message's place, as the shelf's notes do.
+  const welcome = (
     <Shelf
       art={boxes}
       note={asking && line}
       actions={
         <div className="grid max-md:w-full">
-          {asking && (
-            <div className={`invisible col-start-1 row-start-1 max-md:hidden ${STEP}`}>
-              {step(false)}
-            </div>
-          )}
+          {asking && <div className={`invisible col-start-1 row-start-1 ${STEP}`}>{step(false)}</div>}
           <div className={`col-start-1 row-start-1 ${STEP}`}>{step(asking)}</div>
         </div>
       }
     >
       {asking ? (
-        <ShelfMessage title="Your cats live in your account." headingRef={headingRef}>
-          Sign in and the boxes open.
-        </ShelfMessage>
+        <div className="grid">
+          <div className="invisible col-start-1 row-start-1">{resting}</div>
+          <div className="col-start-1 row-start-1 self-end">
+            <ShelfMessage title="Your cats live in your account." headingRef={headingRef}>
+              Sign in and the boxes open.
+            </ShelfMessage>
+          </div>
+        </div>
       ) : (
-        <ShelfMessage title="Three cats are waiting for you." headingRef={headingRef}>
-          They promise to stay off your keyboard (they&apos;re lying).
-        </ShelfMessage>
+        resting
       )}
     </Shelf>
+  );
+  // When the boxes didn't load, the line and Try again stand over the welcome, which keeps its room unseen, so the words
+  // stay put as the boxes come in. Caps lock's note stands in the line's place, and Try again keeps its own. From
+  // desktop up the line is as tall as Try again, so one line centers on it.
+  return (
+    <div className="grid">
+      <div className={`col-start-1 row-start-1 ${failed ? 'invisible' : ''}`}>{welcome}</div>
+      {failed && (
+        <div className="col-start-1 row-start-1 self-end">
+          <Shelf
+            note={capsLock && <CapsLockNote />}
+            actions={
+              <Button variant="secondary" size="sm" aria-disabled={retrying} onClick={retrying ? undefined : handleRetry}>
+                {retrying ? 'Trying again' : 'Try again'}
+              </Button>
+            }
+          >
+            <Message title="The boxes didn't load." className="md:min-h-[30px]">
+              Typing works while we try again. Your three cats aren&apos;t going anywhere.
+            </Message>
+          </Shelf>
+        </div>
+      )}
+    </div>
   );
 };

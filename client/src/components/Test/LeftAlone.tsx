@@ -37,6 +37,8 @@ export const LeftAlone: React.FC<LeftAloneProps> = ({ onStartAgain }) => {
     if (isFocusLost()) headingRef.current?.focus({ preventScroll: true });
   }, [phone]);
 
+  // Tab's hint joins Start again from 1024px up. Narrower, beside the napping cat, it would push the heading onto a
+  // second line and move the words, and the hints under the card already name tab.
   return (
     <Shelf
       actions={
@@ -45,7 +47,7 @@ export const LeftAlone: React.FC<LeftAloneProps> = ({ onStartAgain }) => {
             Start again
           </Button>
           {quickRestart === 'tab' && (
-            <span className="flex items-center gap-1.5 text-label max-md:hidden [@media(pointer:coarse)]:hidden">
+            <span className="flex items-center gap-1.5 text-label max-[1023px]:hidden [@media(pointer:coarse)]:hidden">
               <Key>tab</Key> works too
             </span>
           )}

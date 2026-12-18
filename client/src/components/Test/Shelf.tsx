@@ -13,7 +13,7 @@ interface ShelfMessageProps {
   /** What happened or what's waiting, as the message's heading. */
   title: React.ReactNode;
   /** The line under it. */
-  children?: React.ReactNode;
+  children: React.ReactNode;
   /** The heading's ref, for a message that takes focus as it appears. */
   headingRef?: React.Ref<HTMLHeadingElement>;
 }
@@ -28,7 +28,7 @@ export const ShelfMessage: React.FC<ShelfMessageProps> = ({ title, children, hea
     <h2 ref={headingRef} tabIndex={headingRef ? -1 : undefined} className="text-balance text-[18px] font-medium leading-[1.3] focus:outline-none md:text-message">
       {title}
     </h2>
-    {children && <p className="text-ui text-ink-3 max-md:text-balance md:text-small">{children}</p>}
+    <p className="text-ui text-ink-3 max-md:text-balance md:text-small">{children}</p>
   </div>
 );
 

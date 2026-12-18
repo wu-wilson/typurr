@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { modePhrase, totalsLine } from './statsCopy';
 import { Button } from '../common/Button';
 import { Message } from '../common/Message';
+import { formatSpeed } from '../Results/format';
 
 import { usePlayer } from '../../store/player';
 
@@ -47,7 +48,7 @@ export const StatsError: React.FC<StatsErrorProps> = ({ kind, error, onRetry }) 
       </Message>
       {best !== null && (
         <p className="text-small text-ink-3">
-          Your best at {modePhrase(kind)} is still {Math.round(best)} wpm.
+          Your best at {modePhrase(kind)} is still {formatSpeed(best)} wpm.
         </p>
       )}
     </div>

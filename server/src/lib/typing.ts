@@ -29,7 +29,7 @@ export interface TypingResults {
 type Implausibility = 'duration' | 'speed' | 'counts';
 
 /**
- * Round to two decimals, as both sides store results.
+ * Round to two decimals, as results are stored and sent.
  * @param value - A result before rounding
  * @returns The value to two decimals
  */

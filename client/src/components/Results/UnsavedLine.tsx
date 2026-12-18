@@ -7,8 +7,6 @@ import { Message } from '../common/Message';
 import { useRetryFocus } from '../../hooks/useRetryFocus';
 import { useUi } from '../../store/ui';
 
-import { isSignInAvailable } from '../../lib/google';
-
 import type { UnsavedReason } from './kibble';
 
 interface UnsavedLineProps {
@@ -40,7 +38,7 @@ export const UnsavedLine: React.FC<UnsavedLineProps> = ({ reason, retrying, onRe
         {retrying ? 'Saving' : 'Try again'}
       </Button>
     );
-  } else if (reason === 'signedOut' && isSignInAvailable()) {
+  } else if (reason === 'signedOut') {
     action = (
       <button type="button" data-sign-in onClick={openSignIn} className="lnk tap relative text-small">
         Sign in

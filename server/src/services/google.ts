@@ -1,12 +1,12 @@
-import { OAuth2Client, gaxios } from 'google-auth-library';
+import { randomBytes } from 'node:crypto';
+
+import { CodeChallengeMethod, OAuth2Client, gaxios } from 'google-auth-library';
 
 import { config } from '../config';
 
-import { HttpError } from '../lib/httpError';
-
 import type { TokenPayload } from 'google-auth-library';
 
-/** What the account keeps from a Google ID token. */
+/** What the account keeps from Google's ID token. */
 export interface GoogleProfile {
   sub: string;
   email: string;
@@ -14,23 +14,68 @@ export interface GoogleProfile {
   name: string | null;
 }
 
-/** No client secret: verifying an ID token needs only Google's public certificates. */
-const client = new OAuth2Client();
+/** A sign in on its way: Google's page, and the state and PKCE verifier its answer is checked against. */
+interface GoogleSignIn {
+  url: string;
+  state: string;
+  verifier: string;
+}
+
+/** Where Google sends sign in back to, listed in Google's console as an authorized redirect URI. */
+const REDIRECT_URI = `${config.apiUrl}/api/auth/google/callback`;
+
+const client = new OAuth2Client({ clientId: config.googleClientId, clientSecret: config.googleClientSecret, redirectUri: REDIRECT_URI });
 
 /**
- * Verify a Google ID token against `config.googleClientId`, which the caller makes sure is set.
- * @param credential - The ID token Google's button gave the browser
- * @returns The account's Google id, email and name, or `null` when the token is invalid, expired, for another client,
- *   or carries no email. A failure to reach Google throws a public 503
+ * Whether sign in is on, which takes the client id and its secret.
+ * @returns True when both are set
  */
-export async function verifyGoogleCredential(credential: string): Promise<GoogleProfile | null> {
+export function isGoogleSignInOn(): boolean {
+  return config.googleClientId !== '' && config.googleClientSecret !== '';
+}
+
+/**
+ * Start a sign in: a one-time state and PKCE verifier, and Google's page asking which account signs in.
+ * @returns Google's page, and the state and verifier to keep until it answers
+ */
+export async function startGoogleSignIn(): Promise<GoogleSignIn> {
+  const { codeVerifier, codeChallenge } = await client.generateCodeVerifierAsync();
+  const state = randomBytes(32).toString('base64url');
+  const url = client.generateAuthUrl({
+    scope: ['openid', 'email', 'profile'],
+    state,
+    code_challenge: codeChallenge,
+    code_challenge_method: CodeChallengeMethod.S256,
+    prompt: 'select_account',
+  });
+  return { url, state, verifier: codeVerifier };
+}
+
+/**
+ * Exchange Google's code for the account it signed in, checking the ID token that comes back.
+ * @param code - The code Google sent back
+ * @param verifier - The PKCE verifier the sign in started with
+ * @returns The account's Google id, email and name, or `null` when Google refuses the code or the token, or the token
+ *   carries no email. A failure to reach Google throws
+ */
+export async function finishGoogleSignIn(code: string, verifier: string): Promise<GoogleProfile | null> {
+  let idToken: string | null | undefined;
+  try {
+    ({ id_token: idToken } = (await client.getToken({ code, codeVerifier: verifier })).tokens);
+  } catch (err) {
+    // An answer means Google refused the code, as one used twice or too old. Anything else never reached Google.
+    if (err instanceof gaxios.GaxiosError && err.response) {
+      console.warn(`Google refused sign in's code (${err.response.status})`);
+      return null;
+    }
+    throw err;
+  }
   let payload: TokenPayload | undefined;
   try {
-    const ticket = await client.verifyIdToken({ idToken: credential, audience: config.googleClientId });
-    payload = ticket.getPayload();
+    payload = idToken ? (await client.verifyIdToken({ idToken, audience: config.googleClientId })).getPayload() : undefined;
   } catch (err) {
     // Fetching Google's certificates failed, so the token was never checked.
-    if (err instanceof gaxios.GaxiosError) throw new HttpError(503, 'Sign in is unavailable right now. Try again soon.', err);
+    if (err instanceof gaxios.GaxiosError) throw err;
     // Any other failure is a token Google refuses, which leaves no payload.
   }
   if (!payload?.sub || !payload.email) {

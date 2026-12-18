@@ -26,7 +26,7 @@ interface TestColumnProps {
   phone: boolean;
   /** The onboarding's shelf, the welcome or the boxes left, or null once onboarding is over or set aside. */
   onboarding: React.ReactNode;
-  /** Whether the page's lines may offer Sign in, which they don't while the welcome shows Google's button. */
+  /** Whether the page's lines may offer Sign in, which they don't while the welcome shows Continue with Google. */
   signInStep: boolean;
   /** Whether a phone's test sheet is open. */
   sheetOpen: boolean;

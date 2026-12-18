@@ -29,8 +29,8 @@ export const CatPerch: React.FC<CatPerchProps> = ({ align = 'end', inset, border
 
   return (
     <div
-      className={`absolute z-perch flex items-end ${align === 'center' ? 'justify-center' : ''}`}
-      style={{ ...place, gap, bottom: borderless ? '100%' : 'calc(100% + 1px)' }}
+      className={`absolute z-perch flex items-end ${align === 'center' ? 'justify-center' : ''} ${borderless ? 'bottom-full' : 'bottom-[calc(100%+1px)]'}`}
+      style={{ ...place, gap }}
     >
       {children}
     </div>

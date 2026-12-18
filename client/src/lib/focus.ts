@@ -1,3 +1,18 @@
+/** Elements that take keys themselves. */
+const CONTROLS = 'a[href], button, input, select, textarea, summary, [contenteditable="true"], [role="button"], [role="switch"], [tabindex]:not([tabindex="-1"])';
+
+/** Overlays, which keep every key while focus is inside them. */
+const OVERLAYS = '[role="dialog"], [role="menu"]';
+
+/**
+ * Whether keys pressed on an element stay with it, so typing doesn't reach the test.
+ * @param element - The focused element, or a key's target
+ * @returns True for a control or anything in an overlay, false for the page, `main` or a heading
+ */
+export function keepsKeys(element: EventTarget | null): boolean {
+  return element instanceof HTMLElement && (element.matches(CONTROLS) || element.closest(OVERLAYS) !== null);
+}
+
 /**
  * Whether focus has fallen to the page, where a route change or a closing modal leaves it.
  * @returns True when focus sits on nothing, the body or `main`, the one time a control that just went hands focus on,

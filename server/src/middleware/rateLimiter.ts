@@ -2,6 +2,8 @@ import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 
 import { config } from '../config';
 
+import { HttpError } from '../lib/httpError';
+
 import type { Request, Response } from 'express';
 
 /** Each bucket's window. */
@@ -34,7 +36,8 @@ function bucket(limit: number, byIp = false) {
     ...(byIp ? { ipv6Subnet: IPV6_SUBNET } : { keyGenerator: accountOrIp }),
     standardHeaders: true,
     legacyHeaders: false,
-    message: { error: 'Too many requests. Try again later.' },
+    // Passed on as an error, so the tail handler answers it as JSON and sign in's window lands back instead.
+    handler: (_req, _res, next) => next(new HttpError(429, 'Too many requests. Try again later.')),
   });
 }
 
@@ -52,7 +55,7 @@ export const settingsLimiter = bucket(config.writeRateLimitPerHour);
 /** The other account changes (wearing, the profile cat, seats, sign out and delete), `config.writeRateLimitPerHour` an hour. */
 export const accountLimiter = bucket(config.writeRateLimitPerHour);
 
-/** Sign in, `config.signInRateLimitPerHour` an hour per IP, sized so a classroom behind one address can still sign in. */
+/** Sign in's start and answer, `config.signInRateLimitPerHour` an hour per IP, sized so a classroom behind one address can sign in. */
 export const signInLimiter = bucket(config.signInRateLimitPerHour, true);
 
 /** Every read, `config.readRateLimitPerHour` an hour. */

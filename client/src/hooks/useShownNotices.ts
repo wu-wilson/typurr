@@ -3,6 +3,8 @@ import { useLocation } from 'react-router';
 
 import { usePlayer } from '../store/player';
 
+import { keepsKeys } from '../lib/focus';
+
 import type { Notice } from '../types/notice';
 
 /** How long (ms) after a line arrives it still follows a navigation, as when signing out lands back on the test. */
@@ -14,16 +16,19 @@ const seen = new Map<number, { path: string; at: number }>();
 /**
  * Says whether a key types a character, the kind that starts a test.
  * @param event - The key press
- * @returns True for a printable key with no Ctrl, Cmd or Alt, outside a composition
+ * @returns True for a printable key with no Ctrl, Cmd or Alt, outside a composition, in a text field or on the page,
+ *   and false where another control or an overlay keeps it, like Space on a line's own Sign in or on a box's reveal
  */
 function typesCharacter(event: KeyboardEvent): boolean {
-  return event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing;
+  const { target } = event;
+  const inText = target instanceof HTMLInputElement && target.type === 'text';
+  return (inText || !keepsKeys(target)) && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing;
 }
 
 /**
  * The in-place lines to show on this page.
  * @returns The notices to show, oldest first, each until the player leaves the page it showed on, or above the words on
- *   Type until the first keystroke, so typing never waits for it
+ *   Type until the first character typed, so typing never waits for it
  */
 export function useShownNotices(): Notice[] {
   const notices = usePlayer((state) => state.notices);
@@ -44,12 +49,23 @@ export function useShownNotices(): Notice[] {
 
   useEffect(() => {
     if (pathname !== '/' || notices.length === 0) return;
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (typesCharacter(event)) for (const notice of notices) dismissNotice(notice.id);
+    const dismissAll = (): void => {
+      for (const notice of notices) dismissNotice(notice.id);
     };
-    // Captured, so it sees the key before the test's own input handles it.
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (typesCharacter(event)) dismissAll();
+    };
+    // A phone's keyboard may send no key the page can read, so text going into the words counts too.
+    const handleInput = (event: InputEvent): void => {
+      if (event.inputType.startsWith('insert')) dismissAll();
+    };
+    // Captured, so they see the typing before the test's own input handles it.
     window.addEventListener('keydown', handleKeyDown, true);
-    return () => window.removeEventListener('keydown', handleKeyDown, true);
+    window.addEventListener('beforeinput', handleInput, true);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown, true);
+      window.removeEventListener('beforeinput', handleInput, true);
+    };
   }, [pathname, notices, dismissNotice]);
 
   const now = Date.now();

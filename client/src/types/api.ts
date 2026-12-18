@@ -57,7 +57,7 @@ export interface Stats {
   counts: Record<StatsRange, number>;
   best: { wpm: number; finishedAt: string; catId: string | null } | null;
   last10: { wpm: number; accuracy: number; consistency: number } | null;
-  /** The 10 before the last 10, for "up 4". */
+  /** The average wpm of up to 10 tests before the last 10, for "up 4". */
   previous10Wpm: number | null;
   /** The last 50, oldest first. */
   recent: { wpm: number; raw: number }[];

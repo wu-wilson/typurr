@@ -31,17 +31,25 @@ function required(name: string, localDefault: string): string {
   process.exit(1);
 }
 
+/** The port the API listens on. */
+const port = parseIntEnv(process.env.PORT, 3001);
+
 /** Typed, readonly configuration loaded from environment variables at startup, with a working local default for each. */
 export const config = {
   production,
-  port: parseIntEnv(process.env.PORT, 3001),
+  port,
+  /** The API's own public URL, where Google sends sign in back to. */
+  apiUrl: required('API_URL', `http://localhost:${port}`),
   databaseUrl: required('DATABASE_URL', 'postgresql://localhost:5432/typurr'),
+  /** The app's origins. The first is where sign in's window lands back. */
   allowedOrigins: required('ALLOWED_ORIGINS', 'http://localhost:5173')
     .split(',')
     .map((origin) => origin.trim())
     .filter((origin) => origin.length > 0),
-  /** Empty turns sign in off, and its route answers 404. */
+  /** With the secret, turns sign in on. Either empty sends sign in's window straight back unfinished. */
   googleClientId: required('GOOGLE_CLIENT_ID', ''),
+  /** Exchanges sign in's code with Google, and never leaves the server. */
+  googleClientSecret: required('GOOGLE_CLIENT_SECRET', ''),
   sessionDays: parseIntEnv(process.env.SESSION_DAYS, 180),
   writeRateLimitPerHour: parseIntEnv(process.env.WRITE_RATE_LIMIT_PER_HOUR, 1000),
   signInRateLimitPerHour: parseIntEnv(process.env.SIGN_IN_RATE_LIMIT_PER_HOUR, 100),

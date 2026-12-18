@@ -104,16 +104,17 @@ export const SelectBar: React.FC<SelectBarProps> = ({ out, onSeat }) => {
       role="group"
       aria-label="Choose who's out"
       tabIndex={-1}
-      className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded border border-tint-line bg-surface py-2 pl-[18px] pr-2.5 shadow-card focus:outline-none md:py-[7px]"
+      className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-[17px] rounded border border-tint-line bg-surface py-2 pl-[18px] pr-2.5 shadow-card focus:outline-none md:flex md:flex-wrap md:gap-y-1 md:py-[7px]"
     >
       <b className="hidden whitespace-nowrap text-body font-medium md:block">Choose who's out</b>
       <span className="whitespace-nowrap font-mono text-[14px]">
         {draft.length} of {SEATS} out
       </span>
       {/* From desktop up the line and Done keep together, so a cat's page beside the bar moves them to a row of their own.
-          On a phone the count and Done share the first row, over the line. */}
+          On a phone the count and Done share the first row, 17px over the line, so Done's 44px target never meets Undo's,
+          wherever the line wraps. */}
       <div className="contents md:flex md:flex-[1_1_280px] md:items-center md:gap-4">
-        <LiveRegion className="order-3 min-w-0 flex-[1_1_100%] text-small text-ink-3 md:order-none md:flex-1">
+        <LiveRegion className="col-span-2 row-start-2 min-w-0 text-small text-ink-3 md:flex-1">
           <BarLine onUndo={handleUndo} />
         </LiveRegion>
         <Button className="ml-auto" onClick={() => end(true)}>

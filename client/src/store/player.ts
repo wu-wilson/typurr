@@ -3,11 +3,12 @@ import { create } from 'zustand';
 import { api, ApiError } from '../lib/api';
 import { bestFor, withBest } from '../lib/bests';
 import { saveFile } from '../lib/file';
+import { closeSignInWindow, openSignInWindow, sendSignInWindow, watchSignInWindow } from '../lib/signInWindow';
 import { deviceTimeZone } from '../lib/time';
 import { isPlausible, testNumbers } from '../lib/typing';
 
 import { CAST } from '../constants/cats';
-import { KIBBLE_PER_TEST, SEATS, STARTER_BOXES } from '../constants/economy';
+import { KIBBLE_PER_TEST, STARTER_BOXES } from '../constants/economy';
 import { DESKTOP_QUERY } from '../constants/layout';
 import { SETTING_DEFAULTS } from '../constants/settings';
 import { DESKTOP_DEFAULT_TEST, PHONE_DEFAULT_TEST } from '../constants/typing';
@@ -34,8 +35,8 @@ interface PendingChange {
   sets: string;
 }
 
-/** What this tab tells the others, which share its cookie. A sign in names its account, so a tab on another can tell. */
-type TabEvent = { kind: 'signedIn'; sub: string } | { kind: 'signedOut' } | { kind: 'deleted' };
+/** What the tabs hear about their shared cookie: a sign out or delete, or the account sign in's window signed in. */
+type TabEvent = { kind: 'signInDone'; sub: string | null } | { kind: 'signedOut' } | { kind: 'deleted' };
 
 /** Where this device keeps Reduce motion. */
 const REDUCE_MOTION_KEY = 'typurr:reduceMotion';
@@ -228,12 +229,12 @@ function inTurn<T>(asked: number, send: () => Promise<T>): Promise<T> {
 }
 
 /**
- * Sends a request under the cookie's lock, so an answer that clears the cookie never lands on a later sign in.
+ * Holds the cookie's lock for a request or a sign in, so an answer that clears the cookie never lands on a later sign in.
  * @param options - `exclusive` for a sign in, which waits for the sign outs and deletes on their way in any tab, else
  *   `shared`, with `ifAvailable` to give up rather than wait for a sign in
- * @param send - Sends the request, told whether the lock was taken. Without Web Locks, as on an origin that isn't
- *   secure, it sends at once as if it were
- * @returns The request's answer
+ * @param send - Sends the request or runs the sign in, told whether the lock was taken. Without Web Locks, as on an
+ *   origin that isn't secure, it runs at once as if it were
+ * @returns What `send` resolves to
  */
 async function withCookieLock<T>(options: LockOptions, send: (locked: boolean) => Promise<T>): Promise<T> {
   if (!('locks' in navigator)) return send(true);
@@ -261,7 +262,7 @@ async function refresh(): Promise<void> {
 }
 
 /**
- * Follows a sign in in another tab, which shares this tab's cookie.
+ * Follows a sign in, here or in another tab, which shares this tab's cookie.
  * @param sub - The account it signed in
  * @returns Resolves once that account shows, or a guest when it can't be read
  */
@@ -275,6 +276,43 @@ async function follow(sub: string): Promise<void> {
   // As on load, an account that can't be read leaves a guest.
   const me = await inTurn(asked, () => api<Me>('/api/me')).catch(() => null);
   if (asked === session) land(me, null);
+}
+
+/**
+ * Lands how sign in's window ended: the tab that opened it says so, and every tab follows the account it signed in.
+ * @param sub - The account it signed in, or `null` when it didn't finish
+ * @returns Resolves once the account shows with its welcome, or the opening tab says the sign in didn't finish
+ */
+async function signInDone(sub: string | null): Promise<void> {
+  const opened = usePlayer.getState().signInStatus === 'waiting';
+  if (sub === null) {
+    if (opened) usePlayer.setState({ signInStatus: 'failed' });
+    return;
+  }
+  if (!opened) return follow(sub);
+  usePlayer.setState({ signInStatus: 'signingIn' });
+  await follow(sub);
+  // Signed in already as this account, as from another tab, its session goes on with the welcome.
+  if (confirmed?.sub === sub) {
+    usePlayer.setState({ signInStatus: 'idle' });
+    notify({ kind: 'welcome', name: confirmed.name });
+  } else usePlayer.setState({ signInStatus: 'failed' });
+}
+
+/**
+ * Settles once a sign in no longer waits on its window or the account it signed in.
+ * @returns Resolves as the sign in lands, fails or is cancelled
+ */
+function signInSettled(): Promise<void> {
+  const settled = (): boolean => !['waiting', 'signingIn'].includes(usePlayer.getState().signInStatus);
+  return new Promise((resolve) => {
+    if (settled()) return resolve();
+    const stop = usePlayer.subscribe(() => {
+      if (!settled()) return;
+      stop();
+      resolve();
+    });
+  });
 }
 
 /** Drops the account on screen once a sign out or delete in any tab clears the cookie, with no line as the player chose it. */
@@ -326,7 +364,7 @@ async function change(apply: Change, path: string, body: unknown, sets = path): 
 function seatCats(cats: OwnedCat[], out: readonly string[]): OwnedCat[] {
   return cats.map((cat) => {
     const index = out.indexOf(cat.id);
-    return { ...cat, out: index >= 0 && index < SEATS ? index + 1 : null };
+    return { ...cat, out: index >= 0 ? index + 1 : null };
   });
 }
 
@@ -471,25 +509,35 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     }
   },
 
-  signIn: async (credential) => {
-    if (get().signInStatus === 'signingIn') return;
-    set({ signInStatus: 'signingIn' });
-    try {
-      const body = { credential, timeZone: deviceTimeZone() };
-      const { me } = await withCookieLock({ mode: 'exclusive' }, () => api<{ me: Me }>('/api/auth/google', { method: 'POST', body }));
-      const welcome: NoticeData = { kind: 'welcome', name: me.name };
-      // Another tab's sign in as this account may have landed it here first, so its session goes on with the welcome.
-      if (confirmed?.sub === me.sub) {
-        set({ signInStatus: 'idle' });
-        notify(welcome);
-      } else land(me, welcome);
-      tabs?.postMessage({ kind: 'signedIn', sub: me.sub } satisfies TabEvent);
-    } catch {
+  signIn: () => {
+    const status = get().signInStatus;
+    if (status === 'waiting' || status === 'signingIn') return;
+    if (!openSignInWindow()) {
       set({ signInStatus: 'failed' });
+      return;
     }
+    set({ signInStatus: 'waiting' });
+    watchSignInWindow(
+      () => get().signInStatus === 'waiting',
+      () => set({ signInStatus: 'failed' }),
+    );
+    // The cookie's lock stays taken while the window is out, so a sign out or delete on its way in any tab answers before
+    // the window goes on to Google, and none starts until this sign in settles.
+    void withCookieLock({ mode: 'exclusive' }, async () => {
+      // Settled while it waited, as when another tab's sign in lands here first, its window never left its blank page.
+      if (get().signInStatus !== 'waiting') {
+        closeSignInWindow();
+        return;
+      }
+      if (!sendSignInWindow(deviceTimeZone())) set({ signInStatus: 'failed' });
+      await signInSettled();
+    });
   },
 
-  cancelSignIn: () => set({ signInStatus: 'idle' }),
+  cancelSignIn: () => {
+    closeSignInWindow();
+    set({ signInStatus: 'idle' });
+  },
 
   signOut: async () => {
     // Even while another tab's sign in is read, which this ends too, since the tabs share the cookie.
@@ -588,7 +636,7 @@ desktop.addEventListener('change', () => usePlayer.setState((state) => ({ settin
 
 tabs?.addEventListener('message', (event: MessageEvent<TabEvent>) => {
   void starting.then(() => {
-    if (event.data.kind === 'signedIn') return follow(event.data.sub);
+    if (event.data.kind === 'signInDone') return signInDone(event.data.sub);
     // The tabs share one cookie, so this session ended too.
     cookieCleared();
   });

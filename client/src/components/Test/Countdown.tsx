@@ -19,13 +19,13 @@ interface CountdownProps {
 export const Countdown: React.FC<CountdownProps> = ({ run, running }) => {
   const timeLeft = usePlayer((state) => state.settings.timeLeft);
   const liveSpeed = usePlayer((state) => state.settings.liveSpeed);
-  // Only this redraws with each tick, a words test's count included.
-  const { left, wpm } = useTestClock(run, running);
+  // Only this redraws with each tick, a words test's count included, and it ticks only while it shows something.
+  const { left, wpm } = useTestClock(run, running && (liveSpeed || timeLeft !== 'off'), liveSpeed);
   const { length, mode } = run.kind;
 
   return (
     <>
-      {liveSpeed && <span className="mr-3 font-mono text-timer text-ink-3">{wpm}</span>}
+      {wpm !== null && <span className="mr-3 font-mono text-timer text-ink-3">{wpm}</span>}
       {timeLeft === 'number' && <span className="min-w-7 text-right font-mono text-timer text-acc-t">{mode === 'time' ? left : `${length - left}/${length}`}</span>}
       {timeLeft === 'bar' && (
         <span aria-hidden="true" className="absolute inset-x-0 -bottom-px block h-0.5">

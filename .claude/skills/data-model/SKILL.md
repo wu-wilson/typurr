@@ -9,7 +9,7 @@ Only signed in players are kept. A guest can type and see a result, and nothing 
 
 ## Tables (see `schema.sql`)
 
-- **cats** `(id PK, rarity, look)`: the 28 seeded cats. Names, art and colors ship with the client.
+- **cats** `(id PK, rarity, look)`: the 40 seeded cats. Names, art and colors ship with the client.
 - **users** `(id PK, google_sub UNIQUE, email, name, time_zone, settings, worn_cat_id, profile_cat_id)`. `settings` holds only the keys a player chose. `(id, worn_cat_id)` and `(id, profile_cat_id)` are foreign keys to `user_cats`, so both are cats the account has. A NULL `profile_cat_id` means the worn cat.
 - **sessions** `(token_hash PK, user_id FK, expires_at)`. Only the SHA-256 of the cookie's token is stored.
 - **user_cats** `(user_id, cat_id) PK`, `starter_slot` (1 to 3, NULL for a shop cat), `request_id` (the box's idempotency key), `out_slot` (1 to 8, NULL when home), `met_at`. Each account's starter slots, request ids and seats are unique, and none of those keys is deferrable.
@@ -85,7 +85,8 @@ Every state changing request has a JSON body and an `Origin` on the allowlist, o
 | Method and path | Body | Answers |
 |---|---|---|
 | `GET /` | | `{ status: 'ok' }`, no database |
-| `POST /api/auth/google` | `{ credential, timeZone }` | `{ me: Me }` and sets the cookie. 401 for a token Google refuses or an account deleted as it signs in, 503 when Google can't be reached, 404 with no client id configured |
+| `GET /api/auth/google/start?tz=` | | A 302 to Google's sign in, keeping its state, PKCE verifier and the device's zone in a 10 minute cookie. With sign in off or over the rate limit, a 303 straight back to `signed-in.html#error` |
+| `GET /api/auth/google/callback?code&state` | | Google's answer. Signs in and sets the session cookie, then a 303 to the app's `signed-in.html#ok=` and the account's `sub`, or `#error` when the state doesn't match, Google or the rate limit refuses, or Google or the database can't be reached |
 | `POST /api/auth/sign-out` | `{}` | 204 and clears the cookie, even with no session |
 | `GET /api/me` | | `Me`, or 401 |
 | `POST /api/tests` | `{ test: TestInput, timeZone }` | `{ result: TestResult, kibble, earnsLeftToday }`. A refused test answers 200 with `status: 'refused'` |
@@ -108,7 +109,7 @@ interface Stats {                         // one mode, length, punctuation and n
   counts: Record<StatsRange, number>;     // tests in each range, for the picker
   best: { wpm: number; finishedAt: string; catId: string | null } | null;
   last10: { wpm: number; accuracy: number; consistency: number } | null;
-  previous10Wpm: number | null;           // the 10 before the last 10, for "up 4"
+  previous10Wpm: number | null;           // up to 10 tests before the last 10, for "up 4"
   recent: { wpm: number; raw: number }[];   // the range's last 50, oldest first
   keys: KeyCounts;                        // summed over the range
 }

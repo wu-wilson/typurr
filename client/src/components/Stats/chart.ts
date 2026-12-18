@@ -17,7 +17,7 @@ const TEST_STEPS = [1, 5, 10, 25];
 interface ChartGeometry {
   wpm: string;
   raw: string;
-  /** The four gridlines, bottom up: each speed and its height, on a whole pixel. */
+  /** The four gridlines, bottom up: each speed and its height, on the half pixel so each draws one pixel sharp. */
   ticks: { value: number; y: number }[];
   /** The tests numbered along the bottom, from 1, and where each sits. */
   tests: { value: number; x: number }[];

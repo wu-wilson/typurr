@@ -13,7 +13,7 @@ Before releases, after major changes, or periodically during development.
 ### Core Flows
 - A guest types any test and sees the whole result (wpm, accuracy, raw, the chart, and from desktop up the characters), with nothing sent or kept
 - A guest sees three boxes on the words card's shelf, Unlock your first cat asks them to sign in, and signing in opens the boxes the account has left
-- Cafe, Shop, Stats, Settings, Account and a cat's page show a guest the gray room, one line and Google's button
+- Cafe, Shop, Stats, Settings, Account and a cat's page show a guest the gray room, one line and Continue with Google
 - Each starter box repaints the page in its cat's look as it opens, the first cat is worn at once, and picking who sits with you ends on the test
 - A test starts on the first character other than a space, pauses on blur, resumes on a character key or a click, ends unsaved after 10 seconds without a key, Tab restarts only with Quick restart on, and Enter starts the next test from results
 - Signed in, a test saves the moment it ends: the result shows at once and takes the server's numbers, a failed save offers Try again and saves once, and a refused test says it didn't add up

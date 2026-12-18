@@ -25,7 +25,7 @@ interface CafeHeaderProps {
 }
 
 /**
- * Desktop's title row for the cafe: the title, the counts (7 of 28 cats, 3 of 8 out) and what sits at the right end.
+ * Desktop's title row for the cafe: the title, the counts (7 of 40 cats, 3 of 8 out) and what sits at the right end.
  * @param props - The cats met and out, and the right end
  * @returns The title row, or nothing on a phone, whose top bar holds the title
  */

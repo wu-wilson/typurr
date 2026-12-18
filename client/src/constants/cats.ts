@@ -12,7 +12,7 @@ interface CastCat {
   bio: string;
 }
 
-/** The 28 cats, 15 common, 8 rare and 5 legendary, in the cast's order. */
+/** The 40 cats, 21 common, 12 rare and 7 legendary, in the cast's order. */
 export const CAST: readonly CastCat[] = [
   { id: 'miso', name: 'Miso', coat: 'Calico', rarity: 'common', trait: 'Daisy', bio: 'Naps wherever the sun is.' },
   { id: 'soot', name: 'Soot', coat: 'Black', rarity: 'common', trait: 'Witch hat', bio: 'Knows a few spells. Mostly naps.' },
@@ -42,6 +42,18 @@ export const CAST: readonly CastCat[] = [
   { id: 'pip', name: 'Pip', coat: 'Chocolate', rarity: 'common', trait: 'Sprout', bio: 'New here. Very curious.' },
   { id: 'catnip', name: 'Catnip', coat: 'Fawn tabby', rarity: 'rare', trait: 'A side braid and a bird pin', bio: 'Volunteers for every test.' },
   { id: 'pita', name: 'Pita', coat: 'Golden tabby', rarity: 'rare', trait: 'A warm loaf and a flour smudge', bio: 'Burns the bread on purpose. For you.' },
+  { id: 'churro', name: 'Churro', coat: 'Cinnamon', rarity: 'common', trait: 'Ball cap', bio: 'Sporty. Mostly about snacks.' },
+  { id: 'pickle', name: 'Pickle', coat: 'Brown and white', rarity: 'common', trait: 'Frog hat', bio: 'Part frog. Allegedly.' },
+  { id: 'maple', name: 'Maple', coat: 'Chocolate tortie', rarity: 'common', trait: 'Maple leaf', bio: 'Falls for autumn every year.' },
+  { id: 'dumpling', name: 'Dumpling', coat: 'Gray and white van', rarity: 'common', trait: 'Gingham napkin', bio: 'Napkin on. Just in case.' },
+  { id: 'purl', name: 'Purl', coat: 'Black smoke', rarity: 'common', trait: 'Ball of yarn', bio: 'Knits nothing. Tangles everything.' },
+  { id: 'peaches', name: 'Peaches', coat: 'Apricot', rarity: 'common', trait: 'Flower crown', bio: 'Sweet on everyone.' },
+  { id: 'boba', name: 'Boba', coat: 'Blue cream', rarity: 'rare', trait: 'Bubble tea', bio: 'Here for the pearls.' },
+  { id: 'nutmeg', name: 'Nutmeg', coat: 'Spotted tabby', rarity: 'rare', trait: 'Pith helmet', bio: 'Explores the snack drawer. Daily.' },
+  { id: 'yuzu', name: 'Yuzu', coat: 'Lilac point', rarity: 'rare', trait: 'Citrus slice', bio: 'Zesty before breakfast.' },
+  { id: 'hazel', name: 'Hazel', coat: 'Ticked tabby', rarity: 'rare', trait: 'Graduation cap', bio: 'Valedictorian of naps.' },
+  { id: 'laurel', name: 'Laurel', coat: 'Shaded silver', rarity: 'legendary', trait: 'Laurel wreath', bio: 'Wins every race by a whisker.' },
+  { id: 'admiral', name: 'Admiral', coat: 'Blue tabby and white', rarity: 'legendary', trait: "Captain's hat", bio: 'Captain of the windowsill.' },
 ];
 
 /** The cast by id. */

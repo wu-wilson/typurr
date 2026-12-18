@@ -47,7 +47,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({ result, view, phone }) =
         )}
       </CatPerch>
       <ResultNumbers result={result} best={view.best} />
-      <SpeedChart points={result.finished.points} phone={phone} />
+      <SpeedChart points={result.points} phone={phone} />
       <ResultStats result={result} phone={phone} />
     </Card>
   );

@@ -46,7 +46,7 @@ SERVER_PID=$!
 # Brief pause to let the server start
 sleep 1
 
-# Start client (strictPort, so the Google origin and CORS never drift)
+# Start client (strictPort, so it stays on the origin CORS allows and sign in lands back on)
 echo "Starting client on http://localhost:5173..."
 (cd "$ROOT_DIR/client" && exec npm run dev) &
 CLIENT_PID=$!

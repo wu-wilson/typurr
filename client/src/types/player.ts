@@ -7,7 +7,7 @@ import type { TestInput, TestRecord } from './test';
 /** Whether a player is signed in, or `loading` until `GET /api/me` first answers, which the screens wait for. */
 type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
 
-/** Where a sign in stands: waiting on Google's window, posting the credential, or not finished. */
+/** Where a sign in stands: waiting on Google's window, reading the account it signed in, or not finished. */
 type SignInStatus = 'idle' | 'waiting' | 'signingIn' | 'failed';
 
 /** A finished test's result, for the results screen. A guest's comes from the client's math and isn't kept. */
@@ -89,7 +89,8 @@ export interface PlayerActions {
   setOut: (catIds: string[]) => Promise<ChangeOutcome>;
   setSetting: <K extends keyof Settings>(key: K, value: Settings[K] | null) => Promise<ChangeOutcome>;
   setReduceMotion: (value: ReduceMotion) => void;
-  signIn: (credential: string) => Promise<void>;
+  /** Opens sign in's window, in the press itself. */
+  signIn: () => void;
   cancelSignIn: () => void;
   /** Always lands signed out, even when the request can't reach the server. */
   signOut: () => Promise<void>;

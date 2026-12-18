@@ -21,7 +21,7 @@ export function formatPercent(value: number): string {
 }
 
 /**
- * A test's length in words, as a best or the share card names it.
+ * A test's length with its unit, as a best, the share card and Stats' sentences name it.
  * @param kind - The combination
  * @returns Like 30 seconds or 25 words
  */

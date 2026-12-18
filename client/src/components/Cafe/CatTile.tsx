@@ -29,11 +29,12 @@ const Stars: React.FC<{ rarity: Rarity }> = ({ rarity }) => (
 
 /**
  * A tile's name, on one line.
- * @param props - The name, and whether the cat is unlocked, in medium weight, or locked, in quieter ink
+ * @param props - The name, and whether the cat is unlocked, in medium weight, and whether it's quiet, in quieter ink, as
+ *   a locked cat's is
  * @returns The name
  */
-const Name: React.FC<{ children: string; met: boolean }> = ({ children, met }) => (
-  <span className={`whitespace-nowrap text-label leading-[1.1] ${met ? 'font-medium' : 'text-ink-3'}`}>{children}</span>
+const Name: React.FC<{ children: string; met: boolean; quiet: boolean }> = ({ children, met, quiet }) => (
+  <span className={`whitespace-nowrap text-label leading-[1.1] ${met ? 'font-medium' : ''} ${quiet ? 'text-ink-3' : ''}`}>{children}</span>
 );
 
 /**
@@ -59,7 +60,7 @@ interface CatTileProps {
   selected: boolean;
   /** Waiting for a seat while the cafe is full, which rings it as selected does. */
   waiting: boolean;
-  /** Faded, as a cat at home while another waits for a seat. */
+  /** Faded, as a cat at home while another waits for a seat: the cat alone, so its name and Out box stay readable. */
   dimmed: boolean;
   onOpen: (id: string) => void;
   onToggle: (id: string) => void;
@@ -75,14 +76,14 @@ export const CatTile: React.FC<CatTileProps> = ({ id, mode, out, selected, waiti
   const cat = CAST_BY_ID.get(id);
   if (!cat) return null;
   const line = selected || waiting ? 'shadow-picked' : out ? 'shadow-tint' : 'shadow-line hover:shadow-strong';
-  const surface = `${out ? 'bg-tint' : 'bg-surface'} ${line} ${dimmed ? 'opacity-55' : ''}`;
+  const surface = `${out ? 'bg-tint' : 'bg-surface'} ${line}`;
   const body = (
     <>
       <Stars rarity={cat.rarity} />
-      <CatStand width={52}>
+      <CatStand width={52} className={dimmed ? 'opacity-55' : ''}>
         <CatSprite id={id} />
       </CatStand>
-      <Name met>{cat.name}</Name>
+      <Name met quiet={dimmed}>{cat.name}</Name>
     </>
   );
 
@@ -140,7 +141,7 @@ export const UnmetTile: React.FC<UnmetTileProps> = ({ id, selected = false, onOp
       <CatStand width={52} unmet>
         <Silhouette />
       </CatStand>
-      <Name met={false}>{cat.name}</Name>
+      <Name met={false} quiet>{cat.name}</Name>
       <span className="h-[15px]" />
     </>
   );

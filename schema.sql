@@ -1,4 +1,4 @@
--- Typurr: the Postgres 18 schema and the 28 cats. Only signed in players are kept, so every row belongs to a Google account.
+-- Typurr: the Postgres 18 schema and the 40 cats. Only signed in players are kept, so every row belongs to a Google account.
 -- Apply with: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f schema.sql
 -- Idempotent, so launch.sh applies it on every start. Changes after launch are added here as idempotent statements.
 -- A later CREATE INDEX CONCURRENTLY can't run in a transaction, so it goes after COMMIT, sent as a statement of its own.
@@ -111,12 +111,16 @@ INSERT INTO cats (id, rarity, look) VALUES
   ('miso', 'common', 'light'), ('biscuit', 'common', 'light'), ('pepper', 'common', 'light'),
   ('tofu', 'common', 'light'), ('mochi', 'common', 'light'), ('sesame', 'common', 'light'),
   ('pumpkin', 'common', 'light'), ('bean', 'common', 'light'), ('clover', 'common', 'light'),
-  ('waffle', 'common', 'light'), ('butter', 'common', 'light'),
+  ('waffle', 'common', 'light'), ('butter', 'common', 'light'), ('churro', 'common', 'light'),
+  ('pickle', 'common', 'light'), ('dumpling', 'common', 'light'), ('peaches', 'common', 'light'),
   ('soot', 'common', 'dark'), ('olive', 'common', 'dark'), ('inky', 'common', 'dark'), ('pip', 'common', 'dark'),
+  ('maple', 'common', 'dark'), ('purl', 'common', 'dark'),
   ('juniper', 'rare', 'light'), ('fig', 'rare', 'light'), ('noodle', 'rare', 'light'), ('taro', 'rare', 'light'),
-  ('marble', 'rare', 'light'), ('catnip', 'rare', 'light'), ('pita', 'rare', 'light'), ('sage', 'rare', 'dark'),
+  ('marble', 'rare', 'light'), ('catnip', 'rare', 'light'), ('pita', 'rare', 'light'), ('boba', 'rare', 'light'),
+  ('nutmeg', 'rare', 'light'), ('yuzu', 'rare', 'light'), ('hazel', 'rare', 'light'), ('sage', 'rare', 'dark'),
   ('duchess', 'legendary', 'light'), ('naru', 'legendary', 'light'), ('sasu', 'legendary', 'light'),
-  ('ember', 'legendary', 'dark'), ('comet', 'legendary', 'dark')
+  ('ember', 'legendary', 'dark'), ('comet', 'legendary', 'dark'), ('laurel', 'legendary', 'dark'),
+  ('admiral', 'legendary', 'dark')
 ON CONFLICT (id) DO UPDATE SET rarity = EXCLUDED.rarity, look = EXCLUDED.look
   WHERE (cats.rarity, cats.look) IS DISTINCT FROM (EXCLUDED.rarity, EXCLUDED.look);
 

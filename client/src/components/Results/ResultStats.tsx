@@ -16,7 +16,7 @@ interface ResultStatsProps {
 /**
  * The results card's facts row, behind a quiet rule: raw, consistency, characters, time and mode.
  * @param props - The result and whether it's a phone
- * @returns The facts
+ * @returns The facts, which wrap where a narrow window can't hold a long mode, like words 100 punctuation numbers
  */
 export const ResultStats: React.FC<ResultStatsProps> = ({ result, phone }) => {
   const { input } = result;
@@ -28,7 +28,7 @@ export const ResultStats: React.FC<ResultStatsProps> = ({ result, phone }) => {
   );
 
   return (
-    <dl className="mt-2.5 flex gap-[22px] border-t border-line-soft pt-3 md:gap-11">
+    <dl className="mt-2.5 flex flex-wrap gap-x-[22px] gap-y-3 border-t border-line-soft pt-3 md:gap-x-11">
       <ResultStat label="raw">{formatSpeed(numbersOf(result).raw)}</ResultStat>
       <ResultStat label="consistency">
         <Percent value={input.consistency} />

@@ -1,4 +1,4 @@
-import { defineRailway, github, postgres, project, service } from "railway/iac";
+import { defineRailway, github, postgres, preserve, project, service } from "railway/iac";
 
 import type { VariableValue } from "railway/iac";
 
@@ -53,12 +53,14 @@ export default defineRailway(() => {
       db,
       web("server", "api.typurr.dev", {
         DATABASE_URL: db.env.DATABASE_URL,
+        API_URL: "https://api.typurr.dev",
         ALLOWED_ORIGINS: "https://typurr.dev",
         GOOGLE_CLIENT_ID: googleClientId,
+        // Set in the server's Variables tab, never in this file.
+        GOOGLE_CLIENT_SECRET: preserve(),
       }),
       web("client", "typurr.dev", {
         VITE_API_URL: "https://api.typurr.dev",
-        VITE_GOOGLE_CLIENT_ID: googleClientId,
       }),
       cron("cron", "0 9 * * *", { DATABASE_URL: db.env.DATABASE_URL }),
     ],

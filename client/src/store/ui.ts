@@ -2,9 +2,9 @@ import { create } from 'zustand';
 
 /** What the shell has open, shared between the header, the account menu and the screens. */
 interface UiState {
-  /** The account menu: a dropdown from desktop up, a sheet on a phone. A guest's holds Google's button. */
+  /** The account menu: a dropdown from desktop up, a sheet on a phone. A guest's holds Continue with Google. */
   menuOpen: boolean;
-  /** Sign in asked for, from the header or a message, until the shell opens the menu where Google's button lives. */
+  /** Sign in asked for, from the header or a message, until the shell opens the menu where Continue with Google lives. */
   signInOpen: boolean;
   /** A cat whose look the site wears for now without being worn, like a starter box as it opens. Null wears the worn cat. */
   previewCat: string | null;

@@ -18,9 +18,9 @@ export function errorHandler(thrown: unknown, _req: Request, res: Response, _nex
   const isPublic = 'isPublic' in err && err.isPublic === true;
   const type = 'type' in err && typeof err.type === 'string' ? err.type : err.name;
 
-  // Never the error object: body-parser puts the raw body on its errors, and a sign in's body holds a Google token. Its
-  // messages can quote the body too, so a refused request logs only its type. A public 4xx is a refusal the request's
-  // own line already shows, and a public 5xx logs its cause rather than a stack.
+  // Never the error object, since body-parser puts the raw body on its errors. Its messages can quote the body too, so a
+  // refused request logs only its type. A public 4xx is a refusal the request's own line already shows, and a public 5xx
+  // logs its cause rather than a stack.
   if (isPublic && status >= 500) {
     const cause = err.cause === undefined ? '' : ` (${describeError(err.cause)})`;
     console.error(`${status} ${type}: ${err.message}${cause}`);

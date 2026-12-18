@@ -13,14 +13,14 @@ Clean, calm and professional, on a white page, with the cats as the pixel art (t
 
 - Every color, size and layer is a token: custom properties in `index.css`, mapped in `tailwind.config.js`. Never hardcode hex in a component (no `bg-[#ABC]`), and use the type scale (`text-body`, `text-ui`, `font-mono text-stat`) rather than raw sizes where a role fits. The `design-tokens` skill lists them.
 - The worn cat's look is ten custom properties (`constants/themes.ts`), set on `:root` by `useTheme`. The page stays white in every look: the cat's color goes only to the header's tint, selection, the caret, the chart's line, the nav underline, checked boxes, progress and accent text. A dark cat darkens only the header.
-- The only literal colors in `index.css` are the tokens (the fixed ones, and the gray look the page starts in), the room's warm floor and its gray palette, the primary button's hover and pressed shades and its key hint, and Google's button.
+- The only literal colors in `index.css` are the tokens (the fixed ones, and the gray look the page starts in), the room's warm floor and its gray palette, the primary button's hover and pressed shades and its key hint, and Continue with Google.
 - Tokens are hex, so Tailwind's opacity modifiers don't apply. A translucent color is `color-mix` in an arbitrary value.
 
 ## Visual language
 
 - Nothing that reads as generated: no `·`, `•` or `∙` separators (use spacing, a comma, "with" or separate elements), no pills or `rounded-full`, no glass, `backdrop-filter` or blur, no gradients or glows, no sparkle icons or emoji, and no colored status dots or badges. A new best is said in words.
 - The rarity stars (`RarityStars`) are the one deliberate colored mark: one flat five point star, fixed in color whatever the look, common one #857C75, rare two #3D6FB6, legendary three #A86E0F, 1px apart, 11px on cafe tiles and 12px elsewhere. The word follows 6px after wherever there's room (Siamese, two stars, Rare), and tiles show stars alone with the word in their spoken name.
-- Corners stop at 8px (`rounded`), with 6px rows and segments and 4px checkboxes and swatches. Shadows are `shadow-card`, `shadow-pop` and `shadow-modal`, with `shadow-raised` for a chosen Settings segment, and 1px outlines are inset shadows (`shadow-line`, `shadow-strong`, `shadow-tint`). Google's sign in button keeps Google's own look, and so does Typurr's copy of it (`.gbtn`), which holds its place until Google's shows. Google's own stand-in in the page stays hidden unless its button never shows (`.gsi-host`).
+- Corners stop at 8px (`rounded`), with 6px rows and segments and 4px checkboxes and swatches. Shadows are `shadow-card`, `shadow-pop` and `shadow-modal`, with `shadow-raised` for a chosen Settings segment, and 1px outlines are inset shadows (`shadow-line`, `shadow-strong`, `shadow-tint`). Continue with Google keeps the look of Google's own button (`.gbtn`), as Google's branding asks.
 - One filled button per screen: `Button` in `primary`, in ink. The rest are `secondary`, `ghost`, `danger`, or `dangerFilled`, the red fill a typed confirm's button takes once it's ready, which counts as the screen's filled one. Text links are `.lnk`.
 - Icons (`Icon`, a 16 grid with round ends) only where they help a control read: icon-only buttons (`IconButton`), the search field, chevrons, ticks, the tab bar and the kibble glyph. Text buttons, menu rows and messages carry none.
 - Cards are `Card`. A cat always rests on a visible surface with its feet on the line: a card's top edge (`CatPerch`), a hairline (`CatStand`) or the room's floor.
@@ -46,7 +46,7 @@ The shared components in `components/common/` carry these sizes, so a screen use
 ## Typography
 
 - Lexend sets the interface and Chivo Mono the typing words and every figure: stats, the timer, kibble, prices, odds and lengths. Numbers inside sentences stay in Lexend. Large figures are light (300). Chivo Mono's characters are all one width, so figures line up on their own.
-- Both faces are self-hosted from `public/fonts` as one variable file each with `font-display: block`, and `index.html` preloads them and Google Sans Flex, cut down to the letters of Typurr's copy of Google's button. No pixel font, no font from a CDN and no font picker.
+- Both faces are self-hosted from `public/fonts` as one variable file each with `font-display: block`, and `index.html` preloads them and Google Sans Flex, cut down to the letters of Continue with Google. No pixel font, no font from a CDN and no font picker.
 
 ## Interactive states
 

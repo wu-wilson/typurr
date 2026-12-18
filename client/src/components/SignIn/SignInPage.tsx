@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router';
 
-import { GoogleButton } from '../common/GoogleButton';
+import { GoogleButton, useSignInLines } from '../common/GoogleButton';
+import { LiveRegion } from '../common/LiveRegion';
 import { PageLayout } from '../common/PageLayout';
 import { Notices } from '../Notices/Notices';
 import { CafeRoom } from '../Room/CafeRoom';
@@ -18,11 +19,12 @@ interface SignInPageProps {
 /**
  * What a guest sees in place of a page that needs an account.
  * @param props - The page's title and its one line
- * @returns The page: its title, the gray room with nobody in it as a band across the window, then the line, Google's
- *   button as the one step, and Privacy and terms
+ * @returns The page: its title, the gray room with nobody in it as a band across the window, then the line, Continue
+ *   with Google as the one step, and Privacy and terms
  */
 export const SignInPage: React.FC<SignInPageProps> = ({ title, line }) => {
   const phone = useBreakpoint() === 'phone';
+  const signIn = useSignInLines();
   // A line from the data layer, like a session that ended, sits under the title, or on a phone under the room, which
   // meets the top bar there, and leaves signing in to the button.
   const notices = <Notices spacing="pt-4" signInStep={false} />;
@@ -33,10 +35,21 @@ export const SignInPage: React.FC<SignInPageProps> = ({ title, line }) => {
       {!phone && notices}
       <CafeRoom cats={[]} />
       {phone && notices}
-      <div className="mt-7 flex flex-col gap-5 md:flex-row md:items-center">
+      {/* Sign in's own line and Cancel go under the button, from desktop up in a row of their own, so the page's line
+          and Privacy and terms stay centered on the button as they come and go. */}
+      <div className="mt-7 flex flex-col gap-5 md:grid md:grid-cols-[auto_auto_1fr] md:items-center md:gap-x-5 md:gap-y-0">
         <p className="text-body text-ink-2">{line}</p>
-        <GoogleButton />
-        <Link to="/about" className="lnk tap relative self-start text-label md:ml-auto md:self-center">
+        <div className="flex flex-col items-start md:contents">
+          <GoogleButton bare />
+          <div className="flex flex-col items-start md:col-span-2 md:col-start-2 md:row-start-2">
+            <LiveRegion>{signIn.line && <div className="mt-3">{signIn.line}</div>}</LiveRegion>
+            {signIn.cancel && <div className="mt-3">{signIn.cancel}</div>}
+          </div>
+        </div>
+        <Link
+          to="/about"
+          className="lnk tap relative self-start whitespace-nowrap text-label md:col-start-3 md:row-start-1 md:self-center md:justify-self-end"
+        >
           Privacy and terms
         </Link>
       </div>

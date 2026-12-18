@@ -9,7 +9,7 @@ import { requestLogger } from './middleware/requestLogger';
 import { securityHeaders } from './middleware/securityHeaders';
 import { loadSession } from './middleware/session';
 import { accountRouter } from './routes/account';
-import { authRouter } from './routes/auth';
+import { authRouter, signInRouter } from './routes/auth';
 import { boxesRouter } from './routes/boxes';
 import { catsRouter } from './routes/cats';
 import { meRouter } from './routes/me';
@@ -17,6 +17,7 @@ import { shopRouter } from './routes/shop';
 import { statsRouter } from './routes/stats';
 import { testsRouter } from './routes/tests';
 import { probeDb } from './services/db';
+import { isGoogleSignInOn } from './services/google';
 
 import { describeError } from './lib/describeError';
 
@@ -36,12 +37,15 @@ app.get('/', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
-// Every API response is no-store. A state changing request needs an allowed Origin and a JSON body, and the session
-// loads before the limiters, which key on the account when there is one.
-app.use('/api', noStore, checkOrigin, loadSession);
+// Every API response is no-store, and a state changing request needs an allowed Origin and a JSON body.
+app.use('/api', noStore, checkOrigin);
 
-// Bodies are parsed after the origin check, so a request that would be refused is never read.
-app.use('/api', express.json({ limit: '100kb' }));
+// Sign in's window reads its own cookies alone and lands back on any failure, so it goes before the session loads.
+app.use('/api', signInRouter);
+
+// The session loads before the limiters, which key on the account when there is one. Bodies are parsed after the origin
+// check, so a request that would be refused is never read.
+app.use('/api', loadSession, express.json({ limit: '100kb' }));
 
 // Routes
 app.use('/api', authRouter);
@@ -79,7 +83,7 @@ probeDb()
         fail(err);
         return;
       }
-      console.log(`Typurr API running on port ${config.port}${config.googleClientId ? '' : ', with sign in off'}`);
+      console.log(`Typurr API running on port ${config.port}${isGoogleSignInOn() ? '' : ', with sign in off'}`);
     });
   })
   .catch(fail);

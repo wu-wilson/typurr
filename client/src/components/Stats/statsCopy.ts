@@ -1,9 +1,10 @@
 import { KEY_MAP_TESTS } from './keyHeat';
 import { counted } from '../Notices/copy';
+import { formatLength } from '../Results/format';
 
 import { localDay } from '../../lib/time';
 
-import { MODE_NAMES, withExtras } from '../../constants/typing';
+import { withExtras } from '../../constants/typing';
 
 import type { StatsRange } from '../../types/api';
 import type { TestKind } from '../../types/test';
@@ -59,7 +60,7 @@ export function totalsLine(tests: number, ms: number): string {
  * @returns The phrase
  */
 export function modePhrase(kind: TestKind): string {
-  return `${kind.length} ${MODE_NAMES[kind.mode].unit}${withExtras(kind)}`;
+  return `${formatLength(kind)}${withExtras(kind)}`;
 }
 
 /**

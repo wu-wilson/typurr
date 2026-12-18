@@ -51,7 +51,6 @@ const Zzz: React.FC<{ scale: number }> = ({ scale }) => {
         opacity: 1,
         maskImage: `url(${ZZZ.src})`,
         maskSize: `${ZZZ.sheet[0] * scale}px ${ZZZ.sheet[1] * scale}px`,
-        maskPosition: '0 0',
       }}
     />
   );
@@ -67,7 +66,7 @@ interface RoomCatProps extends Place {
   onMoved?: () => void;
   /** Where the move sets off from its place, in art pixels, when no move before it hands the cat over. */
   from?: Offset;
-  /** Names the cat by what it's doing, like Miso, asleep in the bed. */
+  /** Names the cat by what it's doing, like Miso asleep in the bed. */
   label: string;
   /** Zs over a napping cat. */
   zzz?: boolean;

@@ -18,7 +18,7 @@ const SECTIONS: { head: string; lines: { lead?: string; text: string; quiet?: bo
     lines: [
       { text: 'As a guest, nothing you do is kept, in this browser or anywhere else.' },
       {
-        text: 'Signed in, we keep your Google account ID, name and email, plus your time zone, tests, cats and settings, so they follow you to any device. All of it sits on Railway, which runs Typurr, and one cookie keeps you signed in. This browser remembers only Reduce motion, if you set it.',
+        text: 'Signed in, we keep your Google account ID, name and email, plus your time zone, tests, cats and settings, so they follow you to any device. All of it sits on Railway, which runs Typurr. One cookie keeps you signed in, and a second lasts only while you sign in. This browser remembers only Reduce motion, if you set it.',
       },
       { text: 'No ads, no selling, and nothing posted for you.' },
       { text: 'Download all of it or delete all of it any time, from Account.' },

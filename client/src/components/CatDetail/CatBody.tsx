@@ -5,6 +5,7 @@ import { WearControls } from './WearControls';
 import { LiveRegion } from '../common/LiveRegion';
 import { Message } from '../common/Message';
 import { Swatches } from '../common/Swatches';
+import { formatSpeed } from '../Results/format';
 import { spokenDate } from '../Stats/statsCopy';
 
 import { useCatPage } from '../../hooks/useCatPage';
@@ -76,7 +77,7 @@ const CatFacts: React.FC<CatFactsProps> = ({ id, met, together }) => (
         <dd className="font-mono">{together.testsTogether}</dd>
         <dt className="text-ink-3">Best together</dt>
         {/* A best not set yet says so in words, never a zero that reads as a score. */}
-        {together.bestTogether === null ? <dd className="text-ink-3">none yet</dd> : <dd className="font-mono">{Math.round(together.bestTogether)} wpm</dd>}
+        {together.bestTogether === null ? <dd className="text-ink-3">none yet</dd> : <dd className="font-mono">{formatSpeed(together.bestTogether)} wpm</dd>}
       </>
     )}
     {met && (

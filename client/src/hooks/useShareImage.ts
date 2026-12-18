@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { formatSpeed } from '../components/Results/format';
 import { drawShareCard } from '../components/Results/shareCard';
 
 import { useMediaQuery } from './useMediaQuery';
@@ -37,7 +38,7 @@ export function useShareImage(card: ShareCard): ShareImage {
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const save = useCallback(() => {
-    const name = `typurr-${Math.round(card.wpm)}-wpm.png`;
+    const name = `typurr-${formatSpeed(card.wpm)}-wpm.png`;
     window.clearTimeout(timer.current);
     setState((shown) => (shown === 'failed' ? 'retrying' : 'saving'));
     setFile(null);
