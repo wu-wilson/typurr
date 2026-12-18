@@ -5,6 +5,7 @@ import { config } from '../config';
 import { HttpError } from '../lib/httpError';
 
 import type { Request, Response } from 'express';
+import type { RateLimitRequestHandler } from 'express-rate-limit';
 
 /** Each bucket's window. */
 const HOUR_MS = 60 * 60 * 1000;
@@ -29,7 +30,7 @@ function accountOrIp(req: Request, res: Response): string {
  * @param byIp - Whether to key on the IP alone, even when signed in
  * @returns The limiter middleware
  */
-function bucket(limit: number, byIp = false) {
+function bucket(limit: number, byIp = false): RateLimitRequestHandler {
   return rateLimit({
     windowMs: HOUR_MS,
     limit,

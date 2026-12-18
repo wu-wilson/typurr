@@ -18,6 +18,7 @@ import { useCafeLaunch } from './hooks/useCafeLaunch';
 import { useEscapeKey } from './hooks/useEscape';
 import { useMotionSetting } from './hooks/useMotion';
 import { useRouteChange } from './hooks/useRouteChange';
+import { useScrollbarWidth } from './hooks/useScrollbarWidth';
 import { useTheme } from './hooks/useTheme';
 import { usePlayer } from './store/player';
 import { useUi } from './store/ui';
@@ -25,7 +26,7 @@ import { useUi } from './store/ui';
 import { focusMain, isFocusLost } from './lib/focus';
 
 /**
- * The app shell: the look, Reduce motion, Esc, the routed screens and the live region that announces each new one.
+ * The app shell: the look, Reduce motion, the scrollbar's width, Esc, the routed screens and the live region that names each new one.
  * @returns The app shell
  */
 export const App: React.FC = () => {
@@ -37,6 +38,7 @@ export const App: React.FC = () => {
   const regionRef = useRouteChange(ready && !launching);
   useTheme();
   useMotionSetting();
+  useScrollbarWidth();
   useEscapeKey();
 
   // The account menu closes on any navigation, and when the layout switches, which swaps its dropdown and its sheet.

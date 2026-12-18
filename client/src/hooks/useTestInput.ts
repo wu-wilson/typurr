@@ -18,6 +18,7 @@ interface UseTestInputResult {
   onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => void;
   onBlur: () => void;
   onSelect: (event: React.SyntheticEvent<HTMLInputElement>) => void;
+  onPaste: (event: React.ClipboardEvent<HTMLInputElement>) => void;
   onCompositionStart: () => void;
   onCompositionEnd: (event: React.CompositionEvent<HTMLInputElement>) => void;
 }
@@ -26,7 +27,7 @@ interface UseTestInputResult {
  * Reads the typing input by comparing its value with the word being typed, so every keyboard types the same way.
  * @param test - The test it types into
  * @returns The input's handlers, with which Tab restarts with Quick restart on, blurring pauses a running test, a
- *   character key resumes a paused one untyped, and Enter starts the next after one left alone
+ *   character key resumes a paused one untyped, Enter starts the next after one left alone, and a paste types nothing
  */
 export function useTestInput(test: TypingTest): UseTestInputResult {
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
@@ -98,6 +99,7 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
     onKeyDown: handleKeyDown,
     onBlur: pause,
     onSelect: (event) => caretToEnd(event.currentTarget),
+    onPaste: (event) => event.preventDefault(),
     onCompositionStart: () => {
       composing.current = true;
     },

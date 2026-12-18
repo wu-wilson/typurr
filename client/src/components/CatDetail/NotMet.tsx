@@ -23,7 +23,7 @@ const NotMetBody: React.FC<{ id: string; choosing: boolean }> = ({ id, choosing 
   if (!cat) return null;
 
   return (
-    <div className="flex flex-col gap-3.5 pt-4 md:px-6 md:pb-5 md:pt-5">
+    <div className="flex flex-col gap-3.5 pt-4 md:px-6 md:py-5">
       <div>
         <h2 className="text-name">{cat.name}</h2>
         <p className="flex items-center gap-5 text-small text-ink-3">

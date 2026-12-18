@@ -205,7 +205,9 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
   // Before paint, after the move it takes over from has let go, so the first frame drawn is already this move's and
   // sets off from there.
   useLayoutEffect(() => {
-    const walker = carrier ?? boxRef.current;
+    // The carrier from the cat's last place, like its link as it starts to poof, has left the page until the new one
+    // arrives, so until then the cat's box, which stands where it does, walks in its place.
+    const walker = carrier?.isConnected ? carrier : boxRef.current;
     if (rests) {
       setOffRef.current = null;
       // Resting in its pose in its place, or gone once it has poofed.
@@ -267,8 +269,11 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
       finish();
     }
     return () => {
-      // A cat that has only waited for its art is still just come on screen, and one that has poofed is gone.
-      const gone = !walker || (here === null && waiting) || (ended && move === 'poof');
+      // A cat that has only waited for its art is still just come on screen, and one that has poofed is gone. So is one
+      // poofing out in its spot, which may be up on the furniture, so if it comes back to another spot it walks in
+      // afresh rather than through the air. One poofing out on its way somewhere goes on from where it stood.
+      const away = here !== null && (here.x !== 0 || here.y !== 0);
+      const gone = !walker || (here === null && waiting) || (move === 'poof' && (ended || !away));
       letGo(id, { stand: gone ? null : standOf(walker, scale), point: gone ? null : pointOf(walker, scale), move, from: fromKey, setOff: ended ? null : setOff, played: ended });
       animations.forEach((animation) => animation?.cancel());
     };

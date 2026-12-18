@@ -20,17 +20,17 @@ import type { ByRarity, Shop } from '../../types/api';
 const EARN_NOTE = <p className="mt-2.5 text-caption text-ink-3 max-md:hidden">Your first five tests each day earn {KIBBLE_PER_TEST} kibble.</p>;
 
 interface BalanceProps {
-  kibble: number;
   /** A box's price. */
   cost: number;
 }
 
 /**
  * What you have and what's left after, or how far off you are in kibble and in earning tests.
- * @param props - The balance and a box's price
+ * @param props - A box's price
  * @returns The line
  */
-const Balance: React.FC<BalanceProps> = ({ kibble, cost }) => {
+const Balance: React.FC<BalanceProps> = ({ cost }) => {
+  const kibble = usePlayer((state) => state.kibble);
   const earnsLeft = usePlayer((state) => state.earnsLeftToday);
   const short = cost - kibble;
   const tests = Math.ceil(short / KIBBLE_PER_TEST);
@@ -54,23 +54,19 @@ const Balance: React.FC<BalanceProps> = ({ kibble, cost }) => {
  * @returns The bars, the line and the note held unseen under theirs at the height they load to, where a load past a
  *   second says the box is on its way in the line's place
  */
-const Skeleton: React.FC = () => {
-  const kibble = usePlayer((state) => state.kibble);
-
-  return (
-    <div>
-      <span aria-hidden="true" className="mt-2.5 block h-9 w-[150px] rounded-xs bg-wash max-md:h-8" />
-      <Held line={<Balance kibble={kibble} cost={BOX_COST} />}>
-        <LoadingLine className="peer">Getting the box ready</LoadingLine>
-        <span aria-hidden="true" className="mt-0.5 block h-4 w-[220px] rounded-xs bg-wash peer-[:not(:empty)]:hidden" />
-      </Held>
-      <span aria-hidden="true" className="mt-[18px] block h-[42px] rounded bg-wash max-md:mt-3.5" />
-      <Held line={EARN_NOTE}>
-        <span aria-hidden="true" className="mt-px block h-3.5 w-[260px] rounded-xs bg-wash max-md:hidden" />
-      </Held>
-    </div>
-  );
-};
+const Skeleton: React.FC = () => (
+  <div>
+    <span aria-hidden="true" className="mt-2.5 block h-9 w-[150px] rounded-xs bg-wash max-md:h-8" />
+    <Held line={<Balance cost={BOX_COST} />}>
+      <LoadingLine className="peer">Getting the box ready</LoadingLine>
+      <span aria-hidden="true" className="mt-0.5 block h-4 w-[220px] rounded-xs bg-wash peer-[:not(:empty)]:hidden" />
+    </Held>
+    <span aria-hidden="true" className="mt-[18px] block h-[42px] rounded bg-wash max-md:mt-3.5" />
+    <Held line={EARN_NOTE}>
+      <span aria-hidden="true" className="mt-px block h-3.5 w-[260px] rounded-xs bg-wash max-md:hidden" />
+    </Held>
+  </div>
+);
 
 interface ShopOfferProps {
   /** The shop, or null until a load answers and after one that didn't. */
@@ -130,7 +126,7 @@ export const ShopOffer: React.FC<ShopOfferProps> = ({ shop, left, error, onRetry
       {shop ? (
         <>
           <Price kibble={shop.cost} />
-          <Balance kibble={kibble} cost={shop.cost} />
+          <Balance cost={shop.cost} />
           {/* Resting rather than disabled, so focus has somewhere to return once a reveal spends the kibble. */}
           <Button id={offerId} size="lg" full aria-disabled={!afford} onClick={afford ? onOpen : undefined} className="mt-[18px] max-md:mt-3.5">
             {afford ? `Unlock a new cat for ${shop.cost} kibble` : `${shop.cost - kibble} more kibble`}

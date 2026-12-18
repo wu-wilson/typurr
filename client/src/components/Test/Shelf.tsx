@@ -83,7 +83,7 @@ export const Shelf: React.FC<ShelfProps> = ({ art, note, children, actions }) =>
   return (
     <div className={`mt-5 flex min-h-[76px] w-full items-end gap-4 pl-6 ${perched ? 'pr-[208px]' : 'pr-6'}`}>
       {art}
-      <div className="flex min-w-0 flex-1 flex-wrap items-end gap-x-4 gap-y-4 pb-3.5">
+      <div className="flex min-w-0 flex-1 flex-wrap items-end gap-4 pb-3.5">
         <div className="min-w-0 flex-[1_1_240px]">{message || note}</div>
         {actions && <div className="flex min-w-0 flex-wrap items-center gap-2 text-small text-ink-3">{actions}</div>}
       </div>

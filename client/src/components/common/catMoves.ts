@@ -118,7 +118,24 @@ function readSheet(name: string, data: unknown, rows: string[]): CatSheet | null
 }
 
 /**
- * Loads a sheet's JSON once a visit, keeping null if it fails or outlasts `API_TIMEOUT_MS`.
+ * Loads a picture the way a CSS mask asks for it, in CORS mode.
+ * @param src - The picture's URL
+ * @param signal - Gives up on it, as the sheet's timer does
+ * @returns Resolves once it's in, and rejects when it fails or is given up on
+ */
+function loadMask(src: string, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.onload = () => resolve();
+    image.onerror = () => reject(new Error(`Couldn't load ${src}`));
+    signal.addEventListener('abort', () => reject(new Error(`Gave up on ${src}`)));
+    image.src = src;
+  });
+}
+
+/**
+ * Loads a sheet's JSON and its image once a visit, keeping null if it fails or outlasts `API_TIMEOUT_MS`.
  * @param name - The sheet, like miso or fx
  * @returns When it's in or has failed, which leaves a cat in its still poses rather than waiting on a stalled connection
  */
@@ -130,14 +147,19 @@ function loadSheet(name: string): Promise<void> {
     const timer = window.setTimeout(() => controller.abort(), API_TIMEOUT_MS);
     load = fetch(art(`cats/sheets/${name}.json`), { signal: controller.signal })
       .then((response) => (response.ok ? response.json() : null))
-      .then((data: unknown) => {
+      .then(async (data: unknown) => {
         const sheet = readSheet(name, data, name === 'fx' ? FX_ROWS : CAT_ROWS);
-        SHEETS.set(name, sheet);
-        // Loads the image too, so the first move draws its own first frame rather than the pose it ends in. A failure
+        // The effects draw through a CSS mask, which asks for its picture in CORS mode, and WebKit keeps a picture loaded
+        // in one mode from serving the other, so it would load it again for every effect. Their picture loads as the
+        // mask's does, and they're in once it is.
+        if (sheet && name === 'fx') await loadMask(sheet.src, controller.signal);
+        // A cat's image loads too, so the first move draws its own first frame rather than the pose it ends in. A failure
         // here is left to the move's own load, which finds it and leaves the cat in its pose.
-        if (sheet) loadImage(sheet.src).catch(() => undefined);
+        else if (sheet) loadImage(sheet.src).catch(() => undefined);
+        SHEETS.set(name, sheet);
       })
-      // A sheet that can't be read leaves the cat in its still poses, which is all a failed load costs.
+      // A sheet that can't be read leaves the cat in its still poses, or its moves with no effects, which is all a failed
+      // load costs.
       .catch(() => SHEETS.set(name, null))
       .then(() => window.clearTimeout(timer));
     LOADS.set(name, load);
@@ -146,7 +168,7 @@ function loadSheet(name: string): Promise<void> {
 }
 
 /**
- * A sheet, once its JSON is in.
+ * A sheet, once its JSON is in, and for the effects their picture too.
  * @param name - The sheet, like miso or fx
  * @returns The sheet, null for one that failed to load, or undefined while it loads
  */
@@ -274,12 +296,12 @@ function leg(sheet: CatSheet, from: Offset, to: Offset): MoveFrame[] {
 }
 
 /**
- * Every picture a move draws, which it waits for, showing the cat still if one fails.
+ * Every picture a move's frames draw, which it waits for, showing the cat still if one fails.
  * @param plan - The move
- * @returns The pictures' URLs, like the loop sheet and the effects alone for a poof
+ * @returns The pictures' URLs, like the loop sheet alone for a poof. The effects' picture is in with their sheet
  */
-export function moveArt({ frames, fx }: MovePlan): string[] {
-  return [...new Set([...frames.map((frame) => frame.src), fx?.src ?? ''])].filter(Boolean);
+export function moveArt({ frames }: MovePlan): string[] {
+  return [...new Set(frames.map((frame) => frame.src))].filter(Boolean);
 }
 
 /**

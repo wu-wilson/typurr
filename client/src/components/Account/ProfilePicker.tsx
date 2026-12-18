@@ -64,7 +64,7 @@ export const ProfilePicker: React.FC = () => {
           {picking ? 'Done' : 'Change picture'}
         </button>
         {picking && (
-          <div ref={gridRef} role="radiogroup" aria-label="Profile picture" className="grid basis-full grid-cols-[repeat(auto-fill,64px)] gap-2.5 pb-1 pt-1">
+          <div ref={gridRef} role="radiogroup" aria-label="Profile picture" className="grid basis-full grid-cols-[repeat(auto-fill,64px)] gap-2.5 py-1">
             {cats.map((cat, index) => {
               const checked = cat.id === profile;
               return (

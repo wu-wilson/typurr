@@ -35,7 +35,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ sheet = false }) => {
 
   if (!signedIn) {
     return (
-      <div className="flex flex-col gap-3 px-2.5 pb-2.5 pt-2.5">
+      <div className="flex flex-col gap-3 p-2.5">
         <div className="flex flex-col gap-0.5">
           <p className="text-ui font-medium">Sign in to unlock cats.</p>
           <p className="text-caption text-ink-3">Your cats and tests stick around (cats are clingy like that).</p>

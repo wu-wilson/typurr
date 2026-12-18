@@ -2,7 +2,7 @@ import React from 'react';
 
 import { CatStand } from '../common/CatPerch';
 import { CatSprite } from '../common/CatSprite';
-import { Icon } from '../common/Icon';
+import { TickBox } from '../common/Checkbox';
 import { RarityStars, rarityWord } from '../common/RarityStars';
 import { Silhouette } from '../common/Silhouette';
 
@@ -44,9 +44,7 @@ const Name: React.FC<{ children: string; met: boolean; quiet: boolean }> = ({ ch
  */
 const OutBox: React.FC<{ on: boolean }> = ({ on }) => (
   <span className="flex items-center gap-[5px] text-ink-2">
-    <i aria-hidden="true" className={`grid h-3.5 w-3.5 flex-none place-items-center rounded-xs text-white ${on ? 'bg-acc-t' : 'bg-surface shadow-strong'}`}>
-      {on && <Icon name="check" size={11} stroke={2} />}
-    </i>
+    <TickBox checked={on} small />
     Out
   </span>
 );

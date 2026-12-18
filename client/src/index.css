@@ -82,6 +82,8 @@
   --header-h: 56px;
   --pbar-h: 52px;
   --tabbar-h: 64px;
+  /* The width a classic scrollbar takes from the window, which useScrollbarWidth keeps. */
+  --scrollbar: 0px;
 
   /* The worn cat's look, which useTheme replaces. This is the gray one, before the first cat and for a guest. */
   --rail: #f4f2ef;
@@ -148,10 +150,11 @@
     display: none;
   }
 
-  /* Runs out of the column to the window's edges, as the Cafe's room band does. */
+  /* Runs out of the column to the window's edges, as the Cafe's room band does. 100vw takes in a classic scrollbar, so
+     half of it comes back off each side, and the band ends where the scrollbar starts. */
   .bleed {
-    margin-left: calc(50% - 50vw);
-    margin-right: calc(50% - 50vw);
+    margin-left: calc(50% - 50vw + var(--scrollbar) / 2);
+    margin-right: calc(50% - 50vw + var(--scrollbar) / 2);
   }
 }
 
@@ -333,7 +336,8 @@
   }
 }
 
-/* The bars go quiet during a test and come back over 200ms. Reduce motion makes the change instant. */
+/* The interface's fades over 200ms, like the bars and hints going quiet during a test and the words dimming in a pause.
+   Reduce motion makes them instant. */
 .fade {
   transition: opacity 200ms ease;
 }
@@ -446,8 +450,8 @@
   opacity: 0;
 }
 
-/* Reduce motion: html's data-motion holds the setting. On holds every cat on its first frame and makes the bars' fades
-   instant, Device follows the device's own preference, and Off keeps everything moving. */
+/* Reduce motion: html's data-motion holds the setting. On holds every cat on its first frame and makes the fades instant,
+   Device follows the device's own preference, and Off keeps everything moving. */
 html[data-motion='on'] .cat-anim > i {
   animation: none;
 }

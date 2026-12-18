@@ -3,4 +3,6 @@
  * @param path - The file under `/art/`, like `cats/loops/miso.png`
  * @returns Its URL
  */
-export const art = (path: string): string => `/art/${path}?v=${__ART_VERSION__}`;
+export function art(path: string): string {
+  return `/art/${path}?v=${__ART_VERSION__}`;
+}

@@ -7,10 +7,9 @@ export class HttpError extends Error {
    * Make an error the tail handler sends as it is.
    * @param status - The status to answer with
    * @param message - The answer's `error`
-   * @param cause - The failure behind it, which the tail handler logs and never sends
    */
-  constructor(status: number, message: string, cause?: unknown) {
-    super(message, { cause });
+  constructor(status: number, message: string) {
+    super(message);
     this.name = 'HttpError';
     this.status = status;
   }

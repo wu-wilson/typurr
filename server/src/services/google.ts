@@ -1,6 +1,5 @@
-import { randomBytes } from 'node:crypto';
-
 import { CodeChallengeMethod, OAuth2Client, gaxios } from 'google-auth-library';
+import { randomBytes } from 'node:crypto';
 
 import { config } from '../config';
 

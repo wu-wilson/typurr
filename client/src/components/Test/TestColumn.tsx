@@ -83,7 +83,7 @@ export const TestColumn: React.FC<TestColumnProps> = ({ test, phone, onboarding,
         <LiveRegion>{shelf}</LiveRegion>
       </ShelfPerched.Provider>
       <Card>
-        <WornCat asleep={phase !== 'ready'} run={run.id} byBoxes={onboarding !== null} />
+        <WornCat asleep={phase !== 'ready'} byBoxes={onboarding !== null} />
         <TestHeader run={run} phase={phase} phone={phone} restart={restart} sheetOpen={sheetOpen} onSheetOpen={onSheetOpen} />
         <TypingArea test={test} faded={phase === 'paused' || phase === 'abandoned'} />
       </Card>

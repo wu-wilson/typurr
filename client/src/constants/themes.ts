@@ -136,7 +136,8 @@ const LOOKS: Record<string, Look> = Object.fromEntries(Object.entries(SEEDS).map
 
 /**
  * A cat's look, or the gray one before the first cat.
- * @param catId - A cast id, or null before the first cat
+ * @param catId - A cast id, or null before the first cat. An id that isn't a cat's, as the starter reveal previews, gets
+ *   the gray look too
  * @returns The look
  */
 export function lookFor(catId: string | null): Look {

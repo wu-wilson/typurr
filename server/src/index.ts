@@ -1,7 +1,7 @@
 import express from 'express';
 
 import { config } from './config';
-import { createCorsMiddleware } from './middleware/cors';
+import { corsPolicy } from './middleware/cors';
 import { errorHandler } from './middleware/errorHandler';
 import { noStore } from './middleware/noStore';
 import { checkOrigin } from './middleware/originCheck';
@@ -30,7 +30,7 @@ app.disable('x-powered-by');
 // Middleware
 app.use(requestLogger);
 app.use(securityHeaders);
-app.use(createCorsMiddleware());
+app.use(corsPolicy);
 
 // Health check (Railway healthcheckPath). It needs no database, so the checker always reaches it.
 app.get('/', (_req, res) => {

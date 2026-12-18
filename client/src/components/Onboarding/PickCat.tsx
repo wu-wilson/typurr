@@ -3,7 +3,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { Button } from '../common/Button';
 import { CatStand } from '../common/CatPerch';
 import { CatSprite } from '../common/CatSprite';
-import { Icon } from '../common/Icon';
+import { TickBox } from '../common/Checkbox';
 import { RarityStars } from '../common/RarityStars';
 import { Swatches } from '../common/Swatches';
 
@@ -38,11 +38,7 @@ const PickCard: React.FC<PickCardProps> = ({ id, checked, onChoose }) => {
       className={`relative flex cursor-pointer items-center gap-4 rounded border bg-surface px-4 py-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-acc md:flex-col md:gap-2 md:px-4 md:pb-4 md:pt-5 md:text-center ${checked ? 'border-transparent shadow-[shadow:0_0_0_2px_var(--acc),var(--sh-card)]' : 'border-line shadow-card'}`}
     >
       <input type="radio" name="starter" value={id} checked={checked} onChange={() => onChoose(id)} className="sr-only" />
-      {checked && (
-        <span aria-hidden="true" className="absolute right-3.5 top-3.5 grid h-3.5 w-3.5 place-items-center rounded-xs bg-acc-t text-white max-md:h-[18px] max-md:w-[18px]">
-          <Icon name="check" size={11} stroke={2} />
-        </span>
-      )}
+      {checked && <TickBox checked className="absolute right-3.5 top-3.5" />}
       <CatStand width={phone ? 72 : 120}>
         <CatSprite id={id} scale={scale} />
       </CatStand>

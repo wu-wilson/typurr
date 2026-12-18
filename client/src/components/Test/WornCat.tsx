@@ -30,18 +30,16 @@ const STIR_EVERY = { least: 6_000, most: 12_000 };
 interface WornCatProps {
   /** Asleep, as while a test runs, waits paused or was left alone. */
   asleep: boolean;
-  /** The test, by its run's id, so the cat dozes off afresh at each test's first key. */
-  run: number;
   /** Whether the starter boxes stand on the shelf beside it, where it stirs in place. */
   byBoxes: boolean;
 }
 
 /**
  * The worn cat on the words card, memoized so a keystroke doesn't redraw it.
- * @param props - Whether it's asleep, the test, and whether boxes stand beside it
+ * @param props - Whether it's asleep, and whether boxes stand beside it
  * @returns The cat on its perch, or nothing
  */
-const WornCatView: React.FC<WornCatProps> = ({ asleep, run, byBoxes }) => {
+const WornCatView: React.FC<WornCatProps> = ({ asleep, byBoxes }) => {
   const worn = usePlayer((state) => state.worn);
   const scale = usePerchScale();
   const phone = useBreakpoint() === 'phone';
@@ -56,10 +54,11 @@ const WornCatView: React.FC<WornCatProps> = ({ asleep, run, byBoxes }) => {
   let inset = 32;
   if (phone) inset = narrow ? 8 : 16;
 
+  // The nap is keyed apart from the sitting cat, so each test's first key lays a fresh one down.
   return (
     <CatPerch inset={asleep ? inset : inset + NAP_REACH * scale}>
       {asleep ? (
-        <CatSprite key={run} id={worn} pose="nap" move="doze" scale={scale} label={`${name}, asleep on the card`} />
+        <CatSprite key="nap" id={worn} pose="nap" move="doze" scale={scale} label={`${name}, asleep on the card`} />
       ) : (
         <CatSprite id={worn} move={stir?.move} onMoved={settle} scale={scale} label={`${name}, sitting on the card`} />
       )}
@@ -69,7 +68,7 @@ const WornCatView: React.FC<WornCatProps> = ({ asleep, run, byBoxes }) => {
 
 /**
  * The worn cat on the words card's top edge, sitting and stirring before a test and napping through it.
- * @param props - Whether it's asleep, the test, at whose first key it lies down afresh, and whether boxes stand beside it
+ * @param props - Whether it's asleep, and whether boxes stand beside it
  * @returns The cat on its perch, still under Reduce motion, or nothing before the first cat
  */
 export const WornCat = memo(WornCatView);

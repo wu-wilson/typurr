@@ -1,7 +1,6 @@
-import { timingSafeEqual } from 'node:crypto';
-
 import { parse, serialize } from 'cookie';
 import { Router } from 'express';
+import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 
 import { config } from '../config';
@@ -35,7 +34,7 @@ const LANDING = `${config.allowedOrigins[0]}/signed-in.html`;
 /** An OAuth error code, as Google names a refusal in its answer (`access_denied`). */
 const GOOGLE_ERROR = /^[a-z_]{1,64}$/;
 
-/** A sign in on its way, as its cookie keeps it: the state and PKCE verifier Google's answer is checked against. */
+/** A sign in on its way, as its cookie keeps it: the state and PKCE verifier Google's answer is checked against, and the device's zone. */
 const PendingSchema = z.object({ state: z.string(), verifier: z.string(), zone: TimeZoneSchema.nullable() });
 
 type Pending = z.infer<typeof PendingSchema>;

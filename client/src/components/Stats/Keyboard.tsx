@@ -20,15 +20,18 @@ function tipSide(keyIndex: number, keys: number): TipSide {
   return keyIndex >= keys - END_KEYS ? 'belowEnd' : 'below';
 }
 
-/** A key's look per heat step: plain, the look's tint, the warm middle step, then the accent's text color. */
+/** A key's fill and text per heat step: plain, the look's tint, the warm middle step, then the accent's text color. */
 const HEAT = {
-  0: 'text-ink-3 shadow-line',
-  1: 'bg-tint text-acc-t shadow-tint',
+  0: 'text-ink-3',
+  1: 'bg-tint text-acc-t',
   2: 'bg-heat-2 text-heat-2-ink',
   // White reads on the accent's text color in every look, as a checked box's tick does, and it stands clear of the
   // middle step even where the accent itself is light.
   3: 'bg-acc-t text-white',
 } as const;
+
+/** The 1px inset line a plain key and the tint step draw, which an open key's ring takes the place of. */
+const LINE = { 0: 'shadow-line', 1: 'shadow-tint', 2: '', 3: '' } as const;
 
 /** Each row's indent, 16px more a row, like a real keyboard's stagger. */
 const INDENT = ['', 'pl-4', 'pl-8'];
@@ -63,9 +66,10 @@ export const Keyboard: React.FC<KeyboardProps> = ({ tricky, interactive, active,
         <div key={row} className={`flex gap-[5px] ${INDENT[rowIndex]}`}>
           {[...row].map((key, keyIndex) => {
             const stat = tricky.get(key);
+            const step = stat ? heatStep(stat, worst) : 0;
             if (!stat || !interactive) {
               return (
-                <span key={key} aria-hidden="true" className={`${KEY} ${HEAT[stat ? heatStep(stat, worst) : 0]}`}>
+                <span key={key} aria-hidden="true" className={`${KEY} ${HEAT[step]} ${LINE[step]}`}>
                   {key}
                 </span>
               );
@@ -80,7 +84,7 @@ export const Keyboard: React.FC<KeyboardProps> = ({ tricky, interactive, active,
                 onPointerLeave={(event) => event.pointerType === 'mouse' && onActive(null)}
                 onFocus={() => onActive(key)}
                 onBlur={() => onActive(null)}
-                className={`${KEY} ${HEAT[heatStep(stat, worst)]} focus-visible:outline-none ${open ? OPEN : ''}`}
+                className={`${KEY} ${HEAT[step]} ${open ? OPEN : LINE[step]} focus-visible:outline-none`}
               >
                 {key}
                 {open && <KeyTip stat={stat} side={tipSide(keyIndex, row.length)} />}

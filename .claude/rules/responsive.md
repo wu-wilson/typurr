@@ -15,7 +15,7 @@ Mobile first. `tailwind.config.js` has one screen, `md` 768px, where desktop beg
 
 ## Layout
 
-- Every page aligns to one column, `--col`: 1200px at most, with 24px gutters from desktop up and 20px on a phone, widened to a notch's safe area. `PageLayout` puts `main` on it, and the header's contents sit in it too. Wider than the column the extra width is calm page background, and nothing scales. Only the header's tint and hairline, the Cafe's room band (`.bleed`) and the reveal's scrim run past it.
+- Every page aligns to one column, `--col`: 1200px at most, with 24px gutters from desktop up and 20px on a phone, widened to a notch's safe area. `PageLayout` puts `main` on it, and the header's contents sit in it too. Wider than the column the extra width is calm page background, and nothing scales. Only the header's tint and hairline, the Cafe's room band and a phone's cat stage (`.bleed`), and the reveal's scrim run past it.
 - `PageLayout` frames a screen: the sticky header (56px plus its hairline) in the worn cat's tint, `main`, and on a phone a 52px top bar and the 64px tab bar for the four places (Type, Cafe, Shop, Stats), on every page.
 - The phone's top bar comes in three kinds: `brand` on Type and pages like Not found, `title` on the places, Settings, Account and About, and `back` on a cat's page and `NotMet`, named for the cat, where `PageLayout`'s `onBack` says where Back goes. With `title` and `back` it holds the page's `h1`, so the page's own heading hides below `md`.
 - The account menu is a dropdown under the profile cat from desktop up and a sheet on a phone, and a guest's holds Continue with Google with a quiet Privacy and terms link under it. About isn't in the nav: the sign in pages, a guest's menu and Account link to it as Privacy and terms. Pickers open as menus from desktop up and as sheets on a phone (`Dropdown`).
@@ -34,10 +34,10 @@ Mobile first. `tailwind.config.js` has one screen, `md` 768px, where desktop beg
 
 ## Viewport
 
-- Never use `h-screen` or `min-h-screen`. Full-height frames use `min-h-dvh`, and a sheet stops at `90dvh`.
+- Never use `h-screen` or `min-h-screen`. Full-height frames use `min-h-dvh`, and a sheet stops at `90dvh` and scrolls only its own list, so a drag on it or its scrim never moves the page under it.
 - `index.html` sets `viewport-fit=cover` for notched phones and `maximum-scale=1.0`.
 - Respect the safe areas (`env(safe-area-inset-*)`): the column's gutters widen to the side insets, the header pads its top, and the tab bar and sheets pad the edges they sit against. On a phone `PageLayout`'s frame keeps the tab bar's height plus the bottom inset clear below `main`, so a page's own bottom padding still sits above the tab bar.
-- Never allow horizontal overflow: `overflow-x: hidden` on `html`, and a full-bleed band pulls out of the column with `.bleed`. `overscroll-behavior: none` on `body`.
+- Never allow horizontal overflow: `overflow-x: hidden` on `html`, and a full-bleed band pulls out of the column with `.bleed`, which stops at a classic scrollbar (`--scrollbar`, kept by `useScrollbarWidth`). `overscroll-behavior: none` on `body`.
 
 ## States
 

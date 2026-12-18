@@ -41,15 +41,17 @@ export const Sheet: React.FC<SheetProps> = ({ open, onClose, title, bare = false
   }, [open]);
 
   if (!open) return null;
+  // A drag on the scrim or the sheet never scrolls the page under them, and only a list longer than the sheet scrolls.
   return createPortal(
     <>
-      <div className="fixed inset-0 z-scrim bg-scrim-phone" onClick={onClose} aria-hidden="true" />
+      <div className="fixed inset-0 z-scrim touch-none bg-scrim-phone" onClick={onClose} aria-hidden="true" />
       <div
         ref={sheetRef}
         role="dialog"
+        aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="fixed inset-x-0 bottom-0 z-sheet flex max-h-[90dvh] flex-col rounded-t bg-surface pb-[calc(24px+env(safe-area-inset-bottom))] pl-[calc(12px+env(safe-area-inset-left))] pr-[calc(12px+env(safe-area-inset-right))] pt-2 shadow-modal focus:outline-none"
+        className="fixed inset-x-0 bottom-0 z-sheet flex max-h-[90dvh] touch-none flex-col rounded-t bg-surface pb-[calc(24px+env(safe-area-inset-bottom))] pl-[calc(12px+env(safe-area-inset-left))] pr-[calc(12px+env(safe-area-inset-right))] pt-2 shadow-modal focus:outline-none"
       >
         <span className="mx-auto mb-3 mt-1 block h-1 w-9 flex-none rounded-2xs bg-line-strong" aria-hidden="true" />
         {!bare && (
@@ -60,7 +62,7 @@ export const Sheet: React.FC<SheetProps> = ({ open, onClose, title, bare = false
             </button>
           </div>
         )}
-        <div className="overflow-y-auto">{children}</div>
+        <div className="overflow-y-auto overscroll-contain">{children}</div>
       </div>
     </>,
     document.body,
