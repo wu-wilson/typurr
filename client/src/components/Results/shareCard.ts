@@ -1,5 +1,7 @@
 import { formatLength, formatPercent, formatSpeed } from './format';
 
+import { art } from '../../lib/art';
+
 import { API_TIMEOUT_MS } from '../../constants/config';
 
 import type { TestKind } from '../../types/test';
@@ -164,8 +166,8 @@ function drawWords(context: CanvasRenderingContext2D, card: ShareCard, logo: HTM
  *   `API_TIMEOUT_MS`, which leaves the result itself untouched
  */
 export async function drawShareCard(card: ShareCard): Promise<Blob> {
-  const sources = ['/art/cafe/monstera.svg', '/art/cafe/bookshelf.svg', '/art/cafe/rug.svg', '/art/brand/logo-mark.svg'];
-  if (card.catId) sources.push(`/art/cats/poses/${card.catId}-${card.best ? 'happy' : 'sit'}.svg`);
+  const sources = [art('cafe/monstera.svg'), art('cafe/bookshelf.svg'), art('cafe/rug.svg'), art('brand/logo-mark.svg')];
+  if (card.catId) sources.push(art(`cats/poses/${card.catId}-${card.best ? 'happy' : 'sit'}.svg`));
   const fonts = Promise.all(Object.values(FONT).map((font) => document.fonts.load(font)));
   // Only a card with a cat loads a fifth image.
   const [, [monstera, bookshelf, rug, logo, cat]] = await inTime(Promise.all([fonts, Promise.all(sources.map(loadImage))]));

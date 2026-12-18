@@ -257,7 +257,8 @@
     display: block;
     flex: none;
     background: currentColor;
-    mask: url('/art/silhouettes/sit.svg') 0 0 / 100% 100% no-repeat;
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
   }
 
   /* The Cafe room's palette: the wall takes the look's tint, the wood floor stays warm, and before the first cat the

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 
 import { loadImage } from '../../hooks/useImageStatus';
 
+import { art } from '../../lib/art';
+
 import { API_TIMEOUT_MS } from '../../constants/config';
 
 /** A sheet's cell in art pixels, with its pivot at the bottom center, under the middle of the head. */
@@ -106,7 +108,7 @@ function readSheet(name: string, data: unknown, rows: string[]): CatSheet | null
   const size = field(field(data, 'meta'), 'size');
   if (!Array.isArray(frames) || !Array.isArray(tags)) return null;
   const durations = frames.map((frame: unknown) => Number(field(frame, 'duration')));
-  const sheet: CatSheet = { src: `/art/cats/sheets/${name}.png`, width: Number(field(size, 'w')), height: Number(field(size, 'h')), rows: {} };
+  const sheet: CatSheet = { src: art(`cats/sheets/${name}.png`), width: Number(field(size, 'w')), height: Number(field(size, 'h')), rows: {} };
   tags.forEach((tag: unknown) => {
     const from = Number(field(tag, 'from'));
     sheet.rows[String(field(tag, 'name'))] = { row: Number(field(tag, 'row')), ms: durations.slice(from, Number(field(tag, 'to')) + 1) };
@@ -126,7 +128,7 @@ function loadSheet(name: string): Promise<void> {
     // A controller and timer rather than `AbortSignal.timeout`, which older Safari lacks.
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), API_TIMEOUT_MS);
-    load = fetch(`/art/cats/sheets/${name}.json`, { signal: controller.signal })
+    load = fetch(art(`cats/sheets/${name}.json`), { signal: controller.signal })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: unknown) => {
         const sheet = readSheet(name, data, name === 'fx' ? FX_ROWS : CAT_ROWS);
@@ -224,7 +226,7 @@ const play = (sheet: CatSheet, name: string, at = PLACE): MoveFrame[] => sheet.r
  * @param id - The cat's id in the cast
  * @returns Its image, and its size in art pixels
  */
-const loopsOf = (id: string): Art => ({ src: `/art/cats/loops/${id}.png`, width: 192, height: 120 });
+const loopsOf = (id: string): Art => ({ src: art(`cats/loops/${id}.png`), width: 192, height: 120 });
 
 /**
  * One breath before a reaction, so it plays once the result has been seen.

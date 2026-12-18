@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import react from '@vitejs/plugin-react';
@@ -9,6 +11,20 @@ const PRODUCTION_ENV = ['VITE_API_URL'] as const;
 /** This folder, where the `.env` files live. */
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 
+/** The art the app serves from `/art/`. */
+const ART = `${ROOT}public/art`;
+
+/**
+ * A short hash of every file in the art, which every art URL carries, so a changed file gets a new URL.
+ * @returns Ten hex digits
+ */
+function artVersion(): string {
+  const hash = createHash('sha256');
+  const files = readdirSync(ART, { recursive: true, encoding: 'utf8' }).filter((path) => statSync(`${ART}/${path}`).isFile());
+  for (const path of files.sort()) hash.update(path).update(readFileSync(`${ART}/${path}`));
+  return hash.digest('hex').slice(0, 10);
+}
+
 export default defineConfig(({ command, mode }) => {
   // A production build would otherwise bake in the API on localhost.
   if (command === 'build' && mode === 'production') {
@@ -19,6 +35,7 @@ export default defineConfig(({ command, mode }) => {
   }
   return {
     plugins: [react()],
+    define: { __ART_VERSION__: JSON.stringify(artVersion()) },
     build: {
       rolldownOptions: {
         output: {

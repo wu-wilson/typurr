@@ -32,7 +32,7 @@ export function loadImage(src: string, attempt = 0): Promise<void> {
     const timer = window.setTimeout(() => settle(false), API_TIMEOUT_MS);
     image.onload = () => settle(true);
     image.onerror = () => settle(false);
-    image.src = attempt > 0 ? `${src}?try=${attempt}` : src;
+    image.src = attempt > 0 ? `${src}${src.includes('?') ? '&' : '?'}try=${attempt}` : src;
   });
 }
 

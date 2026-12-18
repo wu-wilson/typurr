@@ -11,6 +11,8 @@ import { useImageStatus } from '../../hooks/useImageStatus';
 import { middleOf } from '../../hooks/useLookWipe';
 import { useWear } from '../../hooks/useWear';
 
+import { art } from '../../lib/art';
+
 import { CAST_BY_ID } from '../../constants/cats';
 
 /** A cat's page or `NotMet` beside the desktop cafe grid, in the room it leaves: pinned 16px under the header's hairline and above the foot. */
@@ -34,7 +36,7 @@ export const CatPanel: React.FC<CatPanelProps> = ({ id, order }) => {
   const panelRef = useRef<HTMLElement>(null);
   const catRef = useRef<HTMLSpanElement>(null);
   const { close } = useCafeNav();
-  const picture = useImageStatus(`/art/cats/loops/${id}.png`);
+  const picture = useImageStatus(art(`cats/loops/${id}.png`));
   const wear = useWear();
   const name = CAST_BY_ID.get(id)?.name ?? id;
   useCatNav(id, order, true);

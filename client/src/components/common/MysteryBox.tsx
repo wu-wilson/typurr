@@ -1,7 +1,9 @@
 import React from 'react';
 
+import { art } from '../../lib/art';
+
 /** The mystery box's art. */
-export const MYSTERY_BOX_ART = '/art/boxes/mystery.svg';
+export const MYSTERY_BOX_ART = art('boxes/mystery.svg');
 
 interface MysteryBoxProps {
   /** Whole screen pixels per art pixel, like 2 on the Type shelf, 4 in the reveal and the room's scale in the cafe. */

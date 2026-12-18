@@ -5,7 +5,7 @@ description: The sprite and loop sheets, how cats breathe and move in the app (e
 
 # Pixel art
 
-The art the app ships lives in `client/public/art/`: pixel art for the cats, the mystery box and the logo, and flat SVG for the room. Art is data, so a change replaces a file whole and keeps its path. A file keeps its URL, so `serve.json` sends `/art/**` with `no-cache`, and a browser checks with the server before it uses a copy.
+The art the app ships lives in `client/public/art/`: pixel art for the cats, the mystery box and the logo, and flat SVG for the room. Art is data, so a change replaces a file whole and keeps its path. Code names a file with `art()` (`lib/art.ts`), whose URL carries a hash of the whole folder that the build bakes in, so `serve.json` caches `/art/**` for a year and a changed file arrives with the next deploy. A browser reuses it without asking the server, as Safari on an iPhone otherwise does whenever a cat's frame changes, blanking the cat until it hears back.
 
 ## Files (`client/public/art/`)
 

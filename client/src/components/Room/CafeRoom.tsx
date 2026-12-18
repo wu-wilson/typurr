@@ -18,6 +18,8 @@ import { useRoomScale } from '../../hooks/useRoomScale';
 import { useStirs } from '../../hooks/useStirs';
 import { usePlayer } from '../../store/player';
 
+import { art } from '../../lib/art';
+
 import { CAST_BY_ID } from '../../constants/cats';
 
 import type { CafeSpot, PlacedGroup } from './cafeLayout';
@@ -27,7 +29,7 @@ import type { Offset } from '../common/catMoves';
 import type { StirCandidate } from '../../hooks/useStirs';
 
 /** Naru and Sasu curled up in the bed for two, drawn in the bed's place, with its size in art pixels. */
-const CUDDLE = { src: '/art/cafe/naru-sasu-cuddle.svg', width: 100, height: 41 } as const;
+const CUDDLE = { src: art('cafe/naru-sasu-cuddle.svg'), width: 100, height: 41 } as const;
 
 /** The wait between one cat getting up and the next (ms). */
 const STIR_EVERY = { least: 20_000, most: 45_000 };

@@ -7,13 +7,15 @@ import { CatSprite, poseSize } from '../common/CatSprite';
 
 import { useReducedMotion } from '../../hooks/useMotion';
 
+import { art } from '../../lib/art';
+
 import type { Place } from './place';
 import type { RoomLinkTarget } from './RoomLink';
 import type { CatMove, Offset } from '../common/catMoves';
 import type { CatPose } from '../common/CatSprite';
 
 /** The zzz on fx.png: the sheet's size, its three frames along the first row, each held 700ms, in art pixels. */
-const ZZZ = { src: '/art/cats/sheets/fx.png', sheet: [384, 160], frames: 3, ms: 700 } as const;
+const ZZZ = { src: art('cats/sheets/fx.png'), sheet: [384, 160], frames: 3, ms: 700 } as const;
 
 /** Where the zzz's cell sits from a nap's box, in art pixels: over its far shoulder. */
 const ZZZ_AT = { left: -13, bottom: 20 };

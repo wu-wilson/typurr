@@ -2,6 +2,8 @@ import React from 'react';
 
 import { usePlayer } from '../../store/player';
 
+import { art } from '../../lib/art';
+
 interface ProfileCatProps {
   /** The profile cat's id, or null before the first cat, which shows the account's initial. */
   id: string | null;
@@ -30,7 +32,7 @@ export const ProfileCat: React.FC<ProfileCatProps> = ({ id, size = 'md', classNa
   return (
     <span aria-hidden="true" className={`flex flex-none justify-center overflow-hidden rounded bg-cat-bg ${box} ${className}`}>
       <img
-        src={`/art/cats/poses/${id}-sit.svg`}
+        src={art(`cats/poses/${id}-sit.svg`)}
         alt=""
         draggable={false}
         width={large ? 64 : 32}

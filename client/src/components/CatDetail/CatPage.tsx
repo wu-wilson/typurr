@@ -11,6 +11,8 @@ import { useImageStatus } from '../../hooks/useImageStatus';
 import { middleOf } from '../../hooks/useLookWipe';
 import { useWear } from '../../hooks/useWear';
 
+import { art } from '../../lib/art';
+
 import { CAST_BY_ID } from '../../constants/cats';
 
 interface CatPageProps {
@@ -28,7 +30,7 @@ export const CatPage: React.FC<CatPageProps> = ({ id, order }) => {
   const catRef = useRef<HTMLSpanElement>(null);
   const back = useBack('/cafe');
   const swipe = useCatNav(id, order, false);
-  const picture = useImageStatus(`/art/cats/loops/${id}.png`);
+  const picture = useImageStatus(art(`cats/loops/${id}.png`));
   const wear = useWear();
 
   return (

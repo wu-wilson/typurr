@@ -5,6 +5,8 @@ import { MovingCat } from './MovingCat';
 
 import { useImageStatus } from '../../hooks/useImageStatus';
 
+import { art } from '../../lib/art';
+
 import { CAT_IDLE_MS, CAT_NAP_MS } from '../../constants/animations';
 
 import type { CatMove, Offset } from './catMoves';
@@ -51,7 +53,8 @@ export const CatSprite: React.FC<CatSpriteProps> = ({ id, pose = 'sit', move, on
   // Each cat starts from its own point in its loop, so a room never breathes in unison.
   const [delay] = useState(() => -Math.floor(Math.random() * (pose === 'nap' ? CAT_NAP_MS : CAT_IDLE_MS)));
   const loops = pose === 'sit' || pose === 'nap';
-  const { status } = useImageStatus(loops ? `/art/cats/loops/${id}.png` : '');
+  const loopSheet = art(`cats/loops/${id}.png`);
+  const { status } = useImageStatus(loops ? loopSheet : '');
   const { width, height } = poseSize(pose);
   const size = { width: width * scale, height: height * scale };
   // A custom property, which React's style type has no key for.
@@ -62,7 +65,7 @@ export const CatSprite: React.FC<CatSpriteProps> = ({ id, pose = 'sit', move, on
   const still =
     !loops || status === 'failed' ? (
       <img
-        src={`/art/cats/poses/${id}-${pose === 'nap' ? 'sleep' : pose}.svg`}
+        src={art(`cats/poses/${id}-${pose === 'nap' ? 'sleep' : pose}.svg`)}
         alt={label ?? ''}
         draggable={false}
         className="pixelated block flex-none"
@@ -76,7 +79,7 @@ export const CatSprite: React.FC<CatSpriteProps> = ({ id, pose = 'sit', move, on
         className={`cat-anim ${pose === 'nap' ? 'cat-nap' : 'cat-sit'}`}
         style={{ ...size, ...offset }}
       >
-        <i style={{ backgroundImage: `url(/art/cats/loops/${id}.png)` }} />
+        <i style={{ backgroundImage: `url(${loopSheet})` }} />
       </span>
     );
 
