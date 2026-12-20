@@ -96,8 +96,10 @@ export function useTypingTest(): TypingTest {
     if (runRef.current.kind !== kind && (picked || phaseRef.current === 'ready')) start(newRun(kind));
   }, [kind, picks, start]);
 
+  // Each acts once, on a test under way, so a tick already due as a test ends can't end it again or save it twice.
   const finish = useCallback(
     (now: number) => {
+      if (phaseRef.current !== 'running') return;
       const current = runRef.current;
       const finished = current.engine.finish(now);
       if (!show(current, finished)) {
@@ -113,6 +115,7 @@ export function useTypingTest(): TypingTest {
   );
 
   const abandon = useCallback(() => {
+    if (phaseRef.current !== 'running') return;
     runRef.current.engine.pause(performance.now());
     setPhase('abandoned');
     inputRef.current?.blur();

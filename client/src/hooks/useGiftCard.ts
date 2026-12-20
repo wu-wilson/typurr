@@ -24,11 +24,11 @@ interface UseGiftCardResult {
   more: boolean;
   /** A claim didn't go through, and its gift still waits. */
   failed: boolean;
-  /** A claim is out, the first gift's or the next one's. */
+  /** The claim for the gift on the card is out, so a press can't collect it yet. */
   claiming: boolean;
   /** The card is fading as its kibble flies to the header. */
   closing: boolean;
-  /** Claims the oldest gift waiting and puts it on the card, or says it didn't open. */
+  /** Puts the next gift waiting on the card and claims it, or claims one that didn't open again. */
   next: () => void;
   /** Closes the card, the kibble flying from its glyph to the header's. */
   collect: () => void;
@@ -36,11 +36,11 @@ interface UseGiftCardResult {
 
 /**
  * Runs a gift's card: its beats, the claims, and the close that sends the kibble to the header.
- * @param gift - The gift on the card once its claim is in, or null while the first claim is out or didn't go through
+ * @param gift - The gift on the card
  * @param glyphRef - The card's kibble glyph, where the flight sets off
  * @returns Where the card stands and what a press on it does
  */
-export function useGiftCard(gift: Gift | null, glyphRef: RefObject<HTMLElement | null>): UseGiftCardResult {
+export function useGiftCard(gift: Gift, glyphRef: RefObject<HTMLElement | null>): UseGiftCardResult {
   const reduced = useReducedMotion();
   const gifts = usePlayer((state) => state.gifts);
   const claiming = useGiftReveal((state) => state.claiming);
@@ -50,21 +50,19 @@ export function useGiftCard(gift: Gift | null, glyphRef: RefObject<HTMLElement |
   const [played, setPlayed] = useState<number | null>(null);
   const [closing, setClosing] = useState(false);
   const failedShown = failed !== null && gifts.some((waiting) => waiting.id === failed);
-  const id = gift?.id ?? null;
-  const worded = !!gift?.message;
+  const id = gift.id;
+  const worded = !!gift.message;
 
-  // The beats count from the gift's claim coming in. With no message, the card is whole at the message's beat.
+  // The beats count from the gift coming onto the card. With no message, the card is whole at the message's beat.
   useEffect(() => {
-    if (id === null) return;
     const timer = window.setTimeout(() => setPlayed(id), worded ? GIFT_BEATS.done : GIFT_BEATS.message);
     return () => window.clearTimeout(timer);
   }, [id, worded]);
 
-  // A first gift that left the list without opening here, taken back or claimed in another tab, leaves nothing on the
-  // card, which closes.
+  // A gift that didn't open here and has left the list since, claimed in another tab or taken back, closes its card.
   useEffect(() => {
-    if (id === null && !claiming && !failedShown) useGiftReveal.getState().close();
-  }, [id, claiming, failedShown]);
+    if (failed !== null && !failedShown) useGiftReveal.getState().close();
+  }, [failed, failedShown]);
 
   // The card fades, then closes.
   useEffect(() => {
@@ -73,12 +71,12 @@ export function useGiftCard(gift: Gift | null, glyphRef: RefObject<HTMLElement |
     return () => window.clearTimeout(timer);
   }, [closing]);
 
-  // The glyph flies as the card fades, unless motion is reduced or there's no gift or header kibble for it. Esc waits
-  // out a claim on its way, so a gift it claims always plays its card.
+  // The glyph flies as the card fades, unless motion is reduced, the gift didn't open, or there's no header kibble for
+  // it. Esc waits out a claim on its way, so a gift collected is always one that's claimed.
   const collect = (): void => {
     if (closing || claiming) return;
     const box = glyphRef.current?.getBoundingClientRect();
-    if (reduced || !box || !flightTarget()) {
+    if (failedShown || reduced || !box || !flightTarget()) {
       useGiftReveal.getState().close();
       return;
     }
@@ -87,8 +85,8 @@ export function useGiftCard(gift: Gift | null, glyphRef: RefObject<HTMLElement |
   };
 
   return {
-    done: id !== null && (reduced || skipped === id || played === id),
-    skipped: id !== null && skipped === id,
+    done: reduced || skipped === id || played === id,
+    skipped: skipped === id,
     skip: () => setSkipped(id),
     more: gifts.length > 0 && !failedShown,
     failed: failedShown,

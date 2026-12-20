@@ -3,7 +3,7 @@ import React from 'react';
 import { RANGE_NAMES, rangeCount, whenAgo } from './statsCopy';
 import { Card } from '../common/Card';
 import { counted } from '../Notices/copy';
-import { formatSpeed } from '../Results/format';
+import { formatSpeed, formatTenths } from '../Results/format';
 import { Figure } from '../Results/ResultStat';
 
 import { CAST_BY_ID } from '../../constants/cats';
@@ -51,7 +51,7 @@ function cardValues(stats: Stats, range: StatsRange): CardValue[] | null {
   return [
     { label: 'best', value: formatSpeed(best.wpm), unit: 'wpm', detail: `${whenAgo(best.finishedAt)}${cat ? `, with ${cat}` : ''}` },
     { label: full ? `last ${WINDOW}` : RANGE_NAMES[range].toLowerCase(), value: formatSpeed(last10.wpm), unit: 'wpm', detail: change(stats) },
-    { label: 'accuracy', value: last10.accuracy.toFixed(1), unit: '%', detail: window },
+    { label: 'accuracy', value: formatTenths(last10.accuracy), unit: '%', detail: window },
     { label: 'consistency', value: String(Math.round(last10.consistency)), unit: '%', detail: window },
   ];
 }

@@ -15,9 +15,9 @@ interface Point {
 interface GiftRevealState {
   /** The card is open, from the line's Open until it closes. */
   open: boolean;
-  /** The gift on the card once its claim is in, or null while the first claim is out or didn't go through. */
+  /** The gift on the card, from the moment it's opened, with its claim going out alongside. */
   gift: Gift | null;
-  /** A claim is out, the first gift's or the next one's. */
+  /** The claim for the gift on the card is out, so a press can't collect it yet. */
   claiming: boolean;
   /** The gift whose claim didn't go through, while it still waits. */
   failed: number | null;
@@ -27,9 +27,9 @@ interface GiftRevealState {
   flight: Point | null;
   /** The balance the header counts up from as the glyph lands, until the count is done. */
   landing: number | null;
-  /** Opens the card at once, holding the header at the balance before it, and claims the oldest gift waiting. */
+  /** Opens the card at once on the oldest gift waiting, holding the header at the balance before it, and claims it. */
   start: () => void;
-  /** Claims the oldest gift waiting for the card, the next one or a first that didn't go through, and puts it on. */
+  /** Puts the oldest gift waiting on the card and claims it: the first, the next one, or one that didn't go through. */
   claim: () => Promise<void>;
   /** Sends the glyph from the card to the header, as the card closes. */
   fly: (from: Point) => void;
@@ -55,26 +55,32 @@ let opened = 0;
 export const useGiftReveal = create<GiftRevealState>((set, get) => ({
   ...CLOSED,
   start: () => {
-    if (get().open) return;
+    const oldest = usePlayer.getState().gifts[0];
+    if (get().open || !oldest) return;
     opened++;
-    set((state) => ({ open: true, gift: null, failed: null, held: state.held ?? usePlayer.getState().kibble }));
+    set((state) => ({ open: true, gift: oldest, failed: null, held: state.held ?? usePlayer.getState().kibble }));
     void get().claim();
   },
   claim: async () => {
     const oldest = usePlayer.getState().gifts[0];
     if (get().claiming || !oldest) return;
     const card = opened;
-    set({ claiming: true, failed: null });
+    // The gift plays at once with its claim going out alongside, and a press collects it only once the claim is in.
+    set({ gift: oldest, claiming: true, failed: null });
     const outcome = await usePlayer.getState().claimGift(oldest.id);
     // A session that ended meanwhile closed the card, and its answer changes nothing, then or on a card opened since.
     if (card !== opened || !get().open) return;
-    set({ claiming: false });
     if (outcome.ok) {
-      set({ gift: outcome.gift });
+      set({ claiming: false, gift: outcome.gift });
       return;
     }
-    // A gift taken back leaves the list as the account is read again, so it isn't one that didn't go through.
-    if (usePlayer.getState().gifts.some((gift) => gift.id === oldest.id)) set({ failed: oldest.id });
+    // A gift taken back leaves the list as the account is read again, and the card goes on to the next gift waiting, or
+    // closes with nothing to open.
+    set({ claiming: false });
+    const { gifts } = usePlayer.getState();
+    if (gifts.some((gift) => gift.id === oldest.id)) set({ failed: oldest.id });
+    else if (gifts.length > 0) void get().claim();
+    else get().close();
   },
   fly: (from) => set({ flight: from }),
   close: () => set((state) => ({ open: false, gift: null, failed: null, held: state.flight ? state.held : null })),

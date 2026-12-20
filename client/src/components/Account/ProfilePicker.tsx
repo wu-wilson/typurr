@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 
 import { ProfileCat } from '../common/ProfileCat';
-import { ChangeLine } from '../Notices/ChangeLine';
 import { SettingRow } from '../Settings/SettingRow';
 
 import { useChangeLine } from '../../hooks/useChangeLine';
@@ -42,7 +41,8 @@ export const ProfilePicker: React.FC = () => {
 
   if (cats.length === 0) return <SettingRow title="No cat yet" help="Your first cat can be your picture." />;
 
-  // Picking shows at once, here, in the header and the menu, and goes back with a line under the row if it doesn't save.
+  // Picking shows at once, here, in the header and the menu, and goes back with a line under the row's name if it
+  // doesn't save, in sight above however many cats the picker holds.
   const pick = (catId: string): void => {
     if (catId !== profile) void send('profile', () => setProfile(catId));
   };
@@ -58,35 +58,32 @@ export const ProfilePicker: React.FC = () => {
 
   const help = picking ? "Any cat you've unlocked. Picking one changes it at once." : "Any cat you've unlocked.";
   return (
-    <>
-      <SettingRow title={name ?? 'Profile picture'} help={help}>
-        <button ref={linkRef} type="button" aria-expanded={picking} onClick={() => setPicking(!picking)} className="lnk tap relative text-ui">
-          {picking ? 'Done' : 'Change picture'}
-        </button>
-        {picking && (
-          <div ref={gridRef} role="radiogroup" aria-label="Profile picture" className="grid basis-full grid-cols-[repeat(auto-fill,64px)] gap-2.5 py-1">
-            {cats.map((cat, index) => {
-              const checked = cat.id === profile;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={checked}
-                  aria-label={CAST_BY_ID.get(cat.id)?.name ?? cat.id}
-                  tabIndex={checked || (!profile && index === 0) ? 0 : -1}
-                  onClick={() => pick(cat.id)}
-                  onKeyDown={(event) => handleKeyDown(event, index)}
-                  className="rounded"
-                >
-                  <ProfileCat id={cat.id} size="lg" className={checked ? 'shadow-ring' : ''} />
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </SettingRow>
-      <ChangeLine failed={failed !== null} className="pt-2" />
-    </>
+    <SettingRow title={name ?? 'Profile picture'} help={help} failed={failed !== null}>
+      <button ref={linkRef} type="button" aria-expanded={picking} onClick={() => setPicking(!picking)} className="lnk tap relative text-ui">
+        {picking ? 'Done' : 'Change picture'}
+      </button>
+      {picking && (
+        <div ref={gridRef} role="radiogroup" aria-label="Profile picture" className="grid basis-full grid-cols-[repeat(auto-fill,64px)] gap-2.5 py-1">
+          {cats.map((cat, index) => {
+            const checked = cat.id === profile;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="radio"
+                aria-checked={checked}
+                aria-label={CAST_BY_ID.get(cat.id)?.name ?? cat.id}
+                tabIndex={checked || (!profile && index === 0) ? 0 : -1}
+                onClick={() => pick(cat.id)}
+                onKeyDown={(event) => handleKeyDown(event, index)}
+                className="rounded"
+              >
+                <ProfileCat id={cat.id} size="lg" className={checked ? 'shadow-ring' : ''} />
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </SettingRow>
   );
 };

@@ -8,7 +8,7 @@ import type { SettingsPatch } from '../schemas/settingsPatchBody';
  * Patch an account's settings key by key, so two devices changing different settings never overwrite each other.
  * @param userId - The account
  * @param patch - The keys to set, and a null for each to remove
- * @returns Resolves once the patch is stored, and rejects with a 401 when the account is gone
+ * @returns Resolves once the patch is stored, or a thrown public 401 when the account was deleted meanwhile
  */
 export async function patchSettings(userId: number, patch: SettingsPatch): Promise<void> {
   const entries = Object.entries(patch);

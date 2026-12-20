@@ -61,6 +61,7 @@ let pending: PendingChange[] = [];
 let queue: Promise<unknown> = Promise.resolve();
 /** Each kind of box's idempotency key, kept until a box of that kind opens, so a retry never opens a second one. */
 let boxKeys: Partial<Record<'starter' | 'shop', string>> = {};
+/** When the account was last read (ms since the epoch), or 0 while it counts as unread. */
 let readAt = 0;
 let noticeId = 0;
 /** The line the last one raised took the place of, which comes back if a control claims the new one. */
@@ -721,4 +722,14 @@ tabs?.addEventListener('message', (event: MessageEvent<TabEvent>) => {
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && confirmed && Date.now() - readAt > REFRESH_AFTER_MS) void refresh();
+});
+
+// A page the browser keeps for Back and Forward comes back with the account it had, which may have changed since, so
+// it counts as unread. Its restore reads it once, on `visibilitychange` where that comes first, or else on `pageshow`.
+window.addEventListener('pagehide', (event) => {
+  if (event.persisted) readAt = 0;
+});
+
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && confirmed && readAt === 0) void refresh();
 });

@@ -455,7 +455,7 @@
 }
 
 /* A gift's reveal (Reveal/GiftReveal): the scrim fades in as the card rises 12px, then each of the gift's beats comes in
-   at its own delay from its claim's answer, set inline. The rays behind the tile turn once a minute, and the glint, a
+   at its own delay from the gift coming on, set inline. The rays behind the tile turn once a minute, and the glint, a
    flat band of light the tile's art clips, stays hidden but while it plays. A skip shows the beats as they end, the
    card fades as it closes, and the header's glyph bumps as the gift lands on it. */
 .gift-scrim {

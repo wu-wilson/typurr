@@ -1,4 +1,4 @@
--- Typurr's Postgres 18 schema and its 40 cats, where every row belongs to a signed in Google account.
+-- Typurr's Postgres 18 schema and its 40 cats. A guest keeps nothing here, only a signed in Google account does.
 -- It's idempotent, so launch.sh applies it on every start, and a later change is added here the same way.
 
 SET client_min_messages = warning;

@@ -1,3 +1,5 @@
+import { formatTenths } from '../Results/format';
+
 import type { KeyCounts } from '../../types/test';
 
 /** The keyboard's three letter rows, as the heatmap draws them above its space bar. */
@@ -65,11 +67,11 @@ export function worstKeys(tricky: ReadonlyMap<string, KeyStat>): KeyStat[] {
 /**
  * A rate as people read it: 9%, or 0.4% under one percent.
  * @param rate - 0 to 1
- * @returns The percentage
+ * @returns The percentage, dropping a trailing .0, so 0.97% reads as 1%
  */
 export function percent(rate: number): string {
   const value = rate * 100;
-  return `${value < 1 ? value.toFixed(1) : Math.round(value)}%`;
+  return `${value < 1 ? formatTenths(value) : Math.round(value)}%`;
 }
 
 /**

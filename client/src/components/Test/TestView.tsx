@@ -44,13 +44,12 @@ export const TestView: React.FC<TestViewProps> = ({ test, stage }) => {
   const { session } = test.run.engine;
   const index = session.typed.length - 1;
 
-  // A test left alone stays on screen whatever the stage, so its keys still start the next test.
-  if (stage === 'pick' && test.phase !== 'abandoned') return <Onboarding />;
+  if (stage === 'pick') return <Onboarding />;
   // A touch screen's keyboard comes up with focus, so there the words sit high, clear of it (`data-keyboard-up`, which
   // the screen reads), and the welcome, the boxes left and, under their reveal, the boxes still waiting give way on the
   // shelf. A narrow window with a mouse focuses the words on load and has no keyboard to clear, so it keeps them.
   const keyboardUp = phone && touch && focused;
-  const shelved = stage !== null && stage !== 'pick' && !keyboardUp;
+  const shelved = stage !== null && !keyboardUp;
   return (
     <>
       {/* A real, labeled text field that stays mounted as the layout around it changes, so focus, and a phone's

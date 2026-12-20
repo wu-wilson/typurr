@@ -9,7 +9,8 @@ import type { TypingTest } from './useTypingTest';
 /**
  * Routes keys that land outside the typing input to the test, and pauses a running test when the page is hidden.
  * @param test - The test the keys reach
- * @param shown - Whether the test or its results are on screen, which they aren't while onboarding replaces them
+ * @param shown - Whether the test or its results are on screen, which they aren't while the starter boxes' reveal covers
+ *   them or their pick takes their place
  */
 export function useTestKeys(test: TypingTest, shown: boolean): void {
   const quickRestart = usePlayer((state) => state.settings.quickRestart);

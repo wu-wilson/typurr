@@ -53,8 +53,8 @@ export const Words: React.FC<WordsProps> = ({ session, fontSize, lineHeight, lin
   const shape = caretShape(caret, lineHeight);
   useCaret(flowRef, caretRef, index, typedLength, blink);
 
-  // Screen readers read the input's description instead. The words up to the caret's are always drawn, so a test drawn
-  // again partway through, like one left alone, finds its line.
+  // Screen readers read the input's description instead. The words up to the caret's are always drawn, so lines that
+  // wrap anew from the first word partway through a test, at a new width or text size, find the caret's line again.
   return (
     <div aria-hidden="true" className="overflow-hidden font-mono text-untyped" style={{ fontSize, lineHeight, height: `${lines * lineHeight}em` }}>
       <div ref={flowRef} className="relative">

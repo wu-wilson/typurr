@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { formatTenths } from './format';
 import { Tooltip } from '../common/Tooltip';
 
 interface FigureProps {
@@ -42,7 +43,7 @@ interface PercentProps {
  */
 export const Percent: React.FC<PercentProps> = ({ value, large = false }) => (
   <>
-    <Figure value={String(Math.round(value * 10) / 10)} />
+    <Figure value={formatTenths(value)} />
     <span className={large ? 'ml-[0.1em] text-[0.5em] tracking-normal' : ''}>%</span>
   </>
 );

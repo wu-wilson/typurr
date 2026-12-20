@@ -42,6 +42,9 @@ const KEY = 'relative flex h-[30px] w-[var(--key)] flex-none items-center justif
 /** The hovered or focused key's ring, outside a gap in the card's white. */
 const OPEN = 'shadow-[0_0_0_2px_var(--surface),0_0_0_3.5px_var(--ink)]';
 
+/** The same ring on a key focused from the keyboard, which keeps it once Esc closes the tip. */
+const FOCUSED = 'focus-visible:shadow-[0_0_0_2px_var(--surface),0_0_0_3.5px_var(--ink)] focus-visible:outline-none';
+
 interface KeyboardProps {
   /** The tricky keys, painted in heat steps. Empty draws a plain map. */
   tricky: ReadonlyMap<string, KeyStat>;
@@ -84,7 +87,7 @@ export const Keyboard: React.FC<KeyboardProps> = ({ tricky, interactive, active,
                 onPointerLeave={(event) => event.pointerType === 'mouse' && onActive(null)}
                 onFocus={() => onActive(key)}
                 onBlur={() => onActive(null)}
-                className={`${KEY} ${HEAT[step]} ${open ? OPEN : LINE[step]} focus-visible:outline-none`}
+                className={`${KEY} ${HEAT[step]} ${open ? OPEN : LINE[step]} ${FOCUSED}`}
               >
                 {key}
                 {open && <KeyTip stat={stat} side={tipSide(keyIndex, row.length)} />}

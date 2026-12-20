@@ -47,6 +47,8 @@ const BarLine: React.FC<{ onUndo: () => void }> = ({ onUndo }) => {
 };
 
 interface SelectBarProps {
+  /** The seats ticked so far, in order. */
+  draft: string[];
   /** The cats out now, in seat order, which Done keeps unless the choice differs. */
   out: string[];
   /** Keeps the seats chosen, in order, as Done does when they changed. */
@@ -55,12 +57,11 @@ interface SelectBarProps {
 
 /**
  * Choosing who's out, in place of the tabs: the live count, how it works, and Done, the screen's one filled button.
- * @param props - The cats out now, and what Done does with the seats chosen. The room changes with every tick, but
- *   nothing is kept until Done
- * @returns The bar, or nothing when not choosing
+ * @param props - The seats ticked, the cats out now, and what Done does with the seats chosen. The room changes with
+ *   every tick, but nothing is kept until Done
+ * @returns The bar
  */
-export const SelectBar: React.FC<SelectBarProps> = ({ out, onSeat }) => {
-  const draft = useCafeView((state) => state.draft);
+export const SelectBar: React.FC<SelectBarProps> = ({ draft, out, onSeat }) => {
   const finish = useCafeView((state) => state.finish);
   const undo = useCafeView((state) => state.undo);
   const barRef = useRef<HTMLDivElement>(null);
@@ -95,8 +96,6 @@ export const SelectBar: React.FC<SelectBarProps> = ({ out, onSeat }) => {
       bar.focus({ preventScroll: true });
     });
   }, [pageOpen]);
-
-  if (!draft) return null;
 
   return (
     <div

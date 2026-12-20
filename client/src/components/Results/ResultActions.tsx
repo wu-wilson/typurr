@@ -55,9 +55,10 @@ interface ResultActionsProps {
 }
 
 /**
- * What to do after a result: Next test, filled and bound to Tab, then Same words and Save image, quieter.
+ * What to do after a result: Next test, filled, then Same words and Save image, quieter.
  * @param props - Save image, whether it's a phone, what Next test and Same words do, and the results' heading
- * @returns The actions at the row's end, or across the column on a phone, over Save image's status
+ * @returns The actions at the row's end, Next test showing Tab while Quick restart is on, or across the column on a
+ *   phone, over Save image's status
  */
 export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, onNext, onSameWords, headingRef }) => {
   const quickRestart = usePlayer((state) => state.settings.quickRestart);

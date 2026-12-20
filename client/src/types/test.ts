@@ -40,7 +40,7 @@ export interface TestRecord extends TestInput {
   accuracy: number;
   /** The local day it earned on, as `YYYY-MM-DD`, or null when it earned nothing. */
   earnDate: string | null;
-  /** Which of that day's five slots it took, 1 to 5. */
+  /** Which of that day's five slots it took, 1 to 5, or null when it earned nothing. */
   earnSlot: number | null;
   /** Whether it was a new best when it saved. */
   best: boolean;

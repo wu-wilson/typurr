@@ -19,7 +19,7 @@ Before releases, after major changes, or periodically during development.
 - Signed in, a test saves the moment it ends: the result shows at once and takes the server's numbers, a failed save offers Try again and saves once, and a refused test says it didn't add up
 - Results show wpm, accuracy, the chart, the kibble line and the daily cap, and a new best only after a faster test in the same combination
 - The first five tests each local day earn 20 kibble, and a test before the first cat earns nothing
-- A gift given by hand shows its line from the first cat on, outside a test under way and once no other line shows, and Open shows its card at once: each gift plays once its claim is in, a press opens the next, the last flies to the header's kibble, and a claim that fails says so with Try again, the gift still the player's
+- A gift given by hand shows its line from the first cat on, outside a test under way and once no other line shows, and Open plays its card at once: each gift plays as its claim goes out, a press once the claim is in opens the next, the last flies to the header's kibble, and a claim that fails says so with Try again, the gift still the player's
 - The shop prints the odds the roll uses, never repeats a cat, shows the balance when kibble is short, and asks Wear this look or Keep Miso's look, naming the worn cat
 - The cafe seats eight, choosing who's out keeps the count, and a ninth cat waits for a seat while the bar says how to swap it in
 - Wearing a cat, the profile cat, who's out and a setting apply at once, and go back with a line when the server refuses them or can't be reached, unless a later change to the same thing is still on its way

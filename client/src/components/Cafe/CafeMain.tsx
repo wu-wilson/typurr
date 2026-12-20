@@ -114,7 +114,7 @@ export const CafeMain: React.FC<CafeMainProps> = ({ grid, open, notMet }) => {
       <GridRow panel={panel}>
         {/* The page's end spacing sits inside the row, so a cat's page beside the grid stays pinned through the end. */}
         <div className="min-w-0 pb-10">
-          {draft ? <SelectBar out={out} onSeat={seat} /> : <CafeControls counts={grid.counts} />}
+          {draft ? <SelectBar draft={draft} out={out} onSeat={seat} /> : <CafeControls counts={grid.counts} />}
           <ChangeLine failed={failed !== null && !draft} className="mt-3" />
           <div className="mt-2 md:mt-3.5">
             <CafeGrid

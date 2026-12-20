@@ -12,12 +12,21 @@ export function formatSpeed(wpm: number): string {
 }
 
 /**
+ * A percent's figure to one decimal, dropping a trailing .0 so 97 reads as 97.
+ * @param value - 0 to 100
+ * @returns Like 96.4 or 97
+ */
+export function formatTenths(value: number): string {
+  return String(Math.round(value * 10) / 10);
+}
+
+/**
  * Accuracy or consistency as a percent to one decimal, dropping a trailing .0 so 97 reads as 97%.
  * @param value - 0 to 100
  * @returns Like 96.4% or 97%
  */
 export function formatPercent(value: number): string {
-  return `${Math.round(value * 10) / 10}%`;
+  return `${formatTenths(value)}%`;
 }
 
 /**

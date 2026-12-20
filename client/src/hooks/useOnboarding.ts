@@ -168,7 +168,7 @@ export function useStarterScreen(): void {
 export type OnboardingStage = 'reveal' | 'welcome' | 'halfway' | 'pick' | null;
 
 /**
- * Which part of onboarding the test screen shows, as `<Onboarding />` unless results or a test left alone are on screen.
+ * Which part of onboarding the test screen shows, as `<Onboarding />` unless results take the test's place.
  * @returns The stage: on the words card's shelf for `welcome`, `halfway` and `reveal`, and in the test's place for `pick`
  *   until Start typing. Null once onboarding is over or set aside. A guest, with no box open, always gets `welcome`
  */

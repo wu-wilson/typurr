@@ -18,9 +18,9 @@ const GROUP_KEYS: Record<SettingGroup, SettingKey[]> = {
   look: ['reduceMotion'],
 };
 
-/** How long (ms) Saved shows under a setting's name, and how long its fade takes at the end. */
+/** How long (ms) Saved shows under a setting's name, and how long its fade takes at the end, as `.fade` does. */
 const SAVED_MS = 2000;
-const FADE_MS = 300;
+const FADE_MS = 200;
 
 /**
  * Reads the player's choices as one string in key order, which a line about them holds to.

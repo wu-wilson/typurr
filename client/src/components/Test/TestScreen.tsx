@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 import { TestView } from './TestView';
 import { PageLayout } from '../common/PageLayout';
@@ -12,6 +12,8 @@ import { useRequestedTest } from '../../hooks/useRequestedTest';
 import { useTestKeys } from '../../hooks/useTestKeys';
 import { useTypingTest } from '../../hooks/useTypingTest';
 
+import { focusMain, isFocusLost } from '../../lib/focus';
+
 /**
  * The typing test, Type in the navigation, with its results in place after each test.
  * @returns The test screen, with the starter boxes' reveal over whatever is on it
@@ -21,15 +23,20 @@ export const TestScreen: React.FC = () => {
   const phone = useBreakpoint() === 'phone';
   const stage = useOnboardingStage();
   const meet = useOnboarding((state) => state.meet);
-  const { phase, restart, replay, retrySave } = test;
-  const ended = phase === 'done' || phase === 'abandoned';
-  // Results and a test left alone stay on screen whatever the boxes' stage, as when a box opened in another tab turns
-  // the account halfway under them, so their keys still start the next test. A test that hasn't ended gives way to the
-  // pick, as when another tab signs a paused guest in and every box opens, and the bars it quiets come back for it.
-  const shown = stage === null || stage === 'welcome' || stage === 'halfway' || ended;
+  const { phase, run, restart, replay, retrySave } = test;
+  const firstRun = useRef(run.id);
+  // The starter boxes' reveal covers the test, and their pick takes its place until Start typing.
+  const shown = stage === null || stage === 'welcome' || stage === 'halfway';
   useTestKeys(test, shown);
   // A test another page asks for in the route's state starts at once.
   useRequestedTest();
+
+  // A new test can take the pressed control with it, like Start again or Next test. With a keyboard the words have taken
+  // focus by now, and on a touch screen, whose keyboard comes up only for a tap on the words, focus rests on `main`. The
+  // first test leaves focus where the page's load put it.
+  useEffect(() => {
+    if (run.id !== firstRun.current && isFocusLost()) focusMain();
+  }, [run.id]);
 
   // The boxes can open over a result, from Unlock your first cat or a guest signing in from its line, and a fresh test
   // waits under them.

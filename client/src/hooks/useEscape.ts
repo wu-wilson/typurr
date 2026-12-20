@@ -37,7 +37,7 @@ export function useEscapeKey(): void {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
       // A held Esc acts once, so it never flips between Settings and the page it came from. A control that uses Esc
-      // itself, like a listbox, calls `preventDefault` and is left alone.
+      // itself, like a search field clearing its words, calls `preventDefault` and is left alone.
       if (event.key !== 'Escape' || event.repeat || event.defaultPrevented || event.isComposing) return;
       const last = open.at(-1);
       if (last) last.close();
