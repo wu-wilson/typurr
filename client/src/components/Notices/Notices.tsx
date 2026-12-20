@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useState } from 'react';
 
 import { noticeCopy } from './copy';
 import { GiftLine } from './GiftLine';
@@ -28,7 +28,15 @@ const NoticesView: React.FC<NoticesProps> = ({ spacing = 'pb-2 pt-4 md:pt-6', si
   const changesInPlace = useUi((state) => state.changesInPlace);
   const cats = usePlayer((state) => state.cats.length);
   const kibble = usePlayer((state) => state.kibble);
-  const notices = useShownNotices().filter((notice) => notice.kind !== 'changeFailed' || changesInPlace === 0);
+  const shown = useShownNotices();
+  // A change that fails in place raises its line only for its control to claim, so while one is on its way, a line about
+  // a change shows only if one was up before it went. The store swaps that one for the change's own until the control
+  // claims its own and the earlier one comes back, so meanwhile the newer line keeps the earlier one's key, and the line
+  // never blinks out or is read again.
+  const failed = shown.find((notice) => notice.kind === 'changeFailed')?.id ?? null;
+  const [failedBefore, setFailedBefore] = useState(failed);
+  if ((changesInPlace === 0 || failed === null) && failedBefore !== failed) setFailedBefore(failed);
+  const notices = shown.filter((notice) => notice.kind !== 'changeFailed' || changesInPlace === 0 || failedBefore !== null);
   // Gifts wait for the first cat, since before it there's no kibble in the header for them to land in.
   const giftsWaiting = usePlayer((state) => state.auth === 'signedIn' && state.cats.length > 0 && state.gifts.length > 0);
   // Lines take turns, so they never stack: the gifts' line waits until the others have gone.
@@ -40,7 +48,7 @@ const NoticesView: React.FC<NoticesProps> = ({ spacing = 'pb-2 pt-4 md:pt-6', si
         const copy = noticeCopy(notice, signInStep, { cats, kibble });
         return (
           <Message
-            key={notice.id}
+            key={notice.kind === 'changeFailed' && changesInPlace > 0 ? failedBefore : notice.id}
             title={copy.title}
             tone={copy.tone}
             variant="note"

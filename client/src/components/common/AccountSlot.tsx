@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { useLocation } from 'react-router';
 
 import { AccountMenu } from './AccountMenu';
 import { Button } from './Button';
@@ -15,6 +16,9 @@ import { isFocusLost } from '../../lib/focus';
 
 /** The menu's id, for its button's `aria-controls`. */
 const MENU_ID = 'account-menu';
+
+/** Where the open menu shows, its page's path and its layout, or null while it's shut. */
+let shownAt: string | null = null;
 
 interface AccountDropdownProps {
   /** What opens it, which a click on doesn't count as a click outside, and which focus goes back to as it closes. */
@@ -89,8 +93,18 @@ export const AccountSlot: React.FC<AccountSlotProps> = ({ compact = false }) => 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const signedIn = usePlayer((state) => state.auth === 'signedIn');
   const profile = usePlayer((state) => state.profile);
-  const menuOpen = useUi((state) => state.menuOpen);
+  const opened = useUi((state) => state.menuOpen);
+  const { pathname } = useLocation();
   const { openMenu, closeMenu, openSignIn } = useUi.getState();
+
+  // A menu still open from another page or the other layout stays shut in this bar until the shell closes it, so it
+  // never opens again as the page or the layout changes.
+  const here = `${pathname} ${compact}`;
+  const menuOpen = opened && (shownAt === null || shownAt === here);
+  useLayoutEffect(() => {
+    if (menuOpen) shownAt = here;
+    else if (!opened) shownAt = null;
+  });
   const toggle = menuOpen ? closeMenu : openMenu;
 
   // The open dropdown it controls, which a phone's sheet isn't.

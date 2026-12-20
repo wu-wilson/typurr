@@ -76,7 +76,7 @@ const TestHeaderView: React.FC<TestHeaderProps> = ({ run, phase, phone, restart,
   );
 
   return (
-    <div className="relative flex min-h-[52px] items-center gap-3.5 border-b border-line-soft py-1.5 pl-3 pr-2 md:min-h-14 md:py-2.5 md:pl-5 md:pr-3.5">
+    <div className="relative flex items-center gap-3.5 border-b border-line-soft py-1.5 pl-3 pr-2 md:min-h-14 md:py-2.5 md:pl-5 md:pr-3.5">
       <div className={`flex min-w-0 items-center gap-4 ${underWay ? 'invisible' : ''}`}>{options}</div>
       <div className="ml-auto flex flex-none items-center gap-1.5">
         {underWay && <Countdown run={run} running={phase === 'running'} />}

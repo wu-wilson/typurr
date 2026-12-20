@@ -1,18 +1,15 @@
 /** Elements that take keys themselves. */
 const CONTROLS = 'a[href], button, input, select, textarea, summary, [contenteditable="true"], [role="button"], [role="switch"], [tabindex]:not([tabindex="-1"])';
 
-/** Overlays, which keep every key while focus is inside them. */
-const OVERLAYS = '[role="dialog"], [role="menu"]';
-
 /**
  * Whether keys pressed on an element stay off the page, so typing doesn't reach the test.
  * @param element - The focused element, or a key's target
- * @returns True for a control or anything in an overlay, and for anything at all while a reveal or a sheet holds the
- *   app inert, as with focus fallen to the body under it. False for the page, `main` or a heading
+ * @returns True for a control, and for anything at all while a reveal or a sheet holds the app inert, with focus inside
+ *   it or fallen to the body under it. False for the page, `main` or a heading
  */
 export function keepsKeys(element: EventTarget | null): boolean {
   if (document.getElementById('root')?.inert) return true;
-  return element instanceof HTMLElement && (element.matches(CONTROLS) || element.closest(OVERLAYS) !== null);
+  return element instanceof HTMLElement && element.matches(CONTROLS);
 }
 
 /**

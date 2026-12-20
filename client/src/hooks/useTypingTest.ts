@@ -96,7 +96,7 @@ export function useTypingTest(): TypingTest {
     if (runRef.current.kind !== kind && (picked || phaseRef.current === 'ready')) start(newRun(kind));
   }, [kind, picks, start]);
 
-  // Each acts once, on a test under way, so a tick already due as a test ends can't end it again or save it twice.
+  // Each acts once, only while the test runs, so a tick already due as a test ends can't end it again or save it twice.
   const finish = useCallback(
     (now: number) => {
       if (phaseRef.current !== 'running') return;

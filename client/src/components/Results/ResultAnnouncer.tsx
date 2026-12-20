@@ -34,12 +34,15 @@ interface ResultAnnouncerProps {
 
 /**
  * A polite live region, mounted for the life of the page, that reads each result.
- * @param props - The result showing, if any, read once it has saved or couldn't, so what it earned or why it didn't
- *   save is part of the same sentence
+ * @param props - The result showing, if any, read once its save or a retry of it settles, so what it earned or why it
+ *   didn't save is part of the same sentence
  * @returns The live region
  */
 export const ResultAnnouncer: React.FC<ResultAnnouncerProps> = ({ result }) => {
   const sub = usePlayer((state) => state.sub);
+  const save = result?.save;
+  // A retry empties it until it settles, so a save that fails again is read again.
+  const settling = save?.status === 'saving' || (save?.status === 'failed' && save.retrying);
 
-  return <LiveRegion className="sr-only">{result && result.save.status !== 'saving' ? summarize(result, sub) : ''}</LiveRegion>;
+  return <LiveRegion className="sr-only">{result && !settling ? summarize(result, sub) : ''}</LiveRegion>;
 };

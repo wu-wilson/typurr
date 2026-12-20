@@ -16,7 +16,7 @@ interface TabsProps<T extends string> {
 }
 
 /**
- * Quiet text tabs that filter what's below, like All 40, Out 3 and Locked 33, with only the current one in ink.
+ * Quiet text tabs that filter what's below, like All 50, Out 3 and Locked 43, with only the current one in ink.
  * @param props - The tabs, the current one, the change handler and the group's name
  * @returns The tabs
  */

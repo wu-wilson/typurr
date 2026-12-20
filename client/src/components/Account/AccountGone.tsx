@@ -2,12 +2,11 @@ import React, { useEffect, useRef } from 'react';
 
 import { ButtonLink } from '../common/Button';
 import { CatStand } from '../common/CatPerch';
-import { MysteryBox } from '../common/MysteryBox';
 import { PageLayout } from '../common/PageLayout';
 import { PageState } from '../common/PageState';
+import { BoxRow } from '../Onboarding/BoxRow';
 
-/** The boxes' scale: whole pixels, as on the Type shelf. */
-const BOX_SCALE = 2;
+import { STARTER_BOXES } from '../../constants/economy';
 
 /**
  * The account deleted page, laid out like Not found: three boxes waiting on a hairline, a warm last line and one way back.
@@ -25,10 +24,8 @@ export const AccountGone: React.FC = () => {
     <PageLayout title="Account deleted" phoneBar="brand">
       <PageState
         art={
-          <CatStand width="min(480px, 100%)" className="gap-1.5">
-            {[1, 2, 3].map((box) => (
-              <MysteryBox key={box} scale={BOX_SCALE} />
-            ))}
+          <CatStand width="min(480px, 100%)">
+            <BoxRow count={STARTER_BOXES} />
           </CatStand>
         }
         title="Your account is gone"

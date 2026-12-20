@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { Fragment, useRef } from 'react';
 
 import { chartGeometry, trend } from './chart';
 
@@ -31,15 +31,15 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, span }) => {
   return (
     <div ref={boxRef} className="w-full [contain:inline-size]" style={{ height }}>
       {shape && (
-        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Speed ${trend(points)} ${span}`} className="block overflow-visible">
+        <svg width={width} height={height} role="img" aria-label={`Speed ${trend(points)} ${span}`} className="block overflow-visible">
           <g aria-hidden="true" className="fill-ink-4 font-mono text-axis">
             {shape.ticks.map(({ value, y }) => (
-              <React.Fragment key={value}>
-                <path d={`M${shape.left} ${y}H${shape.right}`} className="stroke-line-soft" strokeWidth={1} />
+              <Fragment key={value}>
+                <path d={`M${shape.left} ${y}H${shape.right}`} className="stroke-line-soft" />
                 <text x={shape.left - 8} y={y + 3.5} textAnchor="end">
                   {value}
                 </text>
-              </React.Fragment>
+              </Fragment>
             ))}
             {shape.tests.map(({ value, x }) => (
               <text key={value} x={x} y={shape.baseline} textAnchor="middle">

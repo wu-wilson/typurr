@@ -12,6 +12,7 @@ import { middleOf } from '../../hooks/useLookWipe';
 import { useWear } from '../../hooks/useWear';
 
 import { art } from '../../lib/art';
+import { isFocusLost } from '../../lib/focus';
 
 import { CAST_BY_ID } from '../../constants/cats';
 
@@ -20,6 +21,14 @@ export const PANEL = 'sticky top-[calc(var(--header-h)+17px+env(safe-area-inset-
 
 /** Where Close sits, at the stage's top right. */
 export const CLOSE = 'absolute right-2.5 top-2.5';
+
+/**
+ * Focuses a cat's page or `NotMet` as it opens, from what opened it or the page, but never from the header or tab bar.
+ * @param page - The page or panel, which a layout switch draws anew while its bars hand focus to their own control
+ */
+export function focusOpened(page: HTMLElement | null): void {
+  if (isFocusLost() || document.activeElement?.closest('main')) page?.focus({ preventScroll: true });
+}
 
 interface CatPanelProps {
   id: string;
@@ -42,9 +51,7 @@ export const CatPanel: React.FC<CatPanelProps> = ({ id, order }) => {
   useCatNav(id, order, true);
   useEscape(() => close(id));
 
-  useEffect(() => {
-    panelRef.current?.focus({ preventScroll: true });
-  }, []);
+  useEffect(() => focusOpened(panelRef.current), []);
 
   return (
     <aside ref={panelRef} aria-label={name} tabIndex={-1} className={PANEL}>

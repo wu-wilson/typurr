@@ -18,10 +18,11 @@ export type KibbleNews =
   | { kind: 'saving' }
   /** The test didn't save. A failed save offers Try again, and says so while it tries. */
   | { kind: 'unsaved'; reason: UnsavedReason; retrying: boolean }
+  /** The test saved: what it earned, and what's left for a new cat. */
   | {
       kind: 'kibble';
-      /** The account's balance now, which a gift claimed since may have raised, or the one the test left once signed out. */
-      kibble: number;
+      /** The balance the meter fills toward a new cat, or null with every cat unlocked and no meter to fill. */
+      kibble: number | null;
       /** What this test earned, in bold. */
       lead: string;
       /** What's left for a new cat. */
@@ -43,17 +44,18 @@ export const UNSAVED_LINES: Record<UnsavedReason, { title: string; body: string 
 /**
  * Works out the kibble line for a saved test.
  * @param saved - How the test saved
- * @param balance - The balance it shows, which what's left for a new cat counts from
+ * @param balance - The balance it shows, which the meter fills and what's left for a new cat counts from
  * @param catsLeft - Whether a cat is left to unlock, without which there's no next cat to save for
  * @returns What it earned and what's left for a new cat, the rule once the day's five are used, or why it earned
  *   nothing
  */
 function kibbleNews(saved: SavedTest, balance: number, catsLeft: boolean): KibbleNews {
   const enough = catsLeft && balance >= BOX_COST;
+  const kibble = catsLeft ? balance : null;
   if (saved.earned === 0) {
     return {
       kind: 'kibble',
-      kibble: balance,
+      kibble,
       lead: 'No kibble this time.',
       toNext: null,
       enough,
@@ -64,7 +66,7 @@ function kibbleNews(saved: SavedTest, balance: number, catsLeft: boolean): Kibbl
   if (catsLeft) toNext = enough ? 'Enough for a new cat.' : `${BOX_COST - balance} more for a new cat.`;
   return {
     kind: 'kibble',
-    kibble: balance,
+    kibble,
     lead: `+${saved.earned} kibble.`,
     toNext,
     enough,

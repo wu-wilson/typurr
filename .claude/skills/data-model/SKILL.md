@@ -9,7 +9,7 @@ Only signed in players are kept. A guest can type and see a result, and nothing 
 
 ## Tables (see `schema.sql`)
 
-- **cats** `(id PK, rarity, look)`: the 40 seeded cats. Names, art and colors ship with the client.
+- **cats** `(id PK, rarity, look)`: the 50 seeded cats. Names, art and colors ship with the client.
 - **users** `(id PK, google_sub UNIQUE, email, name, time_zone, settings, worn_cat_id, profile_cat_id, created_at)`. `settings` holds only the keys a player chose, and `created_at` says which gifts to everyone reach the account. `(id, worn_cat_id)` and `(id, profile_cat_id)` are foreign keys to `user_cats`, so both are cats the account has. A NULL `profile_cat_id` means the worn cat.
 - **sessions** `(token_hash PK, user_id FK, expires_at)`. Only the SHA-256 of the cookie's token is stored.
 - **user_cats** `(user_id, cat_id) PK`, `starter_slot` (1 to 3, NULL for a shop cat), `request_id` (the box's idempotency key), `out_slot` (1 to 8, NULL when home), `met_at`. Each account's starter slots, request ids and seats are unique, and none of those keys is deferrable.

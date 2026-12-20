@@ -9,7 +9,7 @@ import { useCapsLock } from '../../hooks/useCapsLock';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { usePlayer } from '../../store/player';
 
-import { focusMain } from '../../lib/focus';
+import { focusMain, isFocusLost } from '../../lib/focus';
 
 import { CAST_BY_ID } from '../../constants/cats';
 
@@ -35,9 +35,10 @@ export const Halfway: React.FC = () => {
   const wait = useOnboarding((state) => state.wait);
   const capsLock = useCapsLock();
 
-  // The shelf goes with its buttons, so focus moves to the page first, where typing reaches the test.
-  const handleStart = (): void => {
-    focusMain();
+  // The shelf goes with its buttons, so focus on this one, or none at all, moves to the page first, where typing
+  // reaches the test. A press mid test leaves focus on the words, so the test runs on.
+  const handleStart = (event: React.MouseEvent<HTMLButtonElement>): void => {
+    if (event.currentTarget === document.activeElement || isFocusLost()) focusMain();
     wait();
   };
 

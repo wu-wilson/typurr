@@ -81,9 +81,9 @@ export const TestColumn: React.FC<TestColumnProps> = ({ test, phone, onboarding,
           <Notices spacing="pb-3 md:pb-6" signInStep={signInStep} gifts={!running && phase !== 'paused'} />
         </div>
       </div>
-      <ShelfPerched.Provider value={perched}>
+      <ShelfPerched value={perched}>
         <LiveRegion>{shelf}</LiveRegion>
-      </ShelfPerched.Provider>
+      </ShelfPerched>
       <Card>
         <WornCat asleep={phase !== 'ready'} byBoxes={onboarding !== null} />
         <TestHeader run={run} phase={phase} phone={phone} restart={restart} sheetOpen={sheetOpen} onSheetOpen={onSheetOpen} />

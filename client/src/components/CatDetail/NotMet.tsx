@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-import { CLOSE, PANEL } from './CatPanel';
+import { CLOSE, focusOpened, PANEL } from './CatPanel';
 import { CatStage } from './CatStage';
 import { ButtonLink } from '../common/Button';
 import { IconButton } from '../common/IconButton';
@@ -63,9 +63,7 @@ export const NotMet: React.FC<NotMetProps> = ({ id, phone, onClose, choosing = f
   const name = CAST_BY_ID.get(id)?.name ?? id;
   useEscape(onClose);
 
-  useEffect(() => {
-    ref.current?.focus({ preventScroll: true });
-  }, []);
+  useEffect(() => focusOpened(ref.current), []);
 
   if (phone) {
     return (

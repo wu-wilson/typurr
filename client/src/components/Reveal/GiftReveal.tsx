@@ -33,12 +33,8 @@ interface GiftCardProps {
 /**
  * The gift's card, open from the line's Open, which plays each gift at once while its claim goes out.
  * @param props - The gift on the card
- * @returns The card. The worn cat sits on its edge over a band in the look's tint with the title, and cheers as each
- *   gift comes on, its tile popping from rays that turn behind it, then its message and the hint below. Once the claim
- *   is in, the hint, a button that takes focus, says what a press anywhere does: collect the gift, or open the next on
- *   the same card while more wait. A claim still out after two seconds says it's taking its time, and one that didn't
- *   go through says so with Try again, while a press anywhere else or Esc closes the card. A press or space during the
- *   beats skips them, and Esc collects once the claim is in
+ * @returns The card: the worn cat cheering on its edge, the tint's band with the title, the rays and the tile, then the
+ *   message and the hint once the gift is whole and claimed, or Try again for a claim that didn't go through
  */
 const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
   const dialogRef = useRef<HTMLDivElement>(null);

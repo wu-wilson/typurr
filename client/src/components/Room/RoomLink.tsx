@@ -37,6 +37,7 @@ export const RoomLink: React.FC<RoomLinkProps> = ({ to, label, tag, style, child
   // Whether the last press was a tap, read in the click that follows it.
   const touch = useRef(false);
   const linkRef = useRef<HTMLAnchorElement | null>(null);
+  const tagRef = useRef<HTMLSpanElement>(null);
   const setLink = useCallback(
     (link: HTMLAnchorElement | null) => {
       linkRef.current = link;
@@ -62,6 +63,37 @@ export const RoomLink: React.FC<RoomLinkProps> = ({ to, label, tag, style, child
       });
     };
   }, [to]);
+
+  // The tag stays whole inside the part of the room on screen, as a long name by the counter would cross its end. It's
+  // measured after every draw and as it shows, then on every pan while it shows, since the room's width, the cat's place
+  // and a phone's pan change. Whole pixels, so measuring again changes nothing.
+  const fitTag = useCallback(() => {
+    const tag = tagRef.current;
+    const room = tag?.closest('[data-room]');
+    // What shows the room: the scroller that pans it where it's wider than the screen.
+    const view = room?.parentElement;
+    if (!tag || !room || !view) return;
+    const [box, inRoom, shown] = [tag, room, view].map((element) => element.getBoundingClientRect());
+    // How far it already sits in (px), set on the tag itself so a pan or a hover never draws the link again.
+    const nudged = parseFloat(tag.style.marginLeft) || 0;
+    const left = box.left - nudged;
+    const start = Math.max(inRoom.left, shown.left);
+    const end = Math.min(inRoom.right, shown.right);
+    const next = left < start ? Math.ceil(start - left) : Math.min(0, Math.floor(end - left - box.width));
+    if (next !== nudged) tag.style.marginLeft = `${next}px`;
+  }, []);
+  useLayoutEffect(fitTag);
+  useEffect(() => {
+    const tag = tagRef.current;
+    const view = tag?.closest('[data-room]')?.parentElement;
+    if (!tag || !view) return;
+    // A hidden tag waits until it shows, so a pan with eight cats out measures one tag at most.
+    const handleScroll = (): void => {
+      if (getComputedStyle(tag).visibility === 'visible') fitTag();
+    };
+    view.addEventListener('scroll', handleScroll, { passive: true });
+    return () => view.removeEventListener('scroll', handleScroll);
+  }, [fitTag]);
 
   // A tag named by a tap goes once a tap lands anywhere else.
   useEffect(() => {
@@ -101,12 +133,15 @@ export const RoomLink: React.FC<RoomLinkProps> = ({ to, label, tag, style, child
       aria-label={label}
       className={`group hover:z-tip focus-visible:z-tip ${named ? 'z-tip' : ''}`}
       style={style}
+      onPointerEnter={fitTag}
+      onFocus={fitTag}
       onPointerDown={handlePointerDown}
       onClick={handleClick}
     >
       {children}
       <span
-        className={`absolute bottom-full left-1/2 z-tip mb-1 -translate-x-1/2 whitespace-nowrap rounded bg-ink px-2.5 py-1 text-caption font-medium text-white shadow-pop group-hover:block group-focus-visible:block ${named ? 'block' : 'hidden'}`}
+        ref={tagRef}
+        className={`absolute bottom-full left-1/2 z-tip mb-1 -translate-x-1/2 whitespace-nowrap rounded bg-ink px-2.5 py-1 text-caption font-medium text-white shadow-pop group-hover:visible group-focus-visible:visible ${named ? 'visible' : 'invisible'}`}
       >
         {tag}
       </span>

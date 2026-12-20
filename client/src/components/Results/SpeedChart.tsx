@@ -44,7 +44,7 @@ const Legend: React.FC = () => (
       raw
     </span>
     <span className="flex items-center gap-1.5">
-      <svg width="8" height="8" viewBox="0 0 8 8" className="block stroke-err">
+      <svg width="8" height="8" className="block stroke-err">
         <path d="M1 1l6 6M7 1l-6 6" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
       errors

@@ -19,6 +19,13 @@ function placeOf(control: Element): Place {
   return { href: control.getAttribute('href'), name: control.getAttribute('aria-label') ?? control.textContent ?? '' };
 }
 
+// Both outlive a page's frame, so a switch that draws the page anew, as a cat's page does, hands them on to the new one.
+/** What the control that held focus in a bar that just went was for. */
+let held: Place | null = null;
+
+/** The layout the bars were last drawn in, null before the first. */
+let lastPhone: boolean | null = null;
+
 /**
  * Keeps focus in the shell's bars as a layout switch swaps the top bar and the tab bar for the other layout's.
  * @param phone - Whether the layout is a phone's
@@ -26,17 +33,14 @@ function placeOf(control: Element): Place {
  */
 export function useBarFocus(phone: boolean): RefCallback<HTMLElement> {
   const bars = useRef(new Set<HTMLElement>());
-  // What the control that held focus in a bar that just went was for.
-  const held = useRef<Place | null>(null);
-  const lastPhone = useRef(phone);
 
   // After every commit, so a place noted by a bar that went for any other reason never waits for the next switch.
   useLayoutEffect(() => {
-    const place = held.current;
-    held.current = null;
-    if (lastPhone.current === phone) return;
-    lastPhone.current = phone;
-    if (place === null || !isFocusLost()) return;
+    const place = held;
+    held = null;
+    const switched = lastPhone !== null && lastPhone !== phone;
+    lastPhone = phone;
+    if (!switched || place === null || !isFocusLost()) return;
     const controls = [...bars.current].flatMap((bar) => [...bar.querySelectorAll<HTMLElement>('a[href], button')]);
     const same = (control: HTMLElement): boolean => {
       const { href, name } = placeOf(control);
@@ -52,14 +56,16 @@ export function useBarFocus(phone: boolean): RefCallback<HTMLElement> {
     target?.focus();
   });
 
-  // A ref's cleanup runs while its bar is still on the page, so it can tell whether focus is in it.
+  // A ref's cleanup runs while its bar is still on the page, so it can tell whether focus is in it. Focus in the sheet
+  // a phone's account button opened, which portals out of the bar, counts as on that button.
   return useCallback((bar: HTMLElement | null) => {
     if (!bar) return;
     bars.current.add(bar);
     return () => {
       bars.current.delete(bar);
       const active = document.activeElement;
-      if (active && bar.contains(active)) held.current = placeOf(active);
+      const control = active?.closest('[role="dialog"]') ? bar.querySelector('[data-account][aria-expanded="true"]') : active;
+      if (control && bar.contains(control)) held = placeOf(control);
     };
   }, []);
 }

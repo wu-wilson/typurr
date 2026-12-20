@@ -39,7 +39,7 @@ export function formatLength(kind: TestKind): string {
 }
 
 /**
- * The mode as the stats row shows it, with punctuation and numbers when they were on.
+ * The mode as the results' facts row shows it, with punctuation and numbers when they were on.
  * @param kind - The combination
  * @returns Like time 30, or words 25 punctuation
  */

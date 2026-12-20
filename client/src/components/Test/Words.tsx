@@ -41,7 +41,8 @@ interface WordsProps {
 
 /**
  * The test's words in lines, with the line being typed second once it's past the first, and the caret.
- * @param props - The session, the text size, how many lines show, the caret's shape and whether it blinks
+ * @param props - The session, the text size and line height, how many lines show, the caret's shape and whether it
+ *   blinks
  * @returns The words
  */
 export const Words: React.FC<WordsProps> = ({ session, fontSize, lineHeight, lines, caret, blink }) => {

@@ -50,7 +50,7 @@ const Bed: React.FC<{ cuddle: RoomLinkTarget | null }> = ({ cuddle }) => {
 };
 
 /**
- * The three starter boxes at their spots, a gray cat peeking from each, in their own colors in the gray room too.
+ * The starter boxes at their spots, a gray cat peeking from each, in their own colors in the gray room too.
  * @param props - Their spots, in art pixels
  * @returns The boxes
  */
@@ -66,17 +66,17 @@ interface CafeRoomProps {
   cats: string[];
   /** Each cat links to its page, named in a tag on hover, focus or a first tap. */
   linked?: boolean;
-  /** The three starter boxes, before the first cat. */
-  boxes?: boolean;
+  /** How many starter boxes stand in it before the first cat, from the first of their spots. */
+  boxes?: number;
 }
 
 /**
  * The cafe's room band across the whole window: flat furniture, and the cats who are out settled into their spots.
- * @param props - The cats out, whether cats link to their pages, and whether the starter boxes stand in it
+ * @param props - The cats out, whether cats link to their pages, and how many starter boxes stand in it
  * @returns The band, showing more of the room on a wider screen, and panning sideways with pan marks under it where the
  *   room is wider than the screen
  */
-export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, linked = false, boxes = false }) => {
+export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, linked = false, boxes = 0 }) => {
   const bandRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const scale = useRoomScale();
@@ -180,10 +180,10 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, linked = false, boxes 
         {bare ? (
           <Room scale={scale} gray={gray}>
             {/* The starter boxes take the bookshelf's place in a room too narrow for both. */}
-            {BARE_CAFE.filter(({ art }) => !boxes || art !== 'bookshelf' || available >= BARE_SHELF_ROOM).map(({ art, place }) => (
+            {BARE_CAFE.filter(({ art }) => boxes === 0 || art !== 'bookshelf' || available >= BARE_SHELF_ROOM).map(({ art, place }) => (
               <Prop key={art} art={art} {...place} />
             ))}
-            {boxes && <Boxes spots={BOX_SPOTS.bare} />}
+            <Boxes spots={BOX_SPOTS.bare.slice(0, boxes)} />
           </Room>
         ) : (
           <div ref={scrollerRef} className="no-scrollbar overflow-x-auto overflow-y-hidden">
@@ -195,7 +195,7 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, linked = false, boxes 
                     <Prop key={art} art={art} {...place} />
                   ))}
                   {group.id === 'bed' && <Bed cuddle={cuddle} />}
-                  {group.id === 'bed' && boxes && <Boxes spots={BOX_SPOTS.full} />}
+                  {group.id === 'bed' && <Boxes spots={BOX_SPOTS.full.slice(0, boxes)} />}
                 </div>
               ))}
               {/* The cats over all the furniture, placed across the whole room, so one walks from group to group. */}

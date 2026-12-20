@@ -1,11 +1,11 @@
--- Typurr's Postgres 18 schema and its 40 cats. A guest keeps nothing here, only a signed in Google account does.
+-- Typurr's Postgres 18 schema and its 50 cats. A guest keeps nothing here, only a signed in Google account does.
 -- It's idempotent, so launch.sh applies it on every start, and a later change is added here the same way.
 
 SET client_min_messages = warning;
 
 BEGIN;
 
--- The 40 cats and what a box needs to roll one. Their names, art and colors ship with the client.
+-- The 50 cats and what a box needs to roll one. Their names, art and colors ship with the client.
 CREATE TABLE IF NOT EXISTS cats (
   id      text PRIMARY KEY CHECK (id ~ '^[a-z]+$'),
   rarity  text NOT NULL CHECK (rarity IN ('common', 'rare', 'legendary')),
@@ -132,12 +132,16 @@ INSERT INTO cats (id, rarity, look) VALUES
   ('pumpkin', 'common', 'light'), ('bean', 'common', 'light'), ('clover', 'common', 'light'),
   ('waffle', 'common', 'light'), ('butter', 'common', 'light'), ('churro', 'common', 'light'),
   ('pickle', 'common', 'light'), ('dumpling', 'common', 'light'), ('peaches', 'common', 'light'),
+  ('cornbread', 'common', 'light'), ('marshmallow', 'common', 'light'), ('crumble', 'common', 'light'),
+  ('taffy', 'common', 'light'), ('paprika', 'common', 'light'),
   ('soot', 'common', 'dark'), ('olive', 'common', 'dark'), ('inky', 'common', 'dark'), ('pip', 'common', 'dark'),
   ('maple', 'common', 'dark'), ('purl', 'common', 'dark'),
   ('juniper', 'rare', 'light'), ('fig', 'rare', 'light'), ('noodle', 'rare', 'light'), ('taro', 'rare', 'light'),
   ('marble', 'rare', 'light'), ('catnip', 'rare', 'light'), ('pita', 'rare', 'light'), ('boba', 'rare', 'light'),
-  ('nutmeg', 'rare', 'light'), ('yuzu', 'rare', 'light'), ('hazel', 'rare', 'light'), ('sage', 'rare', 'dark'),
+  ('nutmeg', 'rare', 'light'), ('yuzu', 'rare', 'light'), ('hazel', 'rare', 'light'),
+  ('webster', 'rare', 'light'), ('moonpie', 'rare', 'light'), ('ruffy', 'rare', 'light'), ('sage', 'rare', 'dark'),
   ('duchess', 'legendary', 'light'), ('naru', 'legendary', 'light'), ('sasu', 'legendary', 'light'),
+  ('gogo', 'legendary', 'light'), ('scarecrow', 'legendary', 'light'),
   ('ember', 'legendary', 'dark'), ('comet', 'legendary', 'dark'), ('laurel', 'legendary', 'dark'),
   ('admiral', 'legendary', 'dark')
 ON CONFLICT (id) DO UPDATE SET rarity = EXCLUDED.rarity, look = EXCLUDED.look

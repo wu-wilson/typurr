@@ -57,6 +57,16 @@ export const SEEDS: Record<string, Seeds> = {
   hazel: ['#E7D9CD', '#CFB59E', '#3A2414', '#7C695A', '#5E4A8A', '#F2A0A0'],
   laurel: ['#121A15', '#1C2A21', '#F4EEE6', '#9E9D97', '#E2B04A', '#E8A8A8'],
   admiral: ['#0F1826', '#1A2638', '#F4EEE6', '#9D9D9D', '#E2B04A', '#F2A0A0'],
+  gogo: ['#FEFDFC', '#FDFBF8', '#6A625A', '#A29D98', '#3FA9F5', '#F2A8A8'],
+  scarecrow: ['#F0F1F3', '#E1E3E7', '#3A3E46', '#7F8288', '#9A7FD0', '#E0A0A8'],
+  webster: ['#EDEEF0', '#DBDDE2', '#3A3E46', '#7E8187', '#B8283A', '#F2A0A0'],
+  moonpie: ['#C4C4CF', '#8C8BA0', '#14122A', '#575669', '#4F4A9E', '#C98A9E'],
+  ruffy: ['#DED5D0', '#BFADA2', '#2E1E16', '#71645D', '#2A8C9A', '#D8909A'],
+  cornbread: ['#F9E9D2', '#F2D4A8', '#4A2C1C', '#8C7461', '#9C5A2E', '#F2A0A0'],
+  marshmallow: ['#FEFDFC', '#FDFBF8', '#6A625A', '#A29D98', '#D8A83E', '#F2A8A8'],
+  crumble: ['#F4EADE', '#EAD6BF', '#4A3220', '#8B7868', '#E8621C', '#F2A0A0'],
+  taffy: ['#E4E5E7', '#CACCD0', '#2E3036', '#737579', '#8A3A7E', '#F2A0A0'],
+  paprika: ['#FCF8F1', '#FAF1E3', '#6B4E3A', '#A28F80', '#B22222', '#F2A0A0'],
 };
 
 /** Before the first cat, and for a guest: warm gray with the lights off, and the accent in ink. */

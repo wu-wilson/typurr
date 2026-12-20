@@ -37,7 +37,7 @@ export const ToughKeys: React.FC<ToughKeysProps> = ({ keys, active, onActive }) 
           <span className="h-1 flex-1 overflow-hidden rounded-2xs bg-line-soft">
             <i className="block h-full bg-acc" style={{ width: `${barWidth(stat.rate)}%` }} />
           </span>
-          <span className="w-11 flex-none text-right font-mono text-ink-2">{percent(stat.rate)}</span>
+          <span className="min-w-11 flex-none text-right font-mono text-ink-2">{percent(stat.rate)}</span>
           {open && <KeyTip stat={stat} side="rowStart" />}
         </button>
       );

@@ -60,7 +60,7 @@ export function setSessionCookie(res: Response, token: string | null): void {
  * @param req - The request
  * @param res - The response
  * @param next - Called once the session is loaded, or when there's none
- * @returns Resolves once `next` is called, and rejects with a 503 when the database is unavailable
+ * @returns Resolves once `next` is called
  */
 export async function loadSession(req: Request, res: Response, next: NextFunction): Promise<void> {
   const token = readSessionToken(req);

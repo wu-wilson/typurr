@@ -62,7 +62,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ sheet = false }) => {
       </Link>
       <Link to="/settings" onClick={closeMenu} className={row}>
         Settings
-        {!sheet && <kbd className="ml-auto">esc</kbd>}
+        {!sheet && <kbd className="ml-auto [@media(pointer:coarse)]:hidden">esc</kbd>}
       </Link>
       <div className="mx-1 my-1.5 h-px bg-line-soft" />
       <button type="button" onClick={handleSignOut} className={row}>

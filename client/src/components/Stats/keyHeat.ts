@@ -1,8 +1,6 @@
-import { formatTenths } from '../Results/format';
-
 import type { KeyCounts } from '../../types/test';
 
-/** The keyboard's three letter rows, as the heatmap draws them above its space bar. */
+/** The keyboard's three letter rows, as the key map draws them above its space bar. */
 export const KEY_ROWS: readonly string[] = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 
 /** Tests a mode needs before the key map stops being an early guess. */
@@ -65,13 +63,13 @@ export function worstKeys(tricky: ReadonlyMap<string, KeyStat>): KeyStat[] {
 }
 
 /**
- * A rate as people read it: 9%, or 0.4% under one percent.
+ * A rate as people read it: 9%, or to one significant figure under one percent, like 0.4% or 0.03%.
  * @param rate - 0 to 1
- * @returns The percentage, dropping a trailing .0, so 0.97% reads as 1%
+ * @returns The percentage, which never rounds a missed key down to 0%, while 0.97% reads as 1%
  */
 export function percent(rate: number): string {
   const value = rate * 100;
-  return `${value < 1 ? formatTenths(value) : Math.round(value)}%`;
+  return `${value < 1 ? Number(value.toPrecision(1)) : Math.round(value)}%`;
 }
 
 /**

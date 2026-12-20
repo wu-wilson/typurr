@@ -12,7 +12,7 @@ interface CastCat {
   bio: string;
 }
 
-/** The 40 cats, 21 common, 12 rare and 7 legendary, in the cast's order. */
+/** The 50 cats, 26 common, 15 rare and 9 legendary, in the cast's order. */
 export const CAST: readonly CastCat[] = [
   { id: 'miso', name: 'Miso', coat: 'Calico', rarity: 'common', trait: 'Daisy', bio: 'Naps wherever the sun is.' },
   { id: 'soot', name: 'Soot', coat: 'Black', rarity: 'common', trait: 'Witch hat', bio: 'Knows a few spells. Mostly naps.' },
@@ -54,6 +54,16 @@ export const CAST: readonly CastCat[] = [
   { id: 'hazel', name: 'Hazel', coat: 'Ticked tabby', rarity: 'rare', trait: 'Graduation cap', bio: 'Valedictorian of naps.' },
   { id: 'laurel', name: 'Laurel', coat: 'Shaded silver', rarity: 'legendary', trait: 'Laurel wreath', bio: 'Wins every race by a whisker.' },
   { id: 'admiral', name: 'Admiral', coat: 'Blue tabby and white', rarity: 'legendary', trait: "Captain's hat", bio: 'Captain of the windowsill.' },
+  { id: 'gogo', name: 'Gogo', coat: 'White', rarity: 'legendary', trait: 'Round shades', bio: 'Nothing touches him. Especially the bath.' },
+  { id: 'scarecrow', name: 'Scarecrow', coat: 'Silver', rarity: 'legendary', trait: 'Mask and headband', bio: 'Always late. Has a reason.' },
+  { id: 'webster', name: 'Webster', coat: 'Silver tabby', rarity: 'rare', trait: 'Spider suit', bio: 'Hangs from the curtains.' },
+  { id: 'moonpie', name: 'Moonpie', coat: 'Indigo', rarity: 'rare', trait: 'Crescent moon', bio: 'Talks only after midnight.' },
+  { id: 'ruffy', name: 'Ruffy', coat: 'Cocoa', rarity: 'rare', trait: 'Straw hat and a scar', bio: 'Will be king of the cafe.' },
+  { id: 'cornbread', name: 'Cornbread', coat: 'Golden tabby', rarity: 'common', trait: 'Cowboy hat and neckerchief', bio: 'Fastest paw in the West.' },
+  { id: 'marshmallow', name: 'Marshmallow', coat: 'White', rarity: 'common', trait: 'Halo', bio: 'Looks innocent. Ask the broken mug.' },
+  { id: 'crumble', name: 'Crumble', coat: 'Sand tabby', rarity: 'common', trait: 'Hard hat', bio: 'Builds forts out of boxes.' },
+  { id: 'taffy', name: 'Taffy', coat: 'Gray', rarity: 'common', trait: 'Top hat', bio: 'Pulls treats out of hats.' },
+  { id: 'paprika', name: 'Paprika', coat: 'Cream tabby', rarity: 'common', trait: 'Fire helmet', bio: 'Rescues treats from high shelves.' },
 ];
 
 /** The cast by id. */

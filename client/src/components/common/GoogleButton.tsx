@@ -51,9 +51,7 @@ interface GoogleButtonProps {
 /**
  * Continue with Google, which opens Google's sign in in a window of its own, drawn as Google's own button.
  * @param props - Whether it fills its row, and whether it leaves its line and Cancel to the page
- * @returns The button with every sign in state around it. A press fades it to Waiting for Google, which can't be pressed
- *   twice, with Cancel under it and one line after 10 seconds, and Sign in didn't finish shows above it, unless it's
- *   bare
+ * @returns The button through every sign in state, with its line and Cancel around it unless it's bare
  */
 export const GoogleButton: React.FC<GoogleButtonProps> = ({ full = false, bare = false }) => {
   const status = usePlayer((state) => state.signInStatus);

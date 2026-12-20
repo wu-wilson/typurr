@@ -18,7 +18,9 @@ interface ProfileCatProps {
  * @returns The picture, hidden from screen readers since the name beside it or the button around it speaks for it
  */
 export const ProfileCat: React.FC<ProfileCatProps> = ({ id, size = 'md', className = '' }) => {
-  const initial = usePlayer((state) => (state.name ?? state.email ?? '').trim().charAt(0).toUpperCase());
+  // The name's first letter or digit, else the email's, so a name that opens with an emoji shows a letter, never half the
+  // emoji.
+  const initial = usePlayer((state) => (`${state.name ?? ''} ${state.email ?? ''}`.match(/[\p{L}\p{N}]/u)?.[0] ?? '').toUpperCase());
   const large = size === 'lg';
   const box = large ? 'h-16 w-16' : 'h-[34px] w-[34px]';
 

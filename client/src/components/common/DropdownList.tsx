@@ -5,10 +5,14 @@ import { Icon } from './Icon';
 /** One choice in a dropdown. */
 interface DropdownOption {
   value: string;
+  /** Its words. A figure that leads them, like the 30 in 30 seconds, is set in Chivo Mono like every figure. */
   label: string;
   /** A quiet note after the choice, like how many tests a range holds. */
   detail?: string;
 }
+
+/** A label's leading figure and the words after it. */
+const LEADING_FIGURE = /^(\d+)(.*)$/;
 
 /** A group of choices, named like Time or Words, or a plain list with no name. */
 export interface DropdownGroup {
@@ -80,6 +84,7 @@ export const DropdownList: React.FC<DropdownListProps> = ({ groups, value, onPic
           {group.options.map((option) => {
             const index = options.indexOf(option);
             const picked = option.value === value;
+            const [, figure = '', words = option.label] = LEADING_FIGURE.exec(option.label) ?? [];
             return (
               <div
                 key={option.value}
@@ -91,7 +96,10 @@ export const DropdownList: React.FC<DropdownListProps> = ({ groups, value, onPic
                 onPointerMove={() => setActive(index)}
                 className={`flex h-8 cursor-pointer items-center gap-2 rounded-sm px-2.5 text-small max-md:h-12 max-md:text-[15px] ${picked ? 'bg-tint text-acc-t' : index === active ? 'bg-wash text-ink' : 'text-ink-2'}`}
               >
-                <span>{option.label}</span>
+                <span>
+                  {figure && <span className="font-mono">{figure}</span>}
+                  {words}
+                </span>
                 {option.detail && <span className="text-ink-3">{option.detail}</span>}
                 <span className="flex-1" />
                 {picked && <Icon name="check" size={13} />}
