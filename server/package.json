@@ -4,7 +4,7 @@
   "engines": {
     "node": "26.x"
   },
-  "description": "Typurr API server: accounts, sessions, tests, boxes, the shop and stats",
+  "description": "Typurr API server: accounts, sessions, tests, boxes, gifts, the shop and stats",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",

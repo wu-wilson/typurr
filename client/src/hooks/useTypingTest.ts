@@ -43,7 +43,7 @@ export interface TypingTest {
   replay: (words: readonly string[]) => void;
   /** Sends a result that didn't save again, as the same test, so it saves once. */
   retrySave: () => void;
-  /** A click or tap on the words: resumes a paused test, or gives a ready one focus. */
+  /** A click or tap on the words: resumes a paused test, or gives a ready or running one focus. */
   focusWords: () => void;
   /** Keystrokes that changed what's typed, which the test's own components redraw with through `useKeystrokes`. */
   keystrokes: Keystrokes;
@@ -170,10 +170,11 @@ export function useTypingTest(): TypingTest {
     inputRef.current?.focus({ preventScroll: true });
   }, [setPhase]);
 
-  // A test left alone takes no keys, so focus stays where its Enter starts the next one.
+  // A test left alone takes no keys, so focus stays where its Enter starts the next one. Focus asked for again brings a
+  // phone's keyboard back up, as after Android's Back lowers it mid test and leaves the words focused.
   const focusWords = useCallback(() => {
     if (phaseRef.current === 'paused') resume();
-    else if (phaseRef.current === 'ready') inputRef.current?.focus({ preventScroll: true });
+    else if (phaseRef.current === 'ready' || phaseRef.current === 'running') inputRef.current?.focus({ preventScroll: true });
   }, [resume]);
 
   return { phase, phaseRef, run, result, inputRef, type, back, touch, pause, resume, restart, replay, retrySave, focusWords, keystrokes };

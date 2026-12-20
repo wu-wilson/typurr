@@ -7,7 +7,7 @@ export interface ChartPoint {
 /** Room (px) around the plot: the speeds' labels at the left and the tests' numbers along the bottom. */
 const PAD = { left: 30, right: 12, top: 8, bottom: 20 };
 
-/** Gridline steps in wpm, smallest first. Four gridlines, three steps apart, always span the lines. */
+/** Gridline steps in wpm, smallest first. The first whose four gridlines, a step apart, span both lines wins. */
 const SPEED_STEPS = [5, 10, 15, 20, 25, 30, 40, 50, 100, 200];
 
 /** Steps between the tests' numbers along the bottom, smallest first. */
@@ -33,7 +33,7 @@ interface ChartGeometry {
 /**
  * Picks the speeds of the chart's four gridlines.
  * @param values - Every wpm and raw on the chart
- * @returns Four round speeds three steps apart, bottom up, spanning the values with a little room above and below
+ * @returns Four round speeds a step apart, bottom up, spanning the values with a little room above and below
  */
 function speedTicks(values: readonly number[]): number[] {
   const low = Math.max(0, Math.min(...values) - 2);

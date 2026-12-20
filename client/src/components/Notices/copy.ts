@@ -14,6 +14,9 @@ interface NoticeCopy {
 /** The line for a change to the coat, the picture, the seats or a setting that the server didn't take. */
 export const CHANGE_FAILED = "That change didn't save, so it's back the way it was.";
 
+/** The line for a gift that didn't open, on the gift's card. */
+export const GIFT_FAILED = { title: "The gift didn't open.", body: "It's still yours." } as const;
+
 /**
  * A count with its noun, like 1 cat or 3 cats.
  * @param count - How many
@@ -34,6 +37,16 @@ function saved(cats: number, kibble: number): string {
   if (cats === 0) return 'Your cats will be saved to your account.';
   if (kibble === 0) return `Your ${counted(cats, 'cat')} ${cats === 1 ? 'is' : 'are'} saved.`;
   return `Your ${counted(cats, 'cat')} and ${kibble} kibble are saved.`;
+}
+
+/**
+ * Writes the line about gifts waiting, which offers to open the oldest.
+ * @param count - Gifts waiting
+ * @returns The copy
+ */
+export function giftCopy(count: number): Pick<NoticeCopy, 'title' | 'body'> {
+  if (count === 1) return { title: 'A gift is waiting.', body: '(Someone thinks you type nicely.)' };
+  return { title: `${count} gifts are waiting.`, body: null };
 }
 
 /**

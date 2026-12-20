@@ -14,7 +14,7 @@ interface ProfileCatProps {
 
 /**
  * The profile picture: the cat sitting in a square on the look's avatar backing, cut off at the bottom.
- * @param props - The cat, or null for the account's initial on the wash, the size and classes
+ * @param props - The cat, or null for the account's initial on `wash-2`, the size and classes
  * @returns The picture, hidden from screen readers since the name beside it or the button around it speaks for it
  */
 export const ProfileCat: React.FC<ProfileCatProps> = ({ id, size = 'md', className = '' }) => {

@@ -53,7 +53,7 @@ export const boxesLimiter = bucket(config.writeRateLimitPerHour);
 /** Settings patches, `config.writeRateLimitPerHour` an hour. */
 export const settingsLimiter = bucket(config.writeRateLimitPerHour);
 
-/** The other account changes (wearing, the profile cat, seats, sign out and delete), `config.writeRateLimitPerHour` an hour. */
+/** The other account changes (wearing, the profile cat, seats, gifts, sign out and delete), `config.writeRateLimitPerHour` an hour. */
 export const accountLimiter = bucket(config.writeRateLimitPerHour);
 
 /** Sign in's start and answer, `config.signInRateLimitPerHour` an hour per IP, sized so a classroom behind one address can sign in. */

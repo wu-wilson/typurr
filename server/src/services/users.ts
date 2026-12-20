@@ -97,8 +97,8 @@ export async function loadAccount(userId: number): Promise<Account> {
  *   for the zone itself
  */
 export async function updateTimeZone(userId: number, zone: string): Promise<void> {
-  // A Postgres upgrade can drop a zone the account stored. Resetting that one to UTC first means an error below always
-  // means the incoming zone.
+  // A Postgres upgrade can drop a zone the account stored, which its device may still report, so that one resets to UTC
+  // and the account's day can still be found.
   try {
     await query('SELECT now() AT TIME ZONE time_zone FROM users WHERE id = $1', [userId]);
   } catch (err) {
@@ -135,14 +135,16 @@ export async function lockUser(userId: number): Promise<LockedUser> {
 }
 
 /**
- * Count an account's balance from its rows: 20 for each test that earned, less 100 for each shop cat.
+ * Count an account's balance from its rows: 20 for each test that earned, plus its claimed gifts, less 100 for each shop cat.
  * @param userId - The account, already locked or loaded in the caller's transaction or snapshot, so it's still there
  * @returns The balance in kibble, never below 0 since a box opens only when the balance covers it
  */
 export async function countKibble(userId: number): Promise<number> {
-  // Two index-only counts: the earning slots' partial index, and the starter slot key, which holds a shop cat's NULL.
+  // Two index-only counts, the earning slots' partial index and the starter slot key, which holds a shop cat's NULL, and
+  // a sum over the claims' key.
   const { rows } = await query<{ kibble: number }>(
     `SELECT $2 * (SELECT count(*) FROM tests WHERE user_id = $1 AND earn_date IS NOT NULL)
+          + (SELECT coalesce(sum(g.amount), 0) FROM kibble_gift_claims c JOIN kibble_gifts g ON g.id = c.gift_id WHERE c.user_id = $1)
           - $3 * (SELECT count(*) FROM user_cats WHERE user_id = $1 AND starter_slot IS NULL) AS kibble`,
     [userId, KIBBLE_PER_TEST, BOX_COST],
   );

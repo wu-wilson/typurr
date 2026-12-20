@@ -34,8 +34,8 @@ function changeFailedLine(): number | undefined {
  * Sends a change from a control that says beside itself when it doesn't save.
  * @param change - The store action that makes the change
  * @param present - Whether the control is still there to show the line
- * @returns saved, shown when the control claimed the store's line for its own, so the page keeps any earlier line of
- *   its own, or left when the line stays the page's
+ * @returns Once the change is answered: saved, shown when the control claimed the store's line for its own, so the page
+ *   keeps any earlier line of its own, or left when the line stays the page's
  */
 async function sendChange(change: () => Promise<ChangeOutcome>, present: () => boolean): Promise<ChangeResult> {
   const { countChangeInPlace } = useUi.getState();

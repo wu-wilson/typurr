@@ -3,7 +3,7 @@ import React from 'react';
 import { BOX_COST } from '../../constants/economy';
 
 interface KibbleIconProps {
-  /** Its size in px: 16 in the header and kibble lines, 15 on a phone's bar, 20 to 22 beside a price. */
+  /** Its size in px: 16 in the header and kibble lines, 15 on a phone's bar, 20 to 22 beside a price, 56 on a gift's tile. */
   size?: number;
 }
 

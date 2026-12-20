@@ -7,6 +7,7 @@ import { CafeRoute } from './components/Cafe/CafeRoute';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { LoadingLine } from './components/common/LoadingLine';
 import { NotFound } from './components/common/NotFound';
+import { GiftReveal } from './components/Reveal/GiftReveal';
 import { SettingsScreen } from './components/Settings/SettingsScreen';
 import { ShopScreen } from './components/Shop/ShopScreen';
 import { SignInFlow } from './components/SignIn/SignInFlow';
@@ -26,7 +27,7 @@ import { useUi } from './store/ui';
 import { focusMain, isFocusLost } from './lib/focus';
 
 /**
- * The app shell: the look, Reduce motion, the scrollbar's width, Esc, the routed screens and the live region that names each new one.
+ * The app shell: the look, Reduce motion, the scrollbar's width, Esc, the routed screens, the gift reveal and the live region that names each new one.
  * @returns The app shell
  */
 export const App: React.FC = () => {
@@ -76,6 +77,7 @@ export const App: React.FC = () => {
         </ErrorBoundary>
       )}
       {ready && <SignInFlow />}
+      <GiftReveal />
       <p ref={regionRef} aria-live="polite" className="sr-only" />
     </>
   );

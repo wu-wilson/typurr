@@ -18,7 +18,7 @@ const GROUP_KEYS: Record<SettingGroup, SettingKey[]> = {
   look: ['reduceMotion'],
 };
 
-/** How long (ms) Saved shows beside a change, and when it starts to fade. */
+/** How long (ms) Saved shows under a setting's name, and how long its fade takes at the end. */
 const SAVED_MS = 2000;
 const FADE_MS = 300;
 

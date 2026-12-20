@@ -1,4 +1,4 @@
-import type { Best } from './api';
+import type { Best, Gift } from './api';
 import type { OwnedCat } from './cat';
 import type { Notice } from './notice';
 import type { ReduceMotion, Settings } from './settings';
@@ -45,7 +45,10 @@ type DownloadOutcome = { ok: true; name: string } | Failed;
 /** How a change to the account went, `replaced` when a later change to the same thing settles it, so no line says so. */
 export type ChangeOutcome = ServerOutcome | { ok: false; reason: 'replaced' };
 
-/** How opening a box went: its cat, or too little kibble, with the account already showing the balance after it. */
+/** How claiming a gift went: the gift, with the account already showing the balance after it. */
+type GiftOutcome = { ok: true; gift: Gift } | Failed;
+
+/** How opening a box went: its cat, which the account shows once its reveal brings it out, or too little kibble, shown at once. */
 export type BoxOutcome = { ok: true; cat: OwnedCat } | { ok: false; reason: 'short' } | Failed;
 
 /** What the screens read about the player: the account the server confirmed with changes on their way, or a guest. */
@@ -76,6 +79,8 @@ export interface PlayerState {
   bests: Best[];
   testCount: number;
   timeTypedMs: number;
+  /** Gifts not claimed yet, oldest given first. */
+  gifts: Gift[];
   notices: Notice[];
 }
 
@@ -83,6 +88,7 @@ export interface PlayerState {
 export interface PlayerActions {
   saveTest: (input: TestInput) => Promise<SaveOutcome>;
   openBox: (kind: 'starter' | 'shop') => Promise<BoxOutcome>;
+  claimGift: (id: number) => Promise<GiftOutcome>;
   wear: (catId: string) => Promise<ChangeOutcome>;
   setProfile: (catId: string) => Promise<ChangeOutcome>;
   /** Cat ids in seat order, eight at most. */

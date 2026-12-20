@@ -1,8 +1,10 @@
 import { loadOwnedCats, toOwnedCat } from './cats';
 import { query, snapshot } from './db';
+import { loadReceivedGifts } from './gifts';
 import { countKibble, loadAccount } from './users';
 
 import type { OwnedCat } from './cats';
+import type { GiftRecord } from './gifts';
 
 /** A saved test as the file holds it: what the browser sent, with the cat worn, the server's finish time and its results. */
 interface TestRecord {
@@ -43,6 +45,8 @@ interface AccountFile {
   /** Cat ids in seat order. */
   seats: string[];
   settings: Record<string, unknown>;
+  /** Its own gifts and those to everyone since it was made, oldest given first. */
+  gifts: GiftRecord[];
 }
 
 /**
@@ -121,12 +125,13 @@ export async function exportAccount(userId: number): Promise<AccountFile> {
         .sort((a, b) => a.seat - b.seat)
         .map((cat) => cat.id),
       settings: account.settings,
+      gifts: await loadReceivedGifts(userId),
     };
   });
 }
 
 /**
- * Delete an account and everything under it: its sessions, cats and tests go with the row.
+ * Delete an account and everything under it: its sessions, cats, tests, own gifts and claims go with the row.
  * @param userId - The account
  * @returns Resolves once the account is gone, or was already
  */

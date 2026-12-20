@@ -5,11 +5,13 @@ const CONTROLS = 'a[href], button, input, select, textarea, summary, [contentedi
 const OVERLAYS = '[role="dialog"], [role="menu"]';
 
 /**
- * Whether keys pressed on an element stay with it, so typing doesn't reach the test.
+ * Whether keys pressed on an element stay off the page, so typing doesn't reach the test.
  * @param element - The focused element, or a key's target
- * @returns True for a control or anything in an overlay, false for the page, `main` or a heading
+ * @returns True for a control or anything in an overlay, and for anything at all while a reveal or a sheet holds the
+ *   app inert, as with focus fallen to the body under it. False for the page, `main` or a heading
  */
 export function keepsKeys(element: EventTarget | null): boolean {
+  if (document.getElementById('root')?.inert) return true;
   return element instanceof HTMLElement && (element.matches(CONTROLS) || element.closest(OVERLAYS) !== null);
 }
 

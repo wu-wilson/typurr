@@ -4,7 +4,7 @@ import { focusMain, isFocusLost } from '../lib/focus';
 
 import type { RefObject } from 'react';
 
-/** How many overlays hold the app inert now: the reveal, and a phone's sheet while it's open. */
+/** How many overlays hold the app inert now: a reveal, and a phone's sheet while it's open. */
 let holds = 0;
 
 /**

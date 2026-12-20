@@ -1,11 +1,13 @@
 import { loadOwnedCats, toOwnedCat } from './cats';
 import { query, snapshot } from './db';
+import { loadUnclaimedGifts } from './gifts';
 import { earnsLeftToday } from './tests';
 import { countKibble, loadAccount } from './users';
 
 import { STARTER_BOXES } from '../constants';
 
 import type { OwnedCat } from './cats';
+import type { Gift } from './gifts';
 import type { Account } from './users';
 
 /** The best wpm in one of the 28 combinations. */
@@ -19,7 +21,7 @@ interface Best {
 
 /** What `GET /api/me` answers: the account but its zone, which only the server reads, and everything the screens show from it. */
 interface Me extends Omit<Account, 'timeZone'> {
-  /** Counted from the account's tests and shop cats. */
+  /** Counted from the account's tests, claimed gifts and shop cats. */
   kibble: number;
   /** Oldest met first. */
   cats: OwnedCat[];
@@ -31,6 +33,8 @@ interface Me extends Omit<Account, 'timeZone'> {
   bests: Best[];
   testCount: number;
   timeTypedMs: number;
+  /** Unclaimed, oldest given first. */
+  gifts: Gift[];
 }
 
 /**
@@ -67,6 +71,7 @@ export async function getMe(userId: number): Promise<Me> {
       bests: combos.map(({ mode, length, punctuation, numbers, wpm }) => ({ mode, length, punctuation, numbers, wpm })),
       testCount: combos.reduce((sum, combo) => sum + combo.tests, 0),
       timeTypedMs: combos.reduce((sum, combo) => sum + combo.typed_ms, 0),
+      gifts: await loadUnclaimedGifts(userId),
     };
   });
 }

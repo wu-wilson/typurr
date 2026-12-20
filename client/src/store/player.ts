@@ -8,13 +8,13 @@ import { deviceTimeZone } from '../lib/time';
 import { isPlausible, testNumbers } from '../lib/typing';
 
 import { CAST } from '../constants/cats';
-import { KIBBLE_PER_TEST, STARTER_BOXES } from '../constants/economy';
+import { BOX_COST, KIBBLE_PER_TEST, STARTER_BOXES } from '../constants/economy';
 import { DESKTOP_QUERY } from '../constants/layout';
 import { SETTING_DEFAULTS } from '../constants/settings';
 import { DESKTOP_DEFAULT_TEST, PHONE_DEFAULT_TEST } from '../constants/typing';
 
 import type { RequestOptions } from '../lib/api';
-import type { BoxResult, Me, SaveTestResult } from '../types/api';
+import type { BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
 import type { OwnedCat } from '../types/cat';
 import type { TypurrFile } from '../types/file';
 import type { Notice, NoticeData } from '../types/notice';
@@ -35,8 +35,8 @@ interface PendingChange {
   sets: string;
 }
 
-/** What the tabs hear about their shared cookie: a sign out or delete, or the account sign in's window signed in. */
-type TabEvent = { kind: 'signInDone'; sub: string | null } | { kind: 'signedOut' } | { kind: 'deleted' };
+/** What the tabs hear: a sign out or delete, the account sign in's window signed in, or a change for them to read. */
+type TabEvent = { kind: 'signInDone'; sub: string | null } | { kind: 'signedOut' } | { kind: 'deleted' } | { kind: 'accountChanged' };
 
 /** Where this device keeps Reduce motion. */
 const REDUCE_MOTION_KEY = 'typurr:reduceMotion';
@@ -65,6 +65,12 @@ let readAt = 0;
 let noticeId = 0;
 /** The line the last one raised took the place of, which comes back if a control claims the new one. */
 let displaced: { by: number; notice: Notice } | null = null;
+/** Box reveals on screen. While one is, the new cat a box brings stays off the screens until the reveal shows it. */
+let boxReveals = 0;
+/** The cat a box brought that its reveal hasn't shown yet, which the account on screen leaves out. */
+let unrevealed: string | null = null;
+/** Reads asked while this tab has no session, which go on as the next one lands. */
+const waiting: (() => void)[] = [];
 
 /**
  * Fills in every setting, with this device's defaults under the player's choices.
@@ -109,6 +115,7 @@ function guestView(): AccountView {
     bests: [],
     testCount: 0,
     timeTypedMs: 0,
+    gifts: [],
   };
 }
 
@@ -137,14 +144,35 @@ function accountView(me: Me, current: PlayerState): AccountView {
     bests: me.bests,
     testCount: me.testCount,
     timeTypedMs: me.timeTypedMs,
+    gifts: me.gifts,
   };
 }
 
-/** Shows the account: what the server holds, with the changes still on their way laid over it. */
+/**
+ * Takes a box's cat back off the account, as it was before the box opened, so nothing behind its reveal shows it first.
+ * @param me - The account, holding the cat
+ * @param catId - The box's cat
+ * @returns The account without the cat: the kibble a shop box cost or its starter box back, and no coat when it was
+ *   the first cat, which is worn as it comes
+ */
+function beforeBox(me: Me, catId: string): Me {
+  const cat = me.cats.find((owned) => owned.id === catId);
+  if (!cat) return me;
+  const shop = cat.starterSlot === null;
+  return {
+    ...me,
+    kibble: shop ? me.kibble + BOX_COST : me.kibble,
+    cats: me.cats.filter((owned) => owned !== cat),
+    worn: me.worn === catId ? null : me.worn,
+    startersLeft: shop ? me.startersLeft : me.startersLeft + 1,
+  };
+}
+
+/** Shows the account: what the server holds, with the changes on their way laid over it, less a cat a box's reveal holds. */
 function show(): void {
   if (!confirmed) return;
   const me = pending.reduce((account, { apply }) => apply(account), confirmed);
-  usePlayer.setState((state) => accountView(me, state));
+  usePlayer.setState((state) => accountView(unrevealed === null ? me : beforeBox(me, unrevealed), state));
 }
 
 /** Ends this tab's session, so nothing it queued is sent and no answer still on its way lands. */
@@ -154,6 +182,7 @@ function endSession(): void {
   pending = [];
   queue = Promise.resolve();
   boxKeys = {};
+  unrevealed = null;
 }
 
 /**
@@ -170,6 +199,7 @@ function land(me: Me | null, notice: NoticeData | null): void {
     signInStatus: 'idle',
     notices: notice ? [{ ...notice, id: ++noticeId }] : [],
   }));
+  for (const resume of waiting.splice(0)) resume();
 }
 
 /**
@@ -410,12 +440,13 @@ async function saveToAccount(input: TestInput): Promise<SaveOutcome> {
     if (err instanceof ApiError && err.status === 400) return { ok: false, reason: 'refused' };
     return { ok: false, reason: 'failed' };
   }
-  if (asked !== session) return { ok: false, reason: 'stale' };
+  if (asked !== session || !confirmed) return { ok: false, reason: 'stale' };
   const { result, kibble, earnsLeftToday } = answer;
   if (result.status === 'refused') return { ok: false, reason: 'refused' };
   const { wpm, raw, accuracy, best } = result;
-  // Read once every earlier save and box has answered, so the test is judged by the account the server saved it to.
-  const { cats, bests } = usePlayer.getState();
+  // The server's account once every earlier save and box has answered, which the test was saved to, so a cat a box's
+  // reveal still holds back counts.
+  const { cats, bests } = confirmed;
   if (result.status === 'saved') {
     updateMe(asked, (me) => ({
       ...me,
@@ -476,6 +507,8 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     if (asked !== session) return { ok: false, reason: 'stale' };
     // A newer box of this kind keeps its own key for its retry.
     if (boxKeys[kind] === requestId) delete boxKeys[kind];
+    // A reveal on screen brings the new cat out itself, so until then the screens behind it keep the account as it was.
+    if (boxReveals > 0 && !confirmed?.cats.some((cat) => cat.id === box.cat.id)) unrevealed = box.cat.id;
     updateMe(asked, (me) => {
       // A retried key answers with the cat it already opened, which counts once.
       const isNew = !me.cats.some((cat) => cat.id === box.cat.id);
@@ -488,6 +521,25 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       };
     });
     return { ok: true, cat: box.cat };
+  },
+
+  claimGift: async (id) => {
+    const asked = session;
+    if (!confirmed) return { ok: false, reason: 'stale' };
+    let claim: GiftClaim;
+    try {
+      claim = await inTurn(asked, () => call<GiftClaim>(`/api/gifts/${id}/claim`, { method: 'POST', body: {} }));
+    } catch (err) {
+      if (asked !== session) return { ok: false, reason: 'stale' };
+      // A gift that's gone, as when it was taken back, leaves the list once the account is read again.
+      if (err instanceof ApiError && err.status === 404) await refresh();
+      return { ok: false, reason: asked === session ? 'failed' : 'stale' };
+    }
+    if (asked !== session) return { ok: false, reason: 'stale' };
+    updateMe(asked, (me) => ({ ...me, kibble: claim.kibble, gifts: me.gifts.filter((gift) => gift.id !== id) }));
+    // The other tabs read the account again, so the gift leaves their line and their kibble catches up.
+    tabs?.postMessage({ kind: 'accountChanged' } satisfies TabEvent);
+    return { ok: true, gift: claim.gift };
   },
 
   wear: (catId) => change((me) => ({ ...me, worn: catId }), '/api/me/worn', { catId }),
@@ -600,23 +652,47 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
 }));
 
 /**
+ * Holds back the cat a box brings while its reveal is on screen, until `showBoxCat`.
+ * @returns Lets go as the reveal closes, showing a cat it never brought out
+ */
+export function holdBoxCats(): () => void {
+  boxReveals++;
+  return () => {
+    boxReveals--;
+    if (boxReveals === 0) showBoxCat();
+  };
+}
+
+/** Shows the cat a box brought, with all it changed on the account, as its reveal brings it out. */
+export function showBoxCat(): void {
+  if (unrevealed === null) return;
+  unrevealed = null;
+  show();
+}
+
+/**
  * Reads from the API for the account on screen, as the data hooks do, so a 401 there lands signed out like any other.
  * @param path - An API path beginning with `/api`
- * @returns The parsed JSON. It rejects as `api` does, and never settles with no session here or once its session ends,
- *   as when another tab signs in, since the cookie may already be the next account's and that account loads its own
+ * @returns The parsed JSON. It rejects as `api` does. Asked with no session here, or answered after its session ended,
+ *   as when another tab signs in, it reads again once the next session lands as the same account, and never settles
+ *   once another account or a guest lands, since the cookie may already be theirs and they load their own
  */
 export async function readAccount<T>(path: string): Promise<T> {
-  const asked = session;
-  if (confirmed) {
-    try {
-      const answer = await call<T>(path);
-      if (asked === session) return answer;
-    } catch (err) {
-      if (asked === session) throw err;
+  const { sub } = usePlayer.getState();
+  for (;;) {
+    const asked = session;
+    if (confirmed) {
+      try {
+        const answer = await call<T>(path);
+        if (asked === session) return answer;
+      } catch (err) {
+        if (asked === session) throw err;
+      }
     }
+    if (asked === session) await new Promise<void>((resume) => waiting.push(resume));
+    // An answer that belongs to no account on screen never comes, so the page neither shows it nor says it failed.
+    if (usePlayer.getState().sub !== sub) return new Promise<T>(() => {});
   }
-  // An answer that belongs to no account on screen never comes, so the page neither shows it nor says it failed.
-  return new Promise<T>(() => {});
 }
 
 /**
@@ -637,6 +713,7 @@ desktop.addEventListener('change', () => usePlayer.setState((state) => ({ settin
 tabs?.addEventListener('message', (event: MessageEvent<TabEvent>) => {
   void starting.then(() => {
     if (event.data.kind === 'signInDone') return signInDone(event.data.sub);
+    if (event.data.kind === 'accountChanged') return confirmed ? refresh() : undefined;
     // The tabs share one cookie, so this session ended too.
     cookieCleared();
   });

@@ -33,12 +33,13 @@ The art the app ships lives in `client/public/art/`: pixel art for the cats, the
 | `tailFlick` | The worn cat on the words card before a test, most often (`WornCat`) | The sheet's tail flick, resting sitting |
 | `doze` | The worn cat on the words card as a test starts (`WornCat`) | Doze, then the nap |
 | `cheer` | A new best, on the results card | A breath, then the hop with sparkles, then sitting again |
+| `giftCheer` | Each gift landing on its card (`GiftReveal`) | The same hop with sparkles as the gift's tile pops, 200ms in, then sitting again |
 | `stretch` | A rough test, on the results card | A breath, stand, turn, the stretch, turn, stand, then sitting again |
 | `slowBlink` | Any other result, on the results card, and now and then on the words card | A breath, then the blink held 300, 900 and 300ms with a heart |
 | `hop` | Out of a box, onto the reveal's card (`Reveal`) | The hop, resting in the cheering pose |
 
 - Every cat has its own full sheet. One whose sheet fails to load, or stalls past `API_TIMEOUT_MS`, rests in its still poses and plays no move but the poof.
-- Effects come from `fx.png`: sparkles with the cheer and a heart with the slow blink in the look's accent, and the poof in gray (`--ink-3`), through a mask (`.cat-fx`). The cat napping in the bed's own seat has the Zs over its far shoulder (Naru and Sasu in their halves have none), the zzz row's three frames in the accent, 700ms each (`RoomCat`), held on the first under Reduce motion.
+- Effects come from `fx.png`: sparkles with the cheer and a heart with the slow blink, in the look's accent, and the poof in gray (`--ink-3`), through a mask (`.cat-fx`). The cat napping in the bed's own seat has the Zs over its far shoulder (Naru and Sasu in their halves have none), the zzz row's three frames in the accent, 700ms each (`RoomCat`), held on the first under Reduce motion.
 - A cat's art starts loading while it's on screen (`warmSheet`), so its first move plays at once: its loop sheet, its sheet's JSON and image, and the effects. The effects' image loads in CORS mode, as their mask asks for it, so WebKit draws every effect from that one copy rather than loading it again. The reveal warms its cat during the wiggle, so the hop draws from the first frame out.
 
 ## The words card
@@ -57,4 +58,4 @@ The art the app ships lives in `client/public/art/`: pixel art for the cats, the
 
 ## Scale
 
-Integer scales only, with `image-rendering: pixelated`. The room is 2x below a 1280px window and on phones, 3x to 1920px and 4x past it (`useRoomScale`), and a cat outside the room, on a card's edge or a hairline, takes `usePerchScale`: 3x from desktop up and 2x on a phone. The reveal and a cat page's stage are 4x, and tiles 2x. The shop's card holds its box and cats at 3x on a phone too, and 2x under 360px, where three cats wouldn't fit. The shop before the first cat keeps the room's own scale.
+Integer scales only, with `image-rendering: pixelated`. The room is 2x below a 1280px window and on phones, 3x to 1920px and 4x past it (`useRoomScale`), and a cat outside the room, on a card's edge or a hairline, takes `usePerchScale`: 3x from desktop up and 2x on a phone. The reveals' cats and a cat page's stage are 4x, and tiles 2x. The shop's card holds its box and cats at 3x on a phone too, and 2x under 360px, where three cats wouldn't fit. The shop before the first cat keeps the room's own scale.

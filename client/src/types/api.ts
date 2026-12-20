@@ -7,6 +7,14 @@ export interface Best extends TestKind {
   wpm: number;
 }
 
+/** A gift of kibble, as `GET /api/me` lists it while it waits and its claim answers it. */
+export interface Gift {
+  id: number;
+  amount: number;
+  /** The note it came with, or null when there's none. */
+  message: string | null;
+}
+
 /** The signed in account, from `GET /api/me`. */
 export interface Me {
   sub: string;
@@ -25,6 +33,8 @@ export interface Me {
   bests: Best[];
   testCount: number;
   timeTypedMs: number;
+  /** Not claimed yet, oldest given first. */
+  gifts: Gift[];
 }
 
 /** The server's word on one saved test. */
@@ -84,6 +94,12 @@ export interface Shop {
   odds: ByRarity;
   /** Cats not met yet, per rarity. */
   left: ByRarity;
+}
+
+/** A gift claimed by `POST /api/gifts/:id/claim`, with the balance after it. */
+export interface GiftClaim {
+  gift: Gift;
+  kibble: number;
 }
 
 /** A box opened by `POST /api/boxes`. */

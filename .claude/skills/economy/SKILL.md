@@ -1,6 +1,6 @@
 ---
 name: economy
-description: Earning, the balance, the starter boxes, and the shop's odds and roll. Read before changing anything that gives or spends kibble.
+description: Earning, gifts, the balance, the starter boxes, and the shop's odds and roll. Read before changing anything that gives or spends kibble.
 ---
 
 # Economy
@@ -20,9 +20,20 @@ The economy runs only on the server, for signed in players. A guest's tests earn
 
 A test saves the moment it ends, under the account's lock, so two tests saving at once each get their own slot. It earns 20 kibble in the lowest free slot of its local day's five, once the account wears a cat, which it does from its first cat on. The local day is the server's finish time in the account's time zone, which sign in and every test update, so the day resets at local midnight. A test finished before the first cat saves but earns nothing, and the client's result marks it (`beforeFirstCat`) so it can say why. An earning day must sit within a day of UTC, so changing time zones can't earn more than a day or two of extra kibble over an account's life.
 
+## Gifts
+
+There's no admin screen. Typurr's owner gives kibble by inserting a row in production's database, with an amount from 1 to 10000 and an optional message of 200 characters at most:
+
+```sql
+INSERT INTO kibble_gifts (user_id, amount, message) VALUES (12, 100, 'Thanks for the bug report');   -- one account
+INSERT INTO kibble_gifts (amount) VALUES (50);                                                      -- every account made by now
+```
+
+A gift to everyone reaches only the accounts that exist as it's given, never one made later. A gift counts once it's claimed: from the first cat on, a line says gifts are waiting, and its Open claims the oldest under the account's lock, once however often it's asked. A gift not claimed yet can be deleted, and a claimed one can't, since its kibble may be spent.
+
 ## The balance
 
-The balance is counted, never stored: 20 for each test with an earning slot, less 100 for each cat with no starter slot. Both counts read from indexes, so the balance can't drift from the rows it comes from. A test's save and a box both answer with the balance after them, which the client shows as it is.
+The balance is counted, never stored: 20 for each test with an earning slot, plus the gifts claimed, less 100 for each cat with no starter slot. Each part reads from an index, so the balance can't drift from the rows it comes from. A test's save, a box and a gift's claim all answer with the balance after them, which the client shows as it is, a box's once its reveal brings the cat out.
 
 ## Boxes
 

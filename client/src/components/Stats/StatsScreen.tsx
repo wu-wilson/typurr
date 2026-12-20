@@ -10,6 +10,7 @@ import { StatsError, TotalsLine } from './StatsNotes';
 import { Card } from '../common/Card';
 import { LiveRegion } from '../common/LiveRegion';
 import { PageLayout } from '../common/PageLayout';
+import { Notices } from '../Notices/Notices';
 import { SignInPage } from '../SignIn/SignInPage';
 
 import { useSlowLoad } from '../../hooks/useSlowLoad';
@@ -71,7 +72,6 @@ const Head: React.FC<HeadProps> = ({ totals }) => (
  */
 const NothingYet: React.FC = () => (
   <>
-    <Head totals={false} />
     <div className="mt-3 md:mt-5">
       <StatCards stats={NO_STATS} range="all" />
     </div>
@@ -111,13 +111,12 @@ const StatsPage: React.FC = () => {
     filtersRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
   };
 
-  let body: React.ReactNode;
+  // A load that didn't work shows the head alone, with the error under it.
+  let body: React.ReactNode = null;
   if (testCount === 0) body = <NothingYet />;
-  else if (error) body = <Head totals />;
-  else {
+  else if (!error) {
     body = (
       <>
-        <Head totals />
         <div ref={filtersRef} className="mt-3 md:mt-5">
           <StatsFilters kind={kind} onKind={setKind} range={range} counts={known?.counts ?? counts} onRange={setRange} />
         </div>
@@ -134,7 +133,10 @@ const StatsPage: React.FC = () => {
   }
 
   return (
-    <PageLayout title="Stats" className="pb-12 md:pt-8">
+    // The page's lines sit under its title, as the Cafe's do.
+    <PageLayout title="Stats" notices={false} className="pb-12 md:pt-8">
+      <Head totals={testCount > 0} />
+      <Notices spacing="pb-2 pt-4" />
       {body}
       <LiveRegion>{testCount > 0 && error && <StatsError kind={kind} error={error} onRetry={handleRetry} />}</LiveRegion>
     </PageLayout>

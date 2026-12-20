@@ -105,12 +105,18 @@
 }
 
 @layer base {
-  /* The sticky header covers the page's top, so a scroll to something stops clear of it. */
+  /* The sticky header covers the page's top, so a scroll to something stops clear of it, as far under a phone's top bar
+     as under desktop's header. */
   html {
     overflow-x: hidden;
-    -webkit-text-size-adjust: 100%;
     background: var(--page);
-    scroll-padding-top: calc(var(--header-h) + 16px + env(safe-area-inset-top));
+    scroll-padding-top: calc(var(--pbar-h) + 16px + env(safe-area-inset-top));
+  }
+
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-top: calc(var(--header-h) + 16px + env(safe-area-inset-top));
+    }
   }
 
   /* A phone's tab bar is fixed over the page's foot, so whatever focus or a scroll brings into view stops clear of it. */
@@ -119,10 +125,9 @@
   }
 
   body {
-    @apply bg-page font-sans text-ink antialiased;
+    @apply text-ink antialiased;
     font-size: 14px;
     line-height: 1.45;
-    overscroll-behavior: none;
   }
 
   /* Buttons, tiles, tabs, links and avatars: a 2px accent ring outside a 2px gap. The guest's accent is ink. */
@@ -360,7 +365,6 @@
   image-rendering: pixelated;
   background-repeat: no-repeat;
   background-size: 300% 300%;
-  background-position: 0 0;
   animation-timing-function: step-end;
   animation-iteration-count: infinite;
   animation-delay: var(--d, 0ms);
@@ -450,14 +454,124 @@
   opacity: 0;
 }
 
-/* Reduce motion: html's data-motion holds the setting. On holds every cat on its first frame and makes the fades instant,
-   Device follows the device's own preference, and Off keeps everything moving. */
+/* A gift's reveal (Reveal/GiftReveal): the scrim fades in as the card rises 12px, then each of the gift's beats comes in
+   at its own delay from its claim's answer, set inline. The rays behind the tile turn once a minute, and the glint, a
+   flat band of light the tile's art clips, stays hidden but while it plays. A skip shows the beats as they end, the
+   card fades as it closes, and the header's glyph bumps as the gift lands on it. */
+.gift-scrim {
+  animation: gift-scrim 200ms ease-out;
+}
+
+.gift-rise {
+  animation: gift-rise 240ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+.gift-in {
+  animation: gift-in 240ms ease-out backwards;
+}
+
+.gift-pop {
+  animation: gift-pop 420ms ease-out backwards;
+}
+
+.gift-turn {
+  animation: gift-turn 60s linear infinite;
+}
+
+.gift-glint {
+  opacity: 0;
+  animation: gift-glint 400ms ease-in-out;
+}
+
+.gift-skipped :is(.gift-in, .gift-pop, .gift-glint) {
+  animation: none;
+}
+
+.gift-out {
+  animation: gift-out 200ms ease-in forwards;
+}
+
+.gift-bump {
+  animation: gift-bump 400ms ease-out;
+}
+
+@keyframes gift-scrim {
+  from {
+    background-color: transparent;
+  }
+}
+
+@keyframes gift-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes gift-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 0.4 to 1.12 to 1. */
+@keyframes gift-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+/* Once around its middle, which the rays' own -50% offsets keep on the tile's. */
+@keyframes gift-turn {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* Once across the tile at 20 degrees, from clear of its left edge to clear of its right. */
+@keyframes gift-glint {
+  from {
+    opacity: 0.5;
+    transform: translateX(-60px) rotate(20deg);
+  }
+  to {
+    opacity: 0.5;
+    transform: translateX(130px) rotate(20deg);
+  }
+}
+
+@keyframes gift-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes gift-bump {
+  40% {
+    transform: scale(1.1);
+  }
+}
+
+/* Reduce motion: html's data-motion holds the setting. On holds every cat on its first frame, makes the fades instant and
+   shows a gift's card as it ends, Device follows the device's own preference, and Off keeps everything moving. */
 html[data-motion='on'] .cat-anim > i {
   animation: none;
 }
 
 html[data-motion='on'] .fade {
   transition: none;
+}
+
+html[data-motion='on'] :is(.gift-scrim, .gift-rise, .gift-in, .gift-pop, .gift-turn, .gift-glint, .gift-out, .gift-bump) {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -467,5 +581,9 @@ html[data-motion='on'] .fade {
 
   html:not([data-motion='off']) .fade {
     transition: none;
+  }
+
+  html:not([data-motion='off']) :is(.gift-scrim, .gift-rise, .gift-in, .gift-pop, .gift-turn, .gift-glint, .gift-out, .gift-bump) {
+    animation: none;
   }
 }

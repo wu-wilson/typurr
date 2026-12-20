@@ -28,6 +28,7 @@ export interface ResultView {
 export function useResultView(result: TestResult): ResultView {
   const name = usePlayer((state) => (state.worn ? (CAST_BY_ID.get(state.worn)?.name ?? null) : null));
   const sub = usePlayer((state) => state.sub);
+  const kibble = usePlayer((state) => state.kibble);
   const catsLeft = usePlayer((state) => state.cats.length < CAST.length);
   const hasCat = usePlayer((state) => state.cats.length > 0);
   const foreign = fromAnotherAccount(result, sub);
@@ -46,6 +47,6 @@ export function useResultView(result: TestResult): ResultView {
       accuracy,
       previousBest: saved?.previousBest ?? null,
     }),
-    news: resultNews(result, sub, catsLeft, hasCat),
+    news: resultNews(result, sub, kibble, catsLeft, hasCat),
   };
 }

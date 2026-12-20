@@ -20,7 +20,7 @@ export type KibbleNews =
   | { kind: 'unsaved'; reason: UnsavedReason; retrying: boolean }
   | {
       kind: 'kibble';
-      /** The balance after this test. */
+      /** The account's balance now, which a gift claimed since may have raised, or the one the test left once signed out. */
       kibble: number;
       /** What this test earned, in bold. */
       lead: string;
@@ -43,16 +43,17 @@ export const UNSAVED_LINES: Record<UnsavedReason, { title: string; body: string 
 /**
  * Works out the kibble line for a saved test.
  * @param saved - How the test saved
+ * @param balance - The balance it shows, which what's left for a new cat counts from
  * @param catsLeft - Whether a cat is left to unlock, without which there's no next cat to save for
  * @returns What it earned and what's left for a new cat, the rule once the day's five are used, or why it earned
  *   nothing
  */
-function kibbleNews(saved: SavedTest, catsLeft: boolean): KibbleNews {
-  const enough = catsLeft && saved.kibble >= BOX_COST;
+function kibbleNews(saved: SavedTest, balance: number, catsLeft: boolean): KibbleNews {
+  const enough = catsLeft && balance >= BOX_COST;
   if (saved.earned === 0) {
     return {
       kind: 'kibble',
-      kibble: saved.kibble,
+      kibble: balance,
       lead: 'No kibble this time.',
       toNext: null,
       enough,
@@ -60,10 +61,10 @@ function kibbleNews(saved: SavedTest, catsLeft: boolean): KibbleNews {
     };
   }
   let toNext: string | null = null;
-  if (catsLeft) toNext = enough ? 'Enough for a new cat.' : `${BOX_COST - saved.kibble} more for a new cat.`;
+  if (catsLeft) toNext = enough ? 'Enough for a new cat.' : `${BOX_COST - balance} more for a new cat.`;
   return {
     kind: 'kibble',
-    kibble: saved.kibble,
+    kibble: balance,
     lead: `+${saved.earned} kibble.`,
     toNext,
     enough,
@@ -75,20 +76,22 @@ function kibbleNews(saved: SavedTest, catsLeft: boolean): KibbleNews {
  * Works out what a result says where the kibble goes.
  * @param result - The result
  * @param sub - The account signed in now, or null signed out
+ * @param kibble - The balance of the account signed in now, as a gift opened from the results raises it
  * @param catsLeft - Whether a cat is left to unlock
  * @param hasCat - Whether the account signed in now has unlocked a cat
  * @returns A guest's sign in, the server's answer once it lands, or why the test didn't save. Null for a guest's test
  *   once they've signed in, since it was never sent, for another account's test, and for a test before the first cat
  *   once its account has one
  */
-export function resultNews(result: TestResult, sub: string | null, catsLeft: boolean, hasCat: boolean): KibbleNews | null {
+export function resultNews(result: TestResult, sub: string | null, kibble: number, catsLeft: boolean, hasCat: boolean): KibbleNews | null {
   const { save } = result;
   const signedIn = sub !== null;
   if (result.sub === null) return signedIn ? null : { kind: 'guest' };
   if (fromAnotherAccount(result, sub)) return null;
   if (save.status === 'saving') return { kind: 'saving' };
   if (save.status === 'saved') {
-    if (!save.saved.beforeFirstCat) return kibbleNews(save.saved, catsLeft);
+    // Signed out, it counts from the balance the test left.
+    if (!save.saved.beforeFirstCat) return kibbleNews(save.saved, signedIn ? kibble : save.saved.kibble, catsLeft);
     // A test before the first cat offers the boxes while its account has none, and signed out asks for a sign in.
     if (!signedIn) return { kind: 'guest' };
     return hasCat ? null : { kind: 'boxes' };

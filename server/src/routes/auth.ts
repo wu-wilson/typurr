@@ -16,7 +16,7 @@ import { HttpError } from '../lib/httpError';
 
 import type { NextFunction, Request, Response } from 'express';
 
-/** Sign in's window: Google sign in's start and answer, which read their own cookies alone and land back on any failure. */
+/** Sign in's window: `GET /api/auth/google/start` and `/callback`, which read their own cookies alone and land back on any failure. */
 export const signInRouter = Router();
 
 /** Auth route: `POST /api/auth/sign-out`. */

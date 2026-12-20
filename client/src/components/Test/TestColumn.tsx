@@ -70,13 +70,15 @@ export const TestColumn: React.FC<TestColumnProps> = ({ test, phone, onboarding,
     );
   }
 
-  // Nothing that fades or goes ever moves the words: the lines keep their height until the next test, and the shelf
-  // keeps its own. The even padding holds the column off the header in a short window without moving it off center.
+  // Nothing that fades or goes ever moves the words: the lines keep their height until the next test, the gifts' line
+  // included, which waits out a test under way, and the shelf keeps its own. From desktop up the lines stand 24px off
+  // the shelf, clear of the worn cat's 3x frame, which a hop or a slow blink's heart reaches into. The even padding
+  // holds the column off the header in a short window without moving it off center.
   return (
     <section aria-label="Typing test" className="flex w-full flex-col py-4">
       <div style={{ minHeight: linesHeight }}>
         <div ref={linesRef} className="flow-root">
-          <Notices spacing="pb-3" signInStep={signInStep} />
+          <Notices spacing="pb-3 md:pb-6" signInStep={signInStep} gifts={!running && phase !== 'paused'} />
         </div>
       </div>
       <ShelfPerched.Provider value={perched}>

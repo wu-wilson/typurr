@@ -20,13 +20,13 @@ The page is white. These never change with the worn cat.
 | `--line-strong` #D9D3CC | `line-strong` | Control outlines, hairline floors, the chart's raw line |
 | `--line` #ECE8E3 | `line` | Card borders |
 | `--line-soft` #F4F1ED | `line-soft` | Dividers inside cards |
-| `--wash` #F6F4F1, `--wash-2` #EFECE8 | `wash`, `wash-2` | Notes, unmet tiles and disabled buttons (`wash`), and segmented tracks (`wash-2`) |
+| `--wash` #F6F4F1, `--wash-2` #EFECE8 | `wash`, `wash-2` | Notes, unmet tiles, hovered rows and buttons, and disabled buttons (`wash`), and segmented tracks, pressed buttons and an avatar's initial (`wash-2`) |
 | `--err` #B8352B | `err` | Wrong letters, a failed save, danger text. `--err-line` outlines the danger button, and `err-box` with `--err-box-line` draws the delete box |
 | `--btn-bg` #1E1A17 | `.btn-primary` | The one primary button, in every look |
 | `--rar-common`, `--rar-rare`, `--rar-legendary` | `rar-*` | The rarity stars: #857C75, #3D6FB6, #A86E0F |
 | `--unmet`, `--unmet-floor` | `unmet`, `unmet-floor` | An unmet cat's silhouette and its floor |
 | `--heat-2-bg`, `--heat-2-fg` | `heat-2`, `heat-2-ink` | The key map's middle heat step (the first is the tint, the third the accent's text color) |
-| `--scrim`, `--scrim-phone` | `scrim`, `scrim-phone` | Behind the reveal, and behind a phone's sheet. Never blurred |
+| `--scrim`, `--scrim-phone` | `scrim`, `scrim-phone` | Behind the reveals, and behind a phone's sheet. Never blurred |
 
 ## The worn cat's look
 
@@ -37,9 +37,9 @@ A look is ten custom properties, which `useTheme` sets on `:root` before paint. 
 | `rail` | The header's and the phone bar's tint |
 | `rail-line` | Their hairline, and the cafe band's lines |
 | `rail-ink`, `rail-ink-2` | Header text: the current place and the others |
-| `tint` | Selection: the chosen segment or dropdown row, a tile that's out, a cat page's stage, the kibble meter's track, and the cafe's wall |
-| `tint-line` | The selection's 1px inset line, and the cafe's chair rail |
-| `acc` | The caret, the chart's wpm line, the nav underline, the kibble glyph's pellets, the picked ring, focus rings |
+| `tint` | Selection: the chosen segment or dropdown row, a tile that's out, a cat page's stage, the kibble meter's track, a gift card's stage, and the cafe's wall |
+| `tint-line` | The selection's 1px inset line, a cat page's and a gift card's stage line, a gift's tile border, the choosing bar's border, and the cafe's chair rail |
+| `acc` | The caret, the chart's wpm line, the nav underline, the kibble glyph's pellets, progress (the countdown bar, the kibble meter, tough keys' bars), the picked ring, focus rings, a gift card's rays at 10% |
 | `acc-t` | Accent text: New best, the countdown, Out on tiles, the checked checkbox, the chosen segment's text, heat step 3 with white letters |
 | `cat-bg` | The profile avatar's backing |
 | `untyped` | Words not typed yet |
@@ -67,7 +67,7 @@ The scale is Tailwind's `fontSize` (each role sets size, line height, tracking a
 | Class | Size | Use |
 |---|---|---|
 | `text-title` | 26/500 | Page titles |
-| `text-headline` | 24/500 | A new cat, This page wandered off |
+| `text-headline` | 24/500 | A new cat, This page wandered off, A gift for you |
 | `text-reveal` | 34/500 | The reveal's name |
 | `text-name` | 24/500 | A cat page's name |
 | `text-section` | 17/500 | Section heads |
@@ -88,11 +88,11 @@ Numbers inside sentences stay in Lexend. Chivo Mono sets every character at the 
 ## Shapes, shadows and layers
 
 - Corners stop at 8px: `rounded` (8) for buttons, fields, cards, tiles, menus and a sheet's top, `rounded-sm` (6) for segments, menu and dropdown rows and keys, `rounded-xs` (4) for checkboxes, swatches and `kbd`, `rounded-2xs` (2) for thin bars like the meter, the grab bar and the nav underline, and `rounded-px` (1) for the caret and the charts' legends. No pills.
-- Shadows are three: `shadow-card` (always with a 1px `border-line`), `shadow-pop` (menus and tips, with `shadow-menu` adding its hairline ring) and `shadow-modal` (the reveal and sheets). 1px outlines that take no room are inset shadows: `shadow-line`, `shadow-strong`, `shadow-tint`. Shadow color utilities are off (`corePlugins`), since these share names with colors. `shadow-picked` is a selected tile's 2px accent ring, `shadow-ring` the chosen avatar's, and `shadow-raised` lifts the chosen segment in Settings. No gradients, glows or blur.
+- Shadows are three: `shadow-card` (always with a 1px `border-line`, or `tint-line` on a gift's tile and the choosing bar), `shadow-pop` (menus and tips, with `shadow-menu` adding its hairline ring) and `shadow-modal` (the reveals and sheets). 1px outlines that take no room are inset shadows: `shadow-line`, `shadow-strong`, `shadow-tint`. Shadow color utilities are off (`corePlugins`), since these share names with colors. `shadow-picked` is a selected tile's 2px accent ring, `shadow-ring` the chosen avatar's, and `shadow-raised` lifts the chosen segment in Settings. No gradients, glows or blur.
 - Layers (`z-*`): `perch` 2, `tip` 5, `dropdown` 10, `header` 20, `modal` 40, `scrim` 45, `sheet` 50.
 
 ## The column and the room
 
 - Every page aligns to one column, `--col` = `min(1200px, 100% - 2 × --gutter)`, with 24px gutters (20 on a phone) widened to a notch's safe area. `w-col` uses it, `PageLayout` puts `main` on it, and `.bleed` lets something run to the window's edges, as the Cafe's room band does.
 - One screen, `md` 768px: the header on top and no tab bar from there up.
-- One room, one pixel scale (`useRoomScale`): 2x below 1280px and on phones, 3x to 1920px, 4x past it. The room's wall takes the look's tint, its floor stays warm (`.room`), and before the first cat it's all gray (`.room-gray`). A cat outside the room, on a card's top edge or a hairline, takes `usePerchScale`: 3x from desktop up and 2x on a phone. The reveal and a cat page's stage are 4x, tiles 2x, and the shop's card keeps 3x on a phone, 2x under 360px.
+- One room, one pixel scale (`useRoomScale`): 2x below 1280px and on phones, 3x to 1920px, 4x past it. The room's wall takes the look's tint, its floor stays warm (`.room`), and before the first cat it's all gray (`.room-gray`). A cat outside the room, on a card's top edge or a hairline, takes `usePerchScale`: 3x from desktop up and 2x on a phone. The reveals' cats and a cat page's stage are 4x, tiles 2x, and the shop's card keeps 3x on a phone, 2x under 360px.

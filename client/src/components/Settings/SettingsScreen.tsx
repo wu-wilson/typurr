@@ -5,6 +5,7 @@ import { SettingsEditorContext } from './editorContext';
 import { LookGroup, TestGroup } from './SettingsGroups';
 import { SettingsNav } from './SettingsNav';
 import { PageLayout } from '../common/PageLayout';
+import { Notices } from '../Notices/Notices';
 import { SignInPage } from '../SignIn/SignInPage';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
@@ -48,9 +49,11 @@ const SettingsPage: React.FC = () => {
   };
 
   return (
-    <PageLayout title="Settings" className="pb-16 md:pt-8">
+    // The page's lines sit under its title, as the Cafe's do.
+    <PageLayout title="Settings" notices={false} className="pb-16 md:pt-8">
       <SettingsEditorContext value={editor}>
         <h1 className="hidden text-title md:block">Settings</h1>
+        <Notices spacing="pt-4" />
         <div onFocus={handleFocus} onBlur={handleBlur} className="md:mt-6 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-12">
           <div className="hidden md:block">
             <SettingsNav />

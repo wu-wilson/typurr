@@ -9,6 +9,7 @@ import { ProfileHeader } from './ProfileHeader';
 import { ProfilePicker } from './ProfilePicker';
 import { Button } from '../common/Button';
 import { PageLayout } from '../common/PageLayout';
+import { Notices } from '../Notices/Notices';
 import { SettingRow } from '../Settings/SettingRow';
 import { SettingsSection } from '../Settings/SettingsSection';
 import { SignInPage } from '../SignIn/SignInPage';
@@ -40,8 +41,10 @@ const AccountPage: React.FC<AccountPageProps> = ({ phase, onDelete, onReset }) =
   };
 
   return (
-    <PageLayout title="Account" className="pb-16 md:pt-8">
+    // The page's lines sit under its title, as the Cafe's do.
+    <PageLayout title="Account" notices={false} className="pb-16 md:pt-8">
       <h1 className="hidden text-title md:block">Account</h1>
+      <Notices spacing="pt-4" />
       <div className="max-md:pt-5 md:mt-6 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-12">
         <ProfileHeader />
         <div className="min-w-0 max-md:mt-6">

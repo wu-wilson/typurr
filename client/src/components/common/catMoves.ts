@@ -4,6 +4,7 @@ import { loadImage } from '../../hooks/useImageStatus';
 
 import { art } from '../../lib/art';
 
+import { GIFT_BEATS } from '../../constants/animations';
 import { API_TIMEOUT_MS } from '../../constants/config';
 
 /** A sheet's cell in art pixels, with its pivot at the bottom center, under the middle of the head. */
@@ -16,7 +17,7 @@ export const CELL = {
 } as const;
 
 /** What a cat does beyond breathing, blinking and napping. */
-export type CatMove = 'walkIn' | 'poof' | 'strollLeft' | 'strollRight' | 'doze' | 'hop' | 'cheer' | 'stretch' | 'slowBlink' | 'tailFlick';
+export type CatMove = 'walkIn' | 'poof' | 'strollLeft' | 'strollRight' | 'doze' | 'hop' | 'cheer' | 'giftCheer' | 'stretch' | 'slowBlink' | 'tailFlick';
 
 /** Where a cat stands from its place, in art pixels: right, and up toward the wall. */
 export interface Offset {
@@ -253,9 +254,10 @@ const loopsOf = (id: string): Art => ({ src: art(`cats/loops/${id}.png`), width:
 /**
  * One breath before a reaction, so it plays once the result has been seen.
  * @param id - The cat's id in the cast
- * @returns The idle's first frame, held for its time
+ * @param ms - How long it holds: its own time, or less before a gift's cheer, which waits only for the gift's tile
+ * @returns The idle's first frame, held that long
  */
-const beat = (id: string): MoveFrame => cell(loopsOf(id), 0, 0, PLACE, BREATH_MS);
+const beat = (id: string, ms = BREATH_MS): MoveFrame => cell(loopsOf(id), 0, 0, PLACE, ms);
 
 /**
  * Whether a walk from one place to another heads left, as one that goes nowhere sideways does too.
@@ -350,8 +352,11 @@ export function planMove(move: CatMove, id: string, sheet: CatSheet | null, fx: 
   if (move === 'doze') return once([...back, ...play(sheet, 'doze')]);
   if (move === 'tailFlick') return once([...back, ...play(sheet, 'tail-flick')]);
   if (move === 'hop') return once([...back, ...play(sheet, 'hop')]);
-  // A good test: a hop with sparkles from the big step up.
-  if (move === 'cheer') return once([...back, beat(id), ...play(sheet, 'hop')], 'sparkle', lead + beat(id).ms + sheet.rows.hop.ms[0]);
+  // A good test, or a gift: a hop with sparkles from the big step up, a gift's as its tile pops.
+  if (move === 'cheer' || move === 'giftCheer') {
+    const breath = beat(id, move === 'cheer' ? BREATH_MS : GIFT_BEATS.tile);
+    return once([...back, breath, ...play(sheet, 'hop')], 'sparkle', lead + breath.ms + sheet.rows.hop.ms[0]);
+  }
   // A rough test, or a cat in the cafe getting up for a moment: it stands and stretches, then stands again.
   return once([...back, beat(id), ...play(sheet, 'stand'), ...play(sheet, 'turn-left'), ...play(sheet, 'stretch'), ...play(sheet, 'turn-left'), ...play(sheet, 'stand')]);
 }

@@ -74,7 +74,7 @@ export function rangeCount(range: StatsRange, count: number): string {
 }
 
 /**
- * A count of tests with the range they fall in, like 3 tests today, or 12 tests for all time.
+ * A count of tests with the range they fall in, like 3 tests today, or just 12 tests for all time.
  * @param range - The range
  * @param count - Tests it holds
  * @returns The phrase

@@ -13,6 +13,8 @@ import { usePerchScale } from '../../hooks/usePerchScale';
 import { usePlayer } from '../../store/player';
 import { useUi } from '../../store/ui';
 
+import { focusMain } from '../../lib/focus';
+
 import { CAST_BY_ID } from '../../constants/cats';
 
 interface PickCardProps {
@@ -91,7 +93,9 @@ export const PickCat: React.FC = () => {
     setChosen(id);
     setPreviewCat(id === worn ? null : id);
   };
+  // The pick goes as it starts, so focus moves to the page first, and on to the words where there's a keyboard.
   const handleStart = (): void => {
+    focusMain();
     if (chosen && chosen !== worn) void wear(chosen);
     finish();
   };

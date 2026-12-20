@@ -43,14 +43,14 @@ export const TestScreen: React.FC = () => {
     content = <Results result={test.result} onNext={restart} onSameWords={() => replay(words)} onMeetFirstCat={meet} onRetry={retrySave} />;
   }
 
-  // While a test runs the header and a phone's bars go quiet, and they come back for results. The test and results are
-  // centered in the space under the header with 40px kept free below (16 on a phone), and with a touch screen's
-  // keyboard up on a phone the test sits high, clear of it.
+  // While a test runs, and on a phone while it's paused, the header and a phone's bars go quiet, and they come back for
+  // results. The test and results are centered in the space under the header with 40px kept free below (16 on a phone,
+  // where results start at the top), and with a touch screen's keyboard up on a phone the test sits high, clear of it.
   return (
     <PageLayout title={null} phoneBar="brand" notices={false} quiet={shown && (phase === 'running' || (phone && phase === 'paused'))}>
       <h1 className="sr-only">Type</h1>
       <ResultAnnouncer result={test.result} />
-      <div className="flex flex-1 flex-col justify-center pb-4 md:pb-10 max-md:[@media(pointer:coarse)]:[&:has(input:focus)]:justify-start">{content}</div>
+      <div className="flex flex-1 flex-col justify-center pb-4 md:pb-10 [&:has([data-keyboard-up])]:justify-start">{content}</div>
       <StarterFlow />
     </PageLayout>
   );

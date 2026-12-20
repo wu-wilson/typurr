@@ -24,7 +24,6 @@ export default {
     colors: {
       transparent: 'transparent',
       white: '#FFFFFF',
-      page: 'var(--page)',
       surface: 'var(--surface)',
       ink: { DEFAULT: 'var(--ink)', 2: 'var(--ink-2)', 3: 'var(--ink-3)', 4: 'var(--ink-4)' },
       line: { DEFAULT: 'var(--line)', strong: 'var(--line-strong)', soft: 'var(--line-soft)' },

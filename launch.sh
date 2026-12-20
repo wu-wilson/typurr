@@ -7,7 +7,11 @@
 set -e
 
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
-DB_URL="${DATABASE_URL:-postgresql://localhost:5432/typurr}"
+
+# Reads a server variable as the server does: from the shell, else server/.env, else its default.
+server_env() {
+  (cd "$ROOT_DIR/server" && node -p "require('dotenv').config({ quiet: true }); process.env.$1?.trim() || '$2'")
+}
 
 shutdown() {
   # Runs once, and a child that already exited can't stop it under set -e.
@@ -30,7 +34,8 @@ if [ ! -d "$ROOT_DIR/client/node_modules" ]; then
   (cd "$ROOT_DIR/client" && npm install)
 fi
 
-# Apply the schema when the database can be reached (it's idempotent, so this is safe on every start).
+# Apply the schema to the server's database when it can be reached (it's idempotent, so this is safe on every start).
+DB_URL=$(server_env DATABASE_URL postgresql://localhost:5432/typurr)
 if command -v psql >/dev/null 2>&1 && psql "$DB_URL" -Atc "SELECT 1" >/dev/null 2>&1; then
   echo "Applying schema.sql..."
   psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT_DIR/schema.sql"
@@ -39,7 +44,7 @@ else
 fi
 
 # Start server first. exec makes each PID npm's own, and npm passes the shutdown's kill on to its dev server.
-echo "Starting API server on port ${PORT:-3001}..."
+echo "Starting API server on port $(server_env PORT 3001)..."
 (cd "$ROOT_DIR/server" && exec npm run dev) &
 SERVER_PID=$!
 

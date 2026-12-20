@@ -12,6 +12,7 @@ import { accountRouter } from './routes/account';
 import { authRouter, signInRouter } from './routes/auth';
 import { boxesRouter } from './routes/boxes';
 import { catsRouter } from './routes/cats';
+import { giftsRouter } from './routes/gifts';
 import { meRouter } from './routes/me';
 import { shopRouter } from './routes/shop';
 import { statsRouter } from './routes/stats';
@@ -55,6 +56,7 @@ app.use('/api', statsRouter);
 app.use('/api', catsRouter);
 app.use('/api', shopRouter);
 app.use('/api', boxesRouter);
+app.use('/api', giftsRouter);
 app.use('/api', accountRouter);
 
 // Unknown paths answer in JSON like everything else.

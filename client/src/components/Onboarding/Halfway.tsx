@@ -9,6 +9,8 @@ import { useCapsLock } from '../../hooks/useCapsLock';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { usePlayer } from '../../store/player';
 
+import { focusMain } from '../../lib/focus';
+
 import { CAST_BY_ID } from '../../constants/cats';
 
 /**
@@ -33,6 +35,12 @@ export const Halfway: React.FC = () => {
   const wait = useOnboarding((state) => state.wait);
   const capsLock = useCapsLock();
 
+  // The shelf goes with its buttons, so focus moves to the page first, where typing reaches the test.
+  const handleStart = (): void => {
+    focusMain();
+    wait();
+  };
+
   return (
     <Shelf
       art={<BoxRow count={left} />}
@@ -42,7 +50,7 @@ export const Halfway: React.FC = () => {
           <Button size="lg" className="w-full md:w-auto" onClick={reveal}>
             Unlock the next cat
           </Button>
-          <Button size="lg" variant="ghost" className="w-full md:w-auto" onClick={wait}>
+          <Button size="lg" variant="ghost" className="w-full md:w-auto" onClick={handleStart}>
             Start typing
           </Button>
         </>

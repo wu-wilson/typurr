@@ -31,13 +31,17 @@ interface UseTestInputResult {
  */
 export function useTestInput(test: TypingTest): UseTestInputResult {
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
-  const composing = useRef(false);
+  // The test a composition in progress started in, whose value is left to the input method until it ends.
+  const composing = useRef<number | null>(null);
   const { inputRef, phaseRef, run, type, back, touch, pause, resume, restart } = test;
   const attempt = (): string => run.engine.session.typed.at(-1) ?? '';
 
   const sync = (): void => {
     const input = inputRef.current;
-    if (!input || composing.current) return;
+    if (!input || composing.current === run.id) return;
+    // A new test, like one Restart starts mid word, writes its value over a composition from the test before, which
+    // ends it, so none of its letters type into the new test.
+    composing.current = null;
     const expected = SENTINEL + attempt();
     if (input.value !== expected) input.value = expected;
     caretToEnd(input);
@@ -67,6 +71,12 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
+    // A key mid composition, like a Tab or Enter that picks or commits its text, belongs to the input method, so here it
+    // only holds off the idle limit, and the page's key handlers leave it alone too.
+    if (event.nativeEvent.isComposing) {
+      touch();
+      return;
+    }
     if (event.key === 'Tab' && !event.shiftKey && quickRestart === 'tab') {
       event.preventDefault();
       restart();
@@ -101,10 +111,10 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
     onSelect: (event) => caretToEnd(event.currentTarget),
     onPaste: (event) => event.preventDefault(),
     onCompositionStart: () => {
-      composing.current = true;
+      composing.current = run.id;
     },
     onCompositionEnd: (event) => {
-      composing.current = false;
+      composing.current = null;
       handleInput(event);
     },
   };

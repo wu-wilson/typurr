@@ -54,6 +54,8 @@ export function useCatNav(id: string, order: string[], panel: boolean): UseCatNa
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || keepsArrows(event.target)) return;
+      // A reveal open over the panel, like a gift's, holds the app inert, and the panel under it stays put.
+      if (document.getElementById('root')?.inert) return;
       if (event.key === 'ArrowLeft') moves.current.previous();
       else moves.current.next();
     };

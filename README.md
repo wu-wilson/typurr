@@ -81,7 +81,7 @@ Without env files only a guest's test works. To sign in locally, set a Google we
 
 ## ☁️ Deployment
 
-Deployed on [Railway](https://railway.app) as three services: the client ships as a static build (`typurr.dev`), the server runs as a separate API (`api.typurr.dev`), and the cron runs daily to delete expired sessions. DNS via [Cloudflare](https://www.cloudflare.com).
+Deployed on [Railway](https://railway.app) with Postgres and three services: the client ships as a static build (`typurr.dev`), the server runs as a separate API (`api.typurr.dev`), and the cron runs daily to delete expired sessions. DNS via [Cloudflare](https://www.cloudflare.com).
 
 ## ⚙️ Configuration
 
@@ -104,7 +104,7 @@ Every variable ships with a working default for development, so `./launch.sh` ru
 | `PORT`                        | `3001`                               | API listen port. Set by Railway in production. |
 | `DATABASE_URL`                | `postgresql://localhost:5432/typurr` | Postgres connection. Required in production. |
 | `ALLOWED_ORIGINS`             | `http://localhost:5173`              | Comma-separated origins for CORS and the origin check. The first is where sign in returns. `https://typurr.dev` in production, where it's required. |
-| `API_URL`                     | `http://localhost:3001`              | The API's public URL, where Google sends sign in back. `https://api.typurr.dev` in production, where it's required. |
+| `API_URL`                     | `http://localhost:<PORT>`            | The API's public URL, where Google sends sign in back. `https://api.typurr.dev` in production, where it's required. |
 | `GOOGLE_CLIENT_ID`            | empty                                | Google sign in's web client id. Sign in is on only with it and its secret. Required in production. |
 | `GOOGLE_CLIENT_SECRET`        | empty                                | The client's secret, which exchanges sign in's code. Set in Railway's Variables tab, never in `railway.ts`. Required in production. |
 | `SESSION_DAYS`                | `180`                                | Days an idle session lasts. Each day's visit renews it. |

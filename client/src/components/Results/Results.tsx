@@ -67,6 +67,9 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
       <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="sr-only">
         Your result
       </h2>
+      {/* The page's lines sit at the top, where the test had them, so Save image's line hangs right under the actions.
+          They stand clear of the top of the cat's frame, where a hop, sparkles or a heart can reach. */}
+      <Notices spacing="pb-3 md:pb-6" signInStep={!guest} />
       <ResultCard result={result} view={view} phone={phone} />
       {guest && <GuestNote />}
       {phone ? (
@@ -82,7 +85,6 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
           {actions}
         </div>
       )}
-      <Notices spacing="pt-4" signInStep={!guest} />
     </section>
   );
 };

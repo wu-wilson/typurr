@@ -1,0 +1,60 @@
+import React, { useLayoutEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+
+import { KibbleIcon } from '../common/Kibble';
+
+import { flightTarget, useGiftReveal } from '../../hooks/useGiftReveal';
+
+/** How long the glyph takes to reach the header (ms). */
+const FLIGHT_MS = 500;
+
+/** The flying glyph's size (px) as it lands, the desktop header's own, shrinking from 1.5 times as it flies. */
+const GLYPH = 16;
+
+interface GiftFlightProps {
+  /** Where it sets off, the middle of the card's glyph, in CSS pixels. */
+  from: { x: number; y: number };
+}
+
+/**
+ * The kibble glyph flying from a gift's card to the header's kibble on an arc, which counts the gifts in as it lands.
+ * @param props - Where it sets off
+ * @returns The glyph, in a portal over the closing card
+ */
+export const GiftFlight: React.FC<GiftFlightProps> = ({ from }) => {
+  const acrossRef = useRef<HTMLSpanElement>(null);
+  const upRef = useRef<HTMLSpanElement>(null);
+
+  // It rises fast and swings across late, which bends its path into an arc.
+  useLayoutEffect(() => {
+    const { land } = useGiftReveal.getState();
+    const to = flightTarget();
+    const options = { duration: FLIGHT_MS, fill: 'forwards' } as const;
+    const across = to && acrossRef.current?.animate([{ transform: 'none' }, { transform: `translateX(${to.x - from.x}px)` }], { ...options, easing: 'cubic-bezier(0.5, 0, 1, 1)' });
+    const up = to && upRef.current?.animate([{ transform: 'scale(1.5)' }, { transform: `translateY(${to.y - from.y}px)` }], { ...options, easing: 'cubic-bezier(0, 0, 0.5, 1)' });
+    if (!across) {
+      land();
+      return;
+    }
+    // Cancelled, as when the account changes mid flight, it never lands.
+    across.finished.then(land, () => undefined);
+    return () => {
+      across.cancel();
+      up?.cancel();
+    };
+  }, [from]);
+
+  return createPortal(
+    <span
+      ref={acrossRef}
+      aria-hidden="true"
+      className="pointer-events-none fixed z-modal block"
+      style={{ left: from.x - GLYPH / 2, top: from.y - GLYPH / 2 }}
+    >
+      <span ref={upRef} className="block">
+        <KibbleIcon size={GLYPH} />
+      </span>
+    </span>,
+    document.body,
+  );
+};
