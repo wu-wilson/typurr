@@ -80,7 +80,7 @@ The scale is Tailwind's `fontSize` (each role sets size, line height, tracking a
 | `text-eyebrow` | 12.5/500 | Section labels, with `uppercase` |
 | `text-wordmark` | 18/600 | typurr, 17 in a phone's top bar |
 | `font-mono text-result` | 64/300 | wpm and accuracy (52 on phones) |
-| `font-mono text-stat`, `text-price`, `text-count` | 34, 36, 22/300 | Stats cards, prices, Account's counts |
+| `font-mono text-stat`, `text-price`, `text-count` | 34, 36 (32 on phones), 22/300 | Stats cards, prices, Account's counts |
 | `font-mono text-timer`, `text-figure`, `text-odds`, `text-axis` | 20, 17, 18, 10.5 | The countdown, results facts, odds, chart axes |
 
 Numbers inside sentences stay in Lexend. Chivo Mono sets every character at the same width, so its figures line up in columns on their own.

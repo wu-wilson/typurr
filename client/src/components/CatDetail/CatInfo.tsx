@@ -31,7 +31,7 @@ export const CatInfo: React.FC<CatInfoProps> = ({ id, headingRef, pictureFailed,
         <h2 ref={headingRef} tabIndex={-1} className="text-name focus:outline-none">
           {cat.name}
         </h2>
-        <p className="flex items-center gap-5 text-small text-ink-3">
+        <p className="flex flex-wrap items-center gap-x-5 text-small text-ink-3">
           {cat.coat}
           <RarityStars rarity={cat.rarity} word />
         </p>

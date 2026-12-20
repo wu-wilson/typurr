@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import { seatsSwapped, seatsWithout } from '../components/Room/cafeLayout';
 
+import { outOf } from './useOutToggle';
 import { usePlayer } from '../store/player';
 
 import { SEATS } from '../constants/economy';
@@ -52,10 +53,10 @@ const START: CafeView = { search: '', filter: 'all', outPicked: [], draft: null,
 
 /**
  * The account's cats out now.
- * @returns Their ids
+ * @returns Their ids, in seat order
  */
 function outNow(): string[] {
-  return usePlayer.getState().cats.filter((cat) => cat.out !== null).map((cat) => cat.id);
+  return outOf(usePlayer.getState().cats);
 }
 
 /** The cafe's view: the search, the filter, choosing who's out and `NotMet`, kept outside so a cat's page shares it. */

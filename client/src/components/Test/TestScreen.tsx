@@ -38,13 +38,13 @@ export const TestScreen: React.FC = () => {
     if (run.id !== firstRun.current && isFocusLost()) focusMain();
   }, [run.id]);
 
-  // The boxes can open over a result, from Unlock your first cat or a guest signing in from its line, and a fresh test
-  // waits under them.
+  // The boxes can open over a result, from Unlock your first cat or a guest signing in from its line, or over a test
+  // under way, from Unlock the next cat, and a fresh test waits under them.
   useEffect(() => {
     if (stage === 'reveal' && phase !== 'ready') restart();
   }, [stage, phase, restart]);
 
-  let content = <TestView test={test} stage={stage} />;
+  let content = <TestView test={test} stage={stage} shown={shown} />;
   if (phase === 'done' && test.result) {
     const { words } = test.result;
     content = <Results result={test.result} onNext={restart} onSameWords={() => replay(words)} onMeetFirstCat={meet} onRetry={retrySave} />;

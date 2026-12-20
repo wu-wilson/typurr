@@ -44,6 +44,8 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
   const share = useShareImage(card);
   const { news } = view;
   const guest = news?.kind === 'guest';
+  const signedOut = news?.kind === 'unsaved' && news.reason === 'signedOut';
+  const sessionLine = usePlayer((state) => state.notices.find((notice) => notice.kind === 'sessionEnded')?.id ?? null);
 
   // Before paint they open at the top, as a new screen does, wherever the test left the page, with the cat over the
   // card whole under the sticky header. A window too short for them keeps Next test below the fold.
@@ -51,6 +53,12 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
     window.scrollTo({ top: 0, behavior: 'instant' });
     headingRef.current?.focus({ preventScroll: true });
   }, []);
+
+  // A test the session ended on says so in its own line with Sign in, however the session ended, so the page's line
+  // about the session goes rather than say it twice.
+  useLayoutEffect(() => {
+    if (signedOut && sessionLine !== null) usePlayer.getState().dismissNotice(sessionLine);
+  }, [signedOut, sessionLine]);
 
   // A phone turned on its side, or a window crossing 768px, swaps the layout and what had focus in it, so focus falls
   // back to the heading rather than to the page.

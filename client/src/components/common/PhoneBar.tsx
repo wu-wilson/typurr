@@ -4,14 +4,23 @@ import { AccountSlot } from './AccountSlot';
 import { Brand } from './Brand';
 import { IconButton } from './IconButton';
 
-import type { TopBarProps } from './TopBar';
+/** A phone's top bar: the logo (Type and pages like Not found), the page's title (the rest), or back and the title (a cat's page). */
+export type PhoneBarKind = 'brand' | 'title' | 'back';
+
+interface PhoneBarProps {
+  kind: PhoneBarKind;
+  /** The page's name, the bar's h1 unless it shows the logo. */
+  title: string | null;
+  /** Where the `back` bar goes back to, as a cat's page goes back to the cafe. */
+  onBack?: () => void;
+}
 
 /**
  * A phone's top bar, 52px on the look's tint.
  * @param props - The bar's kind, the title, and where Back goes
  * @returns The logo, or the title as the page's h1 after any Back, then kibble and the profile cat, or Sign in
  */
-export const PhoneBar: React.FC<TopBarProps> = ({ kind, title, onBack }) => {
+export const PhoneBar: React.FC<PhoneBarProps> = ({ kind, title, onBack }) => {
   const heading = <h1 className="min-w-0 truncate text-[18px] font-medium tracking-[-0.02em]">{title}</h1>;
 
   return (

@@ -18,7 +18,7 @@ const CHOSEN = 'chosen';
  * @param cats - The account's cats
  * @returns Their ids
  */
-function outOf(cats: readonly OwnedCat[]): string[] {
+export function outOf(cats: readonly OwnedCat[]): string[] {
   return cats.filter((cat) => cat.out !== null).sort((a, b) => (a.out ?? 0) - (b.out ?? 0)).map((cat) => cat.id);
 }
 

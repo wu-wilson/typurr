@@ -57,7 +57,7 @@ export function useSignInFlow(): void {
     if (wasOpen && !menuOpen && status === 'failed') cancelSignIn();
   }, [menuOpen, status, cancelSignIn]);
 
-  // A new page clears a sign in that didn't finish.
+  // A new page lets go of a guest's ask for the boxes, and clears a sign in that didn't finish.
   useEffect(() => {
     signInLanded();
     if (usePlayer.getState().signInStatus === 'failed') cancelSignIn();

@@ -33,7 +33,7 @@ export const RevealCard: React.FC<RevealCardProps> = ({ cat, headingId, line, ac
       <h2 id={headingId} className="text-reveal">
         {info.name}
       </h2>
-      <p className="mt-1.5 flex items-center justify-center gap-5 text-small text-ink-3">
+      <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-5 text-small text-ink-3">
         {info.coat}
         <RarityStars rarity={info.rarity} word />
       </p>

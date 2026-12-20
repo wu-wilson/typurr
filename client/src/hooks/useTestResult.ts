@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { usePlayer } from '../store/player';
 
@@ -99,30 +99,13 @@ function settled(outcome: SaveOutcome): SaveState {
 export function useTestResult(): UseTestResult {
   const saveTest = usePlayer((state) => state.saveTest);
   const [result, setResult] = useState<TestResult | null>(null);
-  const shownRef = useRef<TestInput | null>(null);
 
-  // Once the page goes, a save's answer changes nothing, so the line about a session that ended shows on the next page.
-  useEffect(
-    () => () => {
-      shownRef.current = null;
-    },
-    [],
-  );
-
+  // A save's answer lands only on its own test, never on the next one.
   const save = useCallback(
     (input: TestInput) => {
       saveTest(input)
         .catch((): SaveOutcome => ({ ok: false, reason: 'failed' }))
-        .then((outcome) => {
-          if (shownRef.current !== input) return;
-          const next = settled(outcome);
-          // The result says why this test didn't save, so the page's own line about the session would say it twice.
-          if (next.status === 'signedOut') {
-            const { notices, dismissNotice } = usePlayer.getState();
-            for (const notice of notices) if (notice.kind === 'sessionEnded') dismissNotice(notice.id);
-          }
-          setResult((shown) => (shown?.input === input ? { ...shown, save: next } : shown));
-        });
+        .then((outcome) => setResult((shown) => (shown?.input === input ? { ...shown, save: settled(outcome) } : shown)));
     },
     [saveTest],
   );
@@ -132,7 +115,6 @@ export function useTestResult(): UseTestResult {
       const { counts, durationMs, consistency, keyCounts, points } = finished;
       if (counts.correctChars + counts.incorrectChars + counts.extraChars === 0) return false;
       const input: TestInput = { clientId: crypto.randomUUID(), wordList: 'english', ...run.kind, durationMs, ...counts, consistency, keyCounts };
-      shownRef.current = input;
       setResult({
         input,
         points,
@@ -156,10 +138,7 @@ export function useTestResult(): UseTestResult {
     save(result.input);
   }, [result, save]);
 
-  const clear = useCallback(() => {
-    shownRef.current = null;
-    setResult(null);
-  }, []);
+  const clear = useCallback(() => setResult(null), []);
 
   return { result, show, retry, clear };
 }

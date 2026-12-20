@@ -389,6 +389,14 @@
   animation-duration: 2800ms;
 }
 
+/* Naru and Sasu's cuddle (Room/CafeRoom) has a sheet of its own: two 84 by 32 frames side by side. */
+.cat-cuddle > i {
+  inset: 0;
+  background-size: 200% 100%;
+  animation-name: cat-cuddle;
+  animation-duration: 2800ms;
+}
+
 /* Idle 1100ms and 800ms, three times, then the blink: 60, 100 and 60ms. 5920ms in all. */
 @keyframes cat-idle {
   0% {
@@ -433,6 +441,19 @@
   }
   100% {
     background-position: 50% 100%;
+  }
+}
+
+/* The cuddle: 1400ms each way, Sasu breathing in and then Naru. */
+@keyframes cat-cuddle {
+  0% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 0%;
+  }
+  100% {
+    background-position: 100% 0%;
   }
 }
 

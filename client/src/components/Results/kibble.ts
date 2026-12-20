@@ -42,6 +42,18 @@ export const UNSAVED_LINES: Record<UnsavedReason, { title: string; body: string 
 };
 
 /**
+ * Says why a signed in test didn't save, as its line puts it now.
+ * @param status - How its save ended
+ * @param signedIn - Whether an account is signed in now
+ * @returns Refused for a test that didn't add up, signed out while nobody is signed in, and failed otherwise, since a
+ *   test the session ended on can be sent again once signed back in
+ */
+export function unsavedReason(status: UnsavedReason, signedIn: boolean): UnsavedReason {
+  if (status === 'refused') return 'refused';
+  return signedIn ? 'failed' : 'signedOut';
+}
+
+/**
  * Works out the kibble line for a saved test.
  * @param saved - How the test saved
  * @param balance - The balance it shows, which the meter fills and what's left for a new cat counts from
@@ -79,7 +91,7 @@ function kibbleNews(saved: SavedTest, balance: number, catsLeft: boolean): Kibbl
  * @param result - The result
  * @param sub - The account signed in now, or null signed out
  * @param kibble - The balance of the account signed in now, as a gift opened from the results raises it
- * @param catsLeft - Whether a cat is left to unlock
+ * @param catsLeft - Whether the typist's account has a cat left to unlock, as it last showed once signed out
  * @param hasCat - Whether the account signed in now has unlocked a cat
  * @returns A guest's sign in, the server's answer once it lands, or why the test didn't save. Null for a guest's test
  *   once they've signed in, since it was never sent, for another account's test, and for a test before the first cat
@@ -98,8 +110,6 @@ export function resultNews(result: TestResult, sub: string | null, kibble: numbe
     if (!signedIn) return { kind: 'guest' };
     return hasCat ? null : { kind: 'boxes' };
   }
-  if (save.status === 'refused') return { kind: 'unsaved', reason: 'refused', retrying: false };
-  // Signed back in after the session ended, the same test can be sent again.
-  if (!signedIn) return { kind: 'unsaved', reason: 'signedOut', retrying: false };
-  return { kind: 'unsaved', reason: 'failed', retrying: save.status === 'failed' && save.retrying };
+  const reason = unsavedReason(save.status, signedIn);
+  return { kind: 'unsaved', reason, retrying: reason === 'failed' && save.status === 'failed' && save.retrying };
 }

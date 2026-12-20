@@ -1,10 +1,12 @@
 import { useEffect, useMemo } from 'react';
 
 import { useCafeView } from './useCafeView';
+import { outOf } from './useOutToggle';
 import { usePlayer } from '../store/player';
 
 import { CAST, CAST_BY_ID } from '../constants/cats';
 
+import type { CafeFilter } from './useCafeView';
 import type { OwnedCat } from '../types/cat';
 
 /** A tile in the grid: a cat you've met, or one you haven't, shown by name over its silhouette. */
@@ -24,8 +26,7 @@ let screens = 0;
  * @returns Their ids, in that order
  */
 function freshOrder(cats: readonly OwnedCat[]): string[] {
-  const out = cats.filter((cat) => cat.out !== null).sort((a, b) => (a.out ?? 0) - (b.out ?? 0));
-  return [...out, ...cats.filter((cat) => cat.out === null)].map((cat) => cat.id);
+  return [...outOf(cats), ...cats.filter((cat) => cat.out === null).map((cat) => cat.id)];
 }
 
 /**
@@ -48,7 +49,7 @@ export interface UseCafeGridResult {
   order: string[];
   /** The tiles the search and filter leave, or every tile while choosing who's out. */
   tiles: CafeTile[];
-  counts: { all: number; out: number; notMet: number };
+  counts: Record<CafeFilter, number>;
 }
 
 /**
@@ -86,7 +87,7 @@ export function useCafeGrid(): UseCafeGridResult {
     };
   }, []);
 
-  const outIds = draft ?? cats.filter((cat) => cat.out !== null).map((cat) => cat.id);
+  const outIds = draft ?? outOf(cats);
   const unmet = CAST.filter((cat) => !order.includes(cat.id)).map((cat) => cat.id);
   const counts = { all: CAST.length, out: outIds.length, notMet: unmet.length };
   // Choosing shows every tile, whatever the search and the filter.

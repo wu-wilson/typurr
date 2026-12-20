@@ -60,7 +60,7 @@ export async function getStats(userId: number, { range, ...combination }: StatsQ
     );
     if (starts.length === 0) throw new HttpError(401, 'Not signed in');
     const { today, '7d': week, '30d': month } = starts[0];
-    // All time is a range too, so every query below reads the same span of the index.
+    // All time is a range too, from `-infinity`, so the range's three queries below read it like any other.
     const since = range === 'all' ? '-infinity' : starts[0][range];
 
     const { rows: counted } = await query<Record<StatsRange, number>>(
@@ -69,7 +69,7 @@ export async function getStats(userId: number, { range, ...combination }: StatsQ
          FROM tests WHERE ${COMBINATION}`,
       [...params, today, week, month],
     );
-    // The best is found in the index alone, then one row gives its cat, so only the combination on show reads a row.
+    // The best is found in the index alone, and then its own row gives its cat.
     const { rows: headline } = await query<{ wpm: number; finished_at: Date; cat_id: string | null }>(
       `WITH best AS (
          SELECT wpm, finished_at FROM tests WHERE ${IN_RANGE} ORDER BY wpm DESC, finished_at LIMIT 1

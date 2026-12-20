@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 
 import { Button } from './Button';
@@ -10,6 +10,8 @@ import { PageState } from './PageState';
 import { usePerchScale } from '../../hooks/usePerchScale';
 import { usePlayer } from '../../store/player';
 
+import { isFocusLost } from '../../lib/focus';
+
 /**
  * What a screen that broke shows, with the cat asleep through it.
  * @returns The broken page: honest words, what's safe, and the way around it
@@ -17,6 +19,13 @@ import { usePlayer } from '../../store/player';
 const Broken: React.FC = () => {
   const cat = usePlayer((state) => state.worn) ?? 'miso';
   const scale = usePerchScale();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // The screen that broke took the focused control with it, often with no route change, as when a test's results break,
+  // so focus moves to the heading, which reads it out.
+  useEffect(() => {
+    if (isFocusLost()) headingRef.current?.focus();
+  }, []);
 
   return (
     <PageLayout title="Something broke" phoneBar="brand">
@@ -27,6 +36,7 @@ const Broken: React.FC = () => {
           </CatStand>
         }
         title="Something broke on our side"
+        headingRef={headingRef}
         actions={
           <>
             <Button size="lg" onClick={() => window.location.reload()}>

@@ -73,7 +73,7 @@ function secondTicks(first: number, last: number, phone: boolean): number[] {
  * @param points - The test's seconds, at least one
  * @param width - The chart's width (px)
  * @param height - Its height (px)
- * @param phone - Whether it's a phone's narrow chart, with three speed ticks rather than four
+ * @param phone - Whether it's a phone's narrow chart, with three speed ticks rather than four and three seconds labeled
  * @returns The geometry
  */
 export function chartGeometry(points: readonly SpeedPoint[], width: number, height: number, phone: boolean): ChartGeometry {

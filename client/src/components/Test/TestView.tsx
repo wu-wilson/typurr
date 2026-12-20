@@ -20,15 +20,17 @@ interface TestViewProps {
   test: TypingTest;
   /** The starter boxes' stage, or null once onboarding is over or set aside. */
   stage: OnboardingStage;
+  /** Whether the test is on screen, which it isn't while the starter boxes' reveal covers it or their pick replaces it. */
+  shown: boolean;
 }
 
 /**
  * A test that's ready, running, paused or left alone: the typing input and the words card.
- * @param props - The test, and the onboarding's stage, whose welcome or boxes stand on the shelf and whose pick
- *   replaces the test until Start typing
+ * @param props - The test, the onboarding's stage, whose welcome or boxes stand on the shelf and whose pick replaces
+ *   the test until Start typing, and whether the test is on screen
  * @returns The test, or the pick in its place
  */
-export const TestView: React.FC<TestViewProps> = ({ test, stage }) => {
+export const TestView: React.FC<TestViewProps> = ({ test, stage, shown }) => {
   const phone = useBreakpoint() === 'phone';
   const touch = useMediaQuery('(pointer: coarse)');
   const asking = useOnboarding((state) => state.asking);
@@ -40,7 +42,7 @@ export const TestView: React.FC<TestViewProps> = ({ test, stage }) => {
   // The test redraws with every keystroke, and the page around it doesn't.
   useKeystrokes(test.keystrokes);
   // A phone's test sheet covers the test while it's open, so the test takes focus back as it closes.
-  useTestFocus(test, (stage === null || stage === 'welcome' || stage === 'halfway') && !sheetOpen, phone, stage);
+  useTestFocus(test, shown && !sheetOpen, phone, stage);
   const { session } = test.run.engine;
   const index = session.typed.length - 1;
 

@@ -92,8 +92,11 @@ export const BOX_SPOTS: Record<'full' | 'bare', Place[]> = {
   bare: [-42, 0, 42].map((center) => ({ center, bottom: -8 })),
 };
 
-/** The bed for two, in the bed group. Naru and Sasu's cuddle takes its place when both are out. */
+/** The bed for two, in the bed group. */
 export const BED: Place = { left: 47, bottom: -11 };
+
+/** Where Naru and Sasu curl up together in the bed for two while both are out, as low in it as a lone nap. */
+export const CUDDLE: Place = { left: 55, bottom: -4 };
 
 /** Where a room too wide for its screen starts panned to, in art pixels: the bed group's edge, so the bed stays in view. */
 export const PAN_START = 94;

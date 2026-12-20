@@ -26,7 +26,7 @@ const NotMetBody: React.FC<{ id: string; choosing: boolean }> = ({ id, choosing 
     <div className="flex flex-col gap-3.5 pt-4 md:px-6 md:py-5">
       <div>
         <h2 className="text-name">{cat.name}</h2>
-        <p className="flex items-center gap-5 text-small text-ink-3">
+        <p className="flex flex-wrap items-center gap-x-5 text-small text-ink-3">
           Locked
           <RarityStars rarity={cat.rarity} word />
         </p>

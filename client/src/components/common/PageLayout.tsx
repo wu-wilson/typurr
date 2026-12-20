@@ -1,14 +1,15 @@
 import React from 'react';
 
+import { DesktopBar } from './DesktopBar';
+import { PhoneBar } from './PhoneBar';
 import { TabBar } from './TabBar';
-import { TopBar } from './TopBar';
 import { Notices } from '../Notices/Notices';
 
 import { useBarFocus } from '../../hooks/useBarFocus';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useScreenName } from '../../hooks/useScreenName';
 
-import type { PhoneBarKind } from './TopBar';
+import type { PhoneBarKind } from './PhoneBar';
 
 /** How the bars go quiet during a test, and come back under the pointer or with focus inside. */
 const QUIET = 'opacity-[0.24] hover:opacity-100 focus-within:opacity-100';
@@ -49,7 +50,7 @@ export const PageLayout: React.FC<PageLayoutProps> = ({ title, phoneBar = 'title
         ref={barRef}
         className={`fade sticky top-0 z-header border-b border-rail-line bg-rail pt-[env(safe-area-inset-top)] text-rail-ink ${quiet ? QUIET : ''}`}
       >
-        <TopBar kind={phoneBar} title={title} onBack={onBack} />
+        {phone ? <PhoneBar kind={phoneBar} title={title} onBack={onBack} /> : <DesktopBar />}
       </header>
       <main
         id="main"

@@ -61,7 +61,7 @@ export const App: React.FC = () => {
       {/* A slow first answer from the server shows a line after a second, so the page is never blank for long. */}
       {!ready && <LoadingLine className="flex min-h-dvh items-center justify-center">Waking everyone up</LoadingLine>}
       {/* The screens wait for the player's data, so a returning player never sees a first visit flash by, and for the
-          launch, which opens the cafe on a phone with cats. */}
+          launch, which opens the cafe on a phone with cats. A gift's reveal opens from a screen, and breaks like one. */}
       {ready && !launching && (
         <ErrorBoundary resetKey={key}>
           <Routes>
@@ -74,10 +74,10 @@ export const App: React.FC = () => {
             <Route path="/about" element={<AboutScreen />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <GiftReveal />
         </ErrorBoundary>
       )}
       {ready && <SignInFlow />}
-      <GiftReveal />
       <p ref={regionRef} aria-live="polite" className="sr-only" />
     </>
   );

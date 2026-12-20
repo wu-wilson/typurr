@@ -1,6 +1,6 @@
 import React, { useContext, useLayoutEffect, useRef } from 'react';
 
-import { BARE_CAFE, BARE_SHELF_ROOM, BED, BOX_SPOTS, fitCafe, PAIR, PAN_START, seatCafe, stirsAt, walkPlace } from './cafeLayout';
+import { BARE_CAFE, BARE_SHELF_ROOM, BED, BOX_SPOTS, CUDDLE, fitCafe, PAIR, PAN_START, seatCafe, stirsAt, walkPlace } from './cafeLayout';
 import { placeStyle, RoomContext } from './place';
 import { Prop } from './Prop';
 import { Room } from './Room';
@@ -28,24 +28,30 @@ import type { RoomLinkTarget } from './RoomLink';
 import type { Offset } from '../common/catMoves';
 import type { StirCandidate } from '../../hooks/useStirs';
 
-/** Naru and Sasu curled up in the bed for two, drawn in the bed's place, with its size in art pixels. */
-const CUDDLE = { src: art('cafe/naru-sasu-cuddle.svg'), width: 100, height: 41 } as const;
+/** Naru and Sasu's cuddle: two frames side by side, Sasu breathing in, then Naru, and a frame's size in art pixels. */
+const CUDDLE_SHEET = { src: art('cafe/naru-sasu-cuddle.png'), width: 84, height: 32 } as const;
 
 /** The wait between one cat getting up and the next (ms). */
 const STIR_EVERY = { least: 20_000, most: 45_000 };
 
 /**
- * The bed for two: empty, or Naru and Sasu curled up in it, linking to Naru's page.
+ * The bed for two: empty, or with Naru and Sasu curled up in it, linking to Naru's page.
  * @param props - The cuddle's link, or null for the empty bed
- * @returns The bed
+ * @returns The bed, and the pair breathing in turn, held on their first frame under Reduce motion
  */
 const Bed: React.FC<{ cuddle: RoomLinkTarget | null }> = ({ cuddle }) => {
   const scale = useContext(RoomContext);
-  if (!cuddle) return <Prop art="bed2" {...BED} />;
   return (
-    <RoomLink label="Naru and Sasu napping together in the bed" style={placeStyle(BED, scale, CUDDLE.width)} {...cuddle}>
-      <img src={CUDDLE.src} alt="" draggable={false} className="pixelated block" style={{ width: CUDDLE.width * scale, height: CUDDLE.height * scale }} />
-    </RoomLink>
+    <>
+      <Prop art="bed2" {...BED} />
+      {cuddle && (
+        <RoomLink label="Naru and Sasu napping together in the bed" style={placeStyle(CUDDLE, scale, CUDDLE_SHEET.width)} {...cuddle}>
+          <span aria-hidden="true" className="cat-anim cat-cuddle" style={{ width: CUDDLE_SHEET.width * scale, height: CUDDLE_SHEET.height * scale }}>
+            <i style={{ backgroundImage: `url(${CUDDLE_SHEET.src})` }} />
+          </span>
+        </RoomLink>
+      )}
+    </>
   );
 };
 

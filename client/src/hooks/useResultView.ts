@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { resultNews } from '../components/Results/kibble';
 import { reactionFor } from '../components/Results/reaction';
 
@@ -29,8 +31,12 @@ export function useResultView(result: TestResult): ResultView {
   const name = usePlayer((state) => (state.worn ? (CAST_BY_ID.get(state.worn)?.name ?? null) : null));
   const sub = usePlayer((state) => state.sub);
   const kibble = usePlayer((state) => state.kibble);
-  const catsLeft = usePlayer((state) => state.cats.length < CAST.length);
+  const left = usePlayer((state) => state.cats.length < CAST.length);
   const hasCat = usePlayer((state) => state.cats.length > 0);
+  // Signed out, the line counts toward the typist's next cat, so it keeps whether their account last had one left.
+  const [typistLeft, setTypistLeft] = useState(left);
+  if (sub !== null && sub === result.sub && left !== typistLeft) setTypistLeft(left);
+  const catsLeft = sub === null ? typistLeft : left;
   const foreign = fromAnotherAccount(result, sub);
   const saved = foreign ? null : savedOf(result);
   const { wpm, accuracy } = numbersOf(result);

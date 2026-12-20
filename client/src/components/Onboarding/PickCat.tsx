@@ -46,7 +46,7 @@ const PickCard: React.FC<PickCardProps> = ({ id, checked, onChoose }) => {
       </CatStand>
       <span className="flex min-w-0 flex-col gap-1 md:items-center md:gap-2">
         <span className="text-section md:mt-1">{info.name}</span>
-        <span className="flex items-center gap-5 text-small text-ink-3">
+        <span className="flex flex-wrap items-center gap-x-5 text-small text-ink-3 md:justify-center">
           {info.coat}
           <RarityStars rarity={info.rarity} word />
         </span>
