@@ -25,7 +25,7 @@ const ZZZ_AT = { left: -13, bottom: 20 };
  * @param props - The room's scale
  * @returns The zzz, held on its first frame under Reduce motion
  */
-const Zzz: React.FC<{ scale: number }> = ({ scale }) => {
+export const Zzz: React.FC<{ scale: number }> = ({ scale }) => {
   const ref = useRef<HTMLElement>(null);
   const still = useReducedMotion();
   const cell = { width: CELL.width * scale, height: CELL.height * scale };

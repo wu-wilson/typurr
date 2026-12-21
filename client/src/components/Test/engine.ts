@@ -26,12 +26,15 @@ export interface Engine {
   session: Session;
   /** Whether the first character has landed. */
   started: () => boolean;
+  /** Types one character, answering whether it changed what's typed. */
   type: (char: string, now: number) => boolean;
+  /** Deletes back a letter, or the word with `whole`, answering whether it changed what's typed. */
   back: (whole: boolean, now: number) => boolean;
   /** Notes a key that typed nothing, which still counts as a key for the idle limit. */
   touch: (now: number) => void;
   pause: (now: number) => void;
   resume: (now: number) => void;
+  /** Typing time so far, never past a time test's length. */
   activeMs: (now: number) => number;
   /** Typing time since the last key. */
   idleMs: (now: number) => number;

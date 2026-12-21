@@ -39,7 +39,7 @@ The art the app ships lives in `client/public/art/`: pixel art for the cats, the
 | `hop` | Out of a box, onto the reveal's card (`Reveal`) | The hop, resting in the cheering pose |
 
 - Every cat has its own full sheet. One whose sheet fails to load, or stalls past `API_TIMEOUT_MS`, rests in its still poses and plays no move but the poof.
-- Effects come from `fx.png`: sparkles with the cheer and a heart with the slow blink, in the look's accent, and the poof in gray (`--ink-3`), through a mask (`.cat-fx`). The cat napping in the bed's own seat has the Zs over its far shoulder (Naru and Sasu in their halves have none), the zzz row's three frames in the accent, 700ms each (`RoomCat`), held on the first under Reduce motion.
+- Effects come from `fx.png`: sparkles with the cheer and a heart with the slow blink, in the look's accent, and the poof in gray (`--ink-3`), through a mask (`.cat-fx`). A cat napping in the bed has the Zs over its far shoulder, whether in the bed's own seat or Naru or Sasu in his half, and the cuddle's rise from Sasu's back, where theirs meet: the zzz row's three frames in the accent, 700ms each (`Zzz` in `RoomCat`), held on the first under Reduce motion.
 - A cat's art starts loading while it's on screen (`warmSheet`), so its first move plays at once: its loop sheet, its sheet's JSON and image, and the effects. The effects' image loads in CORS mode, as their mask asks for it, so WebKit draws every effect from that one copy rather than loading it again. The reveal warms its cat during the wiggle, so the hop draws from the first frame out.
 
 ## The words card

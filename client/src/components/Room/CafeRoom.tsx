@@ -4,7 +4,7 @@ import { BARE_CAFE, BARE_SHELF_ROOM, BED, BOX_SPOTS, CUDDLE, fitCafe, PAIR, PAN_
 import { placeStyle, RoomContext } from './place';
 import { Prop } from './Prop';
 import { Room } from './Room';
-import { RoomCat } from './RoomCat';
+import { RoomCat, Zzz } from './RoomCat';
 import { RoomLink } from './RoomLink';
 import { ScrollMarks } from './ScrollMarks';
 import { useCafeWalks } from './useCafeWalks';
@@ -37,7 +37,7 @@ const STIR_EVERY = { least: 20_000, most: 45_000 };
 /**
  * The bed for two: empty, or with Naru and Sasu curled up in it, linking to Naru's page.
  * @param props - The cuddle's link, or null for the empty bed
- * @returns The bed, and the pair breathing in turn, held on their first frame under Reduce motion
+ * @returns The bed, and the pair breathing in turn with their Zs, held on their first frame under Reduce motion
  */
 const Bed: React.FC<{ cuddle: RoomLinkTarget | null }> = ({ cuddle }) => {
   const scale = useContext(RoomContext);
@@ -49,6 +49,8 @@ const Bed: React.FC<{ cuddle: RoomLinkTarget | null }> = ({ cuddle }) => {
           <span aria-hidden="true" className="cat-anim cat-cuddle" style={{ width: CUDDLE_SHEET.width * scale, height: CUDDLE_SHEET.height * scale }}>
             <i style={{ backgroundImage: `url(${CUDDLE_SHEET.src})` }} />
           </span>
+          {/* Sasu's nap starts the sheet, so the Zs over his back rise where their backs meet. */}
+          <Zzz scale={scale} />
         </RoomLink>
       )}
     </>

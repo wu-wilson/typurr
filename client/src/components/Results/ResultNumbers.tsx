@@ -7,7 +7,7 @@ import { numbersOf } from '../../hooks/useTestResult';
 
 import type { TestResult } from '../../hooks/useTestResult';
 
-/** The pun lives here, on request, and nowhere it could get in the way. */
+/** The wpm label's tip, the one place the pun shows, where it never gets in the way. */
 const WPM_TIP = (
   <>
     <b>Whiskers per minute</b> (words per minute, really). Every 5 characters you type correctly count as one word.

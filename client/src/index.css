@@ -287,8 +287,8 @@
     --room-floor: #eae6e0;
   }
 
-  /* Continue with Google, drawn as Google's own large outline button, its one rounded corner included, as Google's
-     branding asks. Its 4px margin gives it a 44px row. */
+  /* Continue with Google, drawn as Google's own large outline button, its 4px corners included, as Google's branding
+     asks. Its 4px margin gives it a 44px row. */
   .gbtn {
     display: inline-flex;
     align-items: center;

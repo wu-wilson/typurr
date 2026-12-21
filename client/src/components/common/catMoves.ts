@@ -136,9 +136,10 @@ function loadMask(src: string, signal: AbortSignal): Promise<void> {
 }
 
 /**
- * Loads a sheet's JSON and its image once a visit, keeping null if it fails or outlasts `API_TIMEOUT_MS`.
+ * Reads a sheet once a visit and loads its image, keeping null if the sheet fails or outlasts `API_TIMEOUT_MS`.
  * @param name - The sheet, like miso or fx
- * @returns When it's in or has failed, which leaves a cat in its still poses rather than waiting on a stalled connection
+ * @returns Resolves once its JSON is in, and for the effects their picture too, or once it has failed, rather than
+ *   waiting on a stalled connection
  */
 function loadSheet(name: string): Promise<void> {
   let load = LOADS.get(name);
@@ -357,6 +358,7 @@ export function planMove(move: CatMove, id: string, sheet: CatSheet | null, fx: 
     const breath = beat(id, move === 'cheer' ? BREATH_MS : GIFT_BEATS.tile);
     return once([...back, breath, ...play(sheet, 'hop')], 'sparkle', lead + breath.ms + sheet.rows.hop.ms[0]);
   }
-  // A rough test, or a cat in the cafe getting up for a moment: it stands and stretches, then stands again.
+  // A rough test, or a cat getting up for a moment, in the cafe or on the words card: it stands and stretches, then
+  // stands again.
   return once([...back, beat(id), ...play(sheet, 'stand'), ...play(sheet, 'turn-left'), ...play(sheet, 'stretch'), ...play(sheet, 'turn-left'), ...play(sheet, 'stand')]);
 }

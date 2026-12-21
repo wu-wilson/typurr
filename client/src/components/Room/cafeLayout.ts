@@ -127,8 +127,8 @@ const CAFE_SPOTS: CafeSpot[] = [
 
 /** Naru's and Sasu's halves of the bed for two, as the cuddle has them, where each naps whenever he's out. */
 const PAIR_SPOTS: CafeSpot[] = [
-  { group: 'bed', pose: 'nap', place: { left: 89, bottom: -4 }, doing: 'asleep in the bed' },
-  { group: 'bed', pose: 'nap', place: { left: 57, bottom: -4 }, doing: 'asleep in the bed' },
+  { group: 'bed', pose: 'nap', place: { left: 89, bottom: -4 }, doing: 'asleep in the bed', zzz: true },
+  { group: 'bed', pose: 'nap', place: { left: 57, bottom: -4 }, doing: 'asleep in the bed', zzz: true },
 ];
 
 /** The bonded pair, in the order of their halves of the bed. */

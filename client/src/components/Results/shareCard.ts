@@ -106,11 +106,11 @@ interface RoomArt {
 /**
  * Draws the room in its palette: the wall, the wainscot, the floor, furniture and the cat.
  * @param context - The card's canvas
+ * @param room - The classes that paint the room, in the worn look or gray
  * @param art - The furniture
- * @param cat - The worn cat's pose, or nothing before the first cat, which draws the room gray
+ * @param cat - The worn cat's pose, or nothing before the first cat
  */
-function drawRoom(context: CanvasRenderingContext2D, { monstera, bookshelf, rug }: RoomArt, cat: HTMLImageElement | undefined): void {
-  const room = cat ? 'room' : 'room room-gray';
+function drawRoom(context: CanvasRenderingContext2D, room: string, { monstera, bookshelf, rug }: RoomArt, cat: HTMLImageElement | undefined): void {
   context.fillStyle = roomColor(`${room} bg-room-wall`);
   context.fillRect(0, 0, WIDTH, HEIGHT);
   context.fillStyle = roomColor(`${room} bg-room-wainscot`);
@@ -131,9 +131,10 @@ function drawRoom(context: CanvasRenderingContext2D, { monstera, bookshelf, rug 
  * Draws the words: the logo, the number, accuracy and length, a best in words, and the date.
  * @param context - The card's canvas
  * @param card - What the card shows
+ * @param room - The room's classes, whose skirting, darkened, colors the date on the floor
  * @param logo - The logo's mark
  */
-function drawWords(context: CanvasRenderingContext2D, card: ShareCard, logo: HTMLImageElement): void {
+function drawWords(context: CanvasRenderingContext2D, card: ShareCard, room: string, logo: HTMLImageElement): void {
   context.textBaseline = 'top';
   context.drawImage(logo, 300, 76, 32, 32);
   context.fillStyle = token('ink');
@@ -154,7 +155,7 @@ function drawWords(context: CanvasRenderingContext2D, card: ShareCard, logo: HTM
     context.font = FONT.best;
     context.fillText(`New best at ${formatLength(card.kind)}`, 300, 394);
   }
-  context.fillStyle = darken(roomColor(`room ${card.catId ? '' : 'room-gray'} bg-room-skirting`));
+  context.fillStyle = darken(roomColor(`${room} bg-room-skirting`));
   context.font = FONT.date;
   context.fillText(new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(new Date(card.finishedAt)), 300, 560);
 }
@@ -177,8 +178,10 @@ export async function drawShareCard(card: ShareCard): Promise<Blob> {
   const context = canvas.getContext('2d');
   if (!context) throw new Error('This browser has no canvas to draw the card on');
   context.imageSmoothingEnabled = false;
-  drawRoom(context, { monstera, bookshelf, rug }, cat);
-  drawWords(context, card, logo);
+  // The room wears the worn cat's look, and is gray with no cat.
+  const room = card.catId ? 'room' : 'room room-gray';
+  drawRoom(context, room, { monstera, bookshelf, rug }, cat);
+  drawWords(context, card, room, logo);
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The card couldn't be made into a PNG"))), 'image/png');
   });
