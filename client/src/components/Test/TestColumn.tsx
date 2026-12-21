@@ -24,7 +24,7 @@ const QUIET = 'opacity-[0.24] hover:opacity-100';
 interface TestColumnProps {
   test: TypingTest;
   phone: boolean;
-  /** The onboarding's shelf, the welcome or the boxes left, or null once onboarding is over or set aside. */
+  /** The onboarding's shelf, the welcome or the boxes left, or null once it's over or set aside, and while a phone's keyboard is up. */
   onboarding: React.ReactNode;
   /** Whether the page's lines may offer Sign in, which they don't while the welcome shows Continue with Google. */
   signInStep: boolean;
@@ -72,8 +72,8 @@ export const TestColumn: React.FC<TestColumnProps> = ({ test, phone, onboarding,
 
   // Nothing that fades or goes ever moves the words: the lines keep their height until the next test, the gifts' line
   // included, which waits out a test under way, and the shelf keeps its own. From desktop up the lines stand 24px off
-  // the shelf, clear of the worn cat's 3x frame, which a hop or a slow blink's heart reaches into. The even padding
-  // holds the column off the header in a short window without moving it off center.
+  // the shelf, clear of the worn cat's 3x frame, which a slow blink's heart reaches into. The even padding holds the
+  // column off the header in a short window without moving it off center.
   return (
     <section aria-label="Typing test" className="flex w-full flex-col py-4">
       <div style={{ minHeight: linesHeight }}>

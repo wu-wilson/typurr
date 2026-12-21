@@ -15,7 +15,7 @@ interface UnsavedLineProps {
   retrying: boolean;
   /** Sends the same test again. */
   onRetry: () => void;
-  /** The results' heading, where focus goes when a retry takes Try again away, as the kibble or a refusal arrives. */
+  /** The results' heading, where focus goes when a retry takes Try again away. */
   headingRef: React.RefObject<HTMLHeadingElement | null>;
 }
 

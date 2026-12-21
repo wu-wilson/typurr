@@ -1,7 +1,7 @@
 import type { SpeedPoint } from '../Test/speed';
 
-/** The plot's padding inside the chart (px): the speed axis's labels at the left, the seconds' under it. */
-const PAD = { left: 30, right: 12, top: 8, bottom: 20 };
+/** A speed chart's padding around its plot (px): the speed axis's labels at the left, and the labels along the bottom. */
+export const PAD = { left: 30, right: 12, top: 8, bottom: 20 };
 
 /** The steps the speed axis may take. The smallest whose ticks span the test's speeds wins. */
 const SPEED_STEPS = [5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 150, 200, 250];
@@ -15,27 +15,40 @@ interface Tick {
   at: number;
 }
 
-/** The speed chart drawn at a size: its lines and axes, where each second sits, and a lone second's dot. */
-interface ChartGeometry {
+/** A speed chart laid out at a size, as a result's and Stats' both draw it: two lines, the axes and a lone point's dot. */
+export interface ChartShape {
   /** SVG path data for the net speed line. */
   wpm: string;
   /** SVG path data for the raw speed line. */
   raw: string;
-  /** The speed axis's ticks, each with its gridline's y. */
+  /** The speed axis's ticks, each with its gridline's y, on the half pixel so each draws one pixel sharp. */
   speeds: Tick[];
-  /** The seconds labeled under the plot, each with its x. */
-  seconds: Tick[];
-  /** Each second's x. */
-  xs: number[];
-  /** A speed's y. */
-  y: (speed: number) => number;
-  /** Where a lone second's speed sits, since one point draws no line. */
+  /** The labels along the bottom, each with its x: a result's seconds, or Stats' tests numbered from 1. */
+  labels: Tick[];
+  /** Where a lone point sits, since one point draws no line. */
   dot: { x: number; y: number } | null;
   /** Where the plot's gridlines start and end (px). */
   left: number;
   right: number;
-  /** Where the seconds' labels sit (px). */
+  /** Where the labels along the bottom sit (px). */
   base: number;
+}
+
+/** A result's chart laid out at a size, with where each second sits and a speed's height for the pointer and the errors. */
+interface ChartGeometry extends ChartShape {
+  /** Each second's x. */
+  xs: number[];
+  /** A speed's y. */
+  y: (speed: number) => number;
+}
+
+/**
+ * Draws a line through points as SVG path data.
+ * @param points - Each point's x and y (px), in order
+ * @returns The path data, to a tenth of a pixel
+ */
+export function linePath(points: readonly (readonly [number, number])[]): string {
+  return points.map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
 }
 
 /**
@@ -88,14 +101,12 @@ export function chartGeometry(points: readonly SpeedPoint[], width: number, heig
   const last = points[points.length - 1].second;
   const x = (second: number): number => (last === first ? (left + right) / 2 : left + ((second - first) / (last - first)) * (right - left));
   const y = (speed: number): number => PAD.top + ((high - speed) / (high - low)) * plot;
-  const line = (pick: (point: SpeedPoint) => number): string =>
-    points.map((point, index) => `${index === 0 ? 'M' : 'L'}${x(point.second).toFixed(1)} ${y(pick(point)).toFixed(1)}`).join(' ');
+  const line = (pick: (point: SpeedPoint) => number): string => linePath(points.map((point): [number, number] => [x(point.second), y(pick(point))]));
   return {
     wpm: line((point) => point.wpm),
     raw: line((point) => point.raw),
-    // Gridlines on the half pixel, so each draws one pixel sharp.
     speeds: values.map((value) => ({ value, at: Math.round(y(value)) + 0.5 })),
-    seconds: secondTicks(first, last, phone).map((second) => ({ value: second, at: x(second) })),
+    labels: secondTicks(first, last, phone).map((second) => ({ value: second, at: x(second) })),
     xs: points.map((point) => x(point.second)),
     y,
     dot: points.length === 1 ? { x: x(first), y: y(points[0].wpm) } : null,

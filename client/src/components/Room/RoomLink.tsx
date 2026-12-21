@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
+import { openInPlace } from '../../hooks/useCafeNav';
+
 import { focusMain, isFocusLost } from '../../lib/focus';
 
 /** Where a link in a room led as it went with focus, kept for that moment, so the same cat drawn again takes focus. */
@@ -118,10 +120,7 @@ export const RoomLink: React.FC<RoomLinkProps> = ({ to, label, tag, style, child
     }
     // Opening it takes the tag down, since a page opened beside the cafe leaves the room on screen.
     setNamed(false);
-    // One with a modifier, like opening a new tab, is left to the browser.
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    onOpen();
+    openInPlace(event, onOpen);
   };
 
   return (

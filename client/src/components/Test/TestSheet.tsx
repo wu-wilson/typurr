@@ -35,8 +35,8 @@ interface TestSheetProps {
 
 /**
  * A phone's test options in a sheet: the mode, its lengths, then Punctuation and Numbers.
- * @param props - Whether it's open, what Done does (just close it, since each change applies at once), and the current
- *   combination
+ * @param props - Whether it's open, the close handler (only closing it, since each change applies at once), and the
+ *   current combination
  * @returns The sheet
  */
 export const TestSheet: React.FC<TestSheetProps> = ({ open, onClose, kind }) => {

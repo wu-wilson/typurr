@@ -4,14 +4,14 @@ import { useLookWipe } from './useLookWipe';
 import { usePlayer } from '../store/player';
 import { useUi } from '../store/ui';
 
-import type { WipeOrigin } from './useLookWipe';
+import type { ScreenPoint } from '../lib/geometry';
 import type { ChangeOutcome } from '../types/player';
 
 /**
  * Wears a cat's look with the pixel wipe out from the cat, unless it's already previewed.
  * @returns A function taking the cat and where its wipe starts, which resolves to how the wear went once the server answers
  */
-export function useWear(): (catId: string, origin?: WipeOrigin | null) => Promise<ChangeOutcome> {
+export function useWear(): (catId: string, origin?: ScreenPoint | null) => Promise<ChangeOutcome> {
   const wipe = useLookWipe();
 
   return useCallback(

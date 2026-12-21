@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 
 import { BoxRow } from './BoxRow';
 import { Button } from '../common/Button';
+import { listed } from '../Notices/copy';
 import { CapsLockNote } from '../Test/CapsLockNote';
 import { Shelf, ShelfMessage } from '../Test/Shelf';
 
@@ -11,17 +12,7 @@ import { usePlayer } from '../../store/player';
 
 import { focusMain, isFocusLost } from '../../lib/focus';
 
-import { CAST_BY_ID } from '../../constants/cats';
-
-/**
- * Joins names the way a sentence does: Miso, or Miso and Soot.
- * @param ids - The cats' ids
- * @returns Their names in a list
- */
-function nameList(ids: string[]): string {
-  const names = ids.map((id) => CAST_BY_ID.get(id)?.name ?? id);
-  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : (names[0] ?? '');
-}
+import { catName } from '../../constants/cats';
 
 /**
  * Halfway through the starter boxes, on the words card's shelf: the boxes left, Unlock the next cat and Start typing.
@@ -58,7 +49,7 @@ export const Halfway: React.FC = () => {
       }
     >
       <ShelfMessage title={left === 1 ? 'One cat is still waiting' : 'Two cats are still waiting'}>
-        {nameList(met)} kept them company.
+        {listed(met.map(catName))} kept them company.
       </ShelfMessage>
     </Shelf>
   );

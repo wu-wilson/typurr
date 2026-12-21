@@ -19,7 +19,9 @@ export const ScrollMarks: React.FC<ScrollMarksProps> = ({ scroller }) => {
     const update = (): void => {
       const travel = element.scrollWidth - element.clientWidth;
       const marks = travel > 1 ? Math.ceil((2 * travel) / element.clientWidth) + 1 : 1;
-      setView({ marks, mark: travel > 1 ? Math.round((element.scrollLeft / travel) * (marks - 1)) : 0 });
+      const mark = travel > 1 ? Math.round((element.scrollLeft / travel) * (marks - 1)) : 0;
+      // A pan within the same mark keeps the view, so scrolling draws the marks again only as the darker one moves.
+      setView((now) => (now.marks === marks && now.mark === mark ? now : { marks, mark }));
     };
     update();
     // The room inside too, which takes its new width only once the page has laid it out for a resized window.

@@ -2,13 +2,21 @@
 const CONTROLS = 'a[href], button, input, select, textarea, summary, [contenteditable="true"], [role="button"], [role="switch"], [tabindex]:not([tabindex="-1"])';
 
 /**
+ * Whether a reveal or a sheet holds the app inert, so nothing under it acts on a key.
+ * @returns True while one is open
+ */
+export function appInert(): boolean {
+  return document.getElementById('root')?.inert === true;
+}
+
+/**
  * Whether keys pressed on an element stay off the page, so typing doesn't reach the test.
  * @param element - The focused element, or a key's target
  * @returns True for a control, and for anything at all while a reveal or a sheet holds the app inert, with focus inside
  *   it or fallen to the body under it. False for the page, `main` or a heading
  */
 export function keepsKeys(element: EventTarget | null): boolean {
-  if (document.getElementById('root')?.inert) return true;
+  if (appInert()) return true;
   return element instanceof HTMLElement && element.matches(CONTROLS);
 }
 

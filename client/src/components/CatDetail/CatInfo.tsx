@@ -2,7 +2,7 @@ import React from 'react';
 
 import { LiveRegion } from '../common/LiveRegion';
 import { Message } from '../common/Message';
-import { RarityStars } from '../common/RarityStars';
+import { RarityLine } from '../common/RarityStars';
 
 import { CAST_BY_ID } from '../../constants/cats';
 
@@ -31,10 +31,7 @@ export const CatInfo: React.FC<CatInfoProps> = ({ id, headingRef, pictureFailed,
         <h2 ref={headingRef} tabIndex={-1} className="text-name focus:outline-none">
           {cat.name}
         </h2>
-        <p className="flex flex-wrap items-center gap-x-5 text-small text-ink-3">
-          {cat.coat}
-          <RarityStars rarity={cat.rarity} word />
-        </p>
+        <RarityLine rarity={cat.rarity}>{cat.coat}</RarityLine>
       </div>
       <p className="text-body text-ink-2">{cat.bio}</p>
       <LiveRegion className="empty:-mt-3.5">

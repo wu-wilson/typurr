@@ -44,7 +44,8 @@ const NoResults: React.FC = () => {
       <CatStand width={52} unmet className="mb-3">
         <Silhouette />
       </CatStand>
-      <p className="text-message">
+      {/* What was searched can be one long word, which wraps anywhere rather than running past the column. */}
+      <p className="text-message [overflow-wrap:anywhere]">
         Nobody {FILTER_WORDS[filter]}matches {search.trim()}.
       </p>
       <p className="text-small text-ink-3">(Sasu only answers to chicken.)</p>

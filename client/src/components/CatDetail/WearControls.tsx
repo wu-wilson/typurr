@@ -11,12 +11,13 @@ import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useCafeView } from '../../hooks/useCafeView';
 import { useChangeLine } from '../../hooks/useChangeLine';
 import { onSeatsChange, useOutToggle } from '../../hooks/useOutToggle';
+import { useWear } from '../../hooks/useWear';
 import { usePlayer } from '../../store/player';
 
-import { CAST_BY_ID } from '../../constants/cats';
-import { SEATS } from '../../constants/economy';
+import { middleOf } from '../../lib/geometry';
 
-import type { ChangeOutcome } from '../../types/player';
+import { catName } from '../../constants/cats';
+import { SEATS } from '../../constants/economy';
 
 interface FullLineProps {
   /** The cat that asked to come out. */
@@ -46,17 +47,18 @@ interface WearLine {
 
 interface WearControlsProps {
   id: string;
-  /** Wears the cat, resolving once the server answers. */
-  onWear: () => Promise<ChangeOutcome>;
+  /** The cat on the stage, where the new look's wipe starts. */
+  catRef: React.RefObject<HTMLElement | null>;
 }
 
 /**
  * Wear this look, the page's one filled button, then Out in the cafe, apart, since wearing a cat isn't letting it roam.
- * @param props - The cat, and what wearing does
+ * @param props - The cat, and the cat on the stage, where wearing it starts the new look's wipe
  * @returns The button, quiet once the cat is worn, and the Out row with the seats free and any line about a change
  */
-export const WearControls: React.FC<WearControlsProps> = ({ id, onWear }) => {
+export const WearControls: React.FC<WearControlsProps> = ({ id, catRef }) => {
   const navigate = useNavigate();
+  const wear = useWear();
   const phone = useBreakpoint() === 'phone';
   const worn = usePlayer((state) => state.worn);
   const draft = useCafeView((state) => state.draft);
@@ -68,9 +70,9 @@ export const WearControls: React.FC<WearControlsProps> = ({ id, onWear }) => {
   // The cat that found the cafe full, so moving to the next cat doesn't carry its line along.
   const [fullFor, setFullFor] = useState<string | null>(null);
   const [line, setLine] = useState<WearLine | null>(null);
-  const name = CAST_BY_ID.get(id)?.name ?? id;
+  const name = catName(id);
   const wearing = worn === id;
-  const previous = line?.cat === id ? CAST_BY_ID.get(line.previous)?.name : undefined;
+  const previous = line?.cat === id ? catName(line.previous) : undefined;
   const seats = draft ?? out;
   // While choosing, a phone's page says why the cat waits, as the bar does from desktop up.
   const full = draft ? phone && waiting === id : fullFor === id;
@@ -84,7 +86,7 @@ export const WearControls: React.FC<WearControlsProps> = ({ id, onWear }) => {
     const before = line?.previous ?? worn;
     const next = before && before !== id ? { cat: id, previous: before } : null;
     setLine(next);
-    void wearChange.send(id, onWear).then((saved) => {
+    void wearChange.send(id, () => wear(id, middleOf(catRef.current))).then((saved) => {
       // The line before may be from a wear that didn't save either, so it comes back only while it names the worn cat.
       const back = line?.cat === usePlayer.getState().worn ? line : null;
       if (!saved) setLine((now) => (now === next ? back : now));

@@ -1,6 +1,6 @@
 import type { CatMove } from '../common/catMoves';
 
-/** A test this much under its combination's best reads as rough. */
+/** A test under this share of its combination's best reads as rough. */
 const ROUGH_SHARE = 0.75;
 
 /** Accuracy under this reads as rough. */

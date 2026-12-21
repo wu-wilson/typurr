@@ -8,7 +8,7 @@ import { RoomCat, Zzz } from './RoomCat';
 import { RoomLink } from './RoomLink';
 import { ScrollMarks } from './ScrollMarks';
 import { useCafeWalks } from './useCafeWalks';
-import { MysteryBox } from '../common/MysteryBox';
+import { MYSTERY_BOX_SIZE, MysteryBox } from '../common/MysteryBox';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useCafeNav } from '../../hooks/useCafeNav';
@@ -20,7 +20,7 @@ import { usePlayer } from '../../store/player';
 
 import { art } from '../../lib/art';
 
-import { CAST_BY_ID } from '../../constants/cats';
+import { catName } from '../../constants/cats';
 
 import type { CafeSpot, PlacedGroup } from './cafeLayout';
 import type { Place } from './place';
@@ -65,7 +65,7 @@ const Bed: React.FC<{ cuddle: RoomLinkTarget | null }> = ({ cuddle }) => {
 const Boxes: React.FC<{ spots: Place[] }> = ({ spots }) => {
   const scale = useContext(RoomContext);
   return spots.map((spot, index) => (
-    <MysteryBox key={index} scale={scale} label="A locked cat, peeking out of a box" style={placeStyle(spot, scale, 40)} />
+    <MysteryBox key={index} scale={scale} style={placeStyle(spot, scale, MYSTERY_BOX_SIZE.width)} />
   ));
 };
 
@@ -99,11 +99,10 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, linked = false, boxes 
   // the first measure the room is taken to fit, so a wide screen never draws the narrow room first.
   const bare = !linked && cats.length === 0 && (phone || (available > 0 && width > available));
   const pans = !bare && available > 0 && width > available;
-  const nameOf = (id: string): string => CAST_BY_ID.get(id)?.name ?? id;
   // A cat's page opens the way its tile opens it, so the cafe keeps its place, and closing it or going back puts focus
   // back on the cat here.
   const linkTo = (id: string, tag: string): RoomLinkTarget => ({ to: `/cafe/${id}`, tag, onOpen: () => open(id, { byRoom: true }) });
-  const linkOf = (id: string): RoomLinkTarget | undefined => (linked ? linkTo(id, nameOf(id)) : undefined);
+  const linkOf = (id: string): RoomLinkTarget | undefined => (linked ? linkTo(id, catName(id)) : undefined);
   // A spot's place in the room, and the floor a cat walks along to it, in art pixels from the room's left edge.
   const groupOf = (spot: CafeSpot): PlacedGroup => groups.find((group) => group.id === spot.group) ?? groups[0];
   const inRoom = (spot: CafeSpot, place: Place): Place => ({ ...place, left: groupOf(spot).x + (place.left ?? 0) });
@@ -141,7 +140,7 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, linked = false, boxes 
           move="walkIn"
           from={from}
           onMoved={() => end(id, walk.way)}
-          label={`${nameOf(id)} ${from ? 'changing spots' : 'walking in'}`}
+          label={`${catName(id)} ${from ? 'changing spots' : 'walking in'}`}
           link={linkOf(id)}
           {...floorOf(spot)}
         />
@@ -157,7 +156,7 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, linked = false, boxes 
         move={move}
         onMoved={move ? settle : undefined}
         zzz={spot.zzz}
-        label={`${nameOf(id)} ${spot.doing}`}
+        label={`${catName(id)} ${spot.doing}`}
         link={linkOf(id)}
         {...inRoom(spot, spot.place)}
       />
@@ -173,7 +172,7 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, linked = false, boxes 
             pose={walk.walking ? 'walk' : walk.spot.pose}
             move="poof"
             onMoved={() => end(walk.id, 'home')}
-            label={`${nameOf(walk.id)} going home`}
+            label={`${catName(walk.id)} going home`}
             {...(walk.walking ? floorOf(walk.spot) : inRoom(walk.spot, walk.spot.place))}
           />,
         ]

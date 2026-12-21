@@ -12,7 +12,7 @@ import { useCafeGrid } from '../../hooks/useCafeGrid';
 import { useCafeReturn, useNotMet } from '../../hooks/useCafeNav';
 import { usePlayer } from '../../store/player';
 
-import { CAST_BY_ID } from '../../constants/cats';
+import { catName } from '../../constants/cats';
 
 /** The line for the cafe and a cat's page, shown to a guest. */
 export const CAFE_SIGN_IN = 'Your cats live in your account. Sign in to see them.';
@@ -33,7 +33,7 @@ const Cafe: React.FC<CafeProps> = ({ open }) => {
   const grid = useCafeGrid();
   const notMet = useNotMet(open);
   // A cat's page beside the grid names the screen, as a phone's page does, so moving between cats is announced by name.
-  const title = (open && CAST_BY_ID.get(open)?.name) || 'Cafe';
+  const title = open ? catName(open) : 'Cafe';
   useCafeReturn();
 
   if (phone && notMet.open !== null) return <NotMet id={notMet.open} phone onClose={notMet.close} />;

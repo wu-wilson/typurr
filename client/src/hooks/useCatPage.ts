@@ -4,7 +4,7 @@ import { readAccount, usePlayer } from '../store/player';
 
 import { toUserMessage } from '../lib/api';
 
-import { CAST_BY_ID } from '../constants/cats';
+import { catName } from '../constants/cats';
 
 import type { CatPage } from '../types/api';
 
@@ -58,7 +58,7 @@ export function useCatPage(id: string): UseCatPageResult {
         if (!cancelled) setLoad({ key, together: page, error: null });
       })
       .catch((err: unknown) => {
-        const error = toUserMessage(err, `Your tests with ${CAST_BY_ID.get(id)?.name ?? id} didn't load.`);
+        const error = toUserMessage(err, `Your tests with ${catName(id)} didn't load.`);
         if (!cancelled) setLoad({ key, together: null, error });
       });
     return () => {

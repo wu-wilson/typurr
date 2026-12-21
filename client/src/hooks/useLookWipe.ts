@@ -3,6 +3,8 @@ import { flushSync } from 'react-dom';
 
 import { useReducedMotion } from './useMotion';
 
+import type { ScreenPoint } from '../lib/geometry';
+
 /** How long the wipe takes (ms), in whole steps. */
 const WIPE_MS = 400;
 
@@ -15,19 +17,13 @@ const STAIRS = 40;
 /** Reduced motion's short fade (ms). */
 const FADE_MS = 150;
 
-/** A point on the screen, in CSS pixels. */
-export interface WipeOrigin {
-  x: number;
-  y: number;
-}
-
 /**
  * A stepped diamond around a point, as a clip-path polygon with the same points at every size, so a wipe can grow it.
  * @param origin - Its middle, in pixels from the element's top left
  * @param radius - From the middle to each tip, in pixels
  * @returns The polygon
  */
-function diamond({ x, y }: WipeOrigin, radius: number): string {
+function diamond({ x, y }: ScreenPoint, radius: number): string {
   const step = radius / STAIRS;
   const points: string[] = [];
   // Each quarter walks from one tip to the next in stairs: across, then down or up.
@@ -52,7 +48,7 @@ function diamond({ x, y }: WipeOrigin, radius: number): string {
  * @returns A function taking the change that sets the new look, and where the wipe starts (the middle by default).
  *   Reduced motion makes it a short fade, and browsers without view transitions repaint at once
  */
-export function useLookWipe(): (change: () => void, origin?: WipeOrigin | null) => void {
+export function useLookWipe(): (change: () => void, origin?: ScreenPoint | null) => void {
   const reduced = useReducedMotion();
 
   return useCallback(
@@ -86,15 +82,4 @@ export function useLookWipe(): (change: () => void, origin?: WipeOrigin | null) 
     },
     [reduced],
   );
-}
-
-/**
- * The middle of an element on screen, where a wipe starts when it comes from a cat.
- * @param element - The element, or null before it mounts
- * @returns Its middle in CSS pixels, or null without an element
- */
-export function middleOf(element: Element | null): WipeOrigin | null {
-  if (!element) return null;
-  const rect = element.getBoundingClientRect();
-  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 }

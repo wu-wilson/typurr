@@ -10,7 +10,7 @@ import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { usePlayer } from '../../store/player';
 
-import { CAST_BY_ID } from '../../constants/cats';
+import { catName } from '../../constants/cats';
 import { SEATS } from '../../constants/economy';
 
 import type { OwnedCat } from '../../types/cat';
@@ -52,18 +52,17 @@ const ShopPerch: React.FC<ShopPerchProps> = ({ allMet }) => {
   const worn = usePlayer((state) => state.worn);
   const cats = usePlayer((state) => state.cats);
   const group = useMemo(() => (allMet ? trio(worn, cats) : []), [allMet, worn, cats]);
-  const name = (id: string): string => CAST_BY_ID.get(id)?.name ?? id;
   let gap = 14;
   if (phone) gap = allMet ? 8 : 20;
 
   return (
     <CatPerch align={phone ? 'center' : 'start'} inset={30} gap={gap}>
       {allMet ? (
-        group.map((id) => <CatSprite key={id} id={id} scale={scale} label={`${name(id)}, sitting`} />)
+        group.map((id) => <CatSprite key={id} id={id} scale={scale} label={`${catName(id)}, sitting`} />)
       ) : (
         <>
-          <MysteryBox scale={scale} label="A locked cat, peeking out of a box" />
-          {worn && <CatSprite id={worn} scale={scale} label={`${name(worn)}, watching the box`} />}
+          <MysteryBox scale={scale} />
+          {worn && <CatSprite id={worn} scale={scale} label={`${catName(worn)}, watching the box`} />}
         </>
       )}
     </CatPerch>

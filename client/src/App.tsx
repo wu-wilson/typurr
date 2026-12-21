@@ -27,7 +27,7 @@ import { useUi } from './store/ui';
 import { focusMain, isFocusLost } from './lib/focus';
 
 /**
- * The app shell: the look, Reduce motion, the scrollbar's width, Esc, the routed screens, the gift reveal and the live region that names each new one.
+ * The app shell: the look, Reduce motion, the scrollbar's width, Esc, the launch, sign in, the gift reveal, the routed screens and the live region that names each new one.
  * @returns The app shell
  */
 export const App: React.FC = () => {

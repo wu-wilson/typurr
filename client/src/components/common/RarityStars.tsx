@@ -47,3 +47,23 @@ export const RarityStars: React.FC<RarityStarsProps> = ({ rarity, size = 12, wor
     </span>
   );
 };
+
+interface RarityLineProps {
+  rarity: Rarity;
+  /** What leads the line: the cat's coat, or Locked. */
+  children: React.ReactNode;
+  /** Classes, like a margin or centering. */
+  className?: string;
+}
+
+/**
+ * A cat's line under its name: its coat, or Locked, then its rarity's stars and word.
+ * @param props - The rarity, what leads the line, and classes
+ * @returns The line, which wraps as two units, so a long coat stays whole and the stars drop under it
+ */
+export const RarityLine: React.FC<RarityLineProps> = ({ rarity, children, className = '' }) => (
+  <span className={`flex flex-wrap items-center gap-x-5 text-small text-ink-3 ${className}`}>
+    {children}
+    <RarityStars rarity={rarity} word />
+  </span>
+);

@@ -7,7 +7,7 @@ import { useChangeLine } from '../../hooks/useChangeLine';
 import { useEscape } from '../../hooks/useEscape';
 import { usePlayer } from '../../store/player';
 
-import { CAST_BY_ID } from '../../constants/cats';
+import { catName } from '../../constants/cats';
 
 /**
  * Says how far an arrow key moves through the picker's grid.
@@ -32,7 +32,6 @@ export const ProfilePicker: React.FC = () => {
   const [picking, setPicking] = useState(false);
   const linkRef = useRef<HTMLButtonElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  const name = profile ? CAST_BY_ID.get(profile)?.name : undefined;
 
   useEscape(() => {
     setPicking(false);
@@ -58,7 +57,7 @@ export const ProfilePicker: React.FC = () => {
 
   const help = picking ? "Any cat you've unlocked. Picking one changes it at once." : "Any cat you've unlocked.";
   return (
-    <SettingRow title={name ?? 'Profile picture'} help={help} failed={failed !== null}>
+    <SettingRow title={profile ? catName(profile) : 'Profile picture'} help={help} failed={failed !== null}>
       <button ref={linkRef} type="button" aria-expanded={picking} onClick={() => setPicking(!picking)} className="lnk tap relative text-ui">
         {picking ? 'Done' : 'Change picture'}
       </button>
@@ -72,7 +71,7 @@ export const ProfilePicker: React.FC = () => {
                 type="button"
                 role="radio"
                 aria-checked={checked}
-                aria-label={CAST_BY_ID.get(cat.id)?.name ?? cat.id}
+                aria-label={catName(cat.id)}
                 tabIndex={checked || (!profile && index === 0) ? 0 : -1}
                 onClick={() => pick(cat.id)}
                 onKeyDown={(event) => handleKeyDown(event, index)}

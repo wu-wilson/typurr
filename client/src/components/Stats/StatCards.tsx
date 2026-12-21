@@ -6,7 +6,7 @@ import { counted } from '../Notices/copy';
 import { formatSpeed, formatTenths } from '../Results/format';
 import { Figure } from '../Results/ResultStat';
 
-import { CAST_BY_ID } from '../../constants/cats';
+import { catName } from '../../constants/cats';
 
 import type { Stats, StatsRange } from '../../types/api';
 
@@ -47,7 +47,7 @@ function cardValues(stats: Stats, range: StatsRange): CardValue[] | null {
   if (!best || !last10) return null;
   const full = stats.testCount >= WINDOW;
   const window = full ? `last ${WINDOW} tests` : rangeCount(range, stats.testCount).toLowerCase();
-  const cat = best.catId ? CAST_BY_ID.get(best.catId)?.name : undefined;
+  const cat = best.catId ? catName(best.catId) : undefined;
   return [
     { label: 'best', value: formatSpeed(best.wpm), unit: 'wpm', detail: `${whenAgo(best.finishedAt)}${cat ? `, with ${cat}` : ''}` },
     { label: full ? `last ${WINDOW}` : RANGE_NAMES[range].toLowerCase(), value: formatSpeed(last10.wpm), unit: 'wpm', detail: change(stats) },

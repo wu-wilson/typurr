@@ -6,6 +6,7 @@ import { Button } from '../common/Button';
 import { LiveRegion } from '../common/LiveRegion';
 import { LoadingLine } from '../common/LoadingLine';
 import { Message } from '../common/Message';
+import { counted } from '../Notices/copy';
 
 import { usePlayer } from '../../store/player';
 
@@ -41,7 +42,7 @@ const Balance: React.FC<BalanceProps> = ({ cost }) => {
         `You have ${kibble}, so ${kibble - cost} left after.`
       ) : (
         <>
-          You have {kibble}. <b className="font-medium text-ink">{short} more</b> to go, about {tests} {tests === 1 ? 'test' : 'tests'}
+          You have {kibble}. <b className="font-medium text-ink">{short} more</b> to go, about {counted(tests, 'test')}
           {earnsLeft === 0 ? ', starting tomorrow' : ''}.
         </>
       )}

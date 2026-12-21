@@ -5,6 +5,8 @@ import { KibbleIcon } from '../common/Kibble';
 
 import { flightTarget, useGiftReveal } from '../../hooks/useGiftReveal';
 
+import type { ScreenPoint } from '../../lib/geometry';
+
 /** How long the glyph takes to reach the header (ms). */
 const FLIGHT_MS = 500;
 
@@ -13,7 +15,7 @@ const GLYPH = 16;
 
 interface GiftFlightProps {
   /** Where it sets off, the middle of the card's glyph, in CSS pixels. */
-  from: { x: number; y: number };
+  from: ScreenPoint;
 }
 
 /**

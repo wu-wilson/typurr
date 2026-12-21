@@ -4,7 +4,7 @@ import { Button } from '../common/Button';
 import { CatStand } from '../common/CatPerch';
 import { CatSprite } from '../common/CatSprite';
 import { TickBox } from '../common/Checkbox';
-import { RarityStars } from '../common/RarityStars';
+import { RarityLine } from '../common/RarityStars';
 import { Swatches } from '../common/Swatches';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
@@ -15,7 +15,7 @@ import { useUi } from '../../store/ui';
 
 import { focusMain } from '../../lib/focus';
 
-import { CAST_BY_ID } from '../../constants/cats';
+import { CAST_BY_ID, catName } from '../../constants/cats';
 
 interface PickCardProps {
   id: string;
@@ -46,10 +46,9 @@ const PickCard: React.FC<PickCardProps> = ({ id, checked, onChoose }) => {
       </CatStand>
       <span className="flex min-w-0 flex-col gap-1 md:items-center md:gap-2">
         <span className="text-section md:mt-1">{info.name}</span>
-        <span className="flex flex-wrap items-center gap-x-5 text-small text-ink-3 md:justify-center">
+        <RarityLine rarity={info.rarity} className="md:justify-center">
           {info.coat}
-          <RarityStars rarity={info.rarity} word />
-        </span>
+        </RarityLine>
         <Swatches cat={id} />
       </span>
     </label>
@@ -74,7 +73,7 @@ export const PickCat: React.FC = () => {
   );
   // The cat worn starts chosen, or the first starter when a cat from the shop is worn, so Enter alone works.
   const [chosen, setChosen] = useState(() => (worn && starters.includes(worn) ? worn : (starters[0] ?? '')));
-  const name = CAST_BY_ID.get(chosen)?.name ?? '';
+  const name = catName(chosen);
 
   // The page wears the chosen cat's look from the first paint. Leaving for another page takes the preview with it, and
   // coming back starts again.

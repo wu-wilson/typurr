@@ -10,9 +10,9 @@ import { useWear } from '../../hooks/useWear';
 import { usePlayer } from '../../store/player';
 import { useUi } from '../../store/ui';
 
-import { CAST_BY_ID } from '../../constants/cats';
+import { catName } from '../../constants/cats';
 
-import type { WipeOrigin } from '../../hooks/useLookWipe';
+import type { ScreenPoint } from '../../lib/geometry';
 
 interface ShopRevealProps {
   /** The cat in the box, or null while it's still opening. */
@@ -37,8 +37,8 @@ export const ShopReveal: React.FC<ShopRevealProps> = ({ cat, onClose }) => {
   const sending = useRef(false);
   const noteRef = useRef<HTMLDivElement>(null);
   const refused = cat !== null && failed === cat;
-  const name = cat ? CAST_BY_ID.get(cat)?.name : '';
-  const wornName = worn ? CAST_BY_ID.get(worn)?.name : '';
+  const name = cat ? catName(cat) : '';
+  const wornName = worn ? catName(worn) : '';
 
   // A reveal that closes some other way, like Back, takes its preview with it.
   useEffect(() => () => useUi.getState().setPreviewCat(null), []);
@@ -48,7 +48,7 @@ export const ShopReveal: React.FC<ShopRevealProps> = ({ cat, onClose }) => {
     if (refused) noteRef.current?.scrollIntoView({ block: 'nearest' });
   }, [refused]);
 
-  const handleOut = (origin: WipeOrigin | null): void => wipe(() => setPreviewCat(cat), origin);
+  const handleOut = (origin: ScreenPoint | null): void => wipe(() => setPreviewCat(cat), origin);
   const handleWear = (): void => {
     if (!cat || sending.current) return;
     sending.current = true;

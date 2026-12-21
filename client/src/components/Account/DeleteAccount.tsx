@@ -7,7 +7,7 @@ import { Button } from '../common/Button';
 import { Confirm } from '../common/Confirm';
 import { LiveRegion } from '../common/LiveRegion';
 import { Message } from '../common/Message';
-import { counted } from '../Notices/copy';
+import { counted, listed } from '../Notices/copy';
 import { SettingRow } from '../Settings/SettingRow';
 
 import { usePlayer } from '../../store/player';
@@ -28,8 +28,7 @@ function useDeleteCopy(): string {
   if (tests > 0) parts.push('every best');
   const whose = name ? `${name}'s` : 'your';
   if (parts.length === 0) return `This deletes ${whose} account for good. There's no undo.`;
-  const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
-  return `This deletes ${whose} ${list}, for good. There's no undo, and we can't bring them back.`;
+  return `This deletes ${whose} ${listed(parts)}, for good. There's no undo, and we can't bring them back.`;
 }
 
 interface DeleteAccountProps {

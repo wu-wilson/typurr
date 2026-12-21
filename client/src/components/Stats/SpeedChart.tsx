@@ -1,6 +1,7 @@
-import React, { Fragment, useRef } from 'react';
+import React, { useRef } from 'react';
 
 import { chartGeometry, trend } from './chart';
+import { ChartPlot } from '../Results/SpeedChart';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useElementWidth } from '../../hooks/useElementWidth';
@@ -32,43 +33,9 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, span }) => {
     <div ref={boxRef} className="w-full [contain:inline-size]" style={{ height }}>
       {shape && (
         <svg width={width} height={height} role="img" aria-label={`Speed ${trend(points)} ${span}`} className="block overflow-visible">
-          <g aria-hidden="true" className="fill-ink-4 font-mono text-axis">
-            {shape.ticks.map(({ value, y }) => (
-              <Fragment key={value}>
-                <path d={`M${shape.left} ${y}H${shape.right}`} className="stroke-line-soft" />
-                <text x={shape.left - 8} y={y + 3.5} textAnchor="end">
-                  {value}
-                </text>
-              </Fragment>
-            ))}
-            {shape.tests.map(({ value, x }) => (
-              <text key={value} x={x} y={shape.baseline} textAnchor="middle">
-                {value}
-              </text>
-            ))}
-          </g>
-          <polyline points={shape.raw} fill="none" className="stroke-line-strong" strokeWidth={1.25} strokeLinejoin="round" />
-          <polyline points={shape.wpm} fill="none" className="stroke-acc" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-          {shape.dot && <circle cx={shape.dot.x} cy={shape.dot.y} r={3} className="fill-acc" />}
+          <ChartPlot shape={shape} />
         </svg>
       )}
     </div>
   );
 };
-
-/**
- * The chart's key: the wpm and raw lines.
- * @returns The legend
- */
-export const ChartLegend: React.FC = () => (
-  <div aria-hidden="true" className="flex gap-3.5 text-caption text-ink-3">
-    <span className="flex items-center gap-1.5">
-      <i className="block h-0.5 w-3 rounded-px bg-acc" />
-      wpm
-    </span>
-    <span className="flex items-center gap-1.5">
-      <i className="block h-0.5 w-3 rounded-px bg-line-strong" />
-      raw
-    </span>
-  </div>
-);

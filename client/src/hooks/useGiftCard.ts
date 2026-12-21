@@ -4,6 +4,8 @@ import { flightTarget, useGiftReveal } from './useGiftReveal';
 import { useReducedMotion } from './useMotion';
 import { usePlayer } from '../store/player';
 
+import { middleOf } from '../lib/geometry';
+
 import { GIFT_BEATS } from '../constants/animations';
 
 import type { Gift } from '../types/api';
@@ -75,12 +77,12 @@ export function useGiftCard(gift: Gift, glyphRef: RefObject<HTMLElement | null>)
   // it. Esc waits out a claim on its way, so a gift collected is always one that's claimed.
   const collect = (): void => {
     if (closing || claiming) return;
-    const box = glyphRef.current?.getBoundingClientRect();
-    if (failedShown || reduced || !box || !flightTarget()) {
+    const from = middleOf(glyphRef.current);
+    if (failedShown || reduced || !from || !flightTarget()) {
       useGiftReveal.getState().close();
       return;
     }
-    useGiftReveal.getState().fly({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
+    useGiftReveal.getState().fly(from);
     setClosing(true);
   };
 

@@ -39,8 +39,8 @@ function typingTime(ms: number): string {
   if (minutes < 1) return 'under a minute';
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  const hourPart = hours > 0 ? `${hours} ${hours === 1 ? 'hour' : 'hours'}` : '';
-  const minutePart = rest > 0 ? `${rest} ${rest === 1 ? 'minute' : 'minutes'}` : '';
+  const hourPart = hours > 0 ? counted(hours, 'hour') : '';
+  const minutePart = rest > 0 ? counted(rest, 'minute') : '';
   return [hourPart, minutePart].filter(Boolean).join(' ');
 }
 

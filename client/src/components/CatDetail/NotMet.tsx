@@ -5,12 +5,12 @@ import { CatStage } from './CatStage';
 import { ButtonLink } from '../common/Button';
 import { IconButton } from '../common/IconButton';
 import { PageLayout } from '../common/PageLayout';
-import { RarityStars } from '../common/RarityStars';
+import { RarityLine } from '../common/RarityStars';
 import { Notices } from '../Notices/Notices';
 
 import { useEscape } from '../../hooks/useEscape';
 
-import { CAST_BY_ID } from '../../constants/cats';
+import { CAST_BY_ID, catName } from '../../constants/cats';
 import { BOX_COST } from '../../constants/economy';
 
 /**
@@ -26,10 +26,7 @@ const NotMetBody: React.FC<{ id: string; choosing: boolean }> = ({ id, choosing 
     <div className="flex flex-col gap-3.5 pt-4 md:px-6 md:py-5">
       <div>
         <h2 className="text-name">{cat.name}</h2>
-        <p className="flex flex-wrap items-center gap-x-5 text-small text-ink-3">
-          Locked
-          <RarityStars rarity={cat.rarity} word />
-        </p>
+        <RarityLine rarity={cat.rarity}>Locked</RarityLine>
       </div>
       <p className="text-body text-ink-2">{cat.name} is still out there. Every box in the shop holds a locked cat, maybe this one.</p>
       <p className="text-small text-ink-3">
@@ -60,7 +57,7 @@ interface NotMetProps {
  */
 export const NotMet: React.FC<NotMetProps> = ({ id, phone, onClose, choosing = false }) => {
   const ref = useRef<HTMLElement>(null);
-  const name = CAST_BY_ID.get(id)?.name ?? id;
+  const name = catName(id);
   useEscape(onClose);
 
   useEffect(() => focusOpened(ref.current), []);

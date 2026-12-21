@@ -9,7 +9,7 @@ import { usePlayer } from '../../store/player';
 
 import { isFocusLost } from '../../lib/focus';
 
-import { CAST_BY_ID } from '../../constants/cats';
+import { catName } from '../../constants/cats';
 
 interface LeftAloneProps {
   /** Starts a fresh test. */
@@ -23,7 +23,7 @@ interface LeftAloneProps {
  */
 export const LeftAlone: React.FC<LeftAloneProps> = ({ onStartAgain }) => {
   const phone = useBreakpoint() === 'phone';
-  const name = usePlayer((state) => (state.worn ? CAST_BY_ID.get(state.worn)?.name : undefined));
+  const name = usePlayer((state) => (state.worn ? catName(state.worn) : undefined));
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
   const headingRef = useRef<HTMLHeadingElement>(null);
 

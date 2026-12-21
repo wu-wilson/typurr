@@ -1,10 +1,12 @@
 import React, { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { chartGeometry } from './chart';
+import { chartGeometry, PAD } from './chart';
 import { formatSpeed } from './format';
+import { counted } from '../Notices/copy';
 
 import { useElementWidth } from '../../hooks/useElementWidth';
 
+import type { ChartShape } from './chart';
 import type { SpeedPoint } from '../Test/speed';
 
 /** The tip's distance from the second it reads (px). */
@@ -29,12 +31,19 @@ function tipLeft(x: number, tip: number, width: number, above: boolean): number 
   return x + TIP_GAP + tip <= width ? x + TIP_GAP : Math.max(0, x - TIP_GAP - tip);
 }
 
+interface ChartLegendProps {
+  /** Keys the errors' mark too, as the results' chart has. */
+  errors?: boolean;
+  className?: string;
+}
+
 /**
- * The chart's key: wpm and raw as short lines, errors as a mark.
+ * A speed chart's key: wpm and raw as short lines, and errors as a mark on a chart that marks them.
+ * @param props - Whether it keys errors, and classes for where it sits
  * @returns The key
  */
-const Legend: React.FC = () => (
-  <p aria-hidden="true" className="absolute -top-1 right-0 flex items-center gap-3.5 bg-surface pl-3 text-caption text-ink-3">
+export const ChartLegend: React.FC<ChartLegendProps> = ({ errors = false, className = '' }) => (
+  <div aria-hidden="true" className={`flex items-center gap-3.5 text-caption text-ink-3 ${className}`}>
     <span className="flex items-center gap-1.5">
       <i className="block h-0.5 w-3 rounded-px bg-acc" />
       wpm
@@ -43,13 +52,48 @@ const Legend: React.FC = () => (
       <i className="block h-0.5 w-3 rounded-px bg-line-strong" />
       raw
     </span>
-    <span className="flex items-center gap-1.5">
-      <svg width="8" height="8" className="block stroke-err">
-        <path d="M1 1l6 6M7 1l-6 6" strokeWidth="1.6" strokeLinecap="round" />
-      </svg>
-      errors
-    </span>
-  </p>
+    {errors && (
+      <span className="flex items-center gap-1.5">
+        <svg width="8" height="8" className="block stroke-err">
+          <path d="M1 1l6 6M7 1l-6 6" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+        errors
+      </span>
+    )}
+  </div>
+);
+
+interface ChartPlotProps {
+  /** The chart laid out at its size. */
+  shape: ChartShape;
+}
+
+/**
+ * A speed chart's plot, as a result's and Stats' both draw it: the axes, raw as a fine line and wpm in the accent over it.
+ * @param props - The chart laid out at its size
+ * @returns The plot's marks, for the chart's SVG, with a lone point's dot where one point draws no line
+ */
+export const ChartPlot: React.FC<ChartPlotProps> = ({ shape }) => (
+  <>
+    <g className="fill-ink-4 font-mono text-axis" aria-hidden="true">
+      {shape.speeds.map(({ value, at }) => (
+        <Fragment key={value}>
+          <path d={`M${shape.left} ${at}H${shape.right}`} className="stroke-line-soft" />
+          <text x={shape.left - 8} y={at + 3.5} textAnchor="end">
+            {value}
+          </text>
+        </Fragment>
+      ))}
+      {shape.labels.map(({ value, at }) => (
+        <text key={value} x={at} y={shape.base} textAnchor="middle">
+          {value}
+        </text>
+      ))}
+    </g>
+    <path d={shape.raw} fill="none" className="stroke-line-strong" strokeWidth="1.25" strokeLinejoin="round" />
+    <path d={shape.wpm} fill="none" className="stroke-acc" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+    {shape.dot && <circle cx={shape.dot.x} cy={shape.dot.y} r="3" className="fill-acc" />}
+  </>
 );
 
 interface SpeedChartProps {
@@ -104,27 +148,10 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
 
   return (
     <div className="relative mt-2 md:mt-3.5">
-      {!phone && <Legend />}
+      {!phone && <ChartLegend errors className="absolute -top-1 right-0 bg-surface pl-3" />}
       <div ref={boxRef} className="relative touch-pan-y" style={{ height }} onPointerMove={handlePointer} onPointerDown={handlePointer} onPointerLeave={() => setPicked(null)}>
         <svg width={width} height={height} role="img" aria-label={`Speed each second, ${slowest} to ${fastest} wpm, with errors in ${errorSeconds} of ${points.length} seconds`} className="block overflow-visible">
-          <g className="fill-ink-4 font-mono text-axis" aria-hidden="true">
-            {geometry.speeds.map(({ value, at }) => (
-              <Fragment key={value}>
-                <path d={`M${geometry.left} ${at}H${geometry.right}`} className="stroke-line-soft" />
-                <text x={geometry.left - 8} y={at + 3.5} textAnchor="end">
-                  {value}
-                </text>
-              </Fragment>
-            ))}
-            {geometry.seconds.map(({ value, at }) => (
-              <text key={value} x={at} y={geometry.base} textAnchor="middle">
-                {value}
-              </text>
-            ))}
-          </g>
-          <path d={geometry.raw} fill="none" className="stroke-line-strong" strokeWidth="1.25" strokeLinejoin="round" />
-          <path d={geometry.wpm} fill="none" className="stroke-acc" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-          {geometry.dot && <circle cx={geometry.dot.x} cy={geometry.dot.y} r="3" className="fill-acc" />}
+          <ChartPlot shape={geometry} />
           <path
             d={points
               .map((item, index) => (item.errors > 0 ? `M${geometry.xs[index] - MARK} ${geometry.y(item.raw) - MARK}l6 6m0 -6l-6 6` : ''))
@@ -135,7 +162,7 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
           />
           {point && picked !== null && (
             <g aria-hidden="true">
-              <path d={`M${geometry.xs[picked]} 0V${height - 20}`} className="stroke-line-strong" />
+              <path d={`M${geometry.xs[picked]} 0V${height - PAD.bottom}`} className="stroke-line-strong" />
               <circle cx={geometry.xs[picked]} cy={geometry.y(point.raw)} r="3" className="fill-line-strong" />
               <circle cx={geometry.xs[picked]} cy={geometry.y(point.wpm)} r="3.5" className="fill-acc" />
             </g>
@@ -151,7 +178,7 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
             <b className="font-medium">Second {point.second}</b>
             <br />
             <span className="text-[color-mix(in_srgb,white_70%,transparent)]">
-              {formatSpeed(point.wpm)} wpm, {formatSpeed(point.raw)} raw, {point.errors} {point.errors === 1 ? 'error' : 'errors'}
+              {formatSpeed(point.wpm)} wpm, {formatSpeed(point.raw)} raw, {counted(point.errors, 'error')}
             </span>
           </p>
         )}

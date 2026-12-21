@@ -28,6 +28,15 @@ export function counted(count: number, noun: string): string {
 }
 
 /**
+ * Lists words the way a sentence does, like Miso and Soot, or 3 cats, 40 kibble and 12 tests.
+ * @param items - The words, in order
+ * @returns The list, or nothing for none
+ */
+export function listed(items: readonly string[]): string {
+  return items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : (items[0] ?? '');
+}
+
+/**
  * Says what the account holds, for the welcome.
  * @param cats - Cats the account holds
  * @param kibble - Its balance

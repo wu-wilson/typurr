@@ -6,7 +6,7 @@ import { reactionFor } from '../components/Results/reaction';
 import { fromAnotherAccount, numbersOf, savedOf } from './useTestResult';
 import { usePlayer } from '../store/player';
 
-import { CAST, CAST_BY_ID } from '../constants/cats';
+import { CAST, catName } from '../constants/cats';
 
 import type { TestResult } from './useTestResult';
 import type { KibbleNews } from '../components/Results/kibble';
@@ -28,7 +28,7 @@ export interface ResultView {
  *   signed in
  */
 export function useResultView(result: TestResult): ResultView {
-  const name = usePlayer((state) => (state.worn ? (CAST_BY_ID.get(state.worn)?.name ?? null) : null));
+  const name = usePlayer((state) => (state.worn ? catName(state.worn) : null));
   const sub = usePlayer((state) => state.sub);
   const kibble = usePlayer((state) => state.kibble);
   const left = usePlayer((state) => state.cats.length < CAST.length);

@@ -12,13 +12,14 @@ import type { RefObject } from 'react';
 export function useRetryFocus(retrying: boolean, targetRef: RefObject<HTMLElement | null>): void {
   const wasRetrying = useRef(retrying);
 
-  // As a retry ends, with the line gone after it worked or no step left to offer, like a save the server refused, focus
-  // moves somewhere that stays, unless the player already put it somewhere else.
+  // As a retry ends and the line stays without its button, like a save the server refused or a session that ended,
+  // focus moves somewhere that stays, unless the player already put it somewhere else.
   useEffect(() => {
     if (wasRetrying.current && !retrying && isFocusLost()) targetRef.current?.focus({ preventScroll: true });
     wasRetrying.current = retrying;
   }, [retrying, targetRef]);
 
+  // Focus does the same when a line goes with its retry still on its way, as when the retry worked.
   useEffect(
     () => () => {
       if (wasRetrying.current && isFocusLost()) targetRef.current?.focus({ preventScroll: true });

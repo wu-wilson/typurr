@@ -112,7 +112,7 @@ export interface CafeSpot {
   zzz?: boolean;
 }
 
-/** The spots in seat order, none overlapping another or the pair's halves of the bed, so each cat is its own to tap. */
+/** The spots in seat order, none overlapping another or a half of the bed in use, so each cat is its own to tap. */
 const CAFE_SPOTS: CafeSpot[] = [
   { group: 'tower', pose: 'sit', place: { left: 5, bottom: 41 }, doing: 'on top of the cat tower' },
   { group: 'window', pose: 'nap', place: { left: 0, top: 17 }, doing: 'asleep on the windowsill' },

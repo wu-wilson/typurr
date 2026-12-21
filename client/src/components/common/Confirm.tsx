@@ -35,7 +35,9 @@ export const Confirm: React.FC<ConfirmProps> = ({ title, children, actions, onCa
       className="flex flex-col gap-2 rounded bg-err-box px-5 py-[18px] shadow-[inset_0_0_0_1px_var(--err-box-line)] focus:outline-none"
     >
       <p className="text-body font-medium text-err">{title}</p>
-      <div className="text-ui text-ink-2">{children}</div>
+      {/* What goes can name the account, and a name can be one long word, which wraps anywhere rather than running past
+          the box. */}
+      <div className="text-ui text-ink-2 [overflow-wrap:anywhere]">{children}</div>
       {actions}
     </div>
   );

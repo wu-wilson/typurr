@@ -2,15 +2,12 @@ import { create } from 'zustand';
 
 import { usePlayer } from '../store/player';
 
+import { middleOf } from '../lib/geometry';
+
 import { COUNT_MS } from '../constants/animations';
 
+import type { ScreenPoint } from '../lib/geometry';
 import type { Gift } from '../types/api';
-
-/** A point on the screen, in CSS pixels. */
-interface Point {
-  x: number;
-  y: number;
-}
 
 interface GiftRevealState {
   /** The card is open, from the line's Open until it closes. */
@@ -24,7 +21,7 @@ interface GiftRevealState {
   /** The balance the header shows while gifts open and the last one flies to it: the one before the first opened. */
   held: number | null;
   /** Where the kibble glyph left the card for the header, while it flies. */
-  flight: Point | null;
+  flight: ScreenPoint | null;
   /** The balance the header counts up from as the glyph lands, until the count is done. */
   landing: number | null;
   /** Opens the card at once on the oldest gift waiting, holding the header at the balance before it, and claims it. */
@@ -32,7 +29,7 @@ interface GiftRevealState {
   /** Puts the oldest gift waiting on the card and claims it: the first, the next one, or one that didn't go through. */
   claim: () => Promise<void>;
   /** Sends the glyph from the card to the header, as the card closes. */
-  fly: (from: Point) => void;
+  fly: (from: ScreenPoint) => void;
   /** Closes the card. With no glyph flying, the header shows the balance at once. */
   close: () => void;
   /** The glyph is in: the header counts up to the balance. */
@@ -107,9 +104,8 @@ usePlayer.subscribe((state, before) => {
  * Where the glyph flies to: the header's kibble glyph's middle.
  * @returns The point, or null while no header shows kibble
  */
-export function flightTarget(): Point | null {
-  const box = target?.getBoundingClientRect();
-  return box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null;
+export function flightTarget(): ScreenPoint | null {
+  return middleOf(target);
 }
 
 /**

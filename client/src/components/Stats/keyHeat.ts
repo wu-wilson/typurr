@@ -23,7 +23,7 @@ const LISTED = 5;
 
 /**
  * Sums the presses and misses of each key on the map, keeping the tricky ones.
- * @param keys - Presses and misses per typed character
+ * @param keys - Presses and misses per expected character
  * @returns The keys missed more than once, so one slip never paints a key, by key, lowercased
  */
 export function trickyKeys(keys: KeyCounts): Map<string, KeyStat> {

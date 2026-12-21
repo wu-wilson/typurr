@@ -62,6 +62,17 @@ function restore(place: CafePlace): void {
   requestAnimationFrame(() => target.scrollIntoView({ block: 'nearest' }));
 }
 
+/**
+ * Opens a cat's page in place on a plain click of a link to it, so the cafe keeps its place.
+ * @param event - The click, which a modifier, like opening a new tab, leaves to the browser
+ * @param open - Opens the page in place
+ */
+export function openInPlace(event: React.MouseEvent, open: () => void): void {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  open();
+}
+
 /** Closes `NotMet` without putting the cafe back, as a cat's page, choosing who's out or the Cafe link takes over. */
 export function dismissNotMet(): void {
   unmetPlace = null;

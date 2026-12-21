@@ -2,10 +2,8 @@ import React, { useEffect, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useEscape } from '../../hooks/useEscape';
-import { holdAppInert } from '../../hooks/useModal';
+import { holdAppUnder } from '../../hooks/useModal';
 import { useSheetDrag } from '../../hooks/useSheetDrag';
-
-import { focusMain, isFocusLost } from '../../lib/focus';
 
 interface SheetProps {
   open: boolean;
@@ -31,14 +29,7 @@ export const Sheet: React.FC<SheetProps> = ({ open, onClose, title, bare = false
   // goes back to what opened it, or to `main` when that has gone, as a guest's Sign in has once they're in.
   useLayoutEffect(() => {
     if (!open) return;
-    const before = document.activeElement;
-    const release = holdAppInert();
-    sheetRef.current?.focus({ preventScroll: true });
-    return () => {
-      release();
-      if (before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true });
-      if (isFocusLost()) focusMain();
-    };
+    return holdAppUnder(sheetRef.current);
   }, [open]);
 
   // A mouse's wheel over the sheet or the scrim never scrolls the page under them, only a list with room to scroll,

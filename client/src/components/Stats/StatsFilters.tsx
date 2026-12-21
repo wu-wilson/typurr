@@ -54,9 +54,9 @@ export const StatsFilters: React.FC<StatsFiltersProps> = ({ kind, onKind, range,
       <Checkbox checked={kind.numbers} onChange={(numbers) => onKind({ ...kind, numbers })}>
         {phone ? 'Numbers' : 'With numbers'}
       </Checkbox>
-      <span className="ml-auto">
+      <div className="ml-auto">
         <RangePicker range={range} counts={counts} onChange={onRange} />
-      </span>
+      </div>
     </div>
   );
 };

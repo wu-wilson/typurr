@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 
 import { useCafeNav } from './useCafeNav';
 
+import { appInert } from '../lib/focus';
+
 /** How far (px) a sideways swipe has to travel, and how little it may stray up or down, to change cat. */
 const SWIPE = { across: 50, stray: 40 };
 
@@ -55,7 +57,7 @@ export function useCatNav(id: string, order: string[], panel: boolean): UseCatNa
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || keepsArrows(event.target)) return;
       // A reveal open over the panel, like a gift's, holds the app inert, and the panel under it stays put.
-      if (document.getElementById('root')?.inert) return;
+      if (appInert()) return;
       if (event.key === 'ArrowLeft') moves.current.previous();
       else moves.current.next();
     };

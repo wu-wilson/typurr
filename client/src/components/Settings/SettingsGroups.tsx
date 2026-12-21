@@ -9,7 +9,7 @@ import { LengthDropdown } from '../Test/LengthDropdown';
 
 import { usePlayer } from '../../store/player';
 
-import { CAST_BY_ID } from '../../constants/cats';
+import { catName } from '../../constants/cats';
 
 import type { SettingsEditor } from '../../hooks/useSettingsEditor';
 
@@ -73,11 +73,10 @@ export const TestGroup: React.FC<GroupProps> = ({ editor }) => {
 export const LookGroup: React.FC<GroupProps> = ({ editor }) => {
   const worn = usePlayer((state) => state.worn);
   const reduceMotion = usePlayer((state) => state.reduceMotion);
-  const name = worn ? CAST_BY_ID.get(worn)?.name : undefined;
 
   return (
     <SettingsSection id="settings-look" title="Look" group="look">
-      <SettingRow title={name ? `Wearing ${name}` : 'No look yet'} help="Every look comes from a cat.">
+      <SettingRow title={worn ? `Wearing ${catName(worn)}` : 'No look yet'} help="Every look comes from a cat.">
         <span className="flex flex-none items-center gap-3">
           {worn && <Swatches cat={worn} />}
           <Link to="/cafe" className="lnk tap relative text-ui">

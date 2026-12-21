@@ -68,3 +68,12 @@ export const CAST: readonly CastCat[] = [
 
 /** The cast by id. */
 export const CAST_BY_ID: ReadonlyMap<string, CastCat> = new Map(CAST.map((cat) => [cat.id, cat]));
+
+/**
+ * A cat's name.
+ * @param id - The cat's id in the cast
+ * @returns Its name, or the id itself for one not in the cast
+ */
+export function catName(id: string): string {
+  return CAST_BY_ID.get(id)?.name ?? id;
+}

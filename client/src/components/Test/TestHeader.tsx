@@ -15,7 +15,7 @@ import type { Run } from './run';
 import type { TestPhase } from '../../hooks/useTypingTest';
 
 /**
- * Keeps focus on the words when a control in the header is pressed, so a phone's keyboard stays up.
+ * Keeps focus on the words as restart is pressed, so a phone's keyboard stays up.
  * @param event - The press
  */
 function keepFocus(event: React.MouseEvent): void {

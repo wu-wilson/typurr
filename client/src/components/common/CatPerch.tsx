@@ -11,7 +11,7 @@ interface CatPerchProps {
   borderless?: boolean;
   /** The space between what stands on the edge, like a box and a cat, in px. */
   gap?: number;
-  /** The cats, boxes and lines that stand there, bottom aligned. Size cats with `usePerchScale`. */
+  /** The cats, boxes and lines that stand there, bottom aligned, the cats and boxes at a whole scale. */
   children: React.ReactNode;
 }
 
@@ -50,10 +50,10 @@ interface CatStandProps {
 /**
  * A hairline floor for a cat outside a card or the room: a 1px line right under its feet.
  * @param props - The line's width, whether it's an unmet cat's, what stands on it, and classes
- * @returns The stand
+ * @returns The stand, a span so a tile's button or a pick card's label can hold it
  */
 export const CatStand: React.FC<CatStandProps> = ({ width, unmet = false, children, className = '' }) => (
-  <div className={`flex flex-none items-end justify-center border-b ${unmet ? 'border-unmet-floor' : 'border-line-strong'} ${className}`} style={{ width }}>
+  <span className={`flex flex-none items-end justify-center border-b ${unmet ? 'border-unmet-floor' : 'border-line-strong'} ${className}`} style={{ width }}>
     {children}
-  </div>
+  </span>
 );

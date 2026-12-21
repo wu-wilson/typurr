@@ -10,17 +10,8 @@ import { useEscape } from '../../hooks/useEscape';
 
 import { isFocusLost } from '../../lib/focus';
 
-import { CAST_BY_ID } from '../../constants/cats';
+import { catName } from '../../constants/cats';
 import { SEATS } from '../../constants/economy';
-
-/**
- * A cat's name from its id.
- * @param id - The cat's id in the cast
- * @returns Its name, or the id for one not in the cast
- */
-function nameOf(id: string): string {
-  return CAST_BY_ID.get(id)?.name ?? id;
-}
 
 /**
  * The bar's line: how choosing works, the limit and its fix while a cat waits, or who came and who went with Undo.
@@ -34,7 +25,7 @@ const BarLine: React.FC<{ onUndo: () => void }> = ({ onUndo }) => {
     return (
       <>
         <b className="font-medium text-ink">
-          {nameOf(swap.cameOut)} is out. {nameOf(swap.wentHome)} went home.
+          {catName(swap.cameOut)} is out. {catName(swap.wentHome)} went home.
         </b>{' '}
         <button type="button" className="lnk tap relative" onClick={onUndo}>
           Undo
@@ -42,7 +33,7 @@ const BarLine: React.FC<{ onUndo: () => void }> = ({ onUndo }) => {
       </>
     );
   }
-  if (waiting) return <>{`The cafe fits ${SEATS}. Untick anyone and ${nameOf(waiting)} takes their spot.`}</>;
+  if (waiting) return <>{`The cafe fits ${SEATS}. Untick anyone and ${catName(waiting)} takes their spot.`}</>;
   return <>{`Tick anyone to bring them out. The cafe fits ${SEATS}.`}</>;
 };
 

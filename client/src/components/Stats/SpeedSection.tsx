@@ -1,9 +1,10 @@
 import React from 'react';
 
 import { ChartInvite, ChartLoading } from './ChartBox';
-import { ChartLegend, SpeedChart } from './SpeedChart';
+import { SpeedChart } from './SpeedChart';
 import { firstTestCopy, rangeCount, testsIn } from './statsCopy';
 import { Card } from '../common/Card';
+import { ChartLegend } from '../Results/SpeedChart';
 
 import type { Stats, StatsRange } from '../../types/api';
 import type { TestKind } from '../../types/test';

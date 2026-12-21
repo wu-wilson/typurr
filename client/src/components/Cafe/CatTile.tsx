@@ -6,6 +6,8 @@ import { TickBox } from '../common/Checkbox';
 import { RarityStars, rarityWord } from '../common/RarityStars';
 import { Silhouette } from '../common/Silhouette';
 
+import { openInPlace } from '../../hooks/useCafeNav';
+
 import { CAST_BY_ID } from '../../constants/cats';
 
 import type { Rarity } from '../../constants/cats';
@@ -96,20 +98,13 @@ export const CatTile: React.FC<CatTileProps> = ({ id, mode, out, selected, waiti
     );
   }
 
-  // A plain click opens the cat in place. One with a modifier, like opening a new tab, is left to the browser.
-  const handleOpen = (event: React.MouseEvent): void => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    onOpen(id);
-  };
-
   return (
     <a
       href={`/cafe/${id}`}
       aria-label={`${cat.name}, ${rarityWord(cat.rarity)}${out ? ', out' : ''}`}
       data-cat={id}
       className={`${FRAME} ${surface}`}
-      onClick={handleOpen}
+      onClick={(event) => openInPlace(event, () => onOpen(id))}
     >
       {body}
       <span className="flex h-[15px] items-center text-caption font-medium leading-none text-acc-t">{out && 'Out'}</span>

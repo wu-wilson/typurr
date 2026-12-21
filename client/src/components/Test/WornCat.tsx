@@ -11,7 +11,7 @@ import { usePerchScale } from '../../hooks/usePerchScale';
 import { useStirs } from '../../hooks/useStirs';
 import { usePlayer } from '../../store/player';
 
-import { CAST_BY_ID } from '../../constants/cats';
+import { catName } from '../../constants/cats';
 
 import type { CatMove } from '../common/catMoves';
 
@@ -46,8 +46,8 @@ const WornCatView: React.FC<WornCatProps> = ({ asleep, byBoxes }) => {
   const narrow = useMediaQuery(NARROW_EDGE_QUERY);
   const reduced = useReducedMotion();
   const { stir, settle } = useStirs(worn && !asleep ? [{ id: worn, moves: byBoxes ? STIRS_BY_BOXES : STIRS }] : [], reduced, STIR_EVERY);
-  const name = worn ? CAST_BY_ID.get(worn)?.name : undefined;
-  if (!worn || !name) return null;
+  if (!worn) return null;
+  const name = catName(worn);
   // The nap's box stands at the card's inset, and a sitting cat keeps its head over the napping cat's, so lying down
   // never moves the head. On a narrow phone it stands 8px in, clear of the boxes, and the nap's art still ends short
   // of the card's rounded corner.

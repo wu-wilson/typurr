@@ -37,9 +37,9 @@ A look is ten custom properties, which `useTheme` sets on `:root` before paint. 
 | `rail` | The header's and the phone bar's tint |
 | `rail-line` | Their hairline, and the cafe band's lines |
 | `rail-ink`, `rail-ink-2` | Header text: the current place and the others |
-| `tint` | Selection: the chosen segment or dropdown row, a tile that's out, a cat page's stage, the kibble meter's track, a gift card's stage, and the cafe's wall |
-| `tint-line` | The selection's 1px inset line, a cat page's and a gift card's stage line, a gift's tile border, the choosing bar's border, and the cafe's chair rail |
-| `acc` | The caret, the chart's wpm line, the nav underline, the kibble glyph's pellets, progress (the countdown bar, the kibble meter, tough keys' bars), the picked ring, focus rings, a gift card's rays at 10% |
+| `tint` | Selection: the chosen segment or dropdown row, a tile that's out, a cat page's stage, the kibble meter's track, a gift card's stage, and the cafe's wall. Also heat step 1, and the halo on a field or dropdown trigger while it's focused or open |
+| `tint-line` | The selection's and heat step 1's 1px inset line, a cat page's and a gift card's stage line, a gift's tile border, the choosing bar's border, and the cafe's chair rail |
+| `acc` | The caret, the chart's wpm line, the nav underline, the kibble glyph's pellets, progress (the countdown bar, the kibble meter, tough keys' bars), the picked ring, focus rings, a gift card's rays at 10%, and a cat's Zs, sparkles and heart |
 | `acc-t` | Accent text: New best, the countdown, Out and Waiting on tiles, the checked checkbox, the chosen segment's and dropdown row's text, the tab bar's current icon, heat step 1's letters, and heat step 3 with white letters |
 | `cat-bg` | The profile avatar's backing |
 | `untyped` | Words not typed yet |

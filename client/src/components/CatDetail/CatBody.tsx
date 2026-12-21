@@ -12,11 +12,10 @@ import { useCatPage } from '../../hooks/useCatPage';
 import { usePlayer } from '../../store/player';
 import { useUi } from '../../store/ui';
 
-import { CAST_BY_ID } from '../../constants/cats';
+import { CAST_BY_ID, catName } from '../../constants/cats';
 
 import type { ImageStatus } from '../../hooks/useImageStatus';
 import type { CatPage } from '../../types/api';
-import type { ChangeOutcome } from '../../types/player';
 
 /**
  * A box's place among yours, like 2nd or 23rd.
@@ -37,7 +36,6 @@ function ordinal(n: number): string {
 const LookRow: React.FC<{ id: string }> = ({ id }) => {
   const worn = usePlayer((state) => state.worn);
   const setPreviewCat = useUi((state) => state.setPreviewCat);
-  const name = CAST_BY_ID.get(id)?.name ?? id;
 
   // A look left showing when the page changes cat or closes goes with it.
   useEffect(() => () => setPreviewCat(null), [id, setPreviewCat]);
@@ -49,7 +47,7 @@ const LookRow: React.FC<{ id: string }> = ({ id }) => {
       onPointerLeave={(event) => event.pointerType === 'mouse' && setPreviewCat(null)}
     >
       <Swatches cat={id} />
-      <span className="text-label text-ink-3">{name}'s look</span>
+      <span className="text-label text-ink-3">{catName(id)}'s look</span>
     </div>
   );
 };
@@ -95,16 +93,16 @@ interface CatBodyProps {
   id: string;
   picture: ImageStatus;
   onRetryPicture: () => void;
-  /** Wears the cat, resolving once the server answers. */
-  onWear: () => Promise<ChangeOutcome>;
+  /** The cat on the stage, where wearing it starts the new look's wipe. */
+  catRef: React.RefObject<HTMLElement | null>;
 }
 
 /**
  * A cat's page under its stage, in desktop's panel and on a phone's page alike: who it is, its look, controls and facts.
- * @param props - The cat, how its picture loaded and a way to load it again, and what wearing does
+ * @param props - The cat, how its picture loaded and a way to load it again, and the cat on the stage
  * @returns The page's body
  */
-export const CatBody: React.FC<CatBodyProps> = ({ id, picture, onRetryPicture, onWear }) => {
+export const CatBody: React.FC<CatBodyProps> = ({ id, picture, onRetryPicture, catRef }) => {
   const { met, together, error, retry } = useCatPage(id);
   const headingRef = useRef<HTMLHeadingElement>(null);
   // A line's Try again goes as it tries, so focus moves to the cat's name, and a line that comes back is announced.
@@ -117,7 +115,7 @@ export const CatBody: React.FC<CatBodyProps> = ({ id, picture, onRetryPicture, o
     <>
       <CatInfo id={id} headingRef={headingRef} pictureFailed={picture === 'failed'} onRetryPicture={retryFromName(onRetryPicture)} />
       <LookRow id={id} />
-      <WearControls id={id} onWear={onWear} />
+      <WearControls id={id} catRef={catRef} />
       <CatFacts id={id} met={met} together={together} />
       {/* While it's empty, the region for the figures' line takes back the gap the page puts before it. */}
       <LiveRegion className="empty:-mt-3.5">

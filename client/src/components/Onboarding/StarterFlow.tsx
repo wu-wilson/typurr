@@ -9,7 +9,7 @@ import { useLookWipe } from '../../hooks/useLookWipe';
 import { useOnboarding, useStarterScreen } from '../../hooks/useOnboarding';
 import { useUi } from '../../store/ui';
 
-import { CAST_BY_ID } from '../../constants/cats';
+import { catName } from '../../constants/cats';
 import { STARTER_BOXES } from '../../constants/economy';
 
 interface StuckProps {
@@ -81,7 +81,7 @@ export const StarterFlow: React.FC = () => {
       cat={cat}
       stuck={stuck && <Stuck box={box} />}
       step={`${box} of ${STARTER_BOXES}`}
-      line={`${cat ? CAST_BY_ID.get(cat)?.name : ''} brought their colors.`}
+      line={`${cat ? catName(cat) : ''} brought their colors.`}
       actions={
         <Button size="lg" onClick={last ? handlePick : next}>
           {last ? 'Pick who sits with you' : 'Unlock the next cat'}

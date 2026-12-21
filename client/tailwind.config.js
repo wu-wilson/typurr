@@ -20,7 +20,7 @@ export default {
     // Desktop's layout begins at md: the header on top, and no tab bar.
     screens: { md: '768px' },
     spacing,
-    // Every color is a custom property from index.css, and the worn cat's look sets ten of them.
+    // Every color but white and transparent is a custom property from index.css, and the worn cat's look sets ten of them.
     colors: {
       transparent: 'transparent',
       white: '#FFFFFF',

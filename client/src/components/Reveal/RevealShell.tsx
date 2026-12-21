@@ -4,6 +4,9 @@ import { createPortal } from 'react-dom';
 import { useEscape } from '../../hooks/useEscape';
 import { useModal } from '../../hooks/useModal';
 
+/** The scale of what stands on a reveal's card, at every width: the box, the cat out of it, or the worn cat. */
+export const REVEAL_SCALE = 4;
+
 interface RevealShellProps {
   /** The dialog, which takes focus as it opens and gives it back as it closes. */
   dialogRef: React.RefObject<HTMLDivElement | null>;

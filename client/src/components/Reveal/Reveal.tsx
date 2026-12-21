@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useLayoutEffect, useRef } from 'react';
 
 import { RevealCard } from './RevealCard';
-import { RevealShell } from './RevealShell';
+import { REVEAL_SCALE, RevealShell } from './RevealShell';
 import { warmSheet } from '../common/catMoves';
 import { CatPerch } from '../common/CatPerch';
 import { CatSprite } from '../common/CatSprite';
@@ -9,17 +9,15 @@ import { LiveRegion } from '../common/LiveRegion';
 import { MysteryBox } from '../common/MysteryBox';
 
 import { useAfterDelay } from '../../hooks/useAfterDelay';
-import { middleOf } from '../../hooks/useLookWipe';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useRevealPhase } from '../../hooks/useRevealPhase';
 import { holdBoxCats, showBoxCat } from '../../store/player';
 
-import { CAST_BY_ID } from '../../constants/cats';
+import { middleOf } from '../../lib/geometry';
 
-import type { WipeOrigin } from '../../hooks/useLookWipe';
+import { CAST_BY_ID, catName } from '../../constants/cats';
 
-/** The cat's and the box's scale on the card, at every width. */
-const SCALE = 4;
+import type { ScreenPoint } from '../../lib/geometry';
 
 /** After this long (ms) a reveal still waiting on the server says it's taking its time. */
 export const SLOW_MS = 2000;
@@ -43,7 +41,7 @@ interface RevealProps {
   /** Esc once the cat is out, or while the box is stuck. Esc on a reveal keeps the current look. */
   onEscape: () => void;
   /** The cat is out, with its sprite's middle, so the page can repaint from it. */
-  onOut: (origin: WipeOrigin | null) => void;
+  onOut: (origin: ScreenPoint | null) => void;
 }
 
 /**
@@ -114,10 +112,10 @@ export const Reveal: React.FC<RevealProps> = ({ cat, stuck: stuckLine, step, lin
       <CatPerch align="center" borderless>
         {outCat ? (
           <span ref={catRef} className="block">
-            <CatSprite id={outCat} pose="happy" move="hop" scale={SCALE} label={`${info?.name ?? outCat}, just out of the box`} />
+            <CatSprite id={outCat} pose="happy" move="hop" scale={REVEAL_SCALE} label={`${catName(outCat)}, just out of the box`} />
           </span>
         ) : (
-          <MysteryBox scale={SCALE} style={{ transform: `translateX(${nudge * SCALE}px)` }} />
+          <MysteryBox scale={REVEAL_SCALE} decorative style={{ transform: `translateX(${nudge * REVEAL_SCALE}px)` }} />
         )}
       </CatPerch>
       {step && <p className="mb-2.5 font-mono text-label text-ink-3">{step}</p>}

@@ -4,7 +4,7 @@ import { GiftFlight } from './GiftFlight';
 import { GiftRays } from './GiftRays';
 import { GiftTile } from './GiftTile';
 import { SLOW_LINE, SLOW_MS } from './Reveal';
-import { RevealShell } from './RevealShell';
+import { REVEAL_SCALE, RevealShell } from './RevealShell';
 import { Button } from '../common/Button';
 import { CatPerch } from '../common/CatPerch';
 import { CatSprite } from '../common/CatSprite';
@@ -22,9 +22,6 @@ import { GIFT_BEATS } from '../../constants/animations';
 
 import type { Gift } from '../../types/api';
 
-/** The worn cat's scale on the card's edge, a box's reveal's own. */
-const SCALE = 4;
-
 interface GiftCardProps {
   /** The gift on the card, playing from the moment it comes on while its claim goes out. */
   gift: Gift;
@@ -34,7 +31,8 @@ interface GiftCardProps {
  * The gift's card, open from the line's Open, which plays each gift at once while its claim goes out.
  * @param props - The gift on the card
  * @returns The card: the worn cat cheering on its edge, the tint's band with the title, the rays and the tile, then the
- *   message and the hint once the gift is whole and claimed, or Try again for a claim that didn't go through
+ *   message, and the hint once the gift is whole, reading Opening until its claim is in, or Try again for a claim that
+ *   didn't go through
  */
 const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -101,7 +99,7 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
           the move it had rather than playing it again. */}
       {worn && (
         <CatPerch align="center" borderless>
-          <CatSprite id={worn} move={cheering === gift.id ? 'giftCheer' : undefined} onMoved={() => setCheering(null)} scale={SCALE} />
+          <CatSprite id={worn} move={cheering === gift.id ? 'giftCheer' : undefined} onMoved={() => setCheering(null)} scale={REVEAL_SCALE} />
         </CatPerch>
       )}
       {/* Each gift plays afresh from its tile's pop. */}
