@@ -39,7 +39,7 @@ Before releases, after major changes, or periodically during development.
 ### Conventions
 - No `any`, and no `as` casts unless unavoidable
 - No hardcoded hex in component files
-- No default exports beyond the Vite, Tailwind, PostCSS and Railway configs
+- No default exports beyond the Vite and Railway configs
 - No business logic in route handlers (belongs in services)
 - No player data kept in the browser beyond Reduce motion in `localStorage`
 - No dead code, unused imports

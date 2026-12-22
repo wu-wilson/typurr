@@ -40,6 +40,7 @@ export interface Engine {
   idleMs: (now: number) => number;
   /** Whether the time ran out or the last word is done. */
   over: (now: number) => boolean;
+  /** Net speed so far, with the first second counted whole, so the first letters never read as thousands. */
   liveWpm: (now: number) => number;
   finish: (now: number) => FinishedTest;
 }
@@ -58,8 +59,8 @@ function wordsDone({ words, typed }: Session): boolean {
  * @param kind - The mode, length, punctuation and numbers
  * @param words - The words to show, all of them for a words test
  * @param more - Gives the next word, for a time test that keeps adding words ahead of the caret
- * @returns The engine, whose clock starts with the first character and stops while paused, and which refuses keys once
- *   a time test's time is up
+ * @returns The engine, whose clock starts with the first character and stops while paused, and which refuses keys while
+ *   paused and once the test is over
  */
 export function createEngine(kind: TestKind, words: string[], more?: () => string): Engine {
   const session = createSession(words);
@@ -114,8 +115,8 @@ export function createEngine(kind: TestKind, words: string[], more?: () => strin
     idleMs: (now) => activeMs(now) - lastKey,
     over: (now) => endedAt !== null || activeMs(now) >= limit,
     liveWpm: (now) => {
-      const minutes = activeMs(now) / 60_000;
-      return minutes > 0 ? countChars(session.words, session.typed).correctChars / 5 / minutes : 0;
+      const minutes = Math.max(1000, activeMs(now)) / 60_000;
+      return countChars(session.words, session.typed).correctChars / 5 / minutes;
     },
     finish: (now) => {
       const durationMs = endedAt ?? activeMs(now);

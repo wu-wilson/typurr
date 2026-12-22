@@ -27,7 +27,6 @@ CREATE TABLE IF NOT EXISTS users (
   profile_cat_id  text,
   created_at      timestamptz NOT NULL DEFAULT now()
 );
-ALTER TABLE users ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now();
 
 -- A signed in browser. Only its token's SHA-256 is stored, so a copy of the database can't sign anyone in, and the
 -- session's expiry slides forward once a day while its player keeps visiting.

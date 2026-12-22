@@ -1,5 +1,3 @@
-import { MODE_NAMES } from '../../constants/typing';
-
 import type { TestKind } from '../../types/test';
 
 /**
@@ -27,15 +25,6 @@ export function formatTenths(value: number): string {
  */
 export function formatPercent(value: number): string {
   return `${formatTenths(value)}%`;
-}
-
-/**
- * A test's length with its unit, as a best, the share card and Stats' sentences name it.
- * @param kind - The combination
- * @returns Like 30 seconds or 25 words
- */
-export function formatLength(kind: TestKind): string {
-  return `${kind.length} ${MODE_NAMES[kind.mode].unit}`;
 }
 
 /**

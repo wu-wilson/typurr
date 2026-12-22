@@ -1,6 +1,6 @@
 import { defineRailway, github, postgres, preserve, project, service } from "railway/iac";
 
-import type { VariableValue } from "railway/iac";
+import type { ServiceConfigInput, VariableValue } from "railway/iac";
 
 const repo = "wu-wilson/typurr";
 const googleClientId = "330279561073-0efca9uqc3vu385qd1an595gmddf9aj0.apps.googleusercontent.com";
@@ -13,7 +13,8 @@ export default defineRailway(() => {
   db.deploy = { multiRegionConfig: { sfo: { numReplicas: 1 } } };
   db.networking = { privateNetworkEndpoint: "postgres", tcpProxies: { "5432": null } };
 
-  const web = (name: string, domain: string, env: Record<string, string | VariableValue>) =>
+  // Each service is the folder of the repo it's named for.
+  const app = (name: string, { deploy, ...config }: ServiceConfigInput) =>
     service(name, {
       source: github(repo, { branch: "master", checkSuites: false, rootDirectory: `/${name}` }),
       build: {
@@ -22,29 +23,20 @@ export default defineRailway(() => {
         buildCommand: "npm run build",
         watchPatterns: [`${name}/**`],
       },
+      deploy: { startCommand: "npm start", ...deploy },
+      replicas: { sfo: 1 },
+      ...config,
+    });
+
+  const web = (name: string, domain: string, env: Record<string, string | VariableValue>) =>
+    app(name, {
       deploy: {
-        startCommand: "npm start",
         healthcheckPath: "/",
         healthcheckTimeout: 100,
         restartPolicyType: "ON_FAILURE",
         restartPolicyMaxRetries: 10,
       },
-      replicas: { sfo: 1 },
       domains: [domain],
-      env,
-    });
-
-  const cron = (name: string, cronSchedule: string, env: Record<string, string | VariableValue>) =>
-    service(name, {
-      source: github(repo, { branch: "master", checkSuites: false, rootDirectory: `/${name}` }),
-      build: {
-        builder: "RAILPACK",
-        buildEnvironment: "V3",
-        buildCommand: "npm run build",
-        watchPatterns: [`${name}/**`],
-      },
-      deploy: { startCommand: "npm start", cronSchedule, restartPolicyType: "NEVER" },
-      replicas: { sfo: 1 },
       env,
     });
 
@@ -62,7 +54,10 @@ export default defineRailway(() => {
       web("client", "typurr.dev", {
         VITE_API_URL: "https://api.typurr.dev",
       }),
-      cron("cron", "0 9 * * *", { DATABASE_URL: db.env.DATABASE_URL }),
+      app("cron", {
+        deploy: { cronSchedule: "0 9 * * *", restartPolicyType: "NEVER" },
+        env: { DATABASE_URL: db.env.DATABASE_URL },
+      }),
     ],
   });
 });

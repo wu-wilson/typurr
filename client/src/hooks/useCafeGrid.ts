@@ -1,13 +1,12 @@
 import { useEffect, useMemo } from 'react';
 
 import { useCafeView } from './useCafeView';
-import { outOf } from './useOutToggle';
+import { outFirst, outOf } from './useOutToggle';
 import { usePlayer } from '../store/player';
 
 import { CAST, CAST_BY_ID } from '../constants/cats';
 
 import type { CafeFilter } from './useCafeView';
-import type { OwnedCat } from '../types/cat';
 
 /** A tile in the grid: a cat you've met, or one you haven't, shown by name over its silhouette. */
 export interface CafeTile {
@@ -19,15 +18,6 @@ export interface CafeTile {
 let kept: { key: string; order: string[] } | null = null;
 /** Cafe screens mounted, so the kept order and the view go once the player leaves the cafe. */
 let screens = 0;
-
-/**
- * Out cats first, in seat order, then the rest by when they were met.
- * @param cats - The account's cats
- * @returns Their ids, in that order
- */
-function freshOrder(cats: readonly OwnedCat[]): string[] {
-  return [...outOf(cats), ...cats.filter((cat) => cat.out === null).map((cat) => cat.id)];
-}
 
 /**
  * Whether a cat matches a search: a met cat by name, coat or trait, and a locked one by the name its tile shows.
@@ -67,7 +57,7 @@ export function useCafeGrid(): UseCafeGridResult {
   const key = `${sub} ${cats.map((cat) => cat.id).join(' ')}`;
   // The order follows who's met, not who's out, so it's worked out again only when a cat arrives or another account,
   // even one with the very same cats, signs in.
-  const fresh = useMemo(() => freshOrder(cats), [key]);
+  const fresh = useMemo(() => outFirst(cats), [key]);
   const order = kept?.key === key ? kept.order : fresh;
 
   useEffect(() => {
@@ -87,7 +77,7 @@ export function useCafeGrid(): UseCafeGridResult {
     };
   }, []);
 
-  const outIds = draft ?? outOf(cats);
+  const outIds = outOf(cats);
   const unmet = CAST.filter((cat) => !order.includes(cat.id)).map((cat) => cat.id);
   const counts = { all: CAST.length, out: outIds.length, notMet: unmet.length };
   // Choosing shows every tile, whatever the search and the filter.

@@ -98,10 +98,10 @@ export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, onNe
     );
   }
   return (
-    <div className="ml-auto flex flex-wrap items-center justify-end gap-x-2">
+    <div className="ml-auto flex items-center gap-2">
       <Button onClick={onNext}>
         Next test
-        {quickRestart === 'tab' && <Key className="[@media(pointer:coarse)]:hidden">tab</Key>}
+        {quickRestart === 'tab' && <Key className="pointer-coarse:hidden">tab</Key>}
       </Button>
       <Button variant="secondary" onClick={onSameWords}>
         Same words

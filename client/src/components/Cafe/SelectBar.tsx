@@ -94,7 +94,7 @@ export const SelectBar: React.FC<SelectBarProps> = ({ draft, out, onSeat }) => {
       role="group"
       aria-label="Choose who's out"
       tabIndex={-1}
-      className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-[17px] rounded border border-tint-line bg-surface py-2 pl-[18px] pr-2.5 shadow-card focus:outline-none md:flex md:flex-wrap md:gap-y-1 md:py-[7px]"
+      className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-[17px] rounded border border-tint-line bg-surface py-2 pl-[18px] pr-2.5 shadow-card focus:no-ring md:flex md:flex-wrap md:gap-y-1 md:py-[7px]"
     >
       <b className="hidden whitespace-nowrap text-body font-medium md:block">Choose who's out</b>
       <span className="whitespace-nowrap font-mono text-[14px]">

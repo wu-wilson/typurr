@@ -6,6 +6,7 @@ import { useUi } from '../store/ui';
 
 import { STARTER_BOXES } from '../constants/economy';
 
+import type { OwnedCat } from '../types/cat';
 import type { BoxOutcome } from '../types/player';
 
 /** A look id that isn't a cat, which `useTheme` paints as the gray look. */
@@ -58,6 +59,15 @@ let screens = 0;
 /** A guest's Unlock your first cat, signed in from this tab where no reveal shows, for the page it lands on to open. */
 let meetOnLanding = false;
 
+/**
+ * The cats the starter boxes held.
+ * @param cats - The account's cats, in the order they were met
+ * @returns Their ids, in the order the boxes opened
+ */
+export function startersOf(cats: readonly OwnedCat[]): string[] {
+  return cats.filter((cat) => cat.starterSlot !== null).map((cat) => cat.id);
+}
+
 /** The starter boxes' flow, shared by the test screen, the empty cafe and the shop before the first cat. */
 export const useOnboarding = create<OnboardingState>((set, get) => {
   /**
@@ -68,7 +78,7 @@ export const useOnboarding = create<OnboardingState>((set, get) => {
     if (get().revealing && get().cat === null && !get().stuck) return;
     const { cats, startersLeft } = usePlayer.getState();
     // Each box takes the next starter slot, so the boxes opened count it.
-    const box = cats.filter((cat) => cat.starterSlot !== null).length + 1;
+    const box = startersOf(cats).length + 1;
     set({ revealing: true, box, left: startersLeft - 1, cat: null, stuck: false });
     // A box still on its way from a reveal that closed, as Back does, is waited for rather than asked for twice, so an
     // earlier answer never lands on the later reveal.

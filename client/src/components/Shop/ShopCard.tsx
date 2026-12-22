@@ -8,10 +8,10 @@ import { MysteryBox } from '../common/MysteryBox';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { outFirst } from '../../hooks/useOutToggle';
 import { usePlayer } from '../../store/player';
 
 import { catName } from '../../constants/cats';
-import { SEATS } from '../../constants/economy';
 
 import type { OwnedCat } from '../../types/cat';
 
@@ -24,15 +24,12 @@ const HALVES = {
 /**
  * The three cats that stand on the card once every cat is unlocked, the worn cat in the middle.
  * @param worn - The cat worn
- * @param cats - The cats met, of which the first two others out by seat flank it, or any others when fewer are out
+ * @param cats - The cats met, of which the first two others out by seat flank it, or the first met of the rest when
+ *   fewer are out
  * @returns Up to three cat ids, left to right
  */
 function trio(worn: string | null, cats: OwnedCat[]): string[] {
-  const others = cats
-    .filter((cat) => cat.id !== worn)
-    .sort((a, b) => (a.out ?? SEATS + 1) - (b.out ?? SEATS + 1))
-    .map((cat) => cat.id);
-  const [first, second] = others;
+  const [first, second] = outFirst(cats).filter((id) => id !== worn);
   return [first, worn, second].filter((id): id is string => Boolean(id));
 }
 

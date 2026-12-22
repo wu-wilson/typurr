@@ -23,7 +23,15 @@ interface GoogleSignIn {
 /** Where Google sends sign in back to, listed in Google's console as an authorized redirect URI. */
 const REDIRECT_URI = `${config.apiUrl}/api/auth/google/callback`;
 
-const client = new OAuth2Client({ clientId: config.googleClientId, clientSecret: config.googleClientSecret, redirectUri: REDIRECT_URI });
+/** How long (ms) a request to Google may go unanswered, since the library sets no limit. It tries an unanswered one three times. */
+const GOOGLE_TIMEOUT_MS = 10_000;
+
+const client = new OAuth2Client({
+  clientId: config.googleClientId,
+  clientSecret: config.googleClientSecret,
+  redirectUri: REDIRECT_URI,
+  transporterOptions: { timeout: GOOGLE_TIMEOUT_MS },
+});
 
 /**
  * Whether sign in is on, which takes the client id and its secret.
@@ -55,7 +63,7 @@ export async function startGoogleSignIn(): Promise<GoogleSignIn> {
  * @param code - The code Google sent back
  * @param verifier - The PKCE verifier the sign in started with
  * @returns The account's Google id, email and name, or `null` when Google refuses the code or the token, or the token
- *   carries no email. A failure to reach Google throws
+ *   carries no email. A failure to reach Google, a timeout included, throws
  */
 export async function finishGoogleSignIn(code: string, verifier: string): Promise<GoogleProfile | null> {
   let idToken: string | null | undefined;

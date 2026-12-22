@@ -9,6 +9,8 @@ import { useTestLimits } from './useTestLimits';
 import { useTestResult } from './useTestResult';
 import { useTestOptions } from '../store/test';
 
+import { IDLE_END_MS } from '../constants/typing';
+
 import type { Keystrokes } from './useKeystrokes';
 import type { TestResult } from './useTestResult';
 import type { Run } from '../components/Test/run';
@@ -33,7 +35,7 @@ export interface TypingTest {
   back: (whole: boolean) => void;
   /** Notes a key that typed nothing, which still holds off the idle limit. */
   touch: () => void;
-  /** Pauses a running test, leaving focus where it is, or ends one whose time is up. */
+  /** Pauses a running test, leaving focus where it is, or ends one that has reached a limit. */
   pause: () => void;
   /** Resumes a paused test, which holds off the idle limit as a key does. */
   resume: () => void;
@@ -121,7 +123,20 @@ export function useTypingTest(): TypingTest {
     inputRef.current?.blur();
   }, [setPhase]);
 
-  useTestLimits(run, phase === 'running', finish, abandon);
+  // Ends a test that has reached a limit, answering whether it did. 10 seconds without a key come first: when the time has
+  // run out as well, as behind a dialog that held the page still, nobody was typing as it did.
+  const endAtLimit = useCallback(
+    (now: number): boolean => {
+      const { engine } = runRef.current;
+      if (engine.idleMs(now) >= IDLE_END_MS) abandon();
+      else if (engine.over(now)) finish(now);
+      else return false;
+      return true;
+    },
+    [abandon, finish],
+  );
+
+  useTestLimits(phase === 'running', endAtLimit);
 
   const type = useCallback(
     (text: string) => {
@@ -149,18 +164,14 @@ export function useTypingTest(): TypingTest {
 
   const touch = useCallback(() => runRef.current.engine.touch(performance.now()), []);
 
-  // A time test whose time ran out before a tick noticed ends here, rather than pausing with nothing left.
+  // A test that reached a limit before a tick noticed ends here, rather than pausing with nothing left.
   const pause = useCallback(() => {
     if (phaseRef.current !== 'running') return;
     const now = performance.now();
-    const { engine } = runRef.current;
-    if (engine.over(now)) {
-      finish(now);
-      return;
-    }
-    engine.pause(now);
+    if (endAtLimit(now)) return;
+    runRef.current.engine.pause(now);
     setPhase('paused');
-  }, [finish, setPhase]);
+  }, [endAtLimit, setPhase]);
 
   // The key or click that resumes counts as a key, so the time idle before the pause can't end the test moments later.
   const resume = useCallback(() => {

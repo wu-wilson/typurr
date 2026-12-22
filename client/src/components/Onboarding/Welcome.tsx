@@ -32,14 +32,18 @@ export const Welcome: React.FC = () => {
   const { line, cancel } = useSignInLines();
   const [tries, setTries] = useState(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const wasAsking = useRef(asking);
   // A retry keeps the line and its button, quiet while it waits, so focus stays on it.
   const retrying = tries > 0 && status === 'loading';
   const failed = status === 'failed' || retrying;
 
   // Once the boxes are in, the line goes with its button, and once a guest is asked to sign in, Unlock your first cat
-  // goes, so focus lands on the heading rather than nowhere.
+  // goes, so focus lands on the heading rather than nowhere. A welcome that comes up asking already, as after a guest's
+  // results, took no button away.
   useEffect(() => {
-    if ((asking || (tries > 0 && status === 'loaded')) && isFocusLost()) headingRef.current?.focus({ preventScroll: true });
+    const asked = asking && !wasAsking.current;
+    wasAsking.current = asking;
+    if ((asked || (tries > 0 && status === 'loaded')) && isFocusLost()) headingRef.current?.focus({ preventScroll: true });
   }, [asking, tries, status]);
 
   const handleRetry = (): void => {

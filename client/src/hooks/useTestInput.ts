@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import { usePlayer } from '../store/player';
 
-import { caretToEnd } from '../lib/focus';
+import { caretToEnd, isCharacterKey } from '../lib/focus';
 
 import type { TypingTest } from './useTypingTest';
 
@@ -33,6 +33,8 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
   // The test a composition in progress started in, whose value is left to the input method until it ends.
   const composing = useRef<number | null>(null);
+  // Whether the change on its way deletes a whole word.
+  const wholeWord = useRef(false);
   const { inputRef, phaseRef, run, type, back, touch, pause, resume, restart } = test;
   const attempt = (): string => run.engine.session.typed.at(-1) ?? '';
 
@@ -50,21 +52,35 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
   // After every redraw, as a new test, a word stepped back into, or an ignored key leaves the value behind.
   useLayoutEffect(sync);
 
+  // Read before the change lands, since once it has, Chrome calls a plain Backspace straight after a word delete a word
+  // delete too, and it would clear the word it steps back into.
+  useEffect(() => {
+    const handleBeforeInput = (event: InputEvent): void => {
+      wholeWord.current = event.inputType === 'deleteWordBackward';
+    };
+    window.addEventListener('beforeinput', handleBeforeInput);
+    return () => window.removeEventListener('beforeinput', handleBeforeInput);
+  }, []);
+
   const handleInput = (event: React.FormEvent<HTMLInputElement>): void => {
     const { value } = event.currentTarget;
     const word = attempt();
-    const whole = event.nativeEvent instanceof InputEvent && event.nativeEvent.inputType === 'deleteWordBackward';
-    if (!value.startsWith(SENTINEL)) {
-      // The sentinel went too: everything in the word, then a step back into the word before.
+    const whole = wholeWord.current;
+    // Text can also land with no `beforeinput`, as from an extension that dictates, and that deletes nothing.
+    wholeWord.current = false;
+    if (whole || !value.startsWith(SENTINEL)) {
+      // A word delete takes the whole word, even where the browser's own stops at punctuation, like a comma. A delete that
+      // took the sentinel too clears the word, as Cmd and Backspace does, and only from an empty one steps back into the
+      // word before.
       back(whole || word.length > 0);
-      if (word.length > 0) back(false);
     } else {
-      const next = value.slice(SENTINEL.length);
+      let next = value.slice(SENTINEL.length);
+      // An input method can put spaces in what it's composing, like Pinyin's between syllables, so until that lands only
+      // the letters before the first one type.
+      if (composing.current !== null) [next] = next.split(' ');
       let same = 0;
       while (same < next.length && same < word.length && next[same] === word[same]) same++;
-      // A word delete takes the whole word, even where the browser's own delete stops at punctuation, like a comma.
-      if (whole && word.length > 0) back(true);
-      else for (let count = word.length - same; count > 0; count--) back(false);
+      for (let count = word.length - same; count > 0; count--) back(false);
       if (next.length > same) type(next.slice(same));
     }
     sync();
@@ -89,7 +105,7 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
       return;
     }
     // Focus alone never resumes a paused test, as when the window comes back or Tab lands here, but a character key does.
-    if (phaseRef.current === 'paused' && event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey) {
+    if (phaseRef.current === 'paused' && isCharacterKey(event)) {
       event.preventDefault();
       resume();
       return;
@@ -100,7 +116,8 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
       restart();
       return;
     }
-    if (CARET_KEYS.has(event.key) || event.key === 'Enter') event.preventDefault();
+    // With Alt they're the browser's, as Alt and Left goes back on Windows, and a caret they move comes back to the end.
+    if ((CARET_KEYS.has(event.key) && !event.altKey) || event.key === 'Enter') event.preventDefault();
     touch();
   };
 
@@ -111,7 +128,8 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
     onSelect: (event) => caretToEnd(event.currentTarget),
     onPaste: (event) => event.preventDefault(),
     onCompositionStart: () => {
-      composing.current = run.id;
+      // A paused test takes no text, so none stays in the input to type once it resumes.
+      if (phaseRef.current !== 'paused') composing.current = run.id;
     },
     onCompositionEnd: (event) => {
       composing.current = null;

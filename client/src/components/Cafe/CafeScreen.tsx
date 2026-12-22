@@ -14,9 +14,6 @@ import { usePlayer } from '../../store/player';
 
 import { catName } from '../../constants/cats';
 
-/** The line for the cafe and a cat's page, shown to a guest. */
-export const CAFE_SIGN_IN = 'Your cats live in your account. Sign in to see them.';
-
 interface CafeProps {
   /** The cat whose page is open beside the grid, as `/cafe/:cat` shows it from desktop up. */
   open: string | null;
@@ -62,5 +59,5 @@ export const CafeScreen: React.FC<CafeScreenProps> = ({ open = null }) => {
   const signedIn = usePlayer((state) => state.auth === 'signedIn');
   const sub = usePlayer((state) => state.sub);
   // Another account, signed in from another tab, gets the cafe fresh, so no line from the last one carries over.
-  return signedIn ? <Cafe key={sub} open={open} /> : <SignInPage title="Cafe" line={CAFE_SIGN_IN} />;
+  return signedIn ? <Cafe key={sub} open={open} /> : <SignInPage title="Cafe" line="Your cats live in your account. Sign in to see them." />;
 };

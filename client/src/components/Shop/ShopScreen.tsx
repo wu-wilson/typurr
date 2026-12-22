@@ -36,12 +36,12 @@ function countUnmet(cats: readonly OwnedCat[]): ByRarity {
  * @returns The card and the reveal
  */
 const ShopMain: React.FC = () => {
-  const { shop, error, retry } = useShop();
+  const { shop, left: shopLeft, error, retry } = useShop();
   const { box, open, close } = useShopBox();
   const cats = usePlayer((state) => state.cats);
-  // The shop's count once it answers. Until then the account's own cats say what's left, so the card that loads is
-  // the one already showing, with as many odds rows.
-  const left = useMemo(() => shop?.left ?? countUnmet(cats), [shop, cats]);
+  // The shop's count once it answers. Until then, and again once a cat is met, the account's own cats say what's left,
+  // so the card that loads is the one already showing, with as many odds rows.
+  const left = useMemo(() => shopLeft ?? countUnmet(cats), [shopLeft, cats]);
   const allMet = left.common + left.rare + left.legendary === 0;
 
   // The last cat met takes the offer away, so focus that fell from its button goes to `main`.

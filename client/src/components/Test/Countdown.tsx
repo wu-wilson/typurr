@@ -29,7 +29,7 @@ export const Countdown: React.FC<CountdownProps> = ({ run, running }) => {
       {timeLeft === 'number' && <span className="min-w-7 text-right font-mono text-timer text-acc-t">{mode === 'time' ? left : `${length - left}/${length}`}</span>}
       {timeLeft === 'bar' && (
         <span aria-hidden="true" className="absolute inset-x-0 -bottom-px block h-0.5">
-          <span className="block h-full bg-acc" style={{ width: `${Math.max(0, left / length) * 100}%` }} />
+          <span className="block h-full bg-acc" style={{ width: `${(left / length) * 100}%` }} />
         </span>
       )}
     </>

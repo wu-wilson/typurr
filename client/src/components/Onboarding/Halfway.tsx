@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 
 import { BoxRow } from './BoxRow';
 import { Button } from '../common/Button';
@@ -7,7 +7,7 @@ import { CapsLockNote } from '../Test/CapsLockNote';
 import { Shelf, ShelfMessage } from '../Test/Shelf';
 
 import { useCapsLock } from '../../hooks/useCapsLock';
-import { useOnboarding } from '../../hooks/useOnboarding';
+import { startersOf, useOnboarding } from '../../hooks/useOnboarding';
 import { usePlayer } from '../../store/player';
 
 import { focusMain, isFocusLost } from '../../lib/focus';
@@ -20,7 +20,7 @@ import { catName } from '../../constants/cats';
  */
 export const Halfway: React.FC = () => {
   const cats = usePlayer((state) => state.cats);
-  const met = useMemo(() => cats.filter((cat) => cat.starterSlot !== null).map((cat) => cat.id), [cats]);
+  const met = startersOf(cats);
   const left = usePlayer((state) => state.startersLeft);
   const reveal = useOnboarding((state) => state.reveal);
   const wait = useOnboarding((state) => state.wait);

@@ -94,7 +94,9 @@ export const useCafeView = create<CafeViewState>((set, get) => ({
 }));
 
 // The view holds the account's cats, so a sign in, a sign out or another account in another tab drops the search and
-// any seats half chosen.
+// any seats half chosen. A cat unlocked in another tab or on another device closes its `NotMet`.
 usePlayer.subscribe((state, before) => {
-  if (state.sub !== before.sub) useCafeView.getState().reset();
+  const { notMet, reset, setNotMet } = useCafeView.getState();
+  if (state.sub !== before.sub) reset();
+  else if (state.cats !== before.cats && state.cats.some((cat) => cat.id === notMet)) setNotMet(null);
 });

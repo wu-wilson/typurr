@@ -1,9 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 
 import { CatInfo } from './CatInfo';
+import { RetryLine } from './RetryLine';
 import { WearControls } from './WearControls';
-import { LiveRegion } from '../common/LiveRegion';
-import { Message } from '../common/Message';
 import { Swatches } from '../common/Swatches';
 import { formatSpeed } from '../Results/format';
 import { spokenDate } from '../Stats/statsCopy';
@@ -117,17 +116,9 @@ export const CatBody: React.FC<CatBodyProps> = ({ id, picture, onRetryPicture, c
       <LookRow id={id} />
       <WearControls id={id} catRef={catRef} />
       <CatFacts id={id} met={met} together={together} />
-      {/* While it's empty, the region for the figures' line takes back the gap the page puts before it. */}
-      <LiveRegion className="empty:-mt-3.5">
-        {error && (
-          <Message title={error}>
-            Everything else here works.{' '}
-            <button type="button" className="lnk tap relative" onClick={retryFromName(retry)}>
-              Try again
-            </button>
-          </Message>
-        )}
-      </LiveRegion>
+      <RetryLine title={error} onRetry={retryFromName(retry)}>
+        Everything else here works.
+      </RetryLine>
     </>
   );
 };

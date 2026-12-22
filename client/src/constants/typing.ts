@@ -16,12 +16,21 @@ export const MODE_NAMES: Record<Mode, { name: string; unit: string }> = {
 export const MODE_OPTIONS = MODES.map((mode) => ({ value: mode, label: MODE_NAMES[mode].name }));
 
 /**
+ * A test's length with its unit, as a picker, a best, the share card and Stats' sentences name it.
+ * @param test - The mode and length
+ * @returns Like 30 seconds or 25 words
+ */
+export function formatLength({ mode, length }: Pick<TestKind, 'mode' | 'length'>): string {
+  return `${length} ${MODE_NAMES[mode].unit}`;
+}
+
+/**
  * A mode's lengths as a segmented control's choices.
  * @param mode - The mode
  * @returns Each length as its number, read out in full, like 30 seconds
  */
 export function lengthOptions(mode: Mode): { value: string; label: string; name: string }[] {
-  return LENGTHS[mode].map((length) => ({ value: String(length), label: String(length), name: `${length} ${MODE_NAMES[mode].unit}` }));
+  return LENGTHS[mode].map((length) => ({ value: String(length), label: String(length), name: formatLength({ mode, length }) }));
 }
 
 /**

@@ -1,11 +1,13 @@
 import React from 'react';
 
-import { formatLength, formatPercent, formatSpeed } from './format';
+import { formatPercent, formatSpeed } from './format';
 import { UNSAVED_LINES, unsavedReason } from './kibble';
 import { LiveRegion } from '../common/LiveRegion';
 
 import { fromAnotherAccount, numbersOf, savedOf } from '../../hooks/useTestResult';
 import { usePlayer } from '../../store/player';
+
+import { formatLength } from '../../constants/typing';
 
 import type { TestResult } from '../../hooks/useTestResult';
 

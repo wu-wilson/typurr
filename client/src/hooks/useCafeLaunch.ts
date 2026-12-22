@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
 import { useBreakpoint } from './useBreakpoint';
@@ -26,7 +26,9 @@ export function useCafeLaunch(): boolean {
   // are held back only until then, never again.
   if (launch === 'moving' && key !== 'default') setLaunch('settled');
 
-  useLayoutEffect(() => {
+  // Not a layout effect, since an account that's in before the first render would move ahead of the router, which listens
+  // for moves from a layout effect of its own, and the routes would be held back for good.
+  useEffect(() => {
     if (!ready || launch !== 'pending') return;
     setLaunch(move ? 'moving' : 'settled');
     if (move) navigate('/cafe', { replace: true });

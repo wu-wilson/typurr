@@ -40,17 +40,21 @@ export const ProfilePicker: React.FC = () => {
 
   if (cats.length === 0) return <SettingRow title="No cat yet" help="Your first cat can be your picture." />;
 
-  // Picking shows at once, here, in the header and the menu, and goes back with a line under the row's name if it
-  // doesn't save, in sight above however many cats the picker holds.
+  // Picking shows at once, here, in the header and the menu, and if it doesn't save it goes back with a line under the
+  // row's name, above the picker however many cats it holds.
   const pick = (catId: string): void => {
     if (catId !== profile) void send('profile', () => setProfile(catId));
   };
 
   const handleKeyDown = (event: React.KeyboardEvent, index: number): void => {
+    // With Alt, Ctrl or Cmd held an arrow is the browser's or the system's own, like Back.
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const columns = getComputedStyle(event.currentTarget.parentElement ?? event.currentTarget).gridTemplateColumns.split(' ').length;
     const next = index + step(event.key, columns);
     if (next === index || next < 0 || next >= cats.length) return;
     event.preventDefault();
+    // A held arrow moves one cat, since every cat it passed would save, and an hour's changes are limited.
+    if (event.repeat) return;
     pick(cats[next].id);
     gridRef.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
   };
@@ -72,7 +76,7 @@ export const ProfilePicker: React.FC = () => {
                 role="radio"
                 aria-checked={checked}
                 aria-label={catName(cat.id)}
-                tabIndex={checked || (!profile && index === 0) ? 0 : -1}
+                tabIndex={checked ? 0 : -1}
                 onClick={() => pick(cat.id)}
                 onKeyDown={(event) => handleKeyDown(event, index)}
                 className="rounded"

@@ -2,9 +2,9 @@ import { create } from 'zustand';
 
 import type { Mode, TestKind } from '../types/test';
 
-/** What the words card's header picked this visit. Settings' Default test is what loads when Typurr opens. */
+/** What was picked for the test this visit. Settings' Default test is what loads when Typurr opens. */
 interface TestState {
-  /** The mode and length picked in the words card's header, or null to follow the default test. */
+  /** The mode and length picked this visit, or null to follow the default test. */
   picked: Pick<TestKind, 'mode' | 'length'> | null;
   punctuation: boolean;
   numbers: boolean;
@@ -13,7 +13,7 @@ interface TestState {
   setNumbers: (on: boolean) => void;
 }
 
-/** The test's options for this visit, which the words card's header and the test sheet change and the next test follows. */
+/** The options the next test follows this visit, set from the words card's header, the test sheet or another page's request. */
 export const useTestOptions = create<TestState>((set) => ({
   picked: null,
   punctuation: false,

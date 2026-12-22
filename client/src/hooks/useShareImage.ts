@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatSpeed } from '../components/Results/format';
 import { drawShareCard } from '../components/Results/shareCard';
 
-import { useMediaQuery } from './useMediaQuery';
+import { useTouch } from './useTouch';
 
 import { download } from '../lib/file';
 
@@ -30,7 +30,7 @@ export interface ShareImage {
  *   the result
  */
 export function useShareImage(card: ShareCard): ShareImage {
-  const touch = useMediaQuery('(pointer: coarse)');
+  const touch = useTouch();
   const [state, setState] = useState<ShareState>('idle');
   const [file, setFile] = useState<string | null>(null);
   const timer = useRef(0);

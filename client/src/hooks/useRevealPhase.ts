@@ -82,4 +82,3 @@ export function useRevealPhase(cat: string | null, stuck: boolean): UseRevealPha
 
   return { phase, nudge, skip: () => setSkipped(true) };
 }
-

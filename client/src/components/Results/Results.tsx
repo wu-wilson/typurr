@@ -76,8 +76,9 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
         Your result
       </h2>
       {/* The page's lines sit at the top, where the test had them, so Save image's line hangs right under the actions.
-          They stand clear of the top of the cat's frame, where a hop, sparkles or a heart can reach. */}
-      <Notices spacing="pb-3 md:pb-6" signInStep={!guest} />
+          They stand clear of the top of the cat's frame, where a hop, sparkles or a heart can reach, and off the header
+          in a short window. */}
+      <Notices spacing="pb-3 md:pb-6 md:pt-3" signInStep={!guest} />
       <ResultCard result={result} view={view} phone={phone} />
       {guest && <GuestNote />}
       {phone ? (

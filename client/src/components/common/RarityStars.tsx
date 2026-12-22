@@ -22,14 +22,14 @@ interface RarityStarsProps {
   rarity: Rarity;
   /** 11px on Cafe tiles, 12px everywhere else. */
   size?: 11 | 12;
-  /** Names the rarity 6px after the stars, wherever there's room. Without it, the rarity is read aloud only. */
+  /** Names the rarity 6px after the stars, wherever there's room. Without it, the stars leave that to what they mark. */
   word?: boolean;
 }
 
 /**
  * A rarity as flat stars in its own fixed color, the one colored mark: one common, two rare, three legendary.
  * @param props - The rarity, the stars' size and whether the word shows
- * @returns The stars, always with the word, on screen or for screen readers
+ * @returns The stars, hidden from screen readers, which read the word where it shows
  */
 export const RarityStars: React.FC<RarityStarsProps> = ({ rarity, size = 12, word = false }) => {
   const { count, color, word: name } = STARS[rarity];
@@ -43,7 +43,7 @@ export const RarityStars: React.FC<RarityStarsProps> = ({ rarity, size = 12, wor
           </svg>
         ))}
       </span>
-      <span className={word ? '' : 'sr-only'}>{name}</span>
+      {word && <span>{name}</span>}
     </span>
   );
 };

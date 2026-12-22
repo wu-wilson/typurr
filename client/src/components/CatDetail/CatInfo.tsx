@@ -1,7 +1,6 @@
 import React from 'react';
 
-import { LiveRegion } from '../common/LiveRegion';
-import { Message } from '../common/Message';
+import { RetryLine } from './RetryLine';
 import { RarityLine } from '../common/RarityStars';
 
 import { CAST_BY_ID } from '../../constants/cats';
@@ -28,22 +27,15 @@ export const CatInfo: React.FC<CatInfoProps> = ({ id, headingRef, pictureFailed,
     <>
       <div>
         {/* An h2 under the page's h1, the cafe's or a phone's top bar. */}
-        <h2 ref={headingRef} tabIndex={-1} className="text-name focus:outline-none">
+        <h2 ref={headingRef} tabIndex={-1} className="text-name focus:no-ring">
           {cat.name}
         </h2>
         <RarityLine rarity={cat.rarity}>{cat.coat}</RarityLine>
       </div>
       <p className="text-body text-ink-2">{cat.bio}</p>
-      <LiveRegion className="empty:-mt-3.5">
-        {pictureFailed && (
-          <Message title={`${cat.name}'s picture didn't load.`}>
-            Everything else works, including Wear this look.{' '}
-            <button type="button" className="lnk tap relative" onClick={onRetryPicture}>
-              Try again
-            </button>
-          </Message>
-        )}
-      </LiveRegion>
+      <RetryLine title={pictureFailed ? `${cat.name}'s picture didn't load.` : null} onRetry={onRetryPicture}>
+        Everything else works, including Wear this look.
+      </RetryLine>
     </>
   );
 };

@@ -6,6 +6,8 @@ import { counted } from '../Notices/copy';
 
 import { useElementWidth } from '../../hooks/useElementWidth';
 
+import { roomOver } from '../../lib/geometry';
+
 import type { ChartShape } from './chart';
 import type { SpeedPoint } from '../Test/speed';
 
@@ -138,51 +140,48 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
   const handlePointer = (event: React.PointerEvent): void => {
     const box = boxRef.current;
     if (!box) return;
-    const rect = box.getBoundingClientRect();
-    const x = event.clientX - rect.left;
+    const x = event.clientX - box.getBoundingClientRect().left;
     const nearest = geometry.xs.reduce((best, at, index) => (Math.abs(at - x) < Math.abs(geometry.xs[best] - x) ? index : best), 0);
     setPicked(nearest);
-    // The sticky header covers the page's top, as far down as a scroll keeps clear of it.
-    setRoom(rect.top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop));
+    setRoom(roomOver(box));
   };
 
   return (
-    <div className="relative mt-2 md:mt-3.5">
-      {!phone && <ChartLegend errors className="absolute -top-1 right-0 bg-surface pl-3" />}
-      <div ref={boxRef} className="relative touch-pan-y" style={{ height }} onPointerMove={handlePointer} onPointerDown={handlePointer} onPointerLeave={() => setPicked(null)}>
-        <svg width={width} height={height} role="img" aria-label={`Speed each second, ${slowest} to ${fastest} wpm, with errors in ${errorSeconds} of ${points.length} seconds`} className="block overflow-visible">
-          <ChartPlot shape={geometry} />
-          <path
-            d={points
-              .map((item, index) => (item.errors > 0 ? `M${geometry.xs[index] - MARK} ${geometry.y(item.raw) - MARK}l6 6m0 -6l-6 6` : ''))
-              .join('')}
-            className="stroke-err"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-          {point && picked !== null && (
-            <g aria-hidden="true">
-              <path d={`M${geometry.xs[picked]} 0V${height - PAD.bottom}`} className="stroke-line-strong" />
-              <circle cx={geometry.xs[picked]} cy={geometry.y(point.raw)} r="3" className="fill-line-strong" />
-              <circle cx={geometry.xs[picked]} cy={geometry.y(point.wpm)} r="3.5" className="fill-acc" />
-            </g>
-          )}
-        </svg>
+    <div ref={boxRef} className="relative mt-2 touch-pan-y md:mt-3.5" style={{ height }} onPointerMove={handlePointer} onPointerDown={handlePointer} onPointerLeave={() => setPicked(null)}>
+      <svg width={width} height={height} role="img" aria-label={`Speed each second, ${slowest} to ${fastest} wpm, with errors in ${errorSeconds} of ${counted(points.length, 'second')}`} className="block overflow-visible">
+        <ChartPlot shape={geometry} />
+        <path
+          d={points
+            .map((item, index) => (item.errors > 0 ? `M${geometry.xs[index] - MARK} ${geometry.y(item.raw) - MARK}l6 6m0 -6l-6 6` : ''))
+            .join('')}
+          className="stroke-err"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
         {point && picked !== null && (
-          <p
-            ref={tipRef}
-            aria-hidden="true"
-            className={`pointer-events-none absolute z-tip w-max rounded bg-ink px-2.5 py-2 text-caption text-white shadow-pop ${above ? '' : 'top-2'}`}
-            style={{ left: tipLeft(geometry.xs[picked], tipWidth, width, above), bottom: above ? `calc(100% + ${TIP_RISE}px)` : undefined }}
-          >
-            <b className="font-medium">Second {point.second}</b>
-            <br />
-            <span className="text-[color-mix(in_srgb,white_70%,transparent)]">
-              {formatSpeed(point.wpm)} wpm, {formatSpeed(point.raw)} raw, {counted(point.errors, 'error')}
-            </span>
-          </p>
+          <g aria-hidden="true">
+            <path d={`M${geometry.xs[picked]} 0V${height - PAD.bottom}`} className="stroke-line-strong" />
+            <circle cx={geometry.xs[picked]} cy={geometry.y(point.raw)} r="3" className="fill-line-strong" />
+            <circle cx={geometry.xs[picked]} cy={geometry.y(point.wpm)} r="3.5" className="fill-acc" />
+          </g>
         )}
-      </div>
+      </svg>
+      {/* Drawn over the chart, whose top gridline and tallest peaks can pass behind it. */}
+      {!phone && <ChartLegend errors className="absolute -top-1 right-0" />}
+      {point && picked !== null && (
+        <p
+          ref={tipRef}
+          aria-hidden="true"
+          className={`pointer-events-none absolute z-tip w-max rounded bg-ink px-2.5 py-2 text-caption text-white shadow-pop ${above ? '' : 'top-2'}`}
+          style={{ left: tipLeft(geometry.xs[picked], tipWidth, width, above), bottom: above ? `calc(100% + ${TIP_RISE}px)` : undefined }}
+        >
+          <b className="font-medium">Second {point.second}</b>
+          <br />
+          <span className="text-[color-mix(in_srgb,white_70%,transparent)]">
+            {formatSpeed(point.wpm)} wpm, {formatSpeed(point.raw)} raw, {counted(point.errors, 'error')}
+          </span>
+        </p>
+      )}
     </div>
   );
 };

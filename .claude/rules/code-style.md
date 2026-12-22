@@ -14,7 +14,7 @@ paths:
 - The server parses every body, route param and query with Zod before using it, apart from Google's answer to sign in, whose code and state it checks by hand. The client trusts the API's JSON contract, so its casts to a response type live in `api<T>` alone.
 - Components are `export const Name: React.FC<NameProps>` with `NameProps` right above. The generic `Segmented` and `Tabs` are arrows returning `React.ReactElement`, since `React.FC` takes no type parameter, and `ErrorBoundary` is the one class, since React only offers error boundaries as classes. A component memoized so a keystroke doesn't redraw it is a private `{Name}View` exported as `memo({Name}View)`. The export keeps its full docstring, and the private `{Name}View` carries its own: a one-line overview, which can say why it's memoized, then `@param props` when it takes any, and `@returns`.
 - Hooks are `export function useName()`, and a Zustand store is `export const useName = create(...)`. A hook that returns several values types them as an interface above it, `Use{Name}Result` unless other files pass the shape around by a name of its own (`TypingTest`, `SettingsEditor`).
-- Named exports only. The Vite, Tailwind, PostCSS and Railway configs are the only default exports, since their tools expect one.
+- Named exports only. The Vite and Railway configs are the only default exports, since their tools expect one.
 
 ## Docstrings
 

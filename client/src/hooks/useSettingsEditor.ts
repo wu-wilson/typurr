@@ -88,7 +88,8 @@ export function useSettingsEditor(): SettingsEditor {
     if (usePlayer.getState().settings[key] === value) return;
     setReset(null);
     void send(key, () => setSetting(key, value)).then((ok) => {
-      if (ok) mark(key);
+      // A Reset or a newer choice made meanwhile has taken its place, so it's no longer the one to call saved.
+      if (ok && usePlayer.getState().chosenSettings[key] === value) mark(key);
     });
   };
 
@@ -103,7 +104,7 @@ export function useSettingsEditor(): SettingsEditor {
   // Reset doesn't ask first. It offers Undo instead, which puts back what the group held.
   const resetGroup = (group: SettingGroup): void => {
     const restores: (() => void)[] = [];
-    const sent: Promise<boolean>[] = [];
+    const made: GroupReset = { group, restore: () => restores.forEach((restore) => restore()) };
     for (const key of GROUP_KEYS[group]) {
       if (key === 'reduceMotion') {
         restores.push(() => setReduceMotion(motion));
@@ -113,15 +114,13 @@ export function useSettingsEditor(): SettingsEditor {
       const value = chosen[key];
       if (value === undefined) continue;
       restores.push(() => void send(group, () => setSetting(key, value)));
-      sent.push(send(group, () => setSetting(key, null)));
+      // The first to go back takes Undo away for the line saying so, while the rest are still on their way.
+      void send(group, () => setSetting(key, null)).then((ok) => {
+        if (!ok) setReset((current) => (current === made ? null : current));
+      });
     }
     unmark();
-    const made: GroupReset = { group, restore: () => restores.forEach((restore) => restore()) };
     setReset(made);
-    // Part of the group went back, so its Undo gives way to the line saying so.
-    void Promise.all(sent).then((results) => {
-      if (results.includes(false)) setReset((current) => (current === made ? null : current));
-    });
   };
 
   const undo = (): void => {

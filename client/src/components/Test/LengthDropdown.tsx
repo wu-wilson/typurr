@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Dropdown } from '../common/Dropdown';
 
-import { LENGTHS, MODE_NAMES, MODES } from '../../constants/typing';
+import { formatLength, LENGTHS, MODE_NAMES, MODES } from '../../constants/typing';
 
 import type { DropdownGroup } from '../common/DropdownList';
 import type { TestKind } from '../../types/test';
@@ -23,7 +23,7 @@ const valueOf = ({ mode, length }: Length): string => `${mode} ${length}`;
 /** The tests grouped by mode, each with its unit in full, so 30 never has to be decoded. */
 const GROUPS: DropdownGroup[] = MODES.map((mode) => ({
   label: MODE_NAMES[mode].name,
-  options: LENGTHS[mode].map((length) => ({ value: valueOf({ mode, length }), label: `${length} ${MODE_NAMES[mode].unit}` })),
+  options: LENGTHS[mode].map((length) => ({ value: valueOf({ mode, length }), label: formatLength({ mode, length }) })),
 }));
 
 interface LengthDropdownProps {
@@ -47,7 +47,7 @@ export const LengthDropdown: React.FC<LengthDropdownProps> = ({ label, value, on
   };
 
   return (
-    <Dropdown label={label} spoken={`${label}, ${value.length} ${unit}`} groups={GROUPS} value={valueOf(value)} onPick={handlePick} align={align}>
+    <Dropdown label={label} spoken={`${label}, ${formatLength(value)}`} groups={GROUPS} value={valueOf(value)} onPick={handlePick} align={align}>
       <b className="font-mono font-normal text-ink">{value.length}</b>
       {unit}
     </Dropdown>

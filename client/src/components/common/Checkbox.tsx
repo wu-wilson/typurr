@@ -46,7 +46,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({ checked, onChange, children,
       onChange={(event) => onChange(event.target.checked)}
       className="peer sr-only"
     />
-    <TickBox checked={checked} className="peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-acc" />
+    <TickBox checked={checked} className="peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-acc" />
     {children}
   </label>
 );

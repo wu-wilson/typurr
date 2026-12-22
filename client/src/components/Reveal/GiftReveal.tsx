@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { GiftFlight } from './GiftFlight';
 import { GiftRays } from './GiftRays';
@@ -15,7 +15,7 @@ import { GIFT_FAILED } from '../Notices/copy';
 import { useAfterDelay } from '../../hooks/useAfterDelay';
 import { useGiftCard } from '../../hooks/useGiftCard';
 import { useGiftReveal } from '../../hooks/useGiftReveal';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { useTouch } from '../../hooks/useTouch';
 import { usePlayer } from '../../store/player';
 
 import { GIFT_BEATS } from '../../constants/animations';
@@ -39,10 +39,11 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
   const glyphRef = useRef<HTMLSpanElement>(null);
   const hintRef = useRef<HTMLButtonElement>(null);
   const retryRef = useRef<HTMLButtonElement>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
   const worn = usePlayer((state) => state.worn);
   // The hint names what the screen offers: a tap on touch, a click with a mouse.
-  const press = useMediaQuery('(pointer: coarse)') ? 'Tap' : 'Click';
+  const press = useTouch() ? 'Tap' : 'Click';
   const { done, skipped, skip, more, failed, claiming, closing, next, collect } = useGiftCard(gift, glyphRef);
   const slow = useAfterDelay(claiming, SLOW_MS);
   // The gift the cat cheers for, from a task after it comes on, once a cheer still under way for the gift before has let
@@ -51,6 +52,11 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
   useEffect(() => {
     const timer = window.setTimeout(() => setCheering(gift.id));
     return () => window.clearTimeout(timer);
+  }, [gift.id]);
+
+  // Each gift plays from the card's top, where a short window scrolled down to the last one's hint.
+  useLayoutEffect(() => {
+    dialogRef.current?.scrollTo(0, 0);
   }, [gift.id]);
 
   // A gift that didn't open puts focus on Try again, so Enter presses it. Otherwise the hint takes focus as it comes, as
@@ -68,6 +74,12 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
     hintRef.current?.focus({ preventScroll: true });
     hintRef.current?.scrollIntoView({ block: 'nearest' });
   }, [done, failed, claiming, gift.id]);
+
+  // A slow claim's line, or one that didn't go through with its Try again, sits at the card's foot, past the end of a
+  // short window, so it comes into view.
+  useEffect(() => {
+    if (slow || failed) lineRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [slow, failed]);
 
   // The live line speaks once the card is whole and its claim is in, so a gift that didn't open is never said as one
   // that came, and a render after the region is in place, so the next gift is said even when it reads the same as the
@@ -105,7 +117,7 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
       {/* Each gift plays afresh from its tile's pop. */}
       <div key={gift.id} className={skipped ? 'gift-skipped' : ''}>
         {/* The stage runs to the card's edges, and the rays behind the tile stay inside it. */}
-        <div className="relative isolate -mx-[30px] -mt-[26px] overflow-hidden rounded-t border-b border-tint-line bg-tint px-[30px] pb-9 pt-[26px] max-md:-mx-5 max-md:px-5 max-md:pb-4 max-md:pt-5">
+        <div className="relative isolate mx-[-30px] mt-[-26px] overflow-hidden rounded-t border-b border-tint-line bg-tint px-[30px] pb-9 pt-[26px] max-md:-mx-5 max-md:px-5 max-md:pb-4 max-md:pt-5">
           <h2 id={headingId} className="text-headline">
             A gift for you
           </h2>
@@ -115,7 +127,7 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
           </div>
         </div>
         {gift.message && (
-          <p className="gift-in mx-auto mt-[18px] max-w-[380px] text-pretty break-words text-body text-ink-2 max-md:mt-3.5" style={{ animationDelay: `${GIFT_BEATS.message}ms` }}>
+          <p className="gift-in mx-auto mt-[18px] max-w-[380px] text-pretty wrap-break-word text-body text-ink-2 max-md:mt-3.5" style={{ animationDelay: `${GIFT_BEATS.message}ms` }}>
             “{gift.message}”
           </p>
         )}
@@ -135,7 +147,7 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
         )}
       </div>
       {/* Stays mounted, so a slow claim or one that didn't go through is announced as it appears. */}
-      <LiveRegion>
+      <LiveRegion ref={lineRef}>
         {failed ? (
           <Message
             title={GIFT_FAILED.title}

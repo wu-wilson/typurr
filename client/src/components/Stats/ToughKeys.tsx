@@ -30,7 +30,7 @@ export const ToughKeys: React.FC<ToughKeysProps> = ({ keys, active, onActive }) 
           aria-label={keyLines(stat).join(', ')}
           aria-expanded={open}
           onClick={() => onActive(open ? null : stat.key)}
-          className={`relative flex h-8 items-center gap-2.5 border-t border-line-soft text-left text-small max-md:h-11 [@media(pointer:coarse)]:h-11 ${open ? 'bg-wash' : ''}`}
+          className={`relative flex h-8 items-center gap-2.5 border-t border-line-soft text-left text-small max-md:h-11 pointer-coarse:h-11 ${open ? 'bg-wash' : ''}`}
         >
           {/* An open row takes the wash, so its key turns white and keeps its box. */}
           <b className={`grid h-[22px] w-6 flex-none place-items-center rounded-xs font-mono font-normal ${open ? 'bg-surface' : 'bg-wash'}`}>{stat.key}</b>

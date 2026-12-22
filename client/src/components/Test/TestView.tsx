@@ -5,10 +5,10 @@ import { Onboarding } from '../Onboarding/Onboarding';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useKeystrokes } from '../../hooks/useKeystrokes';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { useTestFocus } from '../../hooks/useTestFocus';
 import { useTestInput } from '../../hooks/useTestInput';
+import { useTouch } from '../../hooks/useTouch';
 
 import type { OnboardingStage } from '../../hooks/useOnboarding';
 import type { TypingTest } from '../../hooks/useTypingTest';
@@ -32,7 +32,7 @@ interface TestViewProps {
  */
 export const TestView: React.FC<TestViewProps> = ({ test, stage, shown }) => {
   const phone = useBreakpoint() === 'phone';
-  const touch = useMediaQuery('(pointer: coarse)');
+  const touch = useTouch();
   const asking = useOnboarding((state) => state.asking);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -55,8 +55,9 @@ export const TestView: React.FC<TestViewProps> = ({ test, stage, shown }) => {
   return (
     <>
       {/* A real, labeled text field that stays mounted as the layout around it changes, so focus, and a phone's
-          keyboard, survive the change. From desktop up it's fixed to the window: the browser scrolls to an input as it's
-          typed in, which on a page that scrolls, like a short window, would carry the words out of view. */}
+          keyboard, survive the change. From desktop up, and in a narrow window with a mouse, it's fixed to the window:
+          the browser scrolls to an input as it's typed in, which on a page that scrolls, like a short window, would
+          carry the words out of view. */}
       <input
         ref={test.inputRef}
         type="text"
@@ -66,7 +67,7 @@ export const TestView: React.FC<TestViewProps> = ({ test, stage, shown }) => {
         autoCorrect="off"
         autoComplete="off"
         spellCheck={false}
-        className="pointer-events-none absolute left-0 top-0 h-px w-px text-[16px] opacity-0 md:fixed"
+        className="pointer-events-none absolute left-0 top-0 h-px w-px text-[16px] opacity-0 md:fixed pointer-fine:fixed"
         data-keyboard-up={keyboardUp || undefined}
         {...handlers}
         onFocus={() => setFocused(true)}
@@ -78,7 +79,7 @@ export const TestView: React.FC<TestViewProps> = ({ test, stage, shown }) => {
           window.setTimeout(() => setFocused(document.hasFocus() && document.activeElement === test.inputRef.current));
         }}
       />
-      <span id="typing-words" className="sr-only">
+      <span id="typing-words" translate="no" className="sr-only">
         {session.words.slice(index, index + READ_AHEAD).join(' ')}
       </span>
       <TestColumn

@@ -10,7 +10,7 @@ const LOADED = new Set<string>();
 
 /**
  * Loads a picture and notes it once it's in.
- * @param src - The picture's URL
+ * @param src - The picture's URL, from `art()`, so it has a query already
  * @param attempt - Which try this is. Past the first, the URL changes so the browser asks the server again
  * @returns Resolves once it's in, and rejects when it fails or outlasts `API_TIMEOUT_MS`
  */
@@ -32,7 +32,7 @@ export function loadImage(src: string, attempt = 0): Promise<void> {
     const timer = window.setTimeout(() => settle(false), API_TIMEOUT_MS);
     image.onload = () => settle(true);
     image.onerror = () => settle(false);
-    image.src = attempt > 0 ? `${src}${src.includes('?') ? '&' : '?'}try=${attempt}` : src;
+    image.src = attempt > 0 ? `${src}&try=${attempt}` : src;
   });
 }
 

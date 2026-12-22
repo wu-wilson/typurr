@@ -12,14 +12,15 @@ interface SearchFieldProps {
 /**
  * A search field drawn as a line: the search icon and the words over a bottom border that turns ink while focused.
  * @param props - The text, the change handler and the placeholder
- * @returns The field, 240 by 30 from desktop up and full width and 44px tall on a phone
+ * @returns The field, 240 by 30 from desktop up, full width on a phone, and 44px tall there and on any touch screen
  */
 export const SearchField: React.FC<SearchFieldProps> = ({ value, onChange, placeholder }) => {
-  // Esc clears a search first, and only an empty field lets Esc go on to close or open what's next.
+  // Esc clears a search first, and only an empty field lets Esc go on to close or open what's next. Mid composition, Esc
+  // belongs to the input method, so the browser's own clearing of a search field is stopped too.
   const handleKeyDown = (event: React.KeyboardEvent): void => {
     if (event.key !== 'Escape' || !value) return;
     event.preventDefault();
-    onChange('');
+    if (!event.nativeEvent.isComposing) onChange('');
   };
 
   return (
@@ -35,7 +36,7 @@ export const SearchField: React.FC<SearchFieldProps> = ({ value, onChange, place
         autoComplete="off"
         spellCheck={false}
         // Without the browser's own clear button, which no look colors and a finger can barely hit. Esc clears it.
-        className="h-[43px] min-w-0 flex-1 bg-transparent text-ui text-ink placeholder:text-ink-3 focus:outline-none [&::-webkit-search-cancel-button]:hidden md:h-[29px]"
+        className="h-[43px] min-w-0 flex-1 bg-transparent text-ui text-ink placeholder:text-ink-3 focus:no-ring [&::-webkit-search-cancel-button]:hidden md:h-[29px] md:pointer-coarse:h-[43px]"
       />
     </label>
   );

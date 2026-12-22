@@ -33,7 +33,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ title, line }) => {
     <PageLayout title={title} notices={false} className="pb-10">
       <h1 className="mt-7 hidden text-title md:block">{title}</h1>
       {!phone && notices}
-      <CafeRoom cats={[]} />
+      <CafeRoom />
       {phone && notices}
       {/* Sign in's own line and Cancel go under the button, from desktop up in a row of their own, so the page's line
           and Privacy and terms stay centered on the button as they come and go. */}

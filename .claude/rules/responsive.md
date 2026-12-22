@@ -8,10 +8,10 @@ paths:
 
 ## Breakpoints
 
-Mobile first. `tailwind.config.js` has one screen, `md` 768px, where desktop begins, and it carries every width class but two: Stats sets its chart and key map side by side from 1000px (`min-[1000px]:`), where both fit, and a test left alone adds tab's hint beside Start again from 1024px (`max-[1023px]:hidden`). The room's steps to 3x at 1280px and 4x past 1920px are media queries in `useRoomScale` and `useBreakpoint`. A few classes follow a finger rather than the width (`[@media(pointer:coarse)]:`), like the key hints a touch screen hides. There's no collapsed header state.
+Mobile first. The theme in `index.css` has one breakpoint, `md` 768px, where desktop begins, and it carries every width class but two: Stats sets its chart and key map side by side from 1000px (`min-[1000px]:`), where both fit, and a test left alone adds tab's hint beside Start again from 1024px (`[@media(max-width:1023px)]:hidden`). The room's steps to 3x at 1280px and 4x past 1920px are media queries in `useRoomScale` and `useBreakpoint`. A few classes follow the pointer rather than the width, a finger (`pointer-coarse:`), like the key hints a touch screen hides, or a mouse (`pointer-fine:`), like the typing input fixed to the window. There's no collapsed header state.
 
 - Where the markup differs and not just the spacing, `useBreakpoint()` decides: `phone` below 768px (`DESKTOP_QUERY` in `constants/layout.ts`, which the store's device defaults follow too), `wide` past 1920px, `desktop` between. Phone and desktop get their own components where their layouts part ways (`PhoneBar` and `DesktopBar`, a `Sheet` on a phone and a dropdown on desktop). Everything else is Tailwind's `md:`.
-- `useMediaQuery` is for the few other questions CSS can't answer in markup, like whether there's a keyboard to focus the test for, or whether the keymap's keys can be hovered.
+- `useMediaQuery` is for the few other questions CSS can't answer in markup, like whether there's a keyboard to focus the test for. `useTouch` asks the one several screens share: whether the pointer is a finger.
 
 ## Layout
 
@@ -30,11 +30,11 @@ Mobile first. `tailwind.config.js` has one screen, `md` 768px, where desktop beg
 
 ## Touch Targets
 
-- Every tap target on a phone is at least 44px, even when what it belongs to looks smaller. Below `md` or where the pointer is coarse, `.tap` stretches a control's hit area to 44px through an `::after`. `Button`, `IconButton`, `Segmented`, `Tabs`, `Dropdown` and `Checkbox` carry it or grow to 44px on a phone themselves, and text links add `tap relative` or `min-h-11`.
+- Every tap target on a phone is at least 44px, even when what it belongs to looks smaller. Below `md` or where the pointer is coarse, `.tap` stretches a control's hit area to 44px through an `::after`. `Button`, `IconButton`, `Segmented`, `Tabs`, `Dropdown` and `Checkbox` carry it or grow to 44px on a phone themselves, and text links add `tap relative` or `min-h-11`. A finger meets desktop's layout too, on a tablet or a phone held sideways. What `.tap` can't stretch there grows to 44px itself (`pointer-coarse:h-11`): rows that touch, like a menu's and the toughest keys', and text fields, whose words a stretched area would cover.
 
 ## Viewport
 
-- Never use `h-screen` or `min-h-screen`. Full-height frames use `min-h-dvh`, and a sheet stops at `90dvh` and scrolls only its own list, so a drag or a wheel on it or its scrim never moves the page under it.
+- Never use `h-screen` or `min-h-screen`. Full-height frames use `min-h-dvh`, and a sheet stops at `90dvh` and scrolls only its own list. The page holds still under a sheet or a reveal, keeping a classic scrollbar's room (`html:has(#root[inert])` in `index.css`), and both take a finger's drag themselves, since iOS Safari scrolls even a held page while its toolbars are hidden.
 - A sheet drags down to close (`useSheetDrag`). From a press anywhere on it, the sheet follows the finger once it has moved 6px, so taps still land and a press that drags presses nothing, then closes past a third of its height or on a flick and springs back otherwise. Pulled up, it gives a little and settles back. A list with room to scroll keeps a drag up from its top and any drag once it's scrolled, and a mouse drags the sheet only from outside its list, like the grab bar or head row.
 - `index.html` sets `viewport-fit=cover` for notched phones and `maximum-scale=1.0`.
 - Respect the safe areas (`env(safe-area-inset-*)`): the column's gutters widen to the side insets, the header pads its top, and the tab bar and sheets pad the edges they sit against. On a phone `PageLayout`'s frame keeps the tab bar's height plus the bottom inset clear below `main`, so a page's own bottom padding still sits above the tab bar.

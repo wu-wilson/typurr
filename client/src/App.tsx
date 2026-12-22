@@ -27,11 +27,12 @@ import { useUi } from './store/ui';
 import { focusMain, isFocusLost } from './lib/focus';
 
 /**
- * The app shell: the look, Reduce motion, the scrollbar's width, Esc, the launch, sign in, the gift reveal, the routed screens and the live region that names each new one.
- * @returns The app shell
+ * The app shell: what every page shares, like the look, Esc and sign in, around the routed screens.
+ * @returns The route's screen once the player's data is in, any gift's reveal over it, and the live region that names
+ *   each new screen
  */
 export const App: React.FC = () => {
-  const { pathname, key } = useLocation();
+  const { key } = useLocation();
   const ready = usePlayer((state) => state.auth !== 'loading');
   const closeMenu = useUi((state) => state.closeMenu);
   const phone = useBreakpoint() === 'phone';
@@ -42,10 +43,11 @@ export const App: React.FC = () => {
   useScrollbarWidth();
   useEscapeKey();
 
-  // The account menu closes on any navigation, and when the layout switches, which swaps its dropdown and its sheet.
+  // The account menu closes on any navigation, even to the page it's on, and when the layout switches, which swaps its
+  // dropdown and its sheet.
   useEffect(() => {
     closeMenu();
-  }, [pathname, phone, closeMenu]);
+  }, [key, phone, closeMenu]);
 
   // A layout switch that took the focused control with it leaves focus on `main`, after the screens have placed any
   // focus they can place better, like the bars' same control or the test's input.

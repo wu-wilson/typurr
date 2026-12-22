@@ -18,6 +18,7 @@ export function holdAppUnder(overlay: HTMLElement | null): () => void {
   const before = document.activeElement;
   const root = document.getElementById('root');
   holds++;
+  // An inert app holds the page still too (index.css).
   root?.setAttribute('inert', '');
   overlay?.focus({ preventScroll: true });
   return () => {

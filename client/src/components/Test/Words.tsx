@@ -8,7 +8,7 @@ import { useWordLines } from '../../hooks/useWordLines';
 import type { Session } from './session';
 import type { Settings } from '../../types/settings';
 
-/** Words drawn from the first line on, plenty for three lines at the smallest text on the widest column. */
+/** Words drawn from the first line on, plenty to fill the lines shown at every width and text size. */
 const DRAWN = 72;
 
 /**
@@ -56,14 +56,22 @@ export const Words: React.FC<WordsProps> = ({ session, fontSize, lineHeight, lin
 
   // Screen readers read the input's description instead. The words up to the caret's are always drawn, so lines that
   // wrap anew from the first word partway through a test, at a new width or text size, find the caret's line again.
+  // Only the lines past the last are cut off, since the caret reaches past a line's ends: half a bar before its first
+  // letter, and a whole block after its last. Ligatures are off, or Chivo Mono draws the f and i of find as one letter.
+  // A browser that translates the page leaves the words alone, since what's typed is compared with them as written.
   return (
-    <div aria-hidden="true" className="overflow-hidden font-mono text-untyped" style={{ fontSize, lineHeight, height: `${lines * lineHeight}em` }}>
+    <div
+      aria-hidden="true"
+      translate="no"
+      className="overflow-y-clip font-mono text-untyped [font-variant-ligatures:none]"
+      style={{ fontSize, lineHeight, height: `${lines * lineHeight}em` }}
+    >
       <div ref={flowRef} className="relative">
         {session.words.slice(first, Math.max(first + DRAWN, index + 1)).map((word, offset) => {
           const at = first + offset;
           return (
             <Fragment key={at}>
-              <Word index={at} word={word} attempt={at <= index ? session.typed[at] : null} past={at < index} />{' '}
+              <Word index={at} word={word} attempt={session.typed[at] ?? ''} past={at < index} />{' '}
             </Fragment>
           );
         })}

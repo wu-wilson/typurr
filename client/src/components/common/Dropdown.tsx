@@ -50,9 +50,9 @@ export const Dropdown: React.FC<DropdownProps> = ({ label, spoken, groups, value
     if (isFocusLost()) buttonRef.current?.focus();
   }, [openedOnPhone, phone]);
 
-  // Picking, Esc and a sheet's Done or scrim close it with focus back on the trigger. A click outside desktop's menu or
-  // tabbing away leaves focus where it went. A phone's sheet holds the page inert until it's gone, so it goes first,
-  // even where a tap left the trigger unfocused.
+  // Picking, the trigger, Esc and a sheet's Done or scrim close it with focus back on the trigger. A click outside
+  // desktop's menu or tabbing away leaves focus where it went. A phone's sheet holds the page inert until it's gone, so
+  // it goes first, even where a tap left the trigger unfocused.
   const close = (): void => {
     flushSync(() => setOpenedOnPhone(null));
     // Keys may have moved the page through a long list, so focus brings the trigger back into view.
@@ -78,10 +78,15 @@ export const Dropdown: React.FC<DropdownProps> = ({ label, spoken, groups, value
   const handleBlur = (event: React.FocusEvent): void => {
     if (menu && !(event.relatedTarget instanceof Node && boxRef.current?.contains(event.relatedTarget))) setOpenedOnPhone(null);
   };
+  // A press on the trigger or the menu leaves focus on the list. Safari never focuses a pressed button, so the list's blur
+  // would close the menu as the press lands, and the click would open it again.
+  const handleMouseDown = (event: React.MouseEvent): void => {
+    if (menu) event.preventDefault();
+  };
   const list = <DropdownList groups={groups} value={value} onPick={handlePick} label={label} />;
 
   return (
-    <div ref={boxRef} onBlur={handleBlur} className="relative flex flex-none">
+    <div ref={boxRef} onBlur={handleBlur} onMouseDown={handleMouseDown} className="relative flex flex-none">
       <button
         ref={buttonRef}
         type="button"
@@ -89,7 +94,7 @@ export const Dropdown: React.FC<DropdownProps> = ({ label, spoken, groups, value
         aria-haspopup="listbox"
         aria-expanded={open}
         disabled={disabled}
-        onClick={() => setOpenedOnPhone(open ? null : phone)}
+        onClick={() => (open ? close() : setOpenedOnPhone(phone))}
         className="field-ring tap group relative inline-flex h-11 items-center gap-2 whitespace-nowrap rounded pl-3 pr-2.5 text-ui text-ink-2 shadow-strong disabled:cursor-default disabled:bg-wash disabled:text-ink-4 disabled:shadow-none md:h-8"
       >
         {children}

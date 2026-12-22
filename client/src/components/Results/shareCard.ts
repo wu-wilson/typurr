@@ -1,8 +1,9 @@
-import { formatLength, formatPercent, formatSpeed } from './format';
+import { formatPercent, formatSpeed } from './format';
 
 import { art } from '../../lib/art';
 
 import { API_TIMEOUT_MS } from '../../constants/config';
+import { formatLength } from '../../constants/typing';
 
 import type { TestKind } from '../../types/test';
 
@@ -16,14 +17,18 @@ const ROOM = { rail: 332, panel: 344, skirting: 488, floor: 500 };
 /** How much of the skirting's color the date on the floor keeps in each channel, 0 to 1. */
 const DATE_SHADE = 0.58;
 
+/** The card's two faces, each with the fallbacks the page's own text falls back to. */
+const SANS = 'Lexend, system-ui, sans-serif';
+const MONO = '"Chivo Mono", ui-monospace, monospace';
+
 /** The fonts the card draws with, loaded before it draws. */
 const FONT = {
-  brand: '600 26px Lexend',
-  number: '300 168px "Chivo Mono"',
-  unit: '400 26px Lexend',
-  line: '400 22px Lexend',
-  best: '500 18px Lexend',
-  date: '400 18px Lexend',
+  brand: `600 26px ${SANS}`,
+  number: `300 168px ${MONO}`,
+  unit: `400 26px ${SANS}`,
+  line: `400 22px ${SANS}`,
+  best: `500 18px ${SANS}`,
+  date: `400 18px ${SANS}`,
 };
 
 /** What the card shows: the essentials only, with no URL and no call to action. */
@@ -163,13 +168,15 @@ function drawWords(context: CanvasRenderingContext2D, card: ShareCard, room: str
 /**
  * Draws a result's 1200 by 630 share card in the worn cat's look, with the cafe behind.
  * @param card - What the card shows
- * @returns The card as a PNG, or rejects if a font, the art or the canvas fails, or the fonts and art outlast
- *   `API_TIMEOUT_MS`, which leaves the result itself untouched
+ * @returns The card as a PNG, or rejects if the art or the canvas fails, or the fonts and art outlast `API_TIMEOUT_MS`,
+ *   which leaves the result itself untouched
  */
 export async function drawShareCard(card: ShareCard): Promise<Blob> {
   const sources = [art('cafe/monstera.svg'), art('cafe/bookshelf.svg'), art('cafe/rug.svg'), art('brand/logo-mark.svg')];
   if (card.catId) sources.push(art(`cats/poses/${card.catId}-${card.best ? 'happy' : 'sit'}.svg`));
-  const fonts = Promise.all(Object.values(FONT).map((font) => document.fonts.load(font)));
+  // A face that failed to load stays failed, so the card draws in its fallback, as the page does, rather than fail
+  // every Try again.
+  const fonts = Promise.all(Object.values(FONT).map((font) => document.fonts.load(font).catch(() => [])));
   // Only a card with a cat loads a fifth image.
   const [, [monstera, bookshelf, rug, logo, cat]] = await inTime(Promise.all([fonts, Promise.all(sources.map(loadImage))]));
   const canvas = document.createElement('canvas');

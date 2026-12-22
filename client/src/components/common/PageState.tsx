@@ -1,7 +1,9 @@
 import React from 'react';
 
+import { CatStand } from './CatPerch';
+
 interface PageStateProps {
-  /** A cat or boxes on a hairline above the words, like Not found's cat walking off. */
+  /** What stands on the hairline above the words, like Not found's cat walking off. */
   art: React.ReactNode;
   /** What happened, as the page's h1. */
   title: string;
@@ -19,12 +21,13 @@ interface PageStateProps {
  * @returns The state, centered in the column and the space under the header, its way forward full width on a phone
  */
 export const PageState: React.FC<PageStateProps> = ({ art, title, headingRef, children, actions }) => (
-  <div className="flex flex-1 flex-col items-center justify-center pb-10 text-center">
-    {art}
-    <h1 ref={headingRef} tabIndex={-1} className="mt-7 text-balance text-headline focus:outline-none">
+  // It sits 20px above center, and the padding above holds the art off the header in a short window.
+  <div className="flex flex-1 flex-col items-center justify-center pb-12 pt-2 text-center">
+    <CatStand width="min(480px, 100%)">{art}</CatStand>
+    <h1 ref={headingRef} tabIndex={-1} className="mt-7 text-balance text-headline focus:no-ring">
       {title}
     </h1>
     <p className="mt-2 text-body text-ink-2">{children}</p>
-    <div className="mt-[22px] flex w-full flex-col gap-[18px] md:w-auto md:flex-row md:flex-wrap md:items-center md:justify-center">{actions}</div>
+    <div className="mt-[22px] flex w-full flex-col gap-[18px] md:w-auto md:flex-row md:items-center">{actions}</div>
   </div>
 );

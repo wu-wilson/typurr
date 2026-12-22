@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect } from 'react';
+import React, { useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useEscape } from '../../hooks/useEscape';
@@ -32,21 +32,6 @@ export const Sheet: React.FC<SheetProps> = ({ open, onClose, title, bare = false
     return holdAppUnder(sheetRef.current);
   }, [open]);
 
-  // A mouse's wheel over the sheet or the scrim never scrolls the page under them, only a list with room to scroll,
-  // whose ends hold it. Ctrl and the wheel still zoom.
-  useEffect(() => {
-    const list = listRef.current;
-    if (!open || !list) return;
-    const handleWheel = (event: WheelEvent): void => {
-      const scrolls = event.target instanceof Node && list.contains(event.target) && list.scrollHeight > list.clientHeight;
-      if (!scrolls && !event.ctrlKey) event.preventDefault();
-    };
-    const listening = new AbortController();
-    const options = { passive: false, signal: listening.signal };
-    for (const layer of [sheetRef.current, scrimRef.current]) layer?.addEventListener('wheel', handleWheel, options);
-    return () => listening.abort();
-  }, [open]);
-
   if (!open) return null;
   // A drag on the scrim or the sheet never scrolls the page under them or selects text, and only a list longer than the
   // sheet scrolls.
@@ -60,7 +45,7 @@ export const Sheet: React.FC<SheetProps> = ({ open, onClose, title, bare = false
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="fixed inset-x-0 bottom-0 z-sheet flex max-h-[90dvh] touch-none select-none flex-col rounded-t bg-surface pb-[calc(24px+env(safe-area-inset-bottom))] pl-[calc(12px+env(safe-area-inset-left))] pr-[calc(12px+env(safe-area-inset-right))] pt-2 shadow-modal after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-surface focus:outline-none"
+        className="fixed inset-x-0 bottom-0 z-sheet flex max-h-[90dvh] touch-none select-none flex-col rounded-t bg-surface pb-[calc(24px+env(safe-area-inset-bottom))] pl-[calc(12px+env(safe-area-inset-left))] pr-[calc(12px+env(safe-area-inset-right))] pt-2 shadow-modal after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-surface focus:no-ring"
       >
         <span className="mx-auto mb-3 mt-1 block h-1 w-9 flex-none rounded-2xs bg-line-strong" aria-hidden="true" />
         {!bare && (
@@ -71,7 +56,11 @@ export const Sheet: React.FC<SheetProps> = ({ open, onClose, title, bare = false
             </button>
           </div>
         )}
-        <div ref={listRef} className="overflow-y-auto overscroll-contain">{children}</div>
+        {/* It runs 4px into the padding below it, so the 44px tap area of a last line, like a guest's Privacy and terms,
+            stays inside and never makes a list that fits scroll. */}
+        <div ref={listRef} className="-mb-1 overflow-y-auto overscroll-contain pb-1">
+          {children}
+        </div>
       </div>
     </>,
     document.body,

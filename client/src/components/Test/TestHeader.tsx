@@ -9,7 +9,7 @@ import { IconButton } from '../common/IconButton';
 
 import { useTestOptions } from '../../store/test';
 
-import { MODE_NAMES, withExtras } from '../../constants/typing';
+import { formatLength, MODE_NAMES, withExtras } from '../../constants/typing';
 
 import type { Run } from './run';
 import type { TestPhase } from '../../hooks/useTypingTest';
@@ -50,7 +50,7 @@ const TestHeaderView: React.FC<TestHeaderProps> = ({ run, phase, phone, restart,
   const options = phone ? (
     <button
       type="button"
-      aria-label={`Test, ${kind.length} ${unit}${withExtras(kind)}`}
+      aria-label={`Test, ${formatLength(kind)}${withExtras(kind)}`}
       aria-haspopup="dialog"
       aria-expanded={sheetOpen}
       onClick={() => onSheetOpen(true)}

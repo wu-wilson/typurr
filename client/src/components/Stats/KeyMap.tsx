@@ -8,7 +8,7 @@ import { Card } from '../common/Card';
 import { Message } from '../common/Message';
 
 import { useEscape } from '../../hooks/useEscape';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { useTouch } from '../../hooks/useTouch';
 
 import type { Stats, StatsRange } from '../../types/api';
 import type { TestKind } from '../../types/test';
@@ -56,10 +56,11 @@ interface KeyMapProps {
  * @returns The key map's card, an early guess with under five tests in the range
  */
 export const KeyMap: React.FC<KeyMapProps> = ({ kind, range, stats, empty = false }) => {
-  // A key on the map opens its tip on hover or focus, and a row in the list on a tap, each on its own.
+  // A key on the map opens its tip on hover or focus, and a row in the list on a tap, each on its own. The keys are too
+  // small for a finger, so on a touch screen only the list opens tips.
   const [hovered, setHovered] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
-  const hovers = useMediaQuery('(hover: hover)');
+  const touch = useTouch();
   const state = mapState(stats, empty);
   // A mode with no tests at all says when the map fills in for the mode, as its chart does, whatever the range.
   const titleRange = stats?.counts.all === 0 ? 'all' : range;
@@ -67,7 +68,7 @@ export const KeyMap: React.FC<KeyMapProps> = ({ kind, range, stats, empty = fals
   const rows = state === 'ready' || state === 'early' ? worstKeys(tricky) : [];
   // A key or row that stops being a control, as stats that change under it do, takes its tip with it, so it never comes
   // back open with the pointer long gone, and Esc is free again.
-  if (hovered !== null && !(state === 'ready' && hovers && tricky.has(hovered))) setHovered(null);
+  if (hovered !== null && !(state === 'ready' && !touch && tricky.has(hovered))) setHovered(null);
   if (picked !== null && !rows.some((stat) => stat.key === picked)) setPicked(null);
   useEscape(() => {
     setHovered(null);
@@ -89,7 +90,7 @@ export const KeyMap: React.FC<KeyMapProps> = ({ kind, range, stats, empty = fals
       <section aria-label="Keys that trip you up" className={`flex flex-col p-3.5 md:px-5 md:py-[18px] ${state === 'loading' ? 'opacity-35' : ''}`}>
         <h2 className="text-balance text-section max-md:text-[15px]">{mapTitle(state, titleRange)}</h2>
         <div className="mt-[22px]">
-          <Keyboard tricky={state === 'ready' ? tricky : new Map()} interactive={hovers} active={hovered} onActive={setHovered} />
+          <Keyboard tricky={state === 'ready' ? tricky : new Map()} interactive={!touch} active={hovered} onActive={setHovered} />
         </div>
         {state === 'early' && (
           <Message tone="news" title={fillsIn(range)} className="mt-3.5">

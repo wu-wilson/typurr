@@ -9,8 +9,8 @@ import { LiveRegion } from '../common/LiveRegion';
 import { MysteryBox } from '../common/MysteryBox';
 
 import { useAfterDelay } from '../../hooks/useAfterDelay';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useRevealPhase } from '../../hooks/useRevealPhase';
+import { useTouch } from '../../hooks/useTouch';
 import { holdBoxCats, showBoxCat } from '../../store/player';
 
 import { middleOf } from '../../lib/geometry';
@@ -57,7 +57,7 @@ export const Reveal: React.FC<RevealProps> = ({ cat, stuck: stuckLine, step, lin
   const catRef = useRef<HTMLSpanElement>(null);
   const headingId = useId();
   // The skip line names what the screen offers: a tap on touch, and a click or space with a mouse and keyboard.
-  const touch = useMediaQuery('(pointer: coarse)');
+  const touch = useTouch();
   const stuck = Boolean(stuckLine);
   const slow = useAfterDelay(cat === null && !stuck, SLOW_MS);
   const { phase, nudge, skip } = useRevealPhase(cat, stuck);

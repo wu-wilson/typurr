@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 
-import { CLOSE, focusOpened, PANEL } from './CatPanel';
+import { CLOSE, PANEL, useOpened } from './CatPanel';
 import { CatStage } from './CatStage';
 import { ButtonLink } from '../common/Button';
 import { IconButton } from '../common/IconButton';
@@ -59,14 +59,13 @@ export const NotMet: React.FC<NotMetProps> = ({ id, phone, onClose, choosing = f
   const ref = useRef<HTMLElement>(null);
   const name = catName(id);
   useEscape(onClose);
-
-  useEffect(() => focusOpened(ref.current), []);
+  useOpened(ref, id);
 
   if (phone) {
     return (
       // The page's lines sit under the stage, which meets the top bar, as on a cat's page.
       <PageLayout title={name} phoneBar="back" onBack={onClose} notices={false} className="pb-10">
-        <section ref={ref} aria-label={`${name}, locked`} tabIndex={-1} className="focus:outline-none">
+        <section ref={ref} aria-label={`${name}, locked`} tabIndex={-1} className="focus:no-ring">
           <div className="bleed">
             <CatStage id={null} />
           </div>

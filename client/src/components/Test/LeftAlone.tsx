@@ -47,7 +47,7 @@ export const LeftAlone: React.FC<LeftAloneProps> = ({ onStartAgain }) => {
             Start again
           </Button>
           {quickRestart === 'tab' && (
-            <span className="flex items-center gap-1.5 text-label max-[1023px]:hidden [@media(pointer:coarse)]:hidden">
+            <span className="flex items-center gap-1.5 text-label [@media(max-width:1023px)]:hidden pointer-coarse:hidden">
               <Key>tab</Key> works too
             </span>
           )}

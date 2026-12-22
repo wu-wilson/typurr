@@ -108,7 +108,7 @@ export const CafeMain: React.FC<CafeMainProps> = ({ grid, open, notMet }) => {
         )}
       </CafeHeader>
       {!phone && <Notices spacing="pt-4" />}
-      <CafeRoom cats={seated} linked />
+      <CafeRoom cats={seated} />
       {phone && <Notices spacing="pt-4" />}
       {phone && !draft && <OutRow out={out.length} onChoose={handleChoose} />}
       <GridRow panel={panel}>

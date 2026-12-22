@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 import { usePlayer } from '../store/player';
 
-import { keepsKeys } from '../lib/focus';
+import { isCharacterKey, keepsKeys } from '../lib/focus';
 
 import type { TypingTest } from './useTypingTest';
 
@@ -26,7 +26,7 @@ export function useTestKeys(test: TypingTest, shown: boolean): void {
       if (!reachable || event.defaultPrevented || event.isComposing || keepsKeys(document.activeElement)) return;
       const phase = current.phaseRef.current;
       const tab = event.key === 'Tab' && !event.shiftKey && restartKey === 'tab';
-      const plain = event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey;
+      const plain = isCharacterKey(event);
       // On results or a test left alone Enter, or Tab with Quick restart on, starts the next test. That Tab restarts a
       // paused test too, and anywhere else moves focus. A character resumes a paused test, untyped, or gives a ready one
       // focus and is typed.

@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 
 import { placeStyle, RoomContext } from './place';
 import { RoomLink } from './RoomLink';
-import { CELL } from '../common/catMoves';
+import { CELL, stepped } from '../common/catMoves';
 import { CatSprite, poseSize } from '../common/CatSprite';
 
 import { useReducedMotion } from '../../hooks/useMotion';
@@ -32,12 +32,8 @@ export const Zzz: React.FC<{ scale: number }> = ({ scale }) => {
 
   useEffect(() => {
     if (still) return undefined;
-    const steps = Array.from({ length: ZZZ.frames }, (_, frame) => ({
-      maskPosition: `${-frame * cell.width}px 0`,
-      offset: frame / ZZZ.frames,
-      easing: 'step-end',
-    }));
-    const animation = ref.current?.animate([...steps, { ...steps[ZZZ.frames - 1], offset: 1 }], { duration: ZZZ.frames * ZZZ.ms, iterations: Infinity });
+    const steps = stepped(Array.from({ length: ZZZ.frames }, (_, frame) => ({ style: { maskPosition: `${-frame * cell.width}px 0` }, ms: ZZZ.ms })));
+    const animation = ref.current?.animate(steps, { duration: ZZZ.frames * ZZZ.ms, iterations: Infinity });
     return () => animation?.cancel();
   }, [still, cell.width]);
 
@@ -88,7 +84,7 @@ export const RoomCat: React.FC<RoomCatProps> = ({ id, pose, move, onMoved, from,
   const [carrier, setCarrier] = useState<HTMLElement | null>(null);
   const style = placeStyle(place, scale, poseSize(pose).width);
   const sprite = <CatSprite id={id} pose={pose} move={move} onMoved={onMoved} from={from} carrier={carrier} scale={scale} label={link ? undefined : label} />;
-  const zs = zzz && pose === 'nap' && !move && <Zzz scale={scale} />;
+  const zs = zzz && <Zzz scale={scale} />;
 
   if (link) {
     return (

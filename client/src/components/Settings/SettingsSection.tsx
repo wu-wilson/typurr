@@ -64,7 +64,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ id, title, gro
       id={id}
       aria-labelledby={`${id}-title`}
       tabIndex={-1}
-      className="mb-7 last:mb-0 focus:outline-none"
+      className="mb-7 last:mb-0 focus:no-ring"
     >
       <h2 id={`${id}-title`} className="mb-1 text-eyebrow uppercase text-ink-3">
         {title}

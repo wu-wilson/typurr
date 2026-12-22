@@ -14,3 +14,12 @@ export function middleOf(element: Element | null): ScreenPoint | null {
   const rect = element.getBoundingClientRect();
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 }
+
+/**
+ * How far an element sits below where a scroll stops clear of the sticky header, which covers the page's top.
+ * @param element - The element
+ * @returns The distance in CSS pixels, below 0 for one up past there
+ */
+export function roomOver(element: Element): number {
+  return element.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+}

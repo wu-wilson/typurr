@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { CELL, moveArt, moveStart, planMove, useCatSheet } from './catMoves';
+import { CELL, moveArt, moveStart, planMove, stepped, timeOf, useCatSheet } from './catMoves';
 
 import { useImageStatus } from '../../hooks/useImageStatus';
 import { useReducedMotion } from '../../hooks/useMotion';
@@ -30,41 +30,16 @@ function artStyle({ src, size, at }: MoveFrame, scale: number): { backgroundImag
 const shift = ({ x, y }: Offset, scale: number): string => `translate(${x * scale}px, ${-y * scale}px)`;
 
 /**
- * Keyframes that hold each frame for its time and step to the next with no tween, ending on the last.
- * @param frames - Each frame's style and time (ms)
- * @param total - The move's whole time (ms)
- * @returns The keyframes
- */
-function stepped(frames: { style: Keyframe; ms: number }[], total: number): Keyframe[] {
-  let time = 0;
-  const keyframes = frames.map(({ style, ms }) => {
-    const keyframe = { ...style, offset: time / total, easing: 'step-end' };
-    time += ms;
-    return keyframe;
-  });
-  return [...keyframes, { ...frames[frames.length - 1].style, offset: 1 }];
-}
-
-/**
- * How long frames play end to end.
- * @param frames - The frames
- * @returns Their time (ms)
- */
-const timeOf = (frames: MoveFrame[]): number => frames.reduce((sum, frame) => sum + frame.ms, 0);
-
-/**
- * The effect's keyframes over the move: hidden, its frames from `fx.png`, then hidden again.
+ * The effect's keyframes over the move: hidden, its frames from `fx.png`, then hidden again to the move's end.
  * @param plan - The move
- * @param total - The move's whole time (ms)
  * @param scale - Screen pixels per art pixel
  * @returns The keyframes, or none for a move with no effect
  */
-function fxFrames({ fx }: MovePlan, total: number, scale: number): Keyframe[] {
+function fxFrames({ frames, fx }: MovePlan, scale: number): Keyframe[] {
   if (!fx) return [];
   const hidden = { opacity: 0 };
   const shown = fx.ms.map((ms, column) => ({ style: { opacity: 1, maskPosition: `${-column * CELL.width * scale}px ${-fx.row * CELL.height * scale}px` }, ms }));
-  const after = total - fx.from - fx.ms.reduce((sum, ms) => sum + ms, 0);
-  return stepped([{ style: hidden, ms: fx.from }, ...shown, { style: hidden, ms: Math.max(0, after) }], total);
+  return stepped([{ style: hidden, ms: fx.from }, ...shown, { style: hidden, ms: timeOf(frames) - fx.from - timeOf(shown) }]);
 }
 
 /** Where, when and from where a move set off, so it carries on from there instead of starting over. */
@@ -178,15 +153,16 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
   // The move once it has played, so the cat rests in its pose until it's asked for another.
   const [played, setPlayed] = useState<CatMove | null>(null);
   const rests = played === move;
-  // Its two numbers, which stay the same while a parent draws the same place anew.
+  // Followed by its two numbers, which stay the same while a parent draws the same place anew.
   const fromX = from?.x;
   const fromY = from?.y;
-  const fromKey = fromX === undefined || fromY === undefined ? '' : `${fromX} ${fromY}`;
+  const asked = useMemo<Offset | null>(() => (fromX === undefined || fromY === undefined ? null : { x: fromX, y: fromY }), [fromX, fromY]);
+  const fromKey = asked ? `${asked.x} ${asked.y}` : '';
   // The move as it sets off from `from`, for its first frame and effect. It plays from where the cat stands.
   const plan = useMemo(() => {
     if (sheet === undefined || fx === undefined) return undefined;
-    return planMove(move, id, sheet, fx, fromX === undefined || fromY === undefined ? null : { x: fromX, y: fromY }, random, napping);
-  }, [move, id, sheet, fx, fromX, fromY, random, napping]);
+    return planMove(move, id, sheet, fx, asked, random, napping);
+  }, [move, id, sheet, fx, asked, random, napping]);
   const sources = !plan || reduced || rests ? '' : moveArt(plan).join(' ');
   const { status } = useImageStatus(sources);
   const boxRef = useRef<HTMLSpanElement>(null);
@@ -235,7 +211,7 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
     // it.
     const same = (setOff: SetOff | null | undefined): setOff is SetOff => setOff?.id === id && setOff.move === move && setOff.from === fromKey;
     const kept = reduced ? null : same(setOffRef.current) ? setOffRef.current : same(last?.setOff) ? last.setOff : null;
-    const here = kept ? kept.here : (stand ?? (fromX === undefined || fromY === undefined ? null : { x: fromX, y: fromY }));
+    const here = kept ? kept.here : (stand ?? asked);
     const run = sheet === undefined || fx === undefined ? undefined : planMove(move, id, sheet, fx, here, kept ? kept.random : random, napping);
     const waiting = !reduced && (run === undefined || (run !== null && status === 'loading'));
     setOffRef.current = kept ?? (run && ready ? { id, move, from: fromKey, here, at: performance.now(), random } : null);
@@ -243,13 +219,12 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
     const animations: (Animation | undefined)[] = [];
     let ended = false;
     if (run && ready && setOff) {
-      const total = timeOf(run.frames);
-      const options: KeyframeAnimationOptions = { duration: total, fill: 'forwards' };
-      animations.push(cellRef.current?.animate(stepped(run.frames.map((frame) => ({ style: artStyle(frame, scale), ms: frame.ms })), total), options));
+      const options: KeyframeAnimationOptions = { duration: timeOf(run.frames), fill: 'forwards' };
+      animations.push(cellRef.current?.animate(stepped(run.frames.map((frame) => ({ style: artStyle(frame, scale), ms: frame.ms }))), options));
       if (run.frames.some((frame) => frame.x !== 0 || frame.y !== 0)) {
-        animations.push(walker?.animate(stepped(run.frames.map((frame) => ({ style: { transform: shift(frame, scale) }, ms: frame.ms })), total), options));
+        animations.push(walker?.animate(stepped(run.frames.map((frame) => ({ style: { transform: shift(frame, scale) }, ms: frame.ms }))), options));
       }
-      if (run.fx) animations.push(fxRef.current?.animate(fxFrames(run, total, scale), options));
+      if (run.fx) animations.push(fxRef.current?.animate(fxFrames(run, scale), options));
       // On the clock it set off on, so a move drawn again at a new scale goes on from where it was.
       const elapsed = performance.now() - setOff.at;
       animations.forEach((animation) => {
@@ -277,7 +252,7 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
       letGo(id, { stand: gone ? null : standOf(walker, scale), point: gone ? null : pointOf(walker, scale), move, from: fromKey, setOff: ended ? null : setOff, played: ended });
       animations.forEach((animation) => animation?.cancel());
     };
-  }, [id, move, fromKey, fromX, fromY, sheet, fx, reduced, status, scale, random, napping, carrier, rests]);
+  }, [id, move, asked, fromKey, sheet, fx, reduced, status, scale, random, napping, carrier, rests]);
 
   if (!playing) {
     // In a box of its own, so a cat with no carrier still stands where its move holds it.

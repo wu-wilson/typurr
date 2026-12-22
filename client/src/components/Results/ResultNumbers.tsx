@@ -1,9 +1,11 @@
 import React from 'react';
 
-import { formatLength, formatSpeed } from './format';
+import { formatSpeed } from './format';
 import { Percent, ResultStat } from './ResultStat';
 
 import { numbersOf } from '../../hooks/useTestResult';
+
+import { formatLength } from '../../constants/typing';
 
 import type { TestResult } from '../../hooks/useTestResult';
 

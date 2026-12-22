@@ -60,7 +60,7 @@ const Skeleton: React.FC = () => (
     <span aria-hidden="true" className="mt-2.5 block h-9 w-[150px] rounded-xs bg-wash max-md:h-8" />
     <Held line={<Balance cost={BOX_COST} />}>
       <LoadingLine className="peer">Getting the box ready</LoadingLine>
-      <span aria-hidden="true" className="mt-0.5 block h-4 w-[220px] rounded-xs bg-wash peer-[:not(:empty)]:hidden" />
+      <span aria-hidden="true" className="mt-0.5 block h-4 w-[220px] rounded-xs bg-wash peer-not-empty:hidden" />
     </Held>
     <span aria-hidden="true" className="mt-[18px] block h-[42px] rounded bg-wash max-md:mt-3.5" />
     <Held line={EARN_NOTE}>
@@ -121,7 +121,7 @@ export const ShopOffer: React.FC<ShopOfferProps> = ({ shop, left, error, onRetry
 
   const offer = (
     <>
-      <h2 ref={headingRef} tabIndex={-1} className="text-headline focus:outline-none max-md:text-[22px]">
+      <h2 ref={headingRef} tabIndex={-1} className="text-headline focus:no-ring max-md:text-[22px]">
         A new cat
       </h2>
       {shop ? (

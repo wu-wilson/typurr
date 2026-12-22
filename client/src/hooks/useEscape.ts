@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useMatch, useNavigate } from 'react-router';
 
 import { useBack } from './useBack';
 
@@ -31,7 +31,8 @@ export function useEscape(onEscape: () => void, active = true): void {
 /** Esc closes whatever is open first, or else opens Settings, or leaves them. Call once, from the app shell. */
 export function useEscapeKey(): void {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  // As the routes match it, so `/settings/` counts too.
+  const onSettings = useMatch('/settings') !== null;
   const back = useBack();
 
   useEffect(() => {
@@ -41,10 +42,10 @@ export function useEscapeKey(): void {
       if (event.key !== 'Escape' || event.repeat || event.defaultPrevented || event.isComposing) return;
       const last = open.at(-1);
       if (last) last.close();
-      else if (pathname === '/settings') back();
+      else if (onSettings) back();
       else navigate('/settings');
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [back, navigate, pathname]);
+  }, [back, navigate, onSettings]);
 }

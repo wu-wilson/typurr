@@ -6,7 +6,7 @@ export const PAD = { left: 30, right: 12, top: 8, bottom: 20 };
 /** The steps the speed axis may take. The smallest whose ticks span the test's speeds wins. */
 const SPEED_STEPS = [5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 150, 200, 250];
 
-/** The steps the seconds may be labeled at. The smallest that labels seven or fewer wins. */
+/** The steps the seconds may be labeled at. The smallest that labels seven or fewer after the first wins. */
 const SECOND_STEPS = [5, 10, 15, 20, 30, 60, 120, 300];
 
 /** A label on an axis, and where it sits along it (px). */
@@ -62,7 +62,8 @@ export function linePath(points: readonly (readonly [number, number])[]): string
 function speedTicks(low: number, high: number, count: number): number[] {
   const span = count - 1;
   const top = (step: number): number => Math.max(Math.ceil(high / step) * step, span * step);
-  const step = SPEED_STEPS.find((each) => top(each) - span * each <= low) ?? SPEED_STEPS[SPEED_STEPS.length - 1];
+  // Past those steps the ticks start at 0, as when a phone's dictation lands a whole phrase in one second.
+  const step = SPEED_STEPS.find((each) => top(each) - span * each <= low) ?? Math.ceil(high / span / 100) * 100;
   return Array.from({ length: count }, (_, index) => top(step) - (span - index) * step);
 }
 
@@ -77,7 +78,7 @@ function secondTicks(first: number, last: number, phone: boolean): number[] {
   if (last - first < 2) return [...new Set([first, last])];
   if (phone) return [first, Math.round((first + last) / 2), last];
   const step = SECOND_STEPS.find((each) => last / each <= 7) ?? SECOND_STEPS[SECOND_STEPS.length - 1];
-  const between = Array.from({ length: Math.floor(last / step) }, (_, index) => (index + 1) * step).filter((second) => second > first && last - second >= step / 2);
+  const between = Array.from({ length: Math.floor(last / step) }, (_, index) => (index + 1) * step).filter((second) => last - second >= step / 2);
   return [first, ...between, last];
 }
 

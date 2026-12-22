@@ -97,7 +97,7 @@ const TUNED: Record<string, Look> = {
  * @param backgrounds - What it must read on
  * @param from - How far to start along the way, 0 to 1
  * @param toward - Where the steps lead, ink unless given
- * @returns The first step that reaches 4.5 to 1 on all of them
+ * @returns The first step that reaches 4.5 to 1 on all of them, or `toward` itself when none does
  */
 function readableOn(color: string, backgrounds: string[], from = 0, toward = INK): string {
   for (let step = Math.round(from * 100); step < 100; step++) {

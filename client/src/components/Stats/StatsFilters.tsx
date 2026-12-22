@@ -35,7 +35,7 @@ interface StatsFiltersProps {
 /**
  * Stats' filter row: the mode and its lengths, then With punctuation and With numbers, and the range at the right.
  * @param props - The combination, the range, the tests in each range and the change handlers
- * @returns The filters, in one row from desktop up and two on a phone
+ * @returns The filters, in one row from desktop up and two on a phone, or more where a narrow one wraps them
  */
 export const StatsFilters: React.FC<StatsFiltersProps> = ({ kind, onKind, range, counts, onRange }) => {
   // Punctuation and numbers each change a test enough to deserve bests of their own. A phone names their checkboxes as

@@ -2,7 +2,6 @@
 paths:
   - "client/src/**/*.tsx"
   - "client/src/**/*.css"
-  - "client/tailwind.config.js"
 ---
 
 # Styling
@@ -11,10 +10,10 @@ Clean, calm and professional, on a white page, with the cats as the pixel art (t
 
 ## Tokens and theming
 
-- Every color, size and layer is a token: custom properties in `index.css`, mapped in `tailwind.config.js`. Never hardcode hex in a component (no `bg-[#ABC]`), and use the type scale (`text-body`, `text-ui`, `font-mono text-stat`) rather than raw sizes where a role fits. The `design-tokens` skill lists them.
+- Every color, size and layer is a token: custom properties in `index.css`, mapped to classes by its `@theme`. Never hardcode hex in a component (no `bg-[#ABC]`), and use the type scale (`text-body`, `text-ui`, `font-mono text-stat`) rather than raw sizes where a role fits. The `design-tokens` skill lists them.
 - The worn cat's look is ten custom properties (`constants/themes.ts`), set on `:root` by `useTheme`. The page, the cards and the ink primary button stay the same in every look. The cat's colors go to the header's tint, selection, focus rings, the caret, the chart's line, the nav underline, checked boxes, progress, accent text, the kibble glyph's pellets, a cat page's and a gift card's stages and the cafe's wall, and the `design-tokens` skill lists each token's roles. A dark cat darkens only the header.
 - The only literal colors in `index.css` are the tokens (the fixed ones, and the gray look the page starts in), the room's warm floor and its gray palette, the primary button's hover and pressed shades and its key hint, and Continue with Google.
-- Tokens are hex, so Tailwind's opacity modifiers don't apply. A translucent color is `color-mix` in an arbitrary value.
+- A translucent color is `color-mix` in an arbitrary value, like the block caret's `bg-[color-mix(in_srgb,var(--acc)_30%,transparent)]`. It's the one form the app uses, and it renders the same in every look.
 
 ## Visual language
 
@@ -32,13 +31,13 @@ The shared components in `components/common/` carry these sizes, so a screen use
 
 - **Buttons** (`Button`, `ButtonLink`), 8px corners and Lexend 500, in three sizes: `sm` 30px (padding 0 11, 13px), `md` 36 (0 14, 13.5) and `lg` 42 (0 18, 14). Primary is the ink fill, secondary white with a 1px `line-strong` inset, ghost no fill in `ink-2`, danger `err` text with a 1px `--err-line` inset, and danger filled the `err` fill with white text. `full` runs one the width of its card, as the shop's buy button, a cat page's buttons and every phone primary do. A key hint (`kbd`) inside a primary follows its label, as in Next test tab.
 - **Header** (`DesktopBar`): 56px plus a 1px `rail-line` hairline, sticky, on the look's `rail`, its contents in the column: the logo, then Type, Cafe, Shop and Stats (the current one in `rail-ink` with a 2px `acc` underline on the hairline), then kibble and the profile cat, or Sign in. **A phone** gets a 52px top bar and a 64px tab bar with four 20px icons over 11px labels. Both go to 0.24 while a test runs, and a phone's stay there while it's paused.
-- **Dropdown** (`Dropdown`): a 32px trigger (44 on a phone) with a 14px chevron, opening a 240px menu 6px below with 32px rows, the chosen row on the tint with `acc-t` text and a check. On a phone every picker is a sheet.
+- **Dropdown** (`Dropdown`): a 32px trigger (44 on a phone) with a 14px chevron, opening a 240px menu 6px below with 32px rows (44 on a touch screen), the chosen row on the tint with `acc-t` text and a check. On a phone every picker is a sheet.
 - **Checkbox** (`Checkbox`): a 14px box (18 on a phone) with 4px corners, filled `acc-t` with a white tick once checked, in a 32px row (44 on a phone) that is all hit area. `TickBox` draws the box alone, for a cafe tile's Out while choosing (14px on a phone too) and a picked starter card.
 - **Segmented** (`Segmented`): a `wash-2` track with 2px padding and 28px segments (40 in a phone's sheet). The chosen one is the tint with `acc-t` text in test and filter controls, and raised white in Settings.
-- **Tabs and search** (`Tabs`, `SearchField`): text tabs 22px apart with counts in Chivo Mono, the current one in ink, with no underline, pill or fill. The search field is a 240 by 30 underline (full width and 44px on a phone).
+- **Tabs and search** (`Tabs`, `SearchField`): text tabs 22px apart with counts in Chivo Mono, the current one in ink, with no underline, pill or fill. The search field is a 240 by 30 underline (full width on a phone, and 44px tall there and on any touch screen).
 - **Card** (`Card`): white, a 1px `line` border, 8px corners and `shadow-card`, positioned so a cat can perch on it.
 - **Cat tile** (`CatTile`): the 2x sprite on a 52px hairline, the name in 12.5/500 and a 15px footer, 8px corners with a 1px `line` inset. Out is the tint with Out in `acc-t`, and the tile whose page is open has a 2px `acc` ring. An unmet tile is the wash with the silhouette.
-- **Account menu** (`AccountMenu`): 248px with 34px rows (48 in a phone's sheet), the avatar, name and email at its head.
+- **Account menu** (`AccountMenu`): 248px with 34px rows (44 on a touch screen, 48 in a phone's sheet), the avatar, name and email at its head. It scrolls itself in a window too short for it, since it hangs from the sticky header.
 - **Sheet** (`Sheet`): white with 8px top corners, a 36 by 4 grab bar, the title and a 44px Done, over a 0.30 scrim that fades as the sheet is dragged down.
 - **The reveals** (`RevealShell`): the only modals, a 520px card over a 0.34 scrim that covers the whole window, with a cat at 4x on its top edge: a box's new cat, or the worn cat on a gift's. A gift's card sits higher (`tall`), its `tint` stage holding the gift's 120px tile (`GiftTile`, 112 on a phone) over flat `acc` rays (`GiftRays`), then the message in quotes and a quiet `text-label` button in place of a filled one: Tap anywhere to continue, or for the next gift while more wait, with Click for a mouse.
 - **Messages**: in place, never a toast or a popup.
@@ -46,12 +45,12 @@ The shared components in `components/common/` carry these sizes, so a screen use
 ## Typography
 
 - Lexend sets the interface and Chivo Mono the typing words and every figure: stats, the timer, kibble, prices, odds and lengths. Numbers inside sentences stay in Lexend. Large figures are light (300). Chivo Mono's characters are all one width, so figures line up on their own.
-- Both faces are self-hosted from `public/fonts` as one variable file each with `font-display: block`, and `index.html` preloads them and Google Sans Flex, cut down to the letters of Continue with Google. No pixel font, no font from a CDN and no font picker.
+- Both faces are self-hosted from `public/fonts` as one variable file each with `font-display: block`, and `index.html` preloads them and Google Sans Flex, cut down to the letters Google's button uses. No pixel font, no font from a CDN and no font picker.
 
 ## Interactive states
 
-- Focus shows only from `:focus-visible`: a 2px accent outline 2px out, on buttons, tiles, tabs, links and avatars. Boxed fields and dropdown triggers take `.field-ring` instead: an ink line and a tint halo while focused or open. The search field's underline turns ink.
-- Hover applies only where a pointer can hover (`hoverOnlyWhenSupported`, `@media (hover: hover)`): secondary, ghost and danger buttons and rows fill the wash, tabs go to ink and the header's places to its own ink, and a text link's underline darkens. Pressed darkens, with no movement or scale.
+- Focus shows only from `:focus-visible`: a 2px accent outline 2px out, on buttons, tiles, tabs, links and avatars. Boxed fields and dropdown triggers take `.field-ring` instead: an ink line and a tint halo while focused or open. What focus only moves to, like a page's heading, `main`, a panel or a sheet, takes `focus:no-ring`. The search field's underline turns ink.
+- Hover applies only where a fine pointer can hover, like a mouse (the `hover` variant in `index.css`, which its component classes take too): secondary, ghost and danger buttons and rows fill the wash, tabs go to ink and the header's places to its own ink, and a text link's underline darkens. Pressed darkens, with no movement or scale.
 - Disabled is the wash with `ink-4` text and no outline, through `aria-disabled` where it must keep focus, and its label still says why.
 - Selected is the tint with `acc-t` text, with its inset line on a chosen segment or a tile that's out and a check on a dropdown row, or a 2px accent ring (`shadow-picked`, `shadow-ring`). State lives in attributes: `aria-pressed`, `aria-expanded`, `aria-selected`, `checked`.
 
@@ -61,5 +60,5 @@ The shared components in `components/common/` carry these sizes, so a screen use
 - Interface motion takes 200ms: a fade (`.fade`), like the header and a phone's bars going quiet during a test, and a sheet let go mid drag, which eases back to its rest or the rest of the way down (`useSheetDrag`).
 - A gift's card rises as its scrim fades in, and each gift's beats play once as it comes on, with its claim going out alongside (`GIFT_BEATS` in `constants/animations.ts`): the tile pops as the cat cheers, the quantity counts up (`CountUp`), a flat glint sweeps the tile, and the message and hint fade in. A press skips to the whole card. As it closes the glyph flies to the header's kibble, which counts up to the new balance. Kibble everywhere else changes at once.
 - A new look repaints the page in a pixel wipe (`useLookWipe`): a view transition whose stepped diamond grows from the cat it's from in 10 steps over 400ms. Under Reduce motion it's a 150ms fade, and without view transitions the look changes at once.
-- Reduce motion (`on`, `off` or `device`) belongs to the device, kept in `localStorage` and written to `<html data-motion>` by `useMotionSetting`. CSS holds the cats, makes the fades instant and shows a gift's card whole and still on it, and Web Animations and counts check `useReducedMotion()`, so a gift lands in the header at once with no flight, and a sheet let go lands at once while its drag still follows the finger.
+- Reduce motion (`on`, `off` or `device`) belongs to the device, kept in `localStorage` and written to `<html data-motion>` by `useMotionSetting`. CSS holds the cats, makes the fades instant and shows a gift's card whole and still on it (the `still` variant in `index.css`), and Web Animations and counts check `useReducedMotion()`, so a gift lands in the header at once with no flight, and a sheet let go lands at once while its drag still follows the finger.
 - Inline `style` is for what Tailwind can't express: sizes and places in art pixels times the scale, custom properties, seed colors and the caret's em sizes. Fixed values go in `className`.

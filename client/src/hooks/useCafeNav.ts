@@ -54,12 +54,20 @@ function opener(catId: string, byRoom: boolean): string {
  * @param place - The cafe's scroll, and what to focus
  */
 function restore(place: CafePlace): void {
-  window.scrollTo({ top: place.scrollY, behavior: 'instant' });
-  const target = place.focus ? document.querySelector<HTMLElement>(place.focus) : null;
-  if (!target) return;
-  target.focus({ preventScroll: true });
-  // Going back, the browser puts back the scroll it kept for the cafe once the route changes, so this waits a frame.
-  requestAnimationFrame(() => target.scrollIntoView({ block: 'nearest' }));
+  // The layout effects this follows also scroll a new route to the top, and measure a cafe drawn again, whose pan marks
+  // move the grid. So it waits a microtask for them to finish, which still runs before the next paint.
+  queueMicrotask(() => {
+    window.scrollTo({ top: place.scrollY, behavior: 'instant' });
+    const target = place.focus ? document.querySelector<HTMLElement>(place.focus) : null;
+    if (!target) {
+      // A cat unlocked elsewhere has no tile under the Locked filter, so focus that fell with its `NotMet` goes to `main`.
+      if (place.focus && isFocusLost()) focusMain();
+      return;
+    }
+    target.focus({ preventScroll: true });
+    // Going back, the browser puts back the scroll it kept for the cafe once the route changes, so this waits a frame.
+    requestAnimationFrame(() => target.scrollIntoView({ block: 'nearest' }));
+  });
 }
 
 /**
@@ -136,9 +144,8 @@ export function useCafeReturn(): void {
     // A phone's page takes the cafe's place, so a cafe drawn again puts it back only on the way back from that page or
     // as it leaves to choose who's out, and reached any other way it opens like any page.
     if (!place || (fresh && !back && !choosing)) return;
-    // A route change scrolls to the top as its layout effects finish, so this waits a microtask, which still runs before
-    // the next paint. A cat's page that left to choose who's out leaves focus to the bar.
-    queueMicrotask(() => restore(choosing ? { ...place, focus: null } : place));
+    // A cat's page that left to choose who's out leaves focus to the bar.
+    restore(choosing ? { ...place, focus: null } : place);
   }, [key]);
 }
 
@@ -164,7 +171,7 @@ export function useNotMet(catOpen: string | null): UseNotMetResult {
   const was = useRef(open);
   const route = useRef({ key, catOpen });
 
-  // The Cafe link followed from the cafe closes `NotMet` and opens the cafe like any page, as from a cat's page. Only
+  // The Cafe link followed from the cafe closes `NotMet` without putting the cafe back, as it closes a cat's page. Only
   // that link moves from `/cafe` to `/cafe`, since every other way to the cafe comes from a cat's page.
   useLayoutEffect(() => {
     const before = route.current;
@@ -186,7 +193,8 @@ export function useNotMet(catOpen: string | null): UseNotMetResult {
   return {
     open,
     show: (catId) => {
-      unmetPlace = { scrollY: window.scrollY, focus: `[data-unmet="${catId}"]` };
+      // Its tile, or the one it has once the cat is unlocked elsewhere, which closes this.
+      unmetPlace = { scrollY: window.scrollY, focus: `[data-unmet="${catId}"], ${tile(catId)}` };
       useCafeView.getState().setNotMet(catId);
       // The URL stays the cafe's, so from a cat's page it goes back to `/cafe` first.
       if (!catOpen) return;

@@ -1,9 +1,8 @@
 import React, { useLayoutEffect } from 'react';
 import { Navigate, useParams } from 'react-router';
 
-import { CAFE_SIGN_IN, CafeScreen } from './CafeScreen';
+import { CafeScreen } from './CafeScreen';
 import { CatPage } from '../CatDetail/CatPage';
-import { SignInPage } from '../SignIn/SignInPage';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useCafeGrid } from '../../hooks/useCafeGrid';
@@ -38,9 +37,8 @@ export const CafeRoute: React.FC = () => {
     if (cat) dismissNotMet();
   }, [cat]);
 
-  if (cat === undefined) return <CafeScreen />;
-  // A guest keeps the address, so signing in opens the cat.
-  if (!signedIn) return <SignInPage title="Cafe" line={CAFE_SIGN_IN} />;
+  // A guest gets the cafe's sign in page and keeps the address, so signing in opens the cat.
+  if (cat === undefined || !signedIn) return <CafeScreen />;
   // Only cats you've met have a page, so an unmet cat stays a surprise.
   if (!met || !CAST_BY_ID.has(cat)) return <Navigate to="/cafe" replace />;
 

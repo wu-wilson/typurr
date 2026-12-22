@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { Button } from '../common/Button';
 import { CatStand } from '../common/CatPerch';
@@ -8,7 +8,7 @@ import { RarityLine } from '../common/RarityStars';
 import { Swatches } from '../common/Swatches';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
-import { useOnboarding } from '../../hooks/useOnboarding';
+import { startersOf, useOnboarding } from '../../hooks/useOnboarding';
 import { usePerchScale } from '../../hooks/usePerchScale';
 import { usePlayer } from '../../store/player';
 import { useUi } from '../../store/ui';
@@ -37,7 +37,7 @@ const PickCard: React.FC<PickCardProps> = ({ id, checked, onChoose }) => {
 
   return (
     <label
-      className={`relative flex cursor-pointer items-center gap-4 rounded border bg-surface px-4 py-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-acc md:flex-col md:gap-2 md:px-4 md:pb-4 md:pt-5 md:text-center ${checked ? 'border-transparent shadow-[shadow:0_0_0_2px_var(--acc),var(--sh-card)]' : 'border-line shadow-card'}`}
+      className={`relative flex cursor-pointer items-center gap-4 rounded border bg-surface px-4 py-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-acc md:flex-col md:gap-2 md:pb-4 md:pt-5 md:text-center ${checked ? 'border-transparent shadow-[0_0_0_2px_var(--acc),var(--sh-card)]' : 'border-line shadow-card'}`}
     >
       <input type="radio" name="starter" value={id} checked={checked} onChange={() => onChoose(id)} className="sr-only" />
       {checked && <TickBox checked className="absolute right-3.5 top-3.5" />}
@@ -67,12 +67,9 @@ export const PickCat: React.FC = () => {
   const setPreviewCat = useUi((state) => state.setPreviewCat);
   const finish = useOnboarding((state) => state.finish);
   const groupRef = useRef<HTMLDivElement>(null);
-  const starters = useMemo(
-    () => cats.filter((cat) => cat.starterSlot !== null).sort((a, b) => (a.starterSlot ?? 0) - (b.starterSlot ?? 0)).map((cat) => cat.id),
-    [cats],
-  );
+  const starters = startersOf(cats);
   // The cat worn starts chosen, or the first starter when a cat from the shop is worn, so Enter alone works.
-  const [chosen, setChosen] = useState(() => (worn && starters.includes(worn) ? worn : (starters[0] ?? '')));
+  const [chosen, setChosen] = useState(() => (worn && starters.includes(worn) ? worn : starters[0]));
   const name = catName(chosen);
 
   // The page wears the chosen cat's look from the first paint. Leaving for another page takes the preview with it, and
@@ -95,7 +92,7 @@ export const PickCat: React.FC = () => {
   // The pick goes as it starts, so focus moves to the page first, and on to the words where there's a keyboard.
   const handleStart = (): void => {
     focusMain();
-    if (chosen && chosen !== worn) void wear(chosen);
+    if (chosen !== worn) void wear(chosen);
     finish();
   };
   const handleKeyDown = (event: React.KeyboardEvent): void => {
@@ -103,10 +100,9 @@ export const PickCat: React.FC = () => {
   };
 
   return (
-    // The test screen centers it over the space it keeps free below, and its own margins keep it centered while a radio's
-    // focus reads to a phone's test screen as its keyboard being up. The even padding holds it off the header in a short
+    // The test screen centers it over the space it keeps free below. The even padding holds it off the header in a short
     // window without moving it off center.
-    <section aria-labelledby="pick-heading" className="my-auto flex flex-col py-4">
+    <section aria-labelledby="pick-heading" className="flex flex-col py-4">
       <h2 id="pick-heading" className="text-title max-md:text-headline">
         Who sits with you?
       </h2>

@@ -8,7 +8,7 @@ import { useElementWidth } from '../../hooks/useElementWidth';
 
 import type { ChartPoint } from './chart';
 
-/** The chart's height in px, and the most tests it numbers along the bottom, on a phone and from desktop up. */
+/** The chart's height in px, and the most tests it numbers along the bottom after the first, on a phone and from desktop up. */
 const SIZE = { phone: { height: 120, numbers: 3 }, desktop: { height: 236, numbers: 6 } };
 
 interface SpeedChartProps {
@@ -30,7 +30,7 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, span }) => {
   const shape = width > 0 ? chartGeometry(points, width, height, numbers) : null;
 
   return (
-    <div ref={boxRef} className="w-full [contain:inline-size]" style={{ height }}>
+    <div ref={boxRef} className="w-full contain-inline-size" style={{ height }}>
       {shape && (
         <svg width={width} height={height} role="img" aria-label={`Speed ${trend(points)} ${span}`} className="block overflow-visible">
           <ChartPlot shape={shape} />

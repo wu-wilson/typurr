@@ -45,7 +45,7 @@ The art the app ships lives in `client/public/art/`: pixel art for the cats, the
 ## The words card
 
 - The worn cat stands on the words card's top edge (`WornCat`). Lying down stretches the body out to the right of the head, which stays put, so the nap's box stands at the card's inset (32px, 16 on a phone and 8 under 336px) and a sitting cat stands 16 art pixels further in, its head over the napping cat's, and the doze never jumps.
-- Before a test it sits and breathes, and every 6 to 12 seconds it stirs through the same `useStirs` as the cafe: a tail flick mostly, now and then a slow blink, a stretch or a stroll to the left and back, which all stay on the card. While the starter boxes stand on the shelf it skips the stroll, so it never walks into them or their buttons. At a test's first key it dozes off, and it naps through a pause and a test left alone, until the results or the next test.
+- Before a test it sits and breathes, and every 6 to 12 seconds it stirs through the same `useStirs` as the cafe: a tail flick half the time, else a slow blink, a stretch or a stroll to the left and back, which all stay on the card. While the starter boxes stand on the shelf it skips the stroll, so it never walks into them or their buttons. At a test's first key it dozes off, and it naps through a pause and a test left alone, until the results or the next test.
 - On the results card it stands at the start and reacts by the reaction rules (`Results/reaction.ts`), then sits again. Its line keeps clear of how far the move reaches, as the stretch does past the sitting cat's box.
 
 ## The cafe

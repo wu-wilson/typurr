@@ -5,7 +5,7 @@ description: The fixed tokens, the worn cat's ten look tokens and the rule that 
 
 # Design tokens
 
-Every value lives once, as a custom property in `client/src/index.css`, and Tailwind maps the ones classes use in `tailwind.config.js` (`bg-wash`, `text-ink-3`, `shadow-card`). No hex in components: seed colors shown as swatches are data, set through `style`.
+Every value lives once, as a custom property in `client/src/index.css`, and the `@theme` at its top maps the ones classes use (`bg-wash`, `text-ink-3`, `shadow-card`). No hex in components: seed colors shown as swatches are data, set through `style`.
 
 ## Fixed colors
 
@@ -25,7 +25,7 @@ The page is white. These never change with the worn cat.
 | `--btn-bg` #1E1A17 | `.btn-primary` | The one primary button, in every look |
 | `--rar-common`, `--rar-rare`, `--rar-legendary` | `rar-*` | The rarity stars: #857C75, #3D6FB6, #A86E0F |
 | `--unmet`, `--unmet-floor` | `unmet`, `unmet-floor` | An unmet cat's silhouette and its floor |
-| `--heat-2-bg`, `--heat-2-fg` | `heat-2`, `heat-2-ink` | The key map's middle heat step (the first is the tint, the third the accent's text color) |
+| `--heat-2`, `--heat-2-ink` | `heat-2`, `heat-2-ink` | The key map's middle heat step (the first is the tint, the third the accent's text color) |
 | `--scrim`, `--scrim-phone` | `scrim`, `scrim-phone` | Behind the reveals, and behind a phone's sheet. Never blurred |
 
 ## The worn cat's look
@@ -62,7 +62,7 @@ A tuned value wins where it differs from the rule. Every look's `acc-t` and `err
 
 **Lexend** sets the interface (`font-sans`, the default) and **Chivo Mono** the typing words and every figure (`font-mono`, light at large sizes, with a plain zero). Both are one variable woff2 each in `client/public/fonts`, Latin only, `font-display: block`. Google Sans Flex sets only Continue with Google. No pixel font and no font picker.
 
-The scale is Tailwind's `fontSize` (each role sets size, line height, tracking and weight):
+The scale is the theme's `--text-*` tokens (each role sets size, line height, tracking and weight):
 
 | Class | Size | Use |
 |---|---|---|
@@ -88,11 +88,11 @@ Numbers inside sentences stay in Lexend. Chivo Mono sets every character at the 
 ## Shapes, shadows and layers
 
 - Corners stop at 8px: `rounded` (8) for buttons, fields, cards, tiles, menus and a sheet's top, `rounded-sm` (6) for segments, menu and dropdown rows and keys, `rounded-xs` (4) for checkboxes, swatches and `kbd`, `rounded-2xs` (2) for thin bars like the meter, the grab bar and the nav underline, and `rounded-px` (1) for the caret and the charts' legends. No pills.
-- Shadows are three: `shadow-card` (always with a 1px `border-line`, or `tint-line` on a gift's tile and the choosing bar), `shadow-pop` (menus and tips, with `shadow-menu` adding its hairline ring) and `shadow-modal` (the reveals and sheets). 1px outlines that take no room are inset shadows: `shadow-line`, `shadow-strong`, `shadow-tint`. Shadow color utilities are off (`corePlugins`), since these share names with colors. `shadow-picked` is a selected tile's 2px accent ring, `shadow-ring` the chosen avatar's, and `shadow-raised` lifts the chosen segment in Settings. No gradients, glows or blur.
+- Shadows are three: `shadow-card` (always with a 1px `border-line`, or `tint-line` on a gift's tile and the choosing bar), `shadow-pop` (menus and tips, with `shadow-menu` adding its hairline ring) and `shadow-modal` (the reveals and sheets). 1px outlines that take no room are inset shadows: `shadow-line`, `shadow-strong`, `shadow-tint`. They share names with colors and win over them, so `shadow-tint` is always the outline, never a shadow's color. `shadow-picked` is a selected tile's 2px accent ring, `shadow-ring` the chosen avatar's, and `shadow-raised` lifts the chosen segment in Settings. No gradients, glows or blur.
 - Layers (`z-*`): `perch` 2, `tip` 5, `dropdown` 10, `header` 20, `modal` 40, `scrim` 45, `sheet` 50.
 
 ## The column and the room
 
 - Every page aligns to one column, `--col` = `min(1200px, 100% - 2 × --gutter)`, with 24px gutters (20 on a phone) widened to a notch's safe area. `w-col` uses it, `PageLayout` puts `main` on it, and `.bleed` lets something run to the window's edges, as the Cafe's room band does.
-- One screen, `md` 768px: the header on top and no tab bar from there up.
+- One breakpoint, `md` 768px: the header on top and no tab bar from there up.
 - One room, one pixel scale (`useRoomScale`): 2x below 1280px and on phones, 3x to 1920px, 4x past it. The room's wall takes the look's tint, its floor stays warm (`.room`), and before the first cat it's all gray (`.room-gray`). A cat outside the room, on a card's top edge or a hairline, takes `usePerchScale`: 3x from desktop up and 2x on a phone. The reveals' cats and a cat page's stage are 4x, tiles 2x, and the shop's card keeps 3x on a phone, 2x under 360px.

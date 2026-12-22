@@ -2,11 +2,9 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
-
-/** Variables a production build bakes in, which have only local defaults, so leaving one out fails the build. */
-const PRODUCTION_ENV = ['VITE_API_URL'] as const;
 
 /** This folder, where the `.env` files live. */
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
@@ -27,14 +25,11 @@ function artVersion(): string {
 
 export default defineConfig(({ command, mode }) => {
   // A production build would otherwise bake in the API on localhost.
-  if (command === 'build' && mode === 'production') {
-    const env = loadEnv(mode, ROOT, 'VITE_');
-    for (const name of PRODUCTION_ENV) {
-      if (!env[name]) throw new Error(`A production build needs ${name}. Set it in the environment or client/.env.`);
-    }
+  if (command === 'build' && mode === 'production' && !loadEnv(mode, ROOT, 'VITE_').VITE_API_URL) {
+    throw new Error('A production build needs VITE_API_URL. Set it in the environment or client/.env.');
   }
   return {
-    plugins: [react()],
+    plugins: [react(), tailwindcss()],
     define: { __ART_VERSION__: JSON.stringify(artVersion()) },
     build: {
       rolldownOptions: {

@@ -18,7 +18,7 @@ import type { CatMove } from '../common/catMoves';
 /** How far a nap reaches right of a sitting cat's box, in art pixels. Lying down stretches the body out from the head. */
 const NAP_REACH = 16;
 
-/** What the worn cat does now and then before a test: mostly a tail flick, now and then a slow blink, a stretch or a stroll. */
+/** What the worn cat does now and then before a test: half the time a tail flick, else a slow blink, a stretch or a stroll. */
 const STIRS: CatMove[] = ['tailFlick', 'tailFlick', 'tailFlick', 'slowBlink', 'stretch', 'strollLeft'];
 
 /** Its stirs while the starter boxes stand on the shelf, where a stroll would walk into them or their buttons. */

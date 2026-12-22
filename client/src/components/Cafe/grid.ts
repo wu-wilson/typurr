@@ -1,5 +1,5 @@
 /** The grid's columns: 3 on a phone, and from desktop up as many 103px tiles as fit with 10px gaps, at most 10. */
-export const GRID = 'grid grid-cols-3 gap-2.5 md:grid-cols-[repeat(auto-fill,minmax(max(103px,calc((100%_-_90px)/10)),1fr))]';
+export const GRID = 'grid grid-cols-3 gap-2.5 md:grid-cols-[repeat(auto-fill,minmax(max(103px,calc((100%-90px)/10)),1fr))]';
 
 /** A tile's least width, the gap between tiles and the most tiles a row holds, the numbers `GRID` is written with. */
 const TILE_MIN = 103;

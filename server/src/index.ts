@@ -41,7 +41,7 @@ app.get('/', (_req, res) => {
 // Every API response is no-store, and a state changing request needs an allowed Origin and a JSON body.
 app.use('/api', noStore, checkOrigin);
 
-// Sign in's window reads its own cookies alone and lands back on any failure, so it goes before the session loads.
+// Sign in's window reads its cookies itself and lands back on any failure, so it goes before the session loads.
 app.use('/api', signInRouter);
 
 // The session loads before the limiters, which key on the account when there is one. Bodies are parsed after the origin

@@ -2,14 +2,13 @@ import React, { useRef } from 'react';
 
 import { CatBody } from './CatBody';
 import { CatStage } from './CatStage';
+import { loopsOf } from '../common/catMoves';
 import { PageLayout } from '../common/PageLayout';
 import { Notices } from '../Notices/Notices';
 
 import { useBack } from '../../hooks/useBack';
 import { useCatNav } from '../../hooks/useCatNav';
 import { useImageStatus } from '../../hooks/useImageStatus';
-
-import { art } from '../../lib/art';
 
 import { catName } from '../../constants/cats';
 
@@ -28,7 +27,7 @@ export const CatPage: React.FC<CatPageProps> = ({ id, order }) => {
   const catRef = useRef<HTMLSpanElement>(null);
   const back = useBack('/cafe');
   const swipe = useCatNav(id, order, false);
-  const picture = useImageStatus(art(`cats/loops/${id}.png`));
+  const picture = useImageStatus(loopsOf(id).src);
 
   return (
     <PageLayout title={catName(id)} phoneBar="back" onBack={back} notices={false} className="pb-10">

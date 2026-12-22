@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 
 import { Button } from './Button';
-import { CatStand } from './CatPerch';
 import { CatSprite } from './CatSprite';
 import { PageLayout } from './PageLayout';
 import { PageState } from './PageState';
@@ -27,14 +26,11 @@ const Broken: React.FC = () => {
     if (isFocusLost()) headingRef.current?.focus();
   }, []);
 
+  // The page is the one message: no other lines, and no gift's Open, since the gift's card went down with the screens.
   return (
-    <PageLayout title="Something broke" phoneBar="brand">
+    <PageLayout title="Something broke" phoneBar="brand" notices={false}>
       <PageState
-        art={
-          <CatStand width="min(480px, 100%)">
-            <CatSprite id={cat} pose="nap" scale={scale} />
-          </CatStand>
-        }
+        art={<CatSprite id={cat} pose="nap" scale={scale} />}
         title="Something broke on our side"
         headingRef={headingRef}
         actions={

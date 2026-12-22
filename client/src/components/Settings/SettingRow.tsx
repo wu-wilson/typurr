@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { useEditor } from './editorContext';
+import { LiveRegion } from '../common/LiveRegion';
 import { ChangeLine } from '../Notices/ChangeLine';
 
 import type { SettingKey } from '../../hooks/useSettingsEditor';
@@ -36,11 +37,11 @@ export const SettingRow: React.FC<SettingRowProps> = ({ title, help, phoneHelp, 
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line-soft py-3.5">
       <div className="flex flex-1 flex-col">
         <b className="whitespace-nowrap text-body font-medium">{title}</b>
-        {/* Saved takes the help line's place once a change saves and fades after two seconds, and a change that didn't
-            save says so there until the next one. Only those are announced, so the help line coming back stays quiet. */}
-        <span aria-live="polite" className="flex flex-col">
+        {/* Saved takes the help line's place for two seconds once a change saves, and a change that didn't save says so
+            there until the next one. Only those are announced, so the help line coming back stays quiet. */}
+        <LiveRegion className="flex flex-col">
           {saved && <span className={`${line} fade ${saved.fading ? 'opacity-0' : ''}`}>Saved</span>}
-        </span>
+        </LiveRegion>
         <ChangeLine failed={refused} className="mt-0.5" />
         {!quiet && help && <span className={`${line} ${phoneHelp === undefined ? '' : 'max-md:hidden'}`}>{help}</span>}
         {!quiet && phoneHelp && <span className={`${line} md:hidden`}>{phoneHelp}</span>}

@@ -23,6 +23,15 @@ export function outOf(cats: readonly OwnedCat[]): string[] {
 }
 
 /**
+ * The cats out first, in seat order, then the rest.
+ * @param cats - The account's cats, in the order they were met
+ * @returns Their ids, the cats at home in the order they were met
+ */
+export function outFirst(cats: readonly OwnedCat[]): string[] {
+  return [...outOf(cats), ...cats.filter((cat) => cat.out === null).map((cat) => cat.id)];
+}
+
+/**
  * The seats as one string, which a line about them holds to.
  * @param state - The account
  * @returns The cats out, in seat order

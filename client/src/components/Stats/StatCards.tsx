@@ -60,7 +60,7 @@ function cardValues(stats: Stats, range: StatsRange): CardValue[] | null {
 const LABELS = ['best', `last ${WINDOW}`, 'accuracy', 'consistency'];
 
 /** A quiet bar in a line's place while the numbers load, as tall as the line. */
-const BAR = 'block h-[1lh] max-w-full rounded-xs bg-wash';
+const BAR = 'block h-lh max-w-full rounded-xs bg-wash';
 
 interface StatCardsProps {
   /** The combination's stats over the range, or null while they load. */
@@ -83,7 +83,7 @@ export const StatCards: React.FC<StatCardsProps> = ({ stats, range }) => {
       {LABELS.map((label, index) => {
         const card = values?.[index];
         return (
-          <Card key={label} className="flex min-w-0 flex-col gap-1.5 px-[18px] py-4 [container-type:inline-size]">
+          <Card key={label} className="flex min-w-0 flex-col gap-1.5 px-[18px] py-4 @container">
             <span className="text-label text-ink-3">{card?.label ?? label}</span>
             {stats && !card ? (
               <span className="text-body text-ink-3">none yet</span>

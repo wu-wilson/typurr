@@ -250,7 +250,7 @@ const play = (sheet: CatSheet, name: string, at = PLACE): MoveFrame[] => sheet.r
  * @param id - The cat's id in the cast
  * @returns Its image, and its size in art pixels
  */
-const loopsOf = (id: string): Art => ({ src: art(`cats/loops/${id}.png`), width: 192, height: 120 });
+export const loopsOf = (id: string): Art => ({ src: art(`cats/loops/${id}.png`), width: 192, height: 120 });
 
 /**
  * One breath before a reaction, so it plays once the result has been seen.
@@ -299,6 +299,29 @@ function leg(sheet: CatSheet, from: Offset, to: Offset): MoveFrame[] {
 }
 
 /**
+ * How long frames play end to end.
+ * @param frames - The frames, each with its time (ms)
+ * @returns Their time (ms)
+ */
+export const timeOf = (frames: { ms: number }[]): number => frames.reduce((sum, { ms }) => sum + ms, 0);
+
+/**
+ * Keyframes that hold each frame for its time and step to the next with no tween, ending on the last.
+ * @param frames - Each frame's style and time (ms)
+ * @returns The keyframes, spread over the frames' whole time
+ */
+export function stepped(frames: { style: Keyframe; ms: number }[]): Keyframe[] {
+  const total = timeOf(frames);
+  let time = 0;
+  const keyframes = frames.map(({ style, ms }) => {
+    const keyframe = { ...style, offset: time / total, easing: 'step-end' };
+    time += ms;
+    return keyframe;
+  });
+  return [...keyframes, { ...frames[frames.length - 1].style, offset: 1 }];
+}
+
+/**
  * Every picture a move's frames draw, which it waits for, showing the cat still if one fails.
  * @param plan - The move
  * @returns The pictures' URLs, like the loop sheet alone for a poof. The effects' picture is in with their sheet
@@ -339,11 +362,11 @@ export function planMove(move: CatMove, id: string, sheet: CatSheet | null, fx: 
   // from somewhere else, like one moving seats, stands and turns first.
   if (move === 'walkIn') {
     if (here && away) return once(leg(sheet, start, PLACE));
-    return once([...walk(sheet, start, PLACE), ...play(sheet, leftward(start, PLACE) && away ? 'turn-left' : 'turn-right'), ...play(sheet, 'stand')]);
+    return once([...walk(sheet, start, PLACE), ...play(sheet, away ? 'turn-left' : 'turn-right'), ...play(sheet, 'stand')]);
   }
   // A move played in its place walks back there first, from wherever the cat stands.
   const back = away ? leg(sheet, start, PLACE) : [];
-  const lead = back.reduce((sum, frame) => sum + frame.ms, 0);
+  const lead = timeOf(back);
   if (move === 'strollLeft' || move === 'strollRight') {
     const reach = { x: (move === 'strollLeft' ? -1 : 1) * (STROLL.least + Math.floor(random * (STROLL.most - STROLL.least + 1))), y: 0 };
     return once([...back, ...leg(sheet, PLACE, reach), ...leg(sheet, reach, PLACE)]);

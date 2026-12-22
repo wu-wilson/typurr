@@ -1,7 +1,6 @@
 import React from 'react';
 
 import { ButtonLink } from './Button';
-import { CatStand } from './CatPerch';
 import { CatSprite } from './CatSprite';
 import { PageLayout } from './PageLayout';
 import { PageState } from './PageState';
@@ -20,11 +19,7 @@ export const NotFound: React.FC = () => {
   return (
     <PageLayout title="Page not found" phoneBar="brand">
       <PageState
-        art={
-          <CatStand width="min(480px, 100%)">
-            <CatSprite id={cat} pose="walk" scale={scale} />
-          </CatStand>
-        }
+        art={<CatSprite id={cat} pose="walk" scale={scale} />}
         title="This page wandered off (cats do that)"
         actions={
           <ButtonLink to="/" size="lg">

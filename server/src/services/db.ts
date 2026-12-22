@@ -45,7 +45,7 @@ const QUERY_CANCELED = '57014';
 export const FOREIGN_KEY_VIOLATION = '23503';
 
 /** Postgres out of reach or too slow, which the tail handler answers as a public 503 rather than a 500. */
-class DatabaseUnavailableError extends Error {
+export class DatabaseUnavailableError extends Error {
   readonly status = 503;
   readonly isPublic = true;
 
@@ -60,9 +60,9 @@ class DatabaseUnavailableError extends Error {
 }
 
 /**
- * Read a Postgres error's SQLSTATE.
+ * Read a database failure's code.
  * @param err - Any thrown value
- * @returns Its five character code, or `undefined` when it isn't a database error
+ * @returns Its SQLSTATE, or Node's code when the connection itself failed (`ECONNREFUSED`), or `undefined` when it has none
  */
 export function sqlState(err: unknown): string | undefined {
   return typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string' ? err.code : undefined;

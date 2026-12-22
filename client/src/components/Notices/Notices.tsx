@@ -42,8 +42,9 @@ const NoticesView: React.FC<NoticesProps> = ({ spacing = 'pb-2 pt-4 md:pt-6', si
   // Lines take turns, so they never stack: the gifts' line waits until the others have gone.
   const giftLine = gifts && giftsWaiting && notices.length === 0;
 
+  // The welcome names the player, and a name can be one long word, which wraps anywhere rather than widen the page.
   return (
-    <LiveRegion className={`flex w-full flex-col gap-3 ${notices.length > 0 || giftLine ? spacing : ''}`}>
+    <LiveRegion className={`flex w-full flex-col gap-3 wrap-anywhere ${notices.length > 0 || giftLine ? spacing : ''}`}>
       {notices.map((notice) => {
         const copy = noticeCopy(notice, signInStep, { cats, kibble });
         return (

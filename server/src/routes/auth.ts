@@ -7,6 +7,7 @@ import { config } from '../config';
 import { accountLimiter, signInLimiter } from '../middleware/rateLimiter';
 import { readSessionToken, setSessionCookie } from '../middleware/session';
 import { TimeZoneSchema } from '../schemas/fields';
+import { DatabaseUnavailableError } from '../services/db';
 import { finishGoogleSignIn, isGoogleSignInOn, startGoogleSignIn } from '../services/google';
 import { createSession, endSession } from '../services/sessions';
 import { findOrCreateUser, updateTimeZone } from '../services/users';
@@ -16,7 +17,7 @@ import { HttpError } from '../lib/httpError';
 
 import type { NextFunction, Request, Response } from 'express';
 
-/** Sign in's window: `GET /api/auth/google/start` and `/callback`, which read their own cookies alone and land back on any failure. */
+/** Sign in's window: `GET /api/auth/google/start` and `/callback`, which read their cookies themselves and land back on any failure. */
 export const signInRouter = Router();
 
 /** Auth route: `POST /api/auth/sign-out`. */
@@ -138,15 +139,15 @@ signInRouter.get('/auth/google/callback', signInLimiter, async (req, res) => {
 
 /**
  * Land sign in's window back unfinished on any failure on its way, since the window has no page to show an error on.
- * @param err - The failure: the rate limit's refusal, logged as a warning, or any other, logged as an error by its cause
- *   when it wraps one, such as why the database is out of reach
+ * @param err - The failure: the rate limit's refusal, logged as a warning, or any other, logged as an error, with the
+ *   database out of reach logged by its cause
  * @param _req - Express request (unused but required by the 4-arg signature)
  * @param res - The response, sent the redirect
  * @param _next - Express next (unused but required by the 4-arg signature)
  */
 function landBackOnFailure(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
   if (err instanceof HttpError && err.status === 429) console.warn(`Sign in didn't finish: ${err.message}`);
-  else console.error(`Sign in failed: ${describeError(err instanceof Error && err.cause !== undefined ? err.cause : err)}`);
+  else console.error(`Sign in failed: ${describeError(err instanceof DatabaseUnavailableError ? err.cause : err)}`);
   landBack(res, null);
 }
 

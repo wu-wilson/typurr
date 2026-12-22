@@ -8,7 +8,7 @@ export interface ChartPoint {
   raw: number;
 }
 
-/** Gridline steps in wpm, smallest first. The first whose four gridlines, a step apart, span both lines wins. */
+/** Gridline steps in wpm, smallest first. The first whose four gridlines, a step apart, span both lines wins, as 200 always does up to `MAX_RAW`. */
 const SPEED_STEPS = [5, 10, 15, 20, 25, 30, 40, 50, 100, 200];
 
 /** Steps between the tests' numbers along the bottom, smallest first. */
@@ -23,8 +23,7 @@ function speedTicks(values: readonly number[]): number[] {
   const low = Math.max(0, Math.min(...values) - 2);
   const high = Math.max(...values) + 2;
   const fits = (step: number): boolean => Math.floor(low / step) * step + 3 * step >= high;
-  // Past them, a step of half the span or more fits, since the bottom gridline sits less than a step under the slowest.
-  const step = SPEED_STEPS.find(fits) ?? Math.ceil((high - low) / 200) * 100;
+  const step = SPEED_STEPS.find(fits) ?? SPEED_STEPS[SPEED_STEPS.length - 1];
   const bottom = Math.floor(low / step) * step;
   return [0, 1, 2, 3].map((index) => bottom + index * step);
 }
@@ -32,7 +31,7 @@ function speedTicks(values: readonly number[]): number[] {
 /**
  * Picks the tests to number along the chart's bottom.
  * @param count - Tests on the chart
- * @param most - The most numbers that fit
+ * @param most - The most numbers that fit after the first
  * @returns The first, then every step, then the last when the one before doesn't crowd it
  */
 function testNumbers(count: number, most: number): number[] {
@@ -47,7 +46,7 @@ function testNumbers(count: number, most: number): number[] {
  * @param points - The points, oldest first, spread evenly across the plot
  * @param width - The chart's width in px
  * @param height - The chart's height in px
- * @param most - The most tests to number along the bottom
+ * @param most - The most tests to number along the bottom after the first
  * @returns The lines, four round gridlines that span both lines, the tests numbered along the bottom, a lone test's
  *   dot, the plot's edges and the numbers' baseline
  */

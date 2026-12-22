@@ -73,7 +73,13 @@ const AccountDropdown: React.FC<AccountDropdownProps> = ({ buttonRef }) => {
   }, [signInAsked, buttonRef]);
 
   return (
-    <div ref={menuRef} id={MENU_ID} className="absolute right-0 top-[calc(100%+4px)] w-[248px] rounded bg-surface p-1.5 text-ink shadow-menu">
+    // It stays with the sticky header, so the page's scroll never reaches what a window too short for it cuts off, like
+    // Sign out under a long name on a phone held sideways, and it scrolls itself there.
+    <div
+      ref={menuRef}
+      id={MENU_ID}
+      className="absolute right-0 top-[calc(100%+4px)] max-h-[calc(100dvh-var(--header-h)-8px-env(safe-area-inset-top))] w-[248px] overflow-y-auto rounded bg-surface p-1.5 text-ink shadow-menu"
+    >
       <AccountMenu />
     </div>
   );
@@ -105,7 +111,14 @@ export const AccountSlot: React.FC<AccountSlotProps> = ({ compact = false }) => 
     if (menuOpen) shownAt = here;
     else if (!opened) shownAt = null;
   });
-  const toggle = menuOpen ? closeMenu : openMenu;
+
+  // Safari never focuses a pressed button, so it takes focus itself, for a phone's sheet to give back as it closes.
+  const handlePress = (): void => {
+    buttonRef.current?.focus({ preventScroll: true });
+    if (menuOpen) closeMenu();
+    else if (signedIn) openMenu();
+    else openSignIn();
+  };
 
   // The open dropdown it controls, which a phone's sheet isn't.
   const controls = menuOpen && !compact ? MENU_ID : undefined;
@@ -119,7 +132,7 @@ export const AccountSlot: React.FC<AccountSlotProps> = ({ compact = false }) => 
         aria-label={menuOpen ? 'Close account menu' : 'Account menu'}
         aria-expanded={menuOpen}
         aria-controls={controls}
-        onClick={toggle}
+        onClick={handlePress}
         className="tap relative flex h-11 flex-none items-center gap-1.5 rounded text-rail-ink-2 hover:text-rail-ink"
       >
         <ProfileCat id={profile} className={menuOpen ? 'shadow-[0_0_0_2px_var(--rail),0_0_0_4px_var(--acc)]' : ''} />
@@ -137,7 +150,7 @@ export const AccountSlot: React.FC<AccountSlotProps> = ({ compact = false }) => 
         data-sign-in
         aria-expanded={menuOpen}
         aria-controls={controls}
-        onClick={menuOpen ? closeMenu : openSignIn}
+        onClick={handlePress}
       >
         Sign in
       </Button>

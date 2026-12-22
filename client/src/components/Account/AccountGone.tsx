@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
 import { ButtonLink } from '../common/Button';
-import { CatStand } from '../common/CatPerch';
 import { PageLayout } from '../common/PageLayout';
 import { PageState } from '../common/PageState';
 import { BoxRow } from '../Onboarding/BoxRow';
@@ -23,11 +22,7 @@ export const AccountGone: React.FC = () => {
   return (
     <PageLayout title="Account deleted" phoneBar="brand">
       <PageState
-        art={
-          <CatStand width="min(480px, 100%)">
-            <BoxRow count={STARTER_BOXES} />
-          </CatStand>
-        }
+        art={<BoxRow count={STARTER_BOXES} />}
         title="Your account is gone"
         headingRef={headingRef}
         actions={

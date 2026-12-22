@@ -37,7 +37,7 @@ export const SettingsNav: React.FC = () => {
           href={`#${id}`}
           aria-current={current === id ? 'true' : undefined}
           onClick={(event) => handleClick(event, id)}
-          className={`flex h-8 items-center rounded-sm px-2.5 text-ui ${current === id ? 'bg-wash font-medium text-ink' : 'text-ink-3 hover:text-ink'}`}
+          className={`flex h-8 items-center rounded-sm px-2.5 text-ui pointer-coarse:h-11 ${current === id ? 'bg-wash font-medium text-ink' : 'text-ink-3 hover:text-ink'}`}
         >
           {label}
         </a>

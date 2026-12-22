@@ -21,7 +21,7 @@ export const Figure: React.FC<FigureProps> = ({ value }) => {
       {whole}
       {fraction !== undefined && (
         <>
-          <span className="-mx-[0.17em]">.</span>
+          <span className="mx-[-0.17em]">.</span>
           {fraction}
         </>
       )}

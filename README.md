@@ -30,7 +30,7 @@
 #### Client
 
 - React 19 (TS)
-- Tailwind CSS v3
+- Tailwind CSS v4
 - Zustand
 - React Router
 - Vite 8

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useEscape } from '../../hooks/useEscape';
@@ -56,6 +56,18 @@ export const RevealShell: React.FC<RevealShellProps> = ({
   useModal(dialogRef);
   useEscape(onEscape);
 
+  // iOS Safari lets a finger scroll even a page held still while its toolbars are hidden, so a card that fits the window
+  // takes the drag itself. Two fingers still zoom.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const handleTouchMove = (event: TouchEvent): void => {
+      if (event.touches.length === 1 && dialog.scrollHeight <= dialog.clientHeight) event.preventDefault();
+    };
+    dialog.addEventListener('touchmove', handleTouchMove, { passive: false });
+    return () => dialog.removeEventListener('touchmove', handleTouchMove);
+  }, [dialogRef]);
+
   const handleClick = (event: React.MouseEvent): void => {
     if (!onControl(event.target)) onPress?.();
   };
@@ -75,7 +87,7 @@ export const RevealShell: React.FC<RevealShellProps> = ({
       tabIndex={-1}
       onClick={onPress ? handleClick : undefined}
       onKeyDown={handleKeyDown}
-      className={`fixed inset-0 z-modal overflow-y-auto overscroll-contain bg-scrim px-5 pb-[calc(24px+env(safe-area-inset-bottom))] text-ink focus:outline-none ${className}`}
+      className={`fixed inset-0 z-modal overflow-y-auto overscroll-contain bg-scrim px-5 pb-[calc(24px+env(safe-area-inset-bottom))] text-ink focus:no-ring ${className}`}
     >
       {/* The card's top holds still as what's on it comes in, so it grows downward, with room over it for the 4x cat or
           box on its edge. It sits 45px above the window's middle, or 150px for a tall card. */}

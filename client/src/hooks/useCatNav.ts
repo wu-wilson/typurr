@@ -40,7 +40,7 @@ interface UseCatNavResult {
 export function useCatNav(id: string, order: string[], panel: boolean): UseCatNavResult {
   const { open } = useCafeNav();
   const start = useRef<{ x: number; y: number } | null>(null);
-  const index = Math.max(0, order.indexOf(id));
+  const index = order.indexOf(id);
   const total = order.length;
   // On a phone the cafe isn't under the page, so moving between cats leaves its place alone.
   const previous = (): void => open(order[(index - 1 + total) % total], { fromCafe: panel, replace: true });
@@ -55,7 +55,8 @@ export function useCatNav(id: string, order: string[], panel: boolean): UseCatNa
     if (!panel) return;
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || keepsArrows(event.target)) return;
+      // A held arrow moves once, since every cat it passed would load its figures, and an hour's reads are limited.
+      if (event.repeat || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || keepsArrows(event.target)) return;
       // A reveal open over the panel, like a gift's, holds the app inert, and the panel under it stays put.
       if (appInert()) return;
       if (event.key === 'ArrowLeft') moves.current.previous();
@@ -67,7 +68,8 @@ export function useCatNav(id: string, order: string[], panel: boolean): UseCatNa
 
   return {
     onPointerDown: (event: React.PointerEvent) => {
-      start.current = event.pointerType === 'mouse' ? null : { x: event.clientX, y: event.clientY };
+      // A second finger, as in a pinch, ends the swipe the first began.
+      start.current = event.pointerType === 'mouse' || !event.isPrimary ? null : { x: event.clientX, y: event.clientY };
     },
     onPointerUp: (event: React.PointerEvent) => {
       const from = start.current;

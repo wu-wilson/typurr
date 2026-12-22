@@ -1,10 +1,9 @@
 import { KEY_MAP_TESTS } from './keyHeat';
 import { counted } from '../Notices/copy';
-import { formatLength } from '../Results/format';
 
 import { localDay } from '../../lib/time';
 
-import { withExtras } from '../../constants/typing';
+import { formatLength, withExtras } from '../../constants/typing';
 
 import type { StatsRange } from '../../types/api';
 import type { TestKind } from '../../types/test';

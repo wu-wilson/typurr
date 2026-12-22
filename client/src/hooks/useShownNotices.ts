@@ -3,7 +3,7 @@ import { useLocation } from 'react-router';
 
 import { usePlayer } from '../store/player';
 
-import { keepsKeys } from '../lib/focus';
+import { isCharacterKey, keepsKeys } from '../lib/focus';
 
 import type { Notice } from '../types/notice';
 
@@ -22,7 +22,7 @@ const seen = new Map<number, { path: string; at: number }>();
 function typesCharacter(event: KeyboardEvent): boolean {
   const { target } = event;
   const inText = target instanceof HTMLInputElement && target.type === 'text';
-  return (inText || !keepsKeys(target)) && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing;
+  return (inText || !keepsKeys(target)) && isCharacterKey(event) && !event.isComposing;
 }
 
 /**

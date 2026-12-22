@@ -98,7 +98,7 @@ export const BED: Place = { left: 47, bottom: -11 };
 /** Where Naru and Sasu curl up together in the bed for two while both are out, as low in it as a lone nap. */
 export const CUDDLE: Place = { left: 55, bottom: -4 };
 
-/** Where a room too wide for its screen starts panned to, in art pixels: the bed group's edge, so the bed stays in view. */
+/** Where a room too wide for its screen starts panned to, in art pixels: just left of the bed group. */
 export const PAN_START = 94;
 
 /** A real cat spot, where a cat out in the cafe settles. */

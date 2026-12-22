@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 
 import { DesktopBar } from './DesktopBar';
 import { PhoneBar } from './PhoneBar';
@@ -25,7 +25,7 @@ interface PageLayoutProps {
   children: React.ReactNode;
   /** Classes for `main`, like its padding and gaps. Its bottom padding holds on a phone too, above the tab bar. */
   className?: string;
-  /** Whether the page's in-place lines sit at the top of `main`. Off for a page that places its own, as Type does. */
+  /** Whether the page's in-place lines sit at the top of `main`. Off for a page that places its own, as Type does, or has none. */
   notices?: boolean;
   /** Quiets the header and a phone's bars to 0.24 in place, as while a test runs, back while pointed at or focused. */
   quiet?: boolean;
@@ -41,6 +41,12 @@ export const PageLayout: React.FC<PageLayoutProps> = ({ title, phoneBar = 'title
   const phone = useBreakpoint() === 'phone';
   const barRef = useBarFocus(phone);
 
+  // A screen can take another's place with no route change, as when a session ends or an account is deleted, so each
+  // opens at its top before paint, wherever the last one was scrolled.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
   return (
     // A phone's frame keeps the fixed tab bar's height clear, so `main`'s own bottom padding still shows above it.
     <div className="flex min-h-dvh flex-col max-md:pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))]">
@@ -52,18 +58,11 @@ export const PageLayout: React.FC<PageLayoutProps> = ({ title, phoneBar = 'title
       >
         {phone ? <PhoneBar kind={phoneBar} title={title} onBack={onBack} /> : <DesktopBar />}
       </header>
-      <main
-        id="main"
-        className={`relative mx-auto flex w-col flex-1 flex-col focus:outline-none ${className}`}
-      >
+      <main className={`relative mx-auto flex w-col flex-1 flex-col focus:no-ring ${className}`}>
         {notices && <Notices />}
         {children}
       </main>
-      {phone && (
-        <div ref={barRef} className={`fade ${quiet ? QUIET : ''}`}>
-          <TabBar />
-        </div>
-      )}
+      {phone && <TabBar ref={barRef} className={quiet ? QUIET : ''} />}
     </div>
   );
 };

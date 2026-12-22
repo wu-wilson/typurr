@@ -21,10 +21,10 @@ const FRAME = 'relative flex flex-col items-center gap-[5px] rounded px-1 pb-[9p
 /**
  * A tile's rarity stars, top right.
  * @param props - The rarity
- * @returns The stars, hidden from screen readers, since the tile's name says the rarity
+ * @returns The stars alone, since the tile's spoken name says the rarity
  */
 const Stars: React.FC<{ rarity: Rarity }> = ({ rarity }) => (
-  <span aria-hidden="true" className="absolute right-1.5 top-[5px] flex">
+  <span className="absolute right-1.5 top-[5px] flex">
     <RarityStars rarity={rarity} size={11} />
   </span>
 );
@@ -77,6 +77,7 @@ export const CatTile: React.FC<CatTileProps> = ({ id, mode, out, selected, waiti
   if (!cat) return null;
   const line = selected || waiting ? 'shadow-picked' : out ? 'shadow-tint' : 'shadow-line hover:shadow-strong';
   const surface = `${out ? 'bg-tint' : 'bg-surface'} ${line}`;
+  const spoken = `${cat.name}, ${rarityWord(cat.rarity)}`;
   const body = (
     <>
       <Stars rarity={cat.rarity} />
@@ -89,7 +90,7 @@ export const CatTile: React.FC<CatTileProps> = ({ id, mode, out, selected, waiti
 
   if (mode === 'select') {
     return (
-      <button type="button" role="checkbox" aria-checked={out} aria-label={cat.name} data-cat={id} className={`${FRAME} ${surface}`} onClick={() => onToggle(id)}>
+      <button type="button" role="checkbox" aria-checked={out} aria-label={spoken} data-cat={id} className={`${FRAME} ${surface}`} onClick={() => onToggle(id)}>
         {body}
         <span className="flex h-[15px] items-center text-caption leading-none">
           {waiting ? <span className="font-medium text-acc-t">Waiting</span> : <OutBox on={out} />}
@@ -101,7 +102,7 @@ export const CatTile: React.FC<CatTileProps> = ({ id, mode, out, selected, waiti
   return (
     <a
       href={`/cafe/${id}`}
-      aria-label={`${cat.name}, ${rarityWord(cat.rarity)}${out ? ', out' : ''}`}
+      aria-label={`${spoken}${out ? ', out' : ''}`}
       data-cat={id}
       className={`${FRAME} ${surface}`}
       onClick={(event) => openInPlace(event, () => onOpen(id))}

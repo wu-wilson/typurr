@@ -12,8 +12,8 @@ import type { TypingTest } from './useTypingTest';
 /**
  * Gives the typing input focus whenever a test is ready and nothing sits over it.
  * @param test - The test
- * @param shown - Whether the test is on screen and uncovered, which it isn't while the starter boxes' reveal or pick
- *   replaces it or the test sheet covers it
+ * @param shown - Whether the test is on screen and uncovered, which it isn't while the test sheet or the starter boxes'
+ *   reveal covers it or their pick takes its place
  * @param phone - Whether it's in a phone's layout, whose switch at 768px swaps the controls around the words
  * @param stage - The onboarding's stage, whose shelf takes its buttons with it as it moves on
  */

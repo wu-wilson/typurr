@@ -72,7 +72,7 @@ export const DropdownList: React.FC<DropdownListProps> = ({ groups, value, onPic
       tabIndex={0}
       aria-activedescendant={`${id}-${active}`}
       onKeyDown={handleKeyDown}
-      className="flex flex-col focus:outline-none"
+      className="flex flex-col focus:no-ring"
     >
       {groups.map((group, groupIndex) => (
         <div key={group.label ?? groupIndex} role={group.label ? 'group' : undefined} aria-labelledby={group.label ? `${id}-group-${groupIndex}` : undefined}>
@@ -94,7 +94,7 @@ export const DropdownList: React.FC<DropdownListProps> = ({ groups, value, onPic
                 aria-label={option.detail ? `${option.label}, ${option.detail}` : undefined}
                 onClick={() => onPick(option.value)}
                 onPointerMove={() => setActive(index)}
-                className={`flex h-8 cursor-pointer items-center gap-2 rounded-sm px-2.5 text-small max-md:h-12 max-md:text-[15px] ${picked ? 'bg-tint text-acc-t' : index === active ? 'bg-wash text-ink' : 'text-ink-2'}`}
+                className={`flex h-8 cursor-pointer items-center gap-2 rounded-sm px-2.5 text-small max-md:h-12 max-md:text-[15px] md:pointer-coarse:h-11 ${picked ? 'bg-tint text-acc-t' : index === active ? 'bg-wash text-ink' : 'text-ink-2'}`}
               >
                 <span>
                   {figure && <span className="font-mono">{figure}</span>}

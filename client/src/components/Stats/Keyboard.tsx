@@ -37,18 +37,18 @@ const LINE = { 0: 'shadow-line', 1: 'shadow-tint', 2: '', 3: '' } as const;
 const INDENT = ['', 'pl-4', 'pl-8'];
 
 /** A key's size: 30px, narrower on a phone so the ten-key row always fits its card. */
-const KEY = 'relative flex h-[30px] w-[var(--key)] flex-none items-center justify-center rounded-sm font-mono text-[12px] leading-none';
+const KEY = 'relative flex h-[30px] w-(--key) flex-none items-center justify-center rounded-sm font-mono text-[12px] leading-none';
 
 /** The hovered or focused key's ring, outside a gap in the card's white. */
 const OPEN = 'shadow-[0_0_0_2px_var(--surface),0_0_0_3.5px_var(--ink)]';
 
 /** The same ring on a key focused from the keyboard, which keeps it once Esc closes the tip. */
-const FOCUSED = 'focus-visible:shadow-[0_0_0_2px_var(--surface),0_0_0_3.5px_var(--ink)] focus-visible:outline-none';
+const FOCUSED = 'focus-visible:shadow-[0_0_0_2px_var(--surface),0_0_0_3.5px_var(--ink)] focus-visible:no-ring';
 
 interface KeyboardProps {
   /** The tricky keys, painted in heat steps. Empty draws a plain map. */
   tricky: ReadonlyMap<string, KeyStat>;
-  /** Tricky keys open their numbers on hover or focus. Without a pointer that hovers, the list below gives them. */
+  /** Tricky keys open their numbers on hover or focus. On a touch screen they don't, and the list below gives them. */
   interactive: boolean;
   /** The key whose tip is open. */
   active: string | null;
@@ -64,7 +64,7 @@ export const Keyboard: React.FC<KeyboardProps> = ({ tricky, interactive, active,
   const worst = Math.max(0, ...[...tricky.values()].map((stat) => stat.rate));
 
   return (
-    <div className="relative z-tip flex flex-col gap-[5px] [--key:min(30px,calc((100cqw_-_45px)_/_10))] [container-type:inline-size]">
+    <div className="relative z-tip flex flex-col gap-[5px] [--key:min(30px,calc((100cqw-45px)/10))] @container">
       {KEY_ROWS.map((row, rowIndex) => (
         <div key={row} className={`flex gap-[5px] ${INDENT[rowIndex]}`}>
           {[...row].map((key, keyIndex) => {
@@ -85,9 +85,13 @@ export const Keyboard: React.FC<KeyboardProps> = ({ tricky, interactive, active,
                 aria-label={keyLines(stat).join(', ')}
                 onPointerEnter={(event) => event.pointerType === 'mouse' && onActive(key)}
                 onPointerLeave={(event) => event.pointerType === 'mouse' && onActive(null)}
-                onFocus={() => onActive(key)}
+                // Only focus that shows its ring opens it, since the window hands focus back to a key clicked earlier when
+                // it comes forward again. The click is for a tap on a touch laptop, where nothing hovers.
+                onFocus={(event) => event.target.matches(':focus-visible') && onActive(key)}
+                onClick={() => onActive(key)}
                 onBlur={() => onActive(null)}
-                className={`${KEY} ${HEAT[step]} ${open ? OPEN : LINE[step]} ${FOCUSED}`}
+                // A scroll to it leaves room for its tip under it.
+                className={`${KEY} scroll-mb-16 ${HEAT[step]} ${open ? OPEN : LINE[step]} ${FOCUSED}`}
               >
                 {key}
                 {open && <KeyTip stat={stat} side={tipSide(keyIndex, row.length)} />}
@@ -96,7 +100,7 @@ export const Keyboard: React.FC<KeyboardProps> = ({ tricky, interactive, active,
           })}
         </div>
       ))}
-      <span aria-hidden="true" className="ml-[72px] block h-[30px] w-[calc(var(--key)_*_6)] rounded-sm shadow-line" />
+      <span aria-hidden="true" className="ml-[72px] block h-[30px] w-[calc(var(--key)*6)] rounded-sm shadow-line" />
     </div>
   );
 };

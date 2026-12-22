@@ -125,12 +125,13 @@ export const RoomLink: React.FC<RoomLinkProps> = ({ to, label, tag, style, child
 
   return (
     // Raised while its tag shows, since a walk's transform makes the link a layer of its own that holds the tag in. The
-    // tag is compact, so a cat napping on the windowsill at 2x keeps all of it inside the room.
+    // tag is compact, so a cat napping on the windowsill at 2x keeps all of it inside the room, and a scroll to the link
+    // leaves room for it under the header.
     <Link
       ref={setLink}
       to={to}
       aria-label={label}
-      className={`group hover:z-tip focus-visible:z-tip ${named ? 'z-tip' : ''}`}
+      className={`group scroll-mt-8 hover:z-tip focus-visible:z-tip ${named ? 'z-tip' : ''}`}
       style={style}
       onPointerEnter={fitTag}
       onFocus={fitTag}

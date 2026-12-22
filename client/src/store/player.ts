@@ -49,7 +49,7 @@ const REFRESH_AFTER_MS = 10 * 60_000;
 
 /** Desktop's layout, which opens on the 30 second test, where a phone's below it opens on the 15. */
 const desktop = window.matchMedia(DESKTOP_QUERY);
-const tabs = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('typurr');
+const tabs = new BroadcastChannel('typurr');
 
 /** Counts this tab's sessions, so an answer from an earlier one never lands and its action resolves as `stale`. */
 let session = 0;
@@ -263,8 +263,8 @@ function inTurn<T>(asked: number, send: () => Promise<T>): Promise<T> {
  * Holds the cookie's lock for a request or a sign in, so an answer that clears the cookie never lands on a later sign in.
  * @param options - `exclusive` for a sign in, which waits for the sign outs and deletes on their way in any tab, else
  *   `shared`, with `ifAvailable` to give up rather than wait for a sign in
- * @param send - Sends the request or runs the sign in, told whether the lock was taken. Without Web Locks, as on an
- *   origin that isn't secure, it runs at once as if it were
+ * @param send - Sends the request or runs the sign in, told whether the lock was taken. Without Web Locks, as in
+ *   Safari's Lockdown Mode, it runs at once as if it were
  * @returns What `send` resolves to
  */
 async function withCookieLock<T>(options: LockOptions, send: (locked: boolean) => Promise<T>): Promise<T> {
@@ -283,7 +283,8 @@ async function refresh(): Promise<void> {
   try {
     me = await inTurn(asked, () => call<Me>('/api/me'));
   } catch {
-    // The next answer from the server corrects what's shown, and a 401 has already landed signed out.
+    // Still unread, so the next return to this tab reads it again. A 401 has already landed signed out.
+    if (asked === session) readAt = 0;
     return;
   }
   if (asked !== session) return;
@@ -521,6 +522,8 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
         startersLeft: isNew && kind === 'starter' ? Math.max(0, me.startersLeft - 1) : me.startersLeft,
       };
     });
+    // A seat already taken here means another tab or device has changed who's out, so the account is read again.
+    if (box.cat.out !== null && confirmed?.cats.some((cat) => cat.id !== box.cat.id && cat.out === box.cat.out)) void refresh();
     return { ok: true, cat: box.cat };
   },
 
@@ -539,7 +542,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     if (asked !== session) return { ok: false, reason: 'stale' };
     updateMe(asked, (me) => ({ ...me, kibble: claim.kibble, gifts: me.gifts.filter((gift) => gift.id !== id) }));
     // The other tabs read the account again, so the gift leaves their line and their kibble catches up.
-    tabs?.postMessage({ kind: 'accountChanged' } satisfies TabEvent);
+    tabs.postMessage({ kind: 'accountChanged' } satisfies TabEvent);
     return { ok: true, gift: claim.gift };
   },
 
@@ -596,13 +599,13 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     // Even while another tab's sign in is read, which this ends too, since the tabs share the cookie.
     if (get().auth !== 'signedIn') return;
     land(null, { kind: 'signedOut' });
-    tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
+    tabs.postMessage({ kind: 'signedOut' } satisfies TabEvent);
     // This page is signed out either way. A session the server never heard end lasts until it expires. One signed in
     // while this waited for the lock ended with it, so every tab hears again, before the lock lets another sign in go.
     await withCookieLock({ mode: 'shared' }, async () => {
       await api('/api/auth/sign-out', { method: 'POST', body: {} });
       cookieCleared();
-      tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
+      tabs.postMessage({ kind: 'signedOut' } satisfies TabEvent);
     }).catch(() => undefined);
   },
 
@@ -616,7 +619,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
         withCookieLock({ mode: 'shared', ifAvailable: true }, async (locked) => {
           if (!locked || asked !== session) throw new Error('The cookie is changing');
           await call('/api/account', { method: 'DELETE', body: {} });
-          if (asked === session) tabs?.postMessage({ kind: 'deleted' } satisfies TabEvent);
+          if (asked === session) tabs.postMessage({ kind: 'deleted' } satisfies TabEvent);
         }),
       );
     } catch {
@@ -711,7 +714,7 @@ const starting = start();
 
 desktop.addEventListener('change', () => usePlayer.setState((state) => ({ settings: withDefaults(state.chosenSettings) })));
 
-tabs?.addEventListener('message', (event: MessageEvent<TabEvent>) => {
+tabs.addEventListener('message', (event: MessageEvent<TabEvent>) => {
   void starting.then(() => {
     if (event.data.kind === 'signInDone') return signInDone(event.data.sub);
     if (event.data.kind === 'accountChanged') return confirmed ? refresh() : undefined;

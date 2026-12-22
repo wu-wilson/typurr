@@ -57,8 +57,15 @@ export function useLookWipe(): (change: () => void, origin?: ScreenPoint | null)
         change();
         return;
       }
-      // Clicks wait until it lands, since the old page is only a picture while it runs.
+      // A press does nothing until it lands, since the page is only a picture while it runs. It falls on the root, and
+      // is kept from taking focus there, as from the button a reveal has just given it to.
       const transition = document.startViewTransition(() => flushSync(change));
+      const keepFocus = (event: MouseEvent): void => {
+        if (event.target === document.documentElement) event.preventDefault();
+      };
+      document.addEventListener('mousedown', keepFocus);
+      const letGo = (): void => document.removeEventListener('mousedown', keepFocus);
+      transition.finished.then(letGo, letGo);
       transition.ready
         .then(() => {
           const builtIn = document.getAnimations().filter((animation) => {

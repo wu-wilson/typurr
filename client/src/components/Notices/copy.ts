@@ -61,7 +61,7 @@ export function giftCopy(count: number): Pick<NoticeCopy, 'title' | 'body'> {
 /**
  * Writes a line the data layer raised.
  * @param notice - The notice
- * @param signInStep - Whether Sign in may be its next step, false where sign in is unavailable or already on the page
+ * @param signInStep - Whether Sign in may be its next step, false on a page that already shows Continue with Google
  * @param held - The cats and kibble the account holds, which the welcome counts
  * @returns The copy, its tone and its step
  */

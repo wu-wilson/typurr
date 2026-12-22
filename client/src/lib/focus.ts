@@ -21,6 +21,15 @@ export function keepsKeys(element: EventTarget | null): boolean {
 }
 
 /**
+ * Whether a key press is a character's, rather than a shortcut's or a named key's, like Tab.
+ * @param event - The key press
+ * @returns True for one character with no Ctrl, Alt or Cmd held
+ */
+export function isCharacterKey(event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'altKey' | 'metaKey'>): boolean {
+  return event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey;
+}
+
+/**
  * Whether focus has fallen to the page, where a route change or a closing modal leaves it.
  * @returns True when focus sits on nothing, the body or `main`, the one time a control that just went hands focus on,
  *   so it never takes focus from where the player put it
@@ -34,13 +43,12 @@ export function isFocusLost(): boolean {
 export function focusMain(): void {
   const main = document.querySelector('main');
   if (!main) return;
-  // A tabindex already there belongs to the page, or to a call still waiting to release it, so it stays.
+  // A tabindex already there is from an earlier call still waiting to release it, so it stays.
   if (main.hasAttribute('tabindex')) {
     main.focus({ preventScroll: true });
     return;
   }
-  // A `main` its page didn't make focusable stays focusable only until the reader moves on, so a click on plain text
-  // keeps Tab where the reader is.
+  // It stays focusable only until the reader moves on, so a click on plain text keeps Tab where the reader is.
   const release = (): void => {
     main.removeAttribute('tabindex');
     main.removeEventListener('blur', release);

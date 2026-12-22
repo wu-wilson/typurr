@@ -1,4 +1,4 @@
-import React, { useContext, useLayoutEffect, useRef } from 'react';
+import React, { useContext, useRef } from 'react';
 
 import { BARE_CAFE, BARE_SHELF_ROOM, BED, BOX_SPOTS, CUDDLE, fitCafe, PAIR, PAN_START, seatCafe, stirsAt, walkPlace } from './cafeLayout';
 import { placeStyle, RoomContext } from './place';
@@ -70,21 +70,19 @@ const Boxes: React.FC<{ spots: Place[] }> = ({ spots }) => {
 };
 
 interface CafeRoomProps {
-  /** Cat ids out in the cafe, in seat order, eight at most. */
-  cats: string[];
-  /** Each cat links to its page, named in a tag on hover, focus or a first tap. */
-  linked?: boolean;
+  /** Cat ids out in the cafe, in seat order, eight at most. Left out with nobody to seat, before the first cat. */
+  cats?: string[];
   /** How many starter boxes stand in it before the first cat, from the first of their spots. */
   boxes?: number;
 }
 
 /**
  * The cafe's room band across the whole window: flat furniture, and the cats who are out settled into their spots.
- * @param props - The cats out, whether cats link to their pages, and how many starter boxes stand in it
+ * @param props - The cats out, each a link to its page, and how many starter boxes stand in it
  * @returns The band, showing more of the room on a wider screen, and panning sideways with pan marks under it where the
  *   room is wider than the screen
  */
-export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, linked = false, boxes = 0 }) => {
+export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, boxes = 0 }) => {
   const bandRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const scale = useRoomScale();
@@ -93,16 +91,16 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, linked = false, boxes 
   const still = useReducedMotion();
   const available = useElementWidth(bandRef) / scale;
   const { groups, width } = fitCafe(available);
-  const { pair, seated } = seatCafe(cats);
+  const out = cats ?? [];
+  const { pair, seated } = seatCafe(out);
   const { open } = useCafeNav();
-  // With nobody to seat or link, the room is one screen wide wherever the whole room won't fit, so it never pans. Before
-  // the first measure the room is taken to fit, so a wide screen never draws the narrow room first.
-  const bare = !linked && cats.length === 0 && (phone || (available > 0 && width > available));
+  // Before the first cat, the room is one screen wide wherever the whole room won't fit, so it never pans. Before the
+  // first measure the room is taken to fit, so a wide screen never draws the narrow room first.
+  const bare = cats === undefined && (phone || (available > 0 && width > available));
   const pans = !bare && available > 0 && width > available;
   // A cat's page opens the way its tile opens it, so the cafe keeps its place, and closing it or going back puts focus
   // back on the cat here.
-  const linkTo = (id: string, tag: string): RoomLinkTarget => ({ to: `/cafe/${id}`, tag, onOpen: () => open(id, { byRoom: true }) });
-  const linkOf = (id: string): RoomLinkTarget | undefined => (linked ? linkTo(id, catName(id)) : undefined);
+  const linkTo = (id: string, tag = catName(id)): RoomLinkTarget => ({ to: `/cafe/${id}`, tag, onOpen: () => open(id, { byRoom: true }) });
   // A spot's place in the room, and the floor a cat walks along to it, in art pixels from the room's left edge.
   const groupOf = (spot: CafeSpot): PlacedGroup => groups.find((group) => group.id === spot.group) ?? groups[0];
   const inRoom = (spot: CafeSpot, place: Place): Place => ({ ...place, left: groupOf(spot).x + (place.left ?? 0) });
@@ -111,9 +109,8 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, linked = false, boxes 
     const [start, end] = [floorOf(from), floorOf(to)];
     return { x: (start.left ?? 0) - (end.left ?? 0), y: (start.bottom ?? 0) - (end.bottom ?? 0) };
   };
-  const { walks, end } = useCafeWalks(cats, seated, still, between);
-  // The pair curl up together once neither is on its way, and until then each naps in his half of the bed. They're out
-  // only in the cafe's own room, which links its cats.
+  const { walks, end } = useCafeWalks(out, seated, still, between);
+  // The pair curl up together once neither is on its way, and until then each naps in his half of the bed.
   const cuddle = pair && !walks.some((walk) => PAIR.includes(walk.id)) ? linkTo('naru', 'Naru and Sasu') : null;
   const candidates: StirCandidate[] = seated.flatMap(({ id, spot }) => {
     const moves = walks.some((walk) => walk.id === id) ? [] : stirsAt(spot, groupOf(spot), Math.max(available, width));
@@ -121,12 +118,6 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, linked = false, boxes 
   });
   // Now and then one of them gets up for a moment, though never while a cat walks or poofs.
   const { stir, settle } = useStirs(candidates, still || walks.length > 0, STIR_EVERY);
-
-  // A room that pans starts at the bed, the middle of a phone's room, rather than at the window.
-  useLayoutEffect(() => {
-    const scroller = scrollerRef.current;
-    if (pans && scroller) scroller.scrollLeft = PAN_START * scale;
-  }, [pans, scale]);
 
   const cat = ({ id, spot }: { id: string; spot: CafeSpot }): React.ReactNode => {
     const walk = walks.find((each) => each.id === id);
@@ -141,7 +132,7 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, linked = false, boxes 
           from={from}
           onMoved={() => end(id, walk.way)}
           label={`${catName(id)} ${from ? 'changing spots' : 'walking in'}`}
-          link={linkOf(id)}
+          link={linkTo(id)}
           {...floorOf(spot)}
         />
       );
@@ -157,7 +148,7 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, linked = false, boxes 
         onMoved={move ? settle : undefined}
         zzz={spot.zzz}
         label={`${catName(id)} ${spot.doing}`}
-        link={linkOf(id)}
+        link={linkTo(id)}
         {...inRoom(spot, spot.place)}
       />
     );
@@ -211,7 +202,8 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, linked = false, boxes 
           </div>
         )}
       </div>
-      {!bare && <ScrollMarks scroller={scrollerRef} />}
+      {/* A room that pans starts at the bed, the middle of a phone's room, rather than at the window. */}
+      {pans && <ScrollMarks scroller={scrollerRef} start={PAN_START * scale} />}
     </div>
   );
 };

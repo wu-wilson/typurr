@@ -25,7 +25,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ sheet = false }) => {
   const closeMenu = useUi((state) => state.closeMenu);
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const row = `flex w-full items-center rounded-sm px-2.5 text-left text-ink-2 hover:bg-wash hover:text-ink focus-visible:bg-wash focus-visible:text-ink focus-visible:outline-offset-[-2px] ${sheet ? 'h-12 text-[15px]' : 'h-[34px] text-ui'}`;
+  const row = `flex w-full items-center rounded-sm px-2.5 text-left text-ink-2 hover:bg-wash hover:text-ink focus-visible:bg-wash focus-visible:text-ink focus-visible:-outline-offset-2 ${sheet ? 'h-12 text-[15px]' : 'h-[34px] text-ui pointer-coarse:h-11'}`;
 
   const handleSignOut = (): void => {
     closeMenu();
@@ -53,8 +53,8 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ sheet = false }) => {
         <ProfileCat id={profile} />
         {/* Wrapped, never cut, since the menu is where people check which account they're in. */}
         <div className="flex min-w-0 flex-col">
-          <p className="break-words text-ui font-medium">{name ?? email}</p>
-          {name && <p className="break-words text-caption text-ink-3">{email}</p>}
+          <p className="wrap-break-word text-ui font-medium">{name ?? email}</p>
+          {name && <p className="wrap-break-word text-caption text-ink-3">{email}</p>}
         </div>
       </div>
       <Link to="/account" onClick={closeMenu} className={row}>
@@ -62,7 +62,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ sheet = false }) => {
       </Link>
       <Link to="/settings" onClick={closeMenu} className={row}>
         Settings
-        {!sheet && <kbd className="ml-auto [@media(pointer:coarse)]:hidden">esc</kbd>}
+        {!sheet && <kbd className="ml-auto pointer-coarse:hidden">esc</kbd>}
       </Link>
       <div className="mx-1 my-1.5 h-px bg-line-soft" />
       <button type="button" onClick={handleSignOut} className={row}>

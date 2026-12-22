@@ -1,6 +1,207 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Tailwind reads its classes from the app's source alone. */
+@import 'tailwindcss' source(none);
+@source './**/*.{ts,tsx}';
+
+/* Hover styles, the components' below included, apply only where a fine pointer can hover, like a mouse, so a tap never
+   leaves one stuck, even on a touch screen that says it can hover. */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
+/* Reduce motion, whose setting html's data-motion holds: On always, Device where the device asks for it, and Off never. */
+@custom-variant still {
+  html[data-motion='on'] & {
+    @slot;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion='off']) & {
+      @slot;
+    }
+  }
+}
+
+/* What the classes draw with, the colors mapped to the custom properties in :root below. Inline, so a class reads each
+   property where it's used, and a part of the page that sets its own, like the gray room, draws in its own. */
+@theme inline {
+  /* Desktop's layout begins at md: the header on top, and no tab bar. */
+  --breakpoint-*: initial;
+  --breakpoint-md: 768px;
+
+  /* Tailwind's spacing steps in px, like the type, so a larger browser font size can't stretch the gaps around
+     fixed-size text. */
+  --spacing: 4px;
+
+  /* Every color but white is a custom property, and the worn cat's look sets ten of them. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-soft: var(--line-soft);
+  --color-wash: var(--wash);
+  --color-wash-2: var(--wash-2);
+  --color-err: var(--err);
+  --color-err-box: var(--err-box);
+  --color-rar-common: var(--rar-common);
+  --color-rar-rare: var(--rar-rare);
+  --color-rar-legendary: var(--rar-legendary);
+  --color-rail: var(--rail);
+  --color-rail-line: var(--rail-line);
+  --color-rail-ink: var(--rail-ink);
+  --color-rail-ink-2: var(--rail-ink-2);
+  --color-tint: var(--tint);
+  --color-tint-line: var(--tint-line);
+  --color-acc: var(--acc);
+  --color-acc-t: var(--acc-t);
+  --color-cat-bg: var(--cat-bg);
+  --color-untyped: var(--untyped);
+  --color-unmet: var(--unmet);
+  --color-unmet-floor: var(--unmet-floor);
+  --color-heat-2: var(--heat-2);
+  --color-heat-2-ink: var(--heat-2-ink);
+  --color-room-wall: var(--room-wall);
+  --color-room-wainscot: var(--room-wainscot);
+  --color-room-rail: var(--room-rail);
+  --color-room-skirting: var(--room-skirting);
+  --color-room-floor: var(--room-floor);
+  --color-scrim: var(--scrim);
+  --color-scrim-phone: var(--scrim-phone);
+
+  --font-*: initial;
+  --font-sans: Lexend, system-ui, sans-serif;
+  --font-mono: 'Chivo Mono', ui-monospace, monospace;
+
+  /* The type scale, each role a size with its line height, tracking and weight. Lexend roles first, then Chivo Mono's
+     figures, which take `font-mono` too. */
+  --text-*: initial;
+  --text-title: 26px;
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.03em;
+  --text-title--font-weight: 500;
+  --text-headline: 24px;
+  --text-headline--line-height: 1.15;
+  --text-headline--letter-spacing: -0.03em;
+  --text-headline--font-weight: 500;
+  --text-reveal: 34px;
+  --text-reveal--line-height: 1.1;
+  --text-reveal--letter-spacing: -0.03em;
+  --text-reveal--font-weight: 500;
+  --text-name: 24px;
+  --text-name--line-height: 1.1;
+  --text-name--letter-spacing: -0.025em;
+  --text-name--font-weight: 500;
+  --text-section: 17px;
+  --text-section--line-height: 1.3;
+  --text-section--letter-spacing: -0.015em;
+  --text-section--font-weight: 500;
+  --text-message: 15.5px;
+  --text-message--line-height: 1.35;
+  --text-message--letter-spacing: -0.01em;
+  --text-message--font-weight: 500;
+  --text-body: 14px;
+  --text-body--line-height: 1.5;
+  --text-body--letter-spacing: 0;
+  --text-ui: 13.5px;
+  --text-ui--line-height: 1.45;
+  --text-ui--letter-spacing: 0;
+  --text-small: 13px;
+  --text-small--line-height: 1.45;
+  --text-small--letter-spacing: 0;
+  --text-label: 12.5px;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0;
+  --text-caption: 12px;
+  --text-caption--line-height: 1.4;
+  --text-caption--letter-spacing: 0;
+  --text-eyebrow: 12.5px;
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--letter-spacing: 0.02em;
+  --text-eyebrow--font-weight: 500;
+  --text-wordmark: 18px;
+  --text-wordmark--line-height: 1;
+  --text-wordmark--letter-spacing: -0.035em;
+  --text-wordmark--font-weight: 600;
+  --text-result: 64px;
+  --text-result--line-height: 1;
+  --text-result--letter-spacing: -0.05em;
+  --text-result--font-weight: 300;
+  --text-stat: 34px;
+  --text-stat--line-height: 1;
+  --text-stat--letter-spacing: -0.04em;
+  --text-stat--font-weight: 300;
+  --text-price: 36px;
+  --text-price--line-height: 1;
+  --text-price--letter-spacing: -0.04em;
+  --text-price--font-weight: 300;
+  --text-count: 22px;
+  --text-count--line-height: 1.2;
+  --text-count--letter-spacing: 0;
+  --text-count--font-weight: 300;
+  --text-timer: 20px;
+  --text-timer--line-height: 1;
+  --text-timer--letter-spacing: 0;
+  --text-figure: 17px;
+  --text-figure--line-height: 1.3;
+  --text-figure--letter-spacing: 0;
+  --text-odds: 18px;
+  --text-odds--line-height: 1;
+  --text-odds--letter-spacing: 0;
+  --text-axis: 10.5px;
+  --text-axis--line-height: 1;
+  --text-axis--letter-spacing: 0;
+
+  /* `leading-4` is 1rem, a key hint's line and a menu group's, rather than four spacing steps. */
+  --leading-4: 1rem;
+
+  /* Corners stop at 8px: 8 for buttons, fields, cards and menus, 6 for segments and rows, 4 for checkboxes and swatches,
+     2 for thin bars like the meter, and 1 for the caret and the charts' legends. */
+  --radius-*: initial;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-xs: 4px;
+  --radius-2xs: 2px;
+  --radius-px: 1px;
+
+  /* These names win over the colors they share, like `shadow-tint`, which is an outline and never a shadow's color. */
+  --shadow-*: initial;
+  --shadow-card: var(--sh-card);
+  --shadow-pop: var(--sh-pop);
+  --shadow-modal: var(--sh-modal);
+  /* A menu: the pop shadow with a hairline ring. */
+  --shadow-menu: var(--sh-pop), 0 0 0 1px var(--line);
+  /* 1px inset outlines that take no room: a tile, a control, a selection. */
+  --shadow-line: inset 0 0 0 1px var(--line);
+  --shadow-strong: inset 0 0 0 1px var(--line-strong);
+  --shadow-tint: inset 0 0 0 1px var(--tint-line);
+  /* The selected tile, while its page is open. */
+  --shadow-picked: inset 0 0 0 2px var(--acc);
+  /* The chosen avatar in the profile picker: a 2px accent ring outside a 2px gap. */
+  --shadow-ring: 0 0 0 2px var(--page), 0 0 0 4px var(--acc);
+  /* A raised segment in a Settings control. */
+  --shadow-raised: 0 1px 2px rgb(30 26 23 / 0.1);
+
+  /* The layers, bottom up. */
+  --z-index-perch: 2;
+  --z-index-tip: 5;
+  --z-index-dropdown: 10;
+  --z-index-header: 20;
+  --z-index-modal: 40;
+  --z-index-scrim: 45;
+  --z-index-sheet: 50;
+
+  --width-col: var(--col);
+  --height-header: var(--header-h);
+  --height-pbar: var(--pbar-h);
+}
 
 /* Fonts, self-hosted from public/fonts (SIL Open Font License, see OFL.txt): Lexend for the interface and Chivo Mono for
    the words and every figure, each one variable file in its Latin subset. */
@@ -29,7 +230,7 @@
   src: url('/fonts/google-sans-flex-500.woff2') format('woff2');
 }
 
-/* Every value once. Tailwind maps the ones classes use in tailwind.config.js. */
+/* Every value once. The theme above maps the ones classes use. */
 :root {
   color-scheme: light;
 
@@ -67,8 +268,8 @@
   --unmet-floor: #ddd6ce;
 
   /* The key map's middle heat step. The first takes the tint and the third the accent's text color. */
-  --heat-2-bg: #f7d9be;
-  --heat-2-fg: #7a3d17;
+  --heat-2: #f7d9be;
+  --heat-2-ink: #7a3d17;
 
   --sh-card: 0 1px 2px rgb(30 26 23 / 0.04), 0 10px 28px -18px rgb(30 26 23 / 0.16);
   --sh-pop: 0 1px 2px rgb(30 26 23 / 0.06), 0 18px 44px -18px rgb(30 26 23 / 0.3);
@@ -124,6 +325,13 @@
     scroll-padding-bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom));
   }
 
+  /* The page holds still under a reveal or a sheet (useModal), or a wheel or a key either one has no use for would scroll
+     it. A classic scrollbar goes meanwhile and its room stays, so nothing moves sideways. */
+  html:has(#root[inert]) {
+    overflow-y: hidden;
+    padding-right: var(--scrollbar);
+  }
+
   body {
     @apply text-ink antialiased;
     font-size: 14px;
@@ -140,26 +348,50 @@
   kbd {
     @apply inline-block rounded-xs bg-surface px-[5px] font-mono text-[11px] leading-4 text-ink-3 shadow-strong;
   }
+
+  /* Buttons show the pointer until they're disabled. */
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* A search field draws as a plain text field, since Safari would round it. */
+  [type='search'] {
+    appearance: textfield;
+  }
 }
 
-@layer utilities {
-  .pixelated {
-    image-rendering: pixelated;
-  }
+/* No ring where focus is only moved, like a heading or a panel: a transparent outline, which forced colors shows. */
+@utility no-ring {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
 
-  .no-scrollbar {
-    scrollbar-width: none;
-  }
+@utility pixelated {
+  image-rendering: pixelated;
+}
 
-  .no-scrollbar::-webkit-scrollbar {
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
     display: none;
   }
+}
 
-  /* Runs out of the column to the window's edges, as the Cafe's room band does. 100vw takes in a classic scrollbar, so
-     half of it comes back off each side, and the band ends where the scrollbar starts. */
-  .bleed {
-    margin-left: calc(50% - 50vw + var(--scrollbar) / 2);
-    margin-right: calc(50% - 50vw + var(--scrollbar) / 2);
+/* Runs out of the column to the window's edges, as the Cafe's room band does. 100vw takes in a classic scrollbar, so half
+   of it comes back off each side, and the band ends where the scrollbar starts. */
+@utility bleed {
+  margin-left: calc(50% - 50vw + var(--scrollbar) / 2);
+  margin-right: calc(50% - 50vw + var(--scrollbar) / 2);
+}
+
+/* Fields and dropdown triggers take an ink line and a tint halo when focused or open, instead of the ring. A utility, so
+   it wins over the field's own resting line (`shadow-strong`). */
+@utility field-ring {
+  &:focus-visible,
+  &[aria-expanded='true'] {
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 3px var(--tint);
   }
 }
 
@@ -178,9 +410,11 @@
     }
   }
 
-  /* Buttons: one primary per screen, in ink, then secondary, ghost and danger. 8px corners, never pills. */
+  /* Buttons: one primary per screen, in ink, then secondary, ghost and danger. 8px corners, never pills. The line height
+     is set plainly, since `leading-none` would hold a small button's `text-small` to it too. */
   .btn {
-    @apply relative inline-flex h-9 flex-none items-center justify-center gap-2 whitespace-nowrap rounded px-3.5 text-ui font-medium leading-none;
+    @apply relative inline-flex h-9 flex-none items-center justify-center gap-2 whitespace-nowrap rounded px-3.5 text-ui font-medium;
+    line-height: 1;
   }
 
   .btn-sm {
@@ -212,22 +446,24 @@
     @apply bg-err text-white;
   }
 
-  @media (hover: hover) {
-    .btn-primary:not(:disabled, [aria-disabled='true']):hover {
+  .btn-primary:not(:disabled, [aria-disabled='true']) {
+    @variant hover {
       background: #2e2925;
     }
 
-    :is(.btn-secondary, .btn-ghost, .btn-danger):not(:disabled, [aria-disabled='true']):hover {
-      @apply bg-wash;
+    &:active {
+      background: #110e0c;
     }
   }
 
-  .btn-primary:not(:disabled, [aria-disabled='true']):active {
-    background: #110e0c;
-  }
+  :is(.btn-secondary, .btn-ghost, .btn-danger):not(:disabled, [aria-disabled='true']) {
+    @variant hover {
+      @apply bg-wash;
+    }
 
-  :is(.btn-secondary, .btn-ghost, .btn-danger):not(:disabled, [aria-disabled='true']):active {
-    @apply bg-wash-2;
+    &:active {
+      @apply bg-wash-2;
+    }
   }
 
   /* Disabled: a quiet fill and no outline, with a label that still says why. */
@@ -245,19 +481,10 @@
   /* Text links: ink, underlined in the strong line, which darkens on hover. */
   .lnk {
     @apply font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-[3px];
-  }
 
-  @media (hover: hover) {
-    .lnk:hover {
+    @variant hover {
       @apply decoration-ink-3;
     }
-  }
-
-  /* Fields and dropdown triggers take an ink line and a tint halo when focused or open, instead of the ring. */
-  .field-ring:focus-visible,
-  .field-ring[aria-expanded='true'] {
-    outline: none;
-    box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 3px var(--tint);
   }
 
   /* Unmet cats: a sitting cat's outline, filled with the current color. */
@@ -308,14 +535,14 @@
   }
 
   /* Hovered and pressed in Google's own state shades, 8% and 12% of its #303030. */
-  @media (hover: hover) {
-    .gbtn:not([aria-disabled='true']):hover {
+  .gbtn:not([aria-disabled='true']) {
+    @variant hover {
       background: color-mix(in srgb, #303030 8%, #ffffff);
     }
-  }
 
-  .gbtn:not([aria-disabled='true']):active {
-    background: color-mix(in srgb, #303030 12%, #ffffff);
+    &:active {
+      background: color-mix(in srgb, #303030 12%, #ffffff);
+    }
   }
 
   /* One that can't be pressed yet stays focusable, so focus waits on it. */
@@ -550,10 +777,10 @@
 /* Once around its middle, which the rays' own -50% offsets keep on the tile's. */
 @keyframes gift-turn {
   from {
-    transform: translate(-50%, -50%) rotate(0deg);
+    transform: rotate(0deg);
   }
   to {
-    transform: translate(-50%, -50%) rotate(360deg);
+    transform: rotate(360deg);
   }
 }
 
@@ -581,30 +808,23 @@
   }
 }
 
-/* Reduce motion: html's data-motion holds the setting. On holds every cat on its first frame, makes the fades instant and
-   shows a gift's card as it ends, Device follows the device's own preference, and Off keeps everything moving. */
-html[data-motion='on'] .cat-anim > i {
-  animation: none;
-}
-
-html[data-motion='on'] .fade {
-  transition: none;
-}
-
-html[data-motion='on'] :is(.gift-scrim, .gift-rise, .gift-in, .gift-pop, .gift-turn, .gift-glint, .gift-out, .gift-bump) {
-  animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html:not([data-motion='off']) .cat-anim > i {
+/* Reduce motion holds every cat on its first frame, makes the fades instant and shows a gift's card as it ends. */
+.cat-anim > i,
+.gift-scrim,
+.gift-rise,
+.gift-in,
+.gift-pop,
+.gift-turn,
+.gift-glint,
+.gift-out,
+.gift-bump {
+  @variant still {
     animation: none;
   }
+}
 
-  html:not([data-motion='off']) .fade {
+.fade {
+  @variant still {
     transition: none;
-  }
-
-  html:not([data-motion='off']) :is(.gift-scrim, .gift-rise, .gift-in, .gift-pop, .gift-turn, .gift-glint, .gift-out, .gift-bump) {
-    animation: none;
   }
 }

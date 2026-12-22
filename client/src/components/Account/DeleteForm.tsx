@@ -43,7 +43,7 @@ export const DeleteForm: React.FC<DeleteFormProps> = ({ working, onDelete, onKee
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
-        className="field-ring mt-1.5 h-11 w-full rounded bg-surface px-3 font-mono text-body text-ink shadow-strong md:h-[38px] md:w-[280px]"
+        className="field-ring mt-1.5 h-11 w-full rounded bg-surface px-3 font-mono text-body text-ink shadow-strong md:h-[38px] md:w-[280px] md:pointer-coarse:h-11"
       />
       <div className="mt-3.5 flex flex-wrap items-center gap-3.5">
         {/* Once armed it rests through aria-disabled while the delete is on its way, so focus stays on it. */}

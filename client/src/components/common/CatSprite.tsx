@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-import { warmSheet } from './catMoves';
+import { loopsOf, warmSheet } from './catMoves';
 import { MovingCat } from './MovingCat';
 
 import { useImageStatus } from '../../hooks/useImageStatus';
@@ -53,7 +53,7 @@ export const CatSprite: React.FC<CatSpriteProps> = ({ id, pose = 'sit', move, on
   // Each cat starts from its own point in its loop, so a room never breathes in unison.
   const [delay] = useState(() => -Math.floor(Math.random() * (pose === 'nap' ? CAT_NAP_MS : CAT_IDLE_MS)));
   const loops = pose === 'sit' || pose === 'nap';
-  const loopSheet = art(`cats/loops/${id}.png`);
+  const loopSheet = loopsOf(id).src;
   const { status } = useImageStatus(loops ? loopSheet : '');
   const { width, height } = poseSize(pose);
   const size = { width: width * scale, height: height * scale };

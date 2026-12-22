@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { Button } from '../common/Button';
@@ -70,16 +70,24 @@ export const WearControls: React.FC<WearControlsProps> = ({ id, catRef }) => {
   // The cat that found the cafe full, so moving to the next cat doesn't carry its line along.
   const [fullFor, setFullFor] = useState<string | null>(null);
   const [line, setLine] = useState<WearLine | null>(null);
+  const linesRef = useRef<HTMLDivElement>(null);
   const name = catName(id);
   const wearing = worn === id;
   const previous = line?.cat === id ? catName(line.previous) : undefined;
   const seats = draft ?? out;
   // While choosing, a phone's page says why the cat waits, as the bar does from desktop up.
   const full = draft ? phone && waiting === id : fullFor === id;
+  const refused = failed === id || wearChange.failed === id;
 
   // The line explains the seats the cat found, so any change to them takes it down, even one put back later, as from
   // the grid or another cat's page.
   useEffect(() => onSeatsChange(() => setFullFor(null)), []);
+
+  // A press brings its line up under the box, where the window may end, so it comes into view. Moving between cats never
+  // scrolls to one, since each cat's page opens at its top.
+  useEffect(() => {
+    if (full || refused) linesRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [fullFor, waiting, refused]);
 
   // A chain of changes keeps the first cat's name as where the last cat went, and wearing that cat again clears it.
   const handleWear = (): void => {
@@ -131,9 +139,9 @@ export const WearControls: React.FC<WearControlsProps> = ({ id, catRef }) => {
             {SEATS - seats.length} of {SEATS} seats free
           </span>
         </div>
-        <LiveRegion>
+        <LiveRegion ref={linesRef}>
           {full && <FullLine name={name} onChoose={handleChoose} />}
-          {(failed === id || wearChange.failed === id) && <Message title={CHANGE_FAILED} className="mt-2" />}
+          {refused && <Message title={CHANGE_FAILED} className="mt-2" />}
         </LiveRegion>
       </div>
     </>
