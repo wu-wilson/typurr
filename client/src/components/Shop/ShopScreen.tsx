@@ -68,7 +68,7 @@ const ShopMain: React.FC = () => {
 const ShopPage: React.FC = () => {
   const hasCats = usePlayer((state) => state.cats.length > 0);
 
-  // Before the first cat the gray room places the page's lines itself, as the cafe's does.
+  // Before the first cat the gray room places the page's message itself, as the cafe's does.
   return (
     <PageLayout title="Shop" notices={hasCats} className={hasCats ? '' : 'pb-10'}>
       {hasCats ? (

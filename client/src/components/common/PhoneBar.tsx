@@ -25,7 +25,8 @@ export const PhoneBar: React.FC<PhoneBarProps> = ({ kind, title, onBack }) => {
 
   return (
     <div className="flex h-pbar items-center gap-2.5 pl-[max(14px,env(safe-area-inset-left))] pr-[max(14px,env(safe-area-inset-right))]">
-      {kind === 'back' && <IconButton icon="back" label="Back" onClick={onBack} bar className="-ml-3.5 -mr-2" />}
+      {/* Its ring draws inside, since it runs to the screen's left edge. */}
+      {kind === 'back' && <IconButton icon="back" label="Back" onClick={onBack} bar className="-ml-3.5 -mr-2 focus-visible:-outline-offset-4" />}
       {kind === 'brand' ? <Brand /> : heading}
       <AccountSlot compact />
     </div>

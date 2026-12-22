@@ -3,15 +3,13 @@ import { createPortal } from 'react-dom';
 
 import { KibbleIcon } from '../common/Kibble';
 
+import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { flightTarget, useGiftReveal } from '../../hooks/useGiftReveal';
 
 import type { ScreenPoint } from '../../lib/geometry';
 
 /** How long the glyph takes to reach the header (ms). */
 const FLIGHT_MS = 500;
-
-/** The flying glyph's size (px) as it lands, the desktop header's own, shrinking from 1.5 times as it flies. */
-const GLYPH = 16;
 
 interface GiftFlightProps {
   /** Where it sets off, the middle of the card's glyph, in CSS pixels. */
@@ -26,6 +24,8 @@ interface GiftFlightProps {
 export const GiftFlight: React.FC<GiftFlightProps> = ({ from }) => {
   const acrossRef = useRef<HTMLSpanElement>(null);
   const upRef = useRef<HTMLSpanElement>(null);
+  // The header's own size (KibbleSlot), which it lands at, shrinking from 1.5 times as it flies.
+  const size = useBreakpoint() === 'phone' ? 18 : 20;
 
   // It rises fast and swings across late, which bends its path into an arc.
   useLayoutEffect(() => {
@@ -51,10 +51,10 @@ export const GiftFlight: React.FC<GiftFlightProps> = ({ from }) => {
       ref={acrossRef}
       aria-hidden="true"
       className="pointer-events-none fixed z-modal block"
-      style={{ left: from.x - GLYPH / 2, top: from.y - GLYPH / 2 }}
+      style={{ left: from.x - size / 2, top: from.y - size / 2 }}
     >
       <span ref={upRef} className="block">
-        <KibbleIcon size={GLYPH} />
+        <KibbleIcon size={size} />
       </span>
     </span>,
     document.body,

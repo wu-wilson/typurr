@@ -15,6 +15,7 @@ import { GIFT_FAILED } from '../Notices/copy';
 import { useAfterDelay } from '../../hooks/useAfterDelay';
 import { useGiftCard } from '../../hooks/useGiftCard';
 import { useGiftReveal } from '../../hooks/useGiftReveal';
+import { useIntoView } from '../../hooks/useIntoView';
 import { useTouch } from '../../hooks/useTouch';
 import { usePlayer } from '../../store/player';
 
@@ -28,7 +29,7 @@ interface GiftCardProps {
 }
 
 /**
- * The gift's card, open from the line's Open, which plays each gift at once while its claim goes out.
+ * The gift's card, open from the message's Open, which plays each gift at once while its claim goes out.
  * @param props - The gift on the card
  * @returns The card: the worn cat cheering on its edge, the tint's band with the title, the rays and the tile, then the
  *   message, and the hint once the gift is whole, reading Opening until its claim is in, or Try again for a claim that
@@ -39,7 +40,6 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
   const glyphRef = useRef<HTMLSpanElement>(null);
   const hintRef = useRef<HTMLButtonElement>(null);
   const retryRef = useRef<HTMLButtonElement>(null);
-  const lineRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
   const worn = usePlayer((state) => state.worn);
   // The hint names what the screen offers: a tap on touch, a click with a mouse.
@@ -77,9 +77,7 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
 
   // A slow claim's line, or one that didn't go through with its Try again, sits at the card's foot, past the end of a
   // short window, so it comes into view.
-  useEffect(() => {
-    if (slow || failed) lineRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [slow, failed]);
+  const lineRef = useIntoView(failed ? 'failed' : slow);
 
   // The live line speaks once the card is whole and its claim is in, so a gift that didn't open is never said as one
   // that came, and a render after the region is in place, so the next gift is said even when it reads the same as the

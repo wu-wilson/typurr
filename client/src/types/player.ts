@@ -4,8 +4,8 @@ import type { Notice } from './notice';
 import type { ReduceMotion, Settings } from './settings';
 import type { TestInput, TestRecord } from './test';
 
-/** Whether a player is signed in, or `loading` until `GET /api/me` first answers, which the screens wait for. */
-type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
+/** Whether a player is signed in, which the screens wait for: `loading` until `GET /api/me` first answers, or `unreachable` when it can't. */
+type AuthStatus = 'loading' | 'unreachable' | 'signedOut' | 'signedIn';
 
 /** Where a sign in stands: waiting on Google's window, reading the account it signed in, or not finished. */
 type SignInStatus = 'idle' | 'waiting' | 'signingIn' | 'failed';
@@ -81,11 +81,16 @@ export interface PlayerState {
   timeTypedMs: number;
   /** Gifts not claimed yet, oldest given first. */
   gifts: Gift[];
-  notices: Notice[];
+  /** The line the data layer raised, one at a time, or null for none. */
+  notice: Notice | null;
 }
 
 /** What the screens can do, each change to the account showing at once and rolling back with a line if refused. */
 export interface PlayerActions {
+  /** Asks again who's here, after the server couldn't be reached as the app opened. */
+  connect: () => Promise<void>;
+  /** Goes on as a guest instead of waiting for the server. */
+  typeAsGuest: () => void;
   saveTest: (input: TestInput) => Promise<SaveOutcome>;
   openBox: (kind: 'starter' | 'shop') => Promise<BoxOutcome>;
   claimGift: (id: number) => Promise<GiftOutcome>;

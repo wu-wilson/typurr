@@ -8,7 +8,7 @@ import { CAST, CAST_BY_ID } from '../constants/cats';
 
 import type { CafeFilter } from './useCafeView';
 
-/** A tile in the grid: a cat you've met, or one you haven't, shown by name over its silhouette. */
+/** A tile in the grid: a cat you've met, or one you haven't, named under its silhouette. */
 export interface CafeTile {
   kind: 'cat' | 'unmet';
   id: string;

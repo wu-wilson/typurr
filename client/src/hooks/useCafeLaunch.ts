@@ -15,7 +15,7 @@ export function useCafeLaunch(): boolean {
   const navigate = useNavigate();
   // React Router names the first entry of a visit `default`, and the move replaces it with a new key.
   const { pathname, key } = useLocation();
-  const ready = usePlayer((state) => state.auth !== 'loading');
+  const ready = usePlayer((state) => state.auth === 'signedIn' || state.auth === 'signedOut');
   const hasCats = usePlayer((state) => state.cats.length > 0);
   const phone = useBreakpoint() === 'phone';
   const [launch, setLaunch] = useState<Launch>('pending');

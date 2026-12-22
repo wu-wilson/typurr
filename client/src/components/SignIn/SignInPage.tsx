@@ -8,6 +8,7 @@ import { Notices } from '../Notices/Notices';
 import { CafeRoom } from '../Room/CafeRoom';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
+import { useIntoView } from '../../hooks/useIntoView';
 
 interface SignInPageProps {
   /** The page's name, which names the screen and heads the page. */
@@ -25,6 +26,8 @@ interface SignInPageProps {
 export const SignInPage: React.FC<SignInPageProps> = ({ title, line }) => {
   const phone = useBreakpoint() === 'phone';
   const signIn = useSignInLines();
+  // Under the button, they can land past the end of a window as short as a phone held sideways.
+  const linesRef = useIntoView(signIn.line ? 'line' : Boolean(signIn.cancel));
   // A line from the data layer, like a session that ended, sits under the title, or on a phone under the room, which
   // meets the top bar there, and leaves signing in to the button.
   const notices = <Notices spacing="pt-4" signInStep={false} />;
@@ -41,7 +44,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ title, line }) => {
         <p className="text-body text-ink-2">{line}</p>
         <div className="flex flex-col items-start md:contents">
           <GoogleButton bare />
-          <div className="flex flex-col items-start md:col-span-2 md:col-start-2 md:row-start-2">
+          <div ref={linesRef} className="flex flex-col items-start md:col-span-2 md:col-start-2 md:row-start-2">
             <LiveRegion>{signIn.line && <div className="mt-3">{signIn.line}</div>}</LiveRegion>
             {signIn.cancel && <div className="mt-3">{signIn.cancel}</div>}
           </div>

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
 import { useTestOptions } from '../store/test';
@@ -30,7 +30,8 @@ export function useRequestedTest(): void {
   const setPunctuation = useTestOptions((options) => options.setPunctuation);
   const setNumbers = useTestOptions((options) => options.setNumbers);
 
-  useEffect(() => {
+  // Before paint, so the page never opens on another test for a frame.
+  useLayoutEffect(() => {
     const kind = requestedKind(state);
     if (!kind) return;
     pickLength(kind.mode, kind.length);

@@ -46,8 +46,7 @@ export const TestScreen: React.FC = () => {
 
   let content = <TestView test={test} stage={stage} shown={shown} />;
   if (phase === 'done' && test.result) {
-    const { words } = test.result;
-    content = <Results result={test.result} onNext={restart} onSameWords={() => replay(words)} onMeetFirstCat={meet} onRetry={retrySave} />;
+    content = <Results result={test.result} onNext={restart} onSameWords={replay} onMeetFirstCat={meet} onRetry={retrySave} />;
   }
 
   // While a test runs, and on a phone while it's paused, the header and a phone's bars go quiet, and they come back for

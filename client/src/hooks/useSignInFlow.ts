@@ -36,18 +36,18 @@ export function useSignInFlow(): void {
     lastStatus.current = status;
     const swapped = lastSub.current !== sub;
     lastSub.current = sub;
-    if (before === 'signingIn' && status === 'idle' && auth === 'signedIn') {
-      // The page signed in on has opened the boxes a guest asked for, if it shows them, so the ask goes.
-      signInLanded();
-    } else if (!swapped) return;
+    const landed = before === 'signingIn' && status === 'idle' && auth === 'signedIn';
+    // The page signed in on has opened the boxes a guest asked for, if it shows them, so the ask goes.
+    if (landed) signInLanded();
     // The menu was the last account's, or its sign in is done, so it closes, handing focus on to its button.
-    if (useUi.getState().menuOpen) {
+    if ((landed || swapped) && useUi.getState().menuOpen) {
       closeMenu();
       return;
     }
-    // Focus that fell as the account changed goes to the page's `main`. A page still on its way, as signing out sends
-    // one, places focus itself as it shows.
-    if (window.location.pathname === pathname && isFocusLost()) focusMain();
+    // Focus that fell as the account changed, or with Cancel as the wait on Google's window ended, goes to the page's
+    // `main`. A page still on its way, as signing out sends one, places focus itself as it shows.
+    const waited = before === 'waiting' && status !== 'waiting';
+    if ((landed || swapped || waited) && window.location.pathname === pathname && isFocusLost()) focusMain();
   }, [status, auth, sub, pathname, closeMenu]);
 
   // A sign in that didn't finish clears as the menu closes, so a sign in page never shows one tried elsewhere.

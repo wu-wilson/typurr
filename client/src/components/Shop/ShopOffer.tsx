@@ -8,6 +8,7 @@ import { LoadingLine } from '../common/LoadingLine';
 import { Message } from '../common/Message';
 import { counted } from '../Notices/copy';
 
+import { useIntoView } from '../../hooks/useIntoView';
 import { usePlayer } from '../../store/player';
 
 import { isFocusLost } from '../../lib/focus';
@@ -93,15 +94,11 @@ export const ShopOffer: React.FC<ShopOfferProps> = ({ shop, left, error, onRetry
   const afford = shop !== null && kibble >= shop.cost;
   const failed = shop !== null && box.status === 'failed';
   const loadFailed = shop === null && error !== null;
-  const failedRef = useRef<HTMLDivElement>(null);
+  // In a short window the line lands below the fold as the reveal closes, so it comes into view.
+  const failedRef = useIntoView(failed);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const loadAgainRef = useRef<HTMLButtonElement>(null);
   const offerId = useId();
-
-  // In a short window the line lands below the fold as the reveal closes, so it comes into view.
-  useEffect(() => {
-    if (failed) failedRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [failed]);
 
   // A load that fails takes the offer with it, so focus that fell from its button goes to Try again.
   useEffect(() => {
@@ -128,8 +125,9 @@ export const ShopOffer: React.FC<ShopOfferProps> = ({ shop, left, error, onRetry
         <>
           <Price kibble={shop.cost} />
           <Balance cost={shop.cost} />
-          {/* Resting rather than disabled, so focus has somewhere to return once a reveal spends the kibble. */}
-          <Button id={offerId} size="lg" full aria-disabled={!afford} onClick={afford ? onOpen : undefined} className="mt-[18px] max-md:mt-3.5">
+          {/* Resting rather than disabled, so focus has somewhere to return once a reveal spends the kibble. The label
+              centers in the full width, and its small side padding keeps it inside the card's own on a 320px phone. */}
+          <Button id={offerId} size="lg" full aria-disabled={!afford} onClick={afford ? onOpen : undefined} className="mt-[18px] px-2 max-md:mt-3.5">
             {afford ? `Unlock a new cat for ${shop.cost} kibble` : `${shop.cost - kibble} more kibble`}
           </Button>
           {EARN_NOTE}
@@ -137,13 +135,11 @@ export const ShopOffer: React.FC<ShopOfferProps> = ({ shop, left, error, onRetry
       ) : (
         !error && <Skeleton />
       )}
-      <LiveRegion>
+      <LiveRegion ref={failedRef}>
         {failed && (
-          <div ref={failedRef} className="mt-3">
-            <Message title="The box didn't open." action={<Button variant="secondary" size="sm" onClick={handleOpenAgain}>Try again</Button>}>
-              Your kibble is safe. Try again won't charge you twice.
-            </Message>
-          </div>
+          <Message title="The box didn't open." action={<Button variant="secondary" size="sm" onClick={handleOpenAgain}>Try again</Button>} className="mt-3">
+            Your kibble is safe. Try again won't charge you twice.
+          </Message>
         )}
         {loadFailed && (
           <Message title={error} action={<Button ref={loadAgainRef} variant="secondary" size="sm" onClick={handleLoadAgain}>Try again</Button>} className="mt-3">

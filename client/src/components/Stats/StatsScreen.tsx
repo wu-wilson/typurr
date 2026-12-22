@@ -133,7 +133,7 @@ const StatsPage: React.FC = () => {
   }
 
   return (
-    // The page's lines sit under its title, as the Cafe's do.
+    // The page places its own message, under its title.
     <PageLayout title="Stats" notices={false} className="pb-12 md:pt-8">
       <Head totals={testCount > 0} />
       <Notices spacing="pb-2 pt-4" />

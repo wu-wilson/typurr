@@ -36,7 +36,7 @@ const Cafe: React.FC<CafeProps> = ({ open }) => {
   if (phone && notMet.open !== null) return <NotMet id={notMet.open} phone onClose={notMet.close} />;
 
   return (
-    // The cafe places its own lines, under its title row from desktop up and under the room on a phone, and its own end
+    // The cafe places its own message, under its title row from desktop up and under the room on a phone, and its own end
     // spacing.
     <PageLayout title={title} notices={false}>
       {empty ? <CafeEmpty /> : <CafeMain grid={grid} open={open} notMet={notMet} />}

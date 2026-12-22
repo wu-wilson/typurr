@@ -13,7 +13,8 @@ interface SwatchesProps {
  * @returns The swatches, decorative since the line beside them says whose look it is
  */
 export const Swatches: React.FC<SwatchesProps> = ({ cat }) => (
-  <span className="flex flex-none gap-1" aria-hidden="true">
+  // The colors are what it shows, so forced colors leave them be.
+  <span className="flex flex-none gap-1 forced-color-adjust-none" aria-hidden="true">
     {SEEDS[cat]?.map((color, index) => (
       <i key={index} className="block h-[18px] w-[18px] rounded-xs shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ink)_7%,transparent)]" style={{ background: color }} />
     ))}

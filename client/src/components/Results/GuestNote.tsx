@@ -4,6 +4,7 @@ import { GoogleButton, useSignInLines } from '../common/GoogleButton';
 import { KibbleIcon } from '../common/Kibble';
 import { LiveRegion } from '../common/LiveRegion';
 
+import { useIntoView } from '../../hooks/useIntoView';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { usePlayer } from '../../store/player';
 
@@ -15,6 +16,8 @@ import { usePlayer } from '../../store/player';
 export const GuestNote: React.FC = () => {
   const ask = useOnboarding((state) => state.ask);
   const { line, cancel } = useSignInLines();
+  // On a phone Cancel comes up under the button, where a short window may end.
+  const cancelRef = useIntoView(Boolean(cancel));
 
   // It asks for a sign in while it shows. Leaving it puts back whether the welcome had already asked, unless the guest
   // has signed in since.
@@ -41,7 +44,11 @@ export const GuestNote: React.FC = () => {
         <div className="w-full md:w-60">
           <GoogleButton full bare />
         </div>
-        {cancel}
+        {cancel && (
+          <div ref={cancelRef} className="flex">
+            {cancel}
+          </div>
+        )}
       </div>
     </div>
   );

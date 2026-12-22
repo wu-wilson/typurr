@@ -6,9 +6,11 @@ import { useCafeView } from './useCafeView';
 
 import { focusMain, isFocusLost } from '../lib/focus';
 
-/** Where the cafe was: its scroll, and what to focus on the way back, as a selector. */
+/** Where the cafe was: its scroll, how far its room was panned, and what to focus on the way back, as a selector. */
 interface CafePlace {
   scrollY: number;
+  /** In CSS pixels, 0 for a room that fits its screen. */
+  pan: number;
   focus: string | null;
 }
 
@@ -20,6 +22,19 @@ let unmetPlace: CafePlace | null = null;
 
 /** A cat's page opened by its cat in the room, as its history entry keeps it. */
 const FROM_ROOM = 'room';
+
+/**
+ * What pans the cafe's room where it's wider than its screen.
+ * @returns The room's frame, or null while no room shows
+ */
+const roomFrame = (): Element | null => document.querySelector('[data-room]')?.parentElement ?? null;
+
+/**
+ * Notes where the cafe is now.
+ * @param focus - What to focus on the way back, as a selector, or null for nothing
+ * @returns The cafe's place
+ */
+const placeNow = (focus: string | null): CafePlace => ({ scrollY: window.scrollY, pan: roomFrame()?.scrollLeft ?? 0, focus });
 
 /**
  * A cat's tile in the grid.
@@ -50,14 +65,16 @@ function opener(catId: string, byRoom: boolean): string {
 }
 
 /**
- * Puts the cafe's scroll back and focuses what it names, brought into view when moving between cats left it out.
- * @param place - The cafe's scroll, and what to focus
+ * Puts the cafe's scroll and pan back and focuses what it names, brought into view when moving between cats left it out.
+ * @param place - The cafe's scroll and pan, and what to focus
  */
 function restore(place: CafePlace): void {
   // The layout effects this follows also scroll a new route to the top, and measure a cafe drawn again, whose pan marks
-  // move the grid. So it waits a microtask for them to finish, which still runs before the next paint.
+  // move the grid and whose room pans to its start. So it waits a microtask for them to finish, which still runs before
+  // the next paint.
   queueMicrotask(() => {
     window.scrollTo({ top: place.scrollY, behavior: 'instant' });
+    roomFrame()?.scrollTo({ left: place.pan, behavior: 'instant' });
     const target = place.focus ? document.querySelector<HTMLElement>(place.focus) : null;
     if (!target) {
       // A cat unlocked elsewhere has no tile under the Locked filter, so focus that fell with its `NotMet` goes to `main`.
@@ -96,7 +113,7 @@ interface UseCafeNavResult {
 }
 
 /**
- * Moves between the cafe and its cats' pages, keeping the cafe's scroll and putting focus back on what opened a page.
+ * Moves between the cafe and its cats' pages, keeping the cafe's place and putting focus back on what opened a page.
  * @returns The ways to open and close a cat's page
  */
 export function useCafeNav(): UseCafeNavResult {
@@ -114,14 +131,14 @@ export function useCafeNav(): UseCafeNavResult {
         // From desktop up the panel takes focus as it opens, with the cafe still under it. A phone's page takes the
         // cafe's place, so its way back focuses what opened it, or the tile of the cat it moved to.
         const focus = phone ? opener(catId, byRoom) : null;
-        if (fromCafe) pending = { scrollY: window.scrollY, focus };
+        if (fromCafe) pending = placeNow(focus);
         else if (pending) pending = { ...pending, focus };
         // Moving between cats, or opening the page already showing, replaces it in history, so Back returns to the
         // cafe. `byRoom` marks a page its cat in the room opened, so closing it goes back there.
         navigate(path, { replace: replace || path === pathname, state: byRoom ? FROM_ROOM : null });
       },
       close: (catId) => {
-        pending = { scrollY: window.scrollY, focus: opener(catId, fromRoom) };
+        pending = placeNow(opener(catId, fromRoom));
         navigate('/cafe');
       },
     }),
@@ -194,11 +211,11 @@ export function useNotMet(catOpen: string | null): UseNotMetResult {
     open,
     show: (catId) => {
       // Its tile, or the one it has once the cat is unlocked elsewhere, which closes this.
-      unmetPlace = { scrollY: window.scrollY, focus: `[data-unmet="${catId}"], ${tile(catId)}` };
+      unmetPlace = placeNow(`[data-unmet="${catId}"], ${tile(catId)}`);
       useCafeView.getState().setNotMet(catId);
       // The URL stays the cafe's, so from a cat's page it goes back to `/cafe` first.
       if (!catOpen) return;
-      pending = { scrollY: window.scrollY, focus: null };
+      pending = placeNow(null);
       navigate('/cafe');
     },
     close: () => useCafeView.getState().setNotMet(null),

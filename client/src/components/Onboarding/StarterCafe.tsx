@@ -17,7 +17,7 @@ interface StarterCafeProps {
 /**
  * The cafe's and shop's gray room with the starter boxes before the first cat, a line, and Unlock your first cat.
  * @param props - The line
- * @returns The room with the page's lines over it from desktop up and under it on a phone, where it meets the top bar,
+ * @returns The room with the page's message over it from desktop up and under it on a phone, where it meets the top bar,
  *   then the line and the button
  */
 export const StarterCafe: React.FC<StarterCafeProps> = ({ children }) => {

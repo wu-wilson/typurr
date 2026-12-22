@@ -9,7 +9,7 @@ const SIZE = { width: 500, height: 640 };
 /** How long the window's answer may still take once this page has focus back, before the sign in counts as unfinished. */
 const FOCUS_GRACE_MS = 1500;
 
-/** How long Google's window may stay open before the sign in counts as unfinished. */
+/** How long a window that never took focus may stay open before the sign in counts as unfinished. */
 const WAIT_LIMIT_MS = 3 * 60_000;
 
 const POLL_MS = 500;
@@ -47,7 +47,7 @@ export function closeSignInWindow(): void {
 }
 
 /**
- * Gives up on a sign in once this page has had focus back for a moment with no answer, or after a few minutes.
+ * Gives up on a sign in once focus has been back here a moment with no answer, or hasn't left in a few minutes.
  * @param waiting - Whether the sign in still waits on its window
  * @param giveUp - Marks the sign in unfinished
  */
@@ -64,13 +64,15 @@ export function watchSignInWindow(waiting: () => boolean, giveUp: () => void): v
       return;
     }
     if (!document.hasFocus()) {
+      // The player is on Google's page, for as long as a password or a second step takes, and the server says when that's
+      // too long.
       away = true;
       backAt = 0;
       return;
     }
-    if (away && backAt === 0) backAt = Date.now();
     const now = Date.now();
-    if ((backAt > 0 && now - backAt >= FOCUS_GRACE_MS) || now - started >= WAIT_LIMIT_MS) {
+    if (away && backAt === 0) backAt = now;
+    if (away ? now - backAt >= FOCUS_GRACE_MS : now - started >= WAIT_LIMIT_MS) {
       window.clearInterval(watcher);
       giveUp();
     }

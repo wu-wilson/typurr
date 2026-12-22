@@ -25,7 +25,7 @@ interface PageLayoutProps {
   children: React.ReactNode;
   /** Classes for `main`, like its padding and gaps. Its bottom padding holds on a phone too, above the tab bar. */
   className?: string;
-  /** Whether the page's in-place lines sit at the top of `main`. Off for a page that places its own, as Type does, or has none. */
+  /** Whether the page's message sits at the top of `main`. Off for a page that places its own, as Type does, or has none. */
   notices?: boolean;
   /** Quiets the header and a phone's bars to 0.24 in place, as while a test runs, back while pointed at or focused. */
   quiet?: boolean;
@@ -33,7 +33,8 @@ interface PageLayoutProps {
 
 /**
  * Every screen's frame: the sticky header, `main` and a phone's tab bar.
- * @param props - The title, the phone bar and its way back, the page, `main`'s classes, its lines, and whether it's quiet
+ * @param props - The title, the phone bar and its way back, the page, `main`'s classes, whether the page's message sits at
+ *   its top, and whether it's quiet
  * @returns The page in its frame, the header's tint and hairline edge to edge and its contents and `main` in the column
  */
 export const PageLayout: React.FC<PageLayoutProps> = ({ title, phoneBar = 'title', onBack, children, className = '', notices = true, quiet = false }) => {

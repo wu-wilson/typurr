@@ -8,7 +8,7 @@ import { flightTargetRef, useGiftReveal } from '../../hooks/useGiftReveal';
 import { usePlayer } from '../../store/player';
 
 interface KibbleSlotProps {
-  /** A phone's top bar, with a 15px glyph and a smaller count. */
+  /** A phone's top bar, with an 18px glyph and a smaller count. */
   compact: boolean;
 }
 
@@ -32,7 +32,7 @@ export const KibbleSlot: React.FC<KibbleSlotProps> = ({ compact }) => {
       className={`tap relative flex h-11 flex-none items-center font-mono leading-none text-rail-ink ${compact ? 'gap-1.5 text-[13.5px]' : 'gap-[7px] text-[14px]'}`}
     >
       <span ref={flightTargetRef} className={landing === null ? '' : 'gift-bump'}>
-        <KibbleIcon size={compact ? 15 : 16} />
+        <KibbleIcon size={compact ? 18 : 20} />
       </span>
       {landing === null ? (held ?? kibble) : <CountUp from={landing} to={kibble} />}
     </Link>

@@ -1,10 +1,8 @@
-import React, { createContext, useContext } from 'react';
+import React from 'react';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
-
-/** Whether the worn cat stands on the words card's top edge, which the shelf keeps clear of. Set by `TestColumn`. */
-export const ShelfPerched = createContext(false);
+import { usePlayer } from '../../store/player';
 
 /** A phone too narrow for two boxes and the worn cat's spot 16px in from each end of the card's edge (296px of it). */
 export const NARROW_EDGE_QUERY = '(max-width: 335px)';
@@ -51,7 +49,8 @@ interface ShelfProps {
  */
 export const Shelf: React.FC<ShelfProps> = ({ art, note, children, actions }) => {
   const phone = useBreakpoint() === 'phone';
-  const perched = useContext(ShelfPerched);
+  // Whether the worn cat stands on the card's top edge, which the shelf keeps clear of.
+  const perched = usePlayer((state) => state.worn !== null);
   const narrow = useMediaQuery(NARROW_EDGE_QUERY);
   const message = children && (
     <div className="grid w-full grid-cols-[minmax(0,1fr)] max-md:place-items-center md:items-end">
@@ -62,10 +61,9 @@ export const Shelf: React.FC<ShelfProps> = ({ art, note, children, actions }) =>
 
   // A phone's art and note stand at the row's start when the cat is there too, 8px in where the edge is narrow.
   if (phone) {
-    const said = Boolean(children || actions);
     return (
       <div className="flex w-full flex-col">
-        {said && (
+        {message && (
           <div className="mb-[18px] flex flex-col items-center text-center">
             {message}
             {actions && <div className="mt-4 flex w-full flex-col items-center gap-2 text-label text-ink-3">{actions}</div>}
@@ -73,7 +71,7 @@ export const Shelf: React.FC<ShelfProps> = ({ art, note, children, actions }) =>
         )}
         <div className={`flex min-h-[76px] items-end ${perched ? `justify-start ${narrow ? 'pl-2' : 'pl-4'}` : 'justify-center'}`}>
           {art}
-          {note && !children && <div className="pb-3.5">{note}</div>}
+          {note && !message && <div className="pb-3.5">{note}</div>}
         </div>
       </div>
     );

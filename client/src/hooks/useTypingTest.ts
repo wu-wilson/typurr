@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
-import { newRun } from '../components/Test/run';
+import { newRun, replayRun } from '../components/Test/run';
 
 import { useKeystrokeStore } from './useKeystrokes';
 import { useTestKind } from './useTestKind';
@@ -41,8 +41,8 @@ export interface TypingTest {
   resume: () => void;
   /** Starts a fresh test in the latest combination. */
   restart: () => void;
-  /** Starts the words shown again in their own combination, for Same words. */
-  replay: (words: readonly string[]) => void;
+  /** Starts the finished test's words again in their own combination, for Same words. */
+  replay: () => void;
   /** Sends a result that didn't save again, as the same test, so it saves once. */
   retrySave: () => void;
   /** A click or tap on the words: resumes a paused test, or gives a ready or running one focus. */
@@ -86,12 +86,13 @@ export function useTypingTest(): TypingTest {
 
   const restart = useCallback(() => start(newRun(kindRef.current)), [start]);
 
-  const replay = useCallback((words: readonly string[]) => start(newRun(runRef.current.kind, words)), [start]);
+  const replay = useCallback(() => start(replayRun(runRef.current)), [start]);
 
   // A pick on the words card starts a fresh test at once, even over a test left alone. A new default, like the account's
   // default test a sign in brings or a desktop's as a phone turns on its side, replaces only a test still waiting for its
   // first key. A test under way, a result and a test left alone stay on screen, and the next test follows the change.
-  useEffect(() => {
+  // Before paint, so the old test's words never show under a new pick.
+  useLayoutEffect(() => {
     kindRef.current = kind;
     const picked = picksRef.current !== picks;
     picksRef.current = picks;
@@ -103,8 +104,7 @@ export function useTypingTest(): TypingTest {
     (now: number) => {
       if (phaseRef.current !== 'running') return;
       const current = runRef.current;
-      const finished = current.engine.finish(now);
-      if (!show(current, finished)) {
+      if (!show(current.kind, current.engine.finish(now))) {
         // Nothing typed, so nothing to show or save: the next test, in the latest combination, with focus on the words.
         restart();
         return;

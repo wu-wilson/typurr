@@ -21,9 +21,7 @@ Only signed in players are kept. A guest can type and see a result, and nothing 
 
 - **The balance isn't stored.** It's `20 × tests with an earn slot + the claimed gifts' amounts − 100 × cats with no starter slot`, two index-only counts and a sum over the claims' key, and it's never below 0 because a box only opens when it covers the cost.
 - **Five earning slots a day** per account, on the test's local day in the account's time zone, for a test saved while the account wears a cat, which it does from its first cat on.
-- **Locks.** Every write that saves a test, opens a box, claims a gift or changes the seats locks the user row first with `SELECT ... FOR NO KEY UPDATE`. Wearing a cat, picking the profile cat and patching settings are one `UPDATE` each, which takes the same lock.
-- **Retries save once.** A test's `clientId` and a box's `requestId` are looked up under the lock before the insert, so a retry answers with the first result. A gift's claim inserts with `ON CONFLICT DO NOTHING`, so a retry or a parallel claim answers the same and counts once.
-- **Upserts name their conflict target**, like `ON CONFLICT (google_sub)`.
+- **Writes lock the account's row, and a retry saves once.** `.claude/rules/server-patterns.md` says how.
 
 ## Shared shapes
 
@@ -79,9 +77,7 @@ interface TestResult {
 }
 ```
 
-## Formulas (keep in step with `typing-engine`)
-
-`wpm = correctChars / 5 / minutes`, `raw = (correctChars + incorrectChars + extraChars) / 5 / minutes`, `accuracy = 100 × correctChars / (correctChars + incorrectChars + extraChars + missedChars)`, all to two decimals, with accuracy 0 when nothing counts. The client computes them for a guest's result, for live speed, and to show a signed in result at once. The server computes all three as the test saves, and its numbers win.
+`wpm`, `raw` and `accuracy` are the server's own, to two decimals, by the formulas in the `typing-engine` skill.
 
 ## Endpoints
 
@@ -129,4 +125,4 @@ On a cat page, `testsTogether` counts tests worn with that cat across every mode
 
 ## The browser
 
-Nothing about a player is stored in the browser. The session is an `HttpOnly` cookie, and the account lives in memory as the `usePlayer` store's own fields, one flat copy the screens read directly (`sub`, `name`, `email`, `kibble`, `cats`, `worn`, `profile` and the rest, with `settings` filled in with this device's defaults and `startersLeft` no more than the cats not met yet, since each box holds one). `GET /api/me` fills it on load, where any read that fails, a 401 or no answer alike, means a guest, and `auth` stays `loading` until it settles. The store sends test saves, boxes, gift claims, changes, a delete, the download and reads of `/api/me` through one queue, one at a time in the order they were made, and an action made with no session here, or whose answer comes after a sign in, a sign out or a 401, changes nothing and resolves as `stale`, though a delete that went through still counts as done after a sign out. The one exception is Reduce motion, which belongs to the device, not the account, and is kept in `localStorage`. Tabs share the cookie, so a sign in, a sign out or a delete goes to the others over a `BroadcastChannel`, and the three share a Web Lock over the cookie (`typurr:cookie`). A sign in holds it alone, after every sign out and delete on its way in any tab. A sign out waits for another tab's sign in, and once its answer clears the cookie it tells the tabs again, so each drops any account it landed meanwhile. A delete pressed while another tab's sign in is on its way isn't sent, and fails. A claimed gift goes to the other tabs too, and they read the account again.
+The session is an `HttpOnly` cookie, and the account lives in memory as the `usePlayer` store's own fields, one flat copy the screens read directly (`sub`, `name`, `email`, `kibble`, `cats`, `worn`, `profile` and the rest). `settings` has this device's defaults filled in, and `startersLeft` is no more than the cats not met yet, since each box holds one. Only Reduce motion is kept, in `localStorage`, since it belongs to the device and not the account. `.claude/rules/component-patterns.md` has how the store sends requests and keeps the tabs in step.

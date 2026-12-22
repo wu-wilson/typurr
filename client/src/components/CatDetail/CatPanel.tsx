@@ -14,8 +14,10 @@ import { isFocusLost } from '../../lib/focus';
 
 import { catName } from '../../constants/cats';
 
-/** A cat's page or `NotMet` beside the desktop cafe grid, in the room it leaves: pinned 16px under the header's hairline and above the foot. */
-export const PANEL = 'sticky top-[calc(var(--header-h)+17px+env(safe-area-inset-top))] mb-4 flex max-h-[calc(100dvh-var(--header-h)-33px-env(safe-area-inset-top))] flex-col overflow-y-auto rounded border border-line bg-surface shadow-card focus:no-ring';
+// Its foot keeps 12px, so most cats' pages fit a 686px tall window whole. One a pixel or two too tall would take the
+// first scroll over it, and the page would stay put.
+/** A cat's page or `NotMet` beside the desktop cafe grid, in the room it leaves: pinned 16px under the header's hairline and 12px above the foot. */
+export const PANEL = 'sticky top-[calc(var(--header-h)+17px+env(safe-area-inset-top))] mb-3 flex max-h-[calc(100dvh-var(--header-h)-29px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col overflow-y-auto rounded border border-line bg-surface shadow-card focus:no-ring';
 
 /** Where Close sits, at the stage's top right. */
 export const CLOSE = 'absolute right-2.5 top-2.5';

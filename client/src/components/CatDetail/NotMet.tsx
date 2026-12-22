@@ -63,7 +63,7 @@ export const NotMet: React.FC<NotMetProps> = ({ id, phone, onClose, choosing = f
 
   if (phone) {
     return (
-      // The page's lines sit under the stage, which meets the top bar, as on a cat's page.
+      // The page's message sits under the stage, which meets the top bar, as on a cat's page.
       <PageLayout title={name} phoneBar="back" onBack={onClose} notices={false} className="pb-10">
         <section ref={ref} aria-label={`${name}, locked`} tabIndex={-1} className="focus:no-ring">
           <div className="bleed">

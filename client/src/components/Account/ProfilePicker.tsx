@@ -55,8 +55,12 @@ export const ProfilePicker: React.FC = () => {
     event.preventDefault();
     // A held arrow moves one cat, since every cat it passed would save, and an hour's changes are limited.
     if (event.repeat) return;
-    pick(cats[next].id);
-    gridRef.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
+    // The page moves to the cat before the click that picks it, so a pick that didn't save still finds the page where it
+    // was pressed (`useIntoView`). Safari scrolls to focus only later.
+    const radio = gridRef.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next];
+    radio?.focus({ preventScroll: true });
+    radio?.scrollIntoView({ block: 'nearest' });
+    radio?.click();
   };
 
   const help = picking ? "Any cat you've unlocked. Picking one changes it at once." : "Any cat you've unlocked.";
@@ -79,7 +83,8 @@ export const ProfilePicker: React.FC = () => {
                 tabIndex={checked ? 0 : -1}
                 onClick={() => pick(cat.id)}
                 onKeyDown={(event) => handleKeyDown(event, index)}
-                className="rounded"
+                // A scroll to it leaves room for its focus ring.
+                className="scroll-my-1.5 rounded"
               >
                 <ProfileCat id={cat.id} size="lg" className={checked ? 'shadow-ring' : ''} />
               </button>

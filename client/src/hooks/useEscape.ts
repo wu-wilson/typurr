@@ -28,14 +28,18 @@ export function useEscape(onEscape: () => void, active = true): void {
   }, [active]);
 }
 
-/** Esc closes whatever is open first, or else opens Settings, or leaves them. Call once, from the app shell. */
-export function useEscapeKey(): void {
+/**
+ * Esc closes whatever is open first, or else opens Settings, or leaves them. Call once, from the app shell.
+ * @param shown - Whether the routes show yet, since before they do Esc has nothing to open or leave
+ */
+export function useEscapeKey(shown: boolean): void {
   const navigate = useNavigate();
   // As the routes match it, so `/settings/` counts too.
   const onSettings = useMatch('/settings') !== null;
   const back = useBack();
 
   useEffect(() => {
+    if (!shown) return;
     const handleKeyDown = (event: KeyboardEvent): void => {
       // A held Esc acts once, so it never flips between Settings and the page it came from. A control that uses Esc
       // itself, like a search field clearing its words, calls `preventDefault` and is left alone.
@@ -47,5 +51,5 @@ export function useEscapeKey(): void {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [back, navigate, onSettings]);
+  }, [shown, back, navigate, onSettings]);
 }

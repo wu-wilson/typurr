@@ -8,7 +8,7 @@ interface UiState {
   signInOpen: boolean;
   /** A cat whose look the site wears for now without being worn, like a starter box as it opens. Null wears the worn cat. */
   previewCat: string | null;
-  /** Changes on their way from controls that show their own line if one fails, so the page's lines don't. */
+  /** Changes on their way from controls that show their own line if one fails, so the page's message doesn't. */
   changesInPlace: number;
   openMenu: () => void;
   closeMenu: () => void;

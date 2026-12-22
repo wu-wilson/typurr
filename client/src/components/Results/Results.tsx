@@ -44,8 +44,11 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
   const share = useShareImage(card);
   const { news } = view;
   const guest = news?.kind === 'guest';
+  // A guest's note waits while a line says the session ended, as it can over a test from before the first cat, since the
+  // two would push Next test off a short window.
+  const noted = usePlayer((state) => guest && state.notice === null);
   const signedOut = news?.kind === 'unsaved' && news.reason === 'signedOut';
-  const sessionLine = usePlayer((state) => state.notices.find((notice) => notice.kind === 'sessionEnded')?.id ?? null);
+  const sessionLine = usePlayer((state) => (state.notice?.kind === 'sessionEnded' ? state.notice.id : null));
 
   // Before paint they open at the top, as a new screen does, wherever the test left the page, with the cat over the
   // card whole under the sticky header. A window too short for them keeps Next test below the fold.
@@ -54,8 +57,8 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
     headingRef.current?.focus({ preventScroll: true });
   }, []);
 
-  // A test the session ended on says so in its own line with Sign in, however the session ended, so the page's line
-  // about the session goes rather than say it twice.
+  // A test the session ended on says so in its own line with Sign in, however the session ended, so the page's
+  // message about the session goes rather than say it twice.
   useLayoutEffect(() => {
     if (signedOut && sessionLine !== null) usePlayer.getState().dismissNotice(sessionLine);
   }, [signedOut, sessionLine]);
@@ -75,15 +78,15 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
       <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="sr-only">
         Your result
       </h2>
-      {/* The page's lines sit at the top, where the test had them, so Save image's line hangs right under the actions.
-          They stand clear of the top of the cat's frame, where a hop, sparkles or a heart can reach, and off the header
-          in a short window. */}
-      <Notices spacing="pb-3 md:pb-6 md:pt-3" signInStep={!guest} />
+      {/* The page's message sits at the top, so Save image's line hangs right under the actions. It stands clear of the
+          top of the cat's frame, where a hop, sparkles or a heart can reach, and off the header in a short window. */}
+      <Notices spacing="pb-3 md:pb-6 md:pt-3" />
       <ResultCard result={result} view={view} phone={phone} />
-      {guest && <GuestNote />}
+      {noted && <GuestNote />}
       {phone ? (
         <>
-          {line && <div className="mt-3">{line}</div>}
+          {/* The line keeps its room while the test saves, so Next test stays put as it comes. */}
+          {line && <div className="mt-3 min-h-lh text-small">{line}</div>}
           {actions}
         </>
       ) : (

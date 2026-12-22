@@ -150,14 +150,16 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
   const sheet = useCatSheet(id);
   const fx = useCatSheet('fx');
   const [random] = useState(Math.random);
-  // The move once it has played, so the cat rests in its pose until it's asked for another.
-  const [played, setPlayed] = useState<CatMove | null>(null);
-  const rests = played === move;
   // Followed by its two numbers, which stay the same while a parent draws the same place anew.
   const fromX = from?.x;
   const fromY = from?.y;
   const asked = useMemo<Offset | null>(() => (fromX === undefined || fromY === undefined ? null : { x: fromX, y: fromY }), [fromX, fromY]);
   const fromKey = asked ? `${asked.x} ${asked.y}` : '';
+  // The move once it has played, so the cat rests in its pose until it's asked for another. Known by where it set off
+  // too, since a new walk can take over in the very render that ends the last.
+  const [played, setPlayed] = useState<string | null>(null);
+  const moveKey = `${move} ${fromKey}`;
+  const rests = played === moveKey;
   // The move as it sets off from `from`, for its first frame and effect. It plays from where the cat stands.
   const plan = useMemo(() => {
     if (sheet === undefined || fx === undefined) return undefined;
@@ -193,7 +195,7 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
       };
     }
     const finish = (): void => {
-      setPlayed(move);
+      setPlayed(moveKey);
       doneRef.current?.();
     };
     const last = LET_GO.get(id);
@@ -236,8 +238,9 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
           finish();
         };
       }
-    } else if (waiting) {
-      // Stands where it is, or where the move sets off, until its art is in.
+    } else if (waiting && move !== 'doze') {
+      // Stands where it is, or where the move sets off, until its art is in. A doze doesn't wait, since the pose it ends in
+      // is on show meanwhile, and a cat already asleep would sit up to lie down again.
       const start = moveStart(move, here);
       if (start.x || start.y) animations.push(walker?.animate({ transform: shift(start, scale) }, { fill: 'forwards' }));
     } else {

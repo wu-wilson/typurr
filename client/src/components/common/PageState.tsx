@@ -27,7 +27,7 @@ export const PageState: React.FC<PageStateProps> = ({ art, title, headingRef, ch
     <h1 ref={headingRef} tabIndex={-1} className="mt-7 text-balance text-headline focus:no-ring">
       {title}
     </h1>
-    <p className="mt-2 text-body text-ink-2">{children}</p>
+    <p className="mt-2 text-balance text-body text-ink-2">{children}</p>
     <div className="mt-[22px] flex w-full flex-col gap-[18px] md:w-auto md:flex-row md:items-center">{actions}</div>
   </div>
 );

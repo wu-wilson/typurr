@@ -78,7 +78,7 @@ const AccountDropdown: React.FC<AccountDropdownProps> = ({ buttonRef }) => {
     <div
       ref={menuRef}
       id={MENU_ID}
-      className="absolute right-0 top-[calc(100%+4px)] max-h-[calc(100dvh-var(--header-h)-8px-env(safe-area-inset-top))] w-[248px] overflow-y-auto rounded bg-surface p-1.5 text-ink shadow-menu"
+      className="absolute right-0 top-[calc(100%+4px)] max-h-[calc(100dvh-var(--header-h)-8px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-[248px] overflow-y-auto rounded bg-surface p-1.5 text-ink shadow-menu"
     >
       <AccountMenu />
     </div>

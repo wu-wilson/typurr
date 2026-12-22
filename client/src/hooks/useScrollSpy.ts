@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 /** Where a section counts as the one being read: from 72px down, where scroll padding stops one under the header. */
 const READING_BAND = '-72px 0px -60% 0px';
 
-/** What the player does to move on from a picked section: a wheel, a touch, a key or a press. */
-const MOVES_ON = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+/** What the player does to move on from a picked section: a wheel, a key, or a press of the mouse or a finger. */
+const MOVES_ON = ['wheel', 'keydown', 'pointerdown'] as const;
 
 /** How long (ms) the page rests before its next scroll counts as moving on from a picked section. */
 const REST_MS = 200;

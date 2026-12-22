@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { Button } from '../common/Button';
@@ -10,6 +10,7 @@ import { CHANGE_FAILED } from '../Notices/copy';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useCafeView } from '../../hooks/useCafeView';
 import { useChangeLine } from '../../hooks/useChangeLine';
+import { useIntoView } from '../../hooks/useIntoView';
 import { onSeatsChange, useOutToggle } from '../../hooks/useOutToggle';
 import { useWear } from '../../hooks/useWear';
 import { usePlayer } from '../../store/player';
@@ -54,7 +55,8 @@ interface WearControlsProps {
 /**
  * Wear this look, the page's one filled button, then Out in the cafe, apart, since wearing a cat isn't letting it roam.
  * @param props - The cat, and the cat on the stage, where wearing it starts the new look's wipe
- * @returns The button, quiet once the cat is worn, and the Out row with the seats free and any line about a change
+ * @returns The button, quiet once the cat is worn, and the Out row with the seats free, each over any line about its
+ *   change
  */
 export const WearControls: React.FC<WearControlsProps> = ({ id, catRef }) => {
   const navigate = useNavigate();
@@ -70,24 +72,21 @@ export const WearControls: React.FC<WearControlsProps> = ({ id, catRef }) => {
   // The cat that found the cafe full, so moving to the next cat doesn't carry its line along.
   const [fullFor, setFullFor] = useState<string | null>(null);
   const [line, setLine] = useState<WearLine | null>(null);
-  const linesRef = useRef<HTMLDivElement>(null);
   const name = catName(id);
   const wearing = worn === id;
   const previous = line?.cat === id ? catName(line.previous) : undefined;
   const seats = draft ?? out;
   // While choosing, a phone's page says why the cat waits, as the bar does from desktop up.
   const full = draft ? phone && waiting === id : fullFor === id;
-  const refused = failed === id || wearChange.failed === id;
+  const wearRefused = wearChange.failed === id;
+  const outRefused = failed === id;
+  // Each line comes up under the button or the box, where the window may end, so it comes into view.
+  const wearLineRef = useIntoView(wearRefused);
+  const outLinesRef = useIntoView(full ? 'full' : outRefused);
 
   // The line explains the seats the cat found, so any change to them takes it down, even one put back later, as from
   // the grid or another cat's page.
   useEffect(() => onSeatsChange(() => setFullFor(null)), []);
-
-  // A press brings its line up under the box, where the window may end, so it comes into view. Moving between cats never
-  // scrolls to one, since each cat's page opens at its top.
-  useEffect(() => {
-    if (full || refused) linesRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [fullFor, waiting, refused]);
 
   // A chain of changes keeps the first cat's name as where the last cat went, and wearing that cat again clears it.
   const handleWear = (): void => {
@@ -129,6 +128,10 @@ export const WearControls: React.FC<WearControlsProps> = ({ id, catRef }) => {
           </Button>
         )}
         {wearing && previous && <p className="text-small text-ink-3">{previous}'s still in the cafe. Pick any cat to change again.</p>}
+        {/* While it's empty, the region takes back the gap before it. */}
+        <LiveRegion ref={wearLineRef} className="empty:-mt-2">
+          {wearRefused && <Message title={CHANGE_FAILED} />}
+        </LiveRegion>
       </div>
       <div className="border-t border-line-soft py-0.5 md:py-3">
         <div className="flex items-center justify-between gap-3 md:flex-col md:items-start md:gap-0">
@@ -139,9 +142,9 @@ export const WearControls: React.FC<WearControlsProps> = ({ id, catRef }) => {
             {SEATS - seats.length} of {SEATS} seats free
           </span>
         </div>
-        <LiveRegion ref={linesRef}>
+        <LiveRegion ref={outLinesRef}>
           {full && <FullLine name={name} onChoose={handleChoose} />}
-          {refused && <Message title={CHANGE_FAILED} className="mt-2" />}
+          {outRefused && <Message title={CHANGE_FAILED} className="mt-2" />}
         </LiveRegion>
       </div>
     </>

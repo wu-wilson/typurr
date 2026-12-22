@@ -23,7 +23,7 @@ const SIZES: Record<ButtonSize, string> = { sm: 'btn-sm', md: '', lg: 'btn-lg' }
 interface ButtonLook {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** Fills its row's width, as the shop's buy button and every phone primary do. */
+  /** Fills its row's width, as the shop's buy button and a cat page's do. */
   full?: boolean;
 }
 

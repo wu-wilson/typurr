@@ -64,6 +64,12 @@
   --color-acc-t: var(--acc-t);
   --color-cat-bg: var(--cat-bg);
   --color-untyped: var(--untyped);
+  --color-kibble: var(--kibble);
+  --color-kibble-light: var(--kibble-light);
+  --color-kibble-shine: var(--kibble-shine);
+  --color-kibble-dark: var(--kibble-dark);
+  --color-kibble-edge: var(--kibble-edge);
+  --color-kibble-deep: var(--kibble-deep);
   --color-unmet: var(--unmet);
   --color-unmet-floor: var(--unmet-floor);
   --color-heat-2: var(--heat-2);
@@ -158,9 +164,6 @@
   --text-axis: 10.5px;
   --text-axis--line-height: 1;
   --text-axis--letter-spacing: 0;
-
-  /* `leading-4` is 1rem, a key hint's line and a menu group's, rather than four spacing steps. */
-  --leading-4: 1rem;
 
   /* Corners stop at 8px: 8 for buttons, fields, cards and menus, 6 for segments and rows, 4 for checkboxes and swatches,
      2 for thin bars like the meter, and 1 for the caret and the charts' legends. */
@@ -263,6 +266,15 @@
   --rar-rare: #3d6fb6;
   --rar-legendary: #a86e0f;
 
+  /* Kibble, the same brown whatever the worn cat: two shades to vary the pieces, their shine, their edges and the
+     bowl's inside. */
+  --kibble: #c8833f;
+  --kibble-light: #d49e69;
+  --kibble-shine: #e8cbae;
+  --kibble-dark: #ac6f35;
+  --kibble-edge: #704c2a;
+  --kibble-deep: #4a3521;
+
   /* A cat not met yet: its silhouette and the floor under it. */
   --unmet: #e4ded6;
   --unmet-floor: #ddd6ce;
@@ -307,11 +319,12 @@
 
 @layer base {
   /* The sticky header covers the page's top, so a scroll to something stops clear of it, as far under a phone's top bar
-     as under desktop's header. */
+     as under desktop's header. At the page's foot it stops clear of a phone's home indicator. */
   html {
     overflow-x: hidden;
     background: var(--page);
     scroll-padding-top: calc(var(--pbar-h) + 16px + env(safe-area-inset-top));
+    scroll-padding-bottom: env(safe-area-inset-bottom);
   }
 
   @media (min-width: 768px) {
@@ -390,7 +403,7 @@
 @utility field-ring {
   &:focus-visible,
   &[aria-expanded='true'] {
-    outline: none;
+    outline-color: transparent;
     box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 3px var(--tint);
   }
 }
@@ -572,6 +585,30 @@
    Reduce motion makes them instant. */
 .fade {
   transition: opacity 200ms ease;
+}
+
+/* A page's message (Notices/NoticeCard) fades in as it rises 4px. One that comes to a page already open makes its room
+   meanwhile, so what's under it glides down rather than jumps. */
+.notice-in {
+  animation: notice-in 240ms ease-out;
+}
+
+.notice-room {
+  grid-template-rows: 1fr;
+  animation: notice-room 240ms ease-out;
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes notice-room {
+  from {
+    grid-template-rows: 0fr;
+  }
 }
 
 /* Cats breathe, blink and nap from their loop sheet: 3 by 3 cells of 64 by 40, idle on row 0, the blink on row 1 and the
@@ -808,8 +845,11 @@
   }
 }
 
-/* Reduce motion holds every cat on its first frame, makes the fades instant and shows a gift's card as it ends. */
+/* Reduce motion holds every cat on its first frame, makes the fades instant and shows a message or a gift's card as it
+   ends. */
 .cat-anim > i,
+.notice-in,
+.notice-room,
 .gift-scrim,
 .gift-rise,
 .gift-in,
@@ -826,5 +866,43 @@
 .fade {
   @variant still {
     transition: none;
+  }
+}
+
+/* Forced colors, as a Windows contrast theme sets, drop shadows and every fill that isn't a system color. So what only
+   those draw takes a system color or an outline: the caret, meters, what's chosen, controls, overlays and locked cats. */
+@media (forced-colors: active) {
+  /* On the body, so :root keeps the look's own, which Save image draws with. */
+  body {
+    --acc: Highlight;
+    --acc-t: Highlight;
+    --line-strong: ButtonText;
+    --ink-3: ButtonText;
+  }
+
+  :is(.btn, kbd, .shadow-line, .shadow-strong, .shadow-tint, .shadow-raised, .shadow-menu, .shadow-pop, .shadow-modal, .bg-heat-2):not(:focus-visible),
+  [role='option']:is(.bg-tint, .bg-wash) {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
+
+  :is(.shadow-picked, .shadow-ring):not(:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  /* The current text tab, which has no outline to say so. */
+  [aria-pressed='true'] {
+    color: Highlight;
+  }
+
+  /* A tick, or a letter in the key map's last step, which would otherwise get a plate of the page's color behind it. */
+  .bg-acc-t {
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
+
+  .sil {
+    background: GrayText;
   }
 }

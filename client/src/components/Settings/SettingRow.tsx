@@ -4,6 +4,8 @@ import { useEditor } from './editorContext';
 import { LiveRegion } from '../common/LiveRegion';
 import { ChangeLine } from '../Notices/ChangeLine';
 
+import { useIntoView } from '../../hooks/useIntoView';
+
 import type { SettingKey } from '../../hooks/useSettingsEditor';
 
 interface SettingRowProps {
@@ -32,10 +34,12 @@ export const SettingRow: React.FC<SettingRowProps> = ({ title, help, phoneHelp, 
   const saved = setting && !refused && editor?.saved?.key === setting ? editor.saved : null;
   const quiet = saved !== null || refused;
   const line = 'mt-0.5 text-label text-ink-3';
+  // A picker open under its row can run longer than the window, so a pick that didn't save brings its line back into view.
+  const nameRef = useIntoView(refused);
 
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line-soft py-3.5">
-      <div className="flex flex-1 flex-col">
+      <div ref={nameRef} className="flex flex-1 flex-col">
         <b className="whitespace-nowrap text-body font-medium">{title}</b>
         {/* Saved takes the help line's place for two seconds once a change saves, and a change that didn't save says so
             there until the next one. Only those are announced, so the help line coming back stays quiet. */}

@@ -22,11 +22,17 @@ export const Countdown: React.FC<CountdownProps> = ({ run, running }) => {
   // Only this redraws with each tick, a words test's count included, and it ticks only while it shows something.
   const { left, wpm } = useTestClock(run, running && (liveSpeed || timeLeft !== 'off'), liveSpeed);
   const { length, mode } = run.kind;
+  // A words test's count keeps room for the most it shows, like 99/100, so gaining a digit never moves the live speed.
+  const minWidth = mode === 'words' ? `${`${length - 1}/${length}`.length}ch` : undefined;
 
   return (
     <>
       {wpm !== null && <span className="mr-3 font-mono text-timer text-ink-3">{wpm}</span>}
-      {timeLeft === 'number' && <span className="min-w-7 text-right font-mono text-timer text-acc-t">{mode === 'time' ? left : `${length - left}/${length}`}</span>}
+      {timeLeft === 'number' && (
+        <span className="min-w-7 text-right font-mono text-timer text-acc-t" style={{ minWidth }}>
+          {mode === 'time' ? left : `${length - left}/${length}`}
+        </span>
+      )}
       {timeLeft === 'bar' && (
         <span aria-hidden="true" className="absolute inset-x-0 -bottom-px block h-0.5">
           <span className="block h-full bg-acc" style={{ width: `${(left / length) * 100}%` }} />

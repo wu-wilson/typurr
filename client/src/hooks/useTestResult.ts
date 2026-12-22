@@ -5,11 +5,10 @@ import { usePlayer } from '../store/player';
 import { testNumbers } from '../lib/typing';
 
 import type { FinishedTest } from '../components/Test/engine';
-import type { Run } from '../components/Test/run';
 import type { SpeedPoint } from '../components/Test/speed';
 import type { TestNumbers } from '../lib/typing';
 import type { SavedTest, SaveOutcome } from '../types/player';
-import type { TestInput } from '../types/test';
+import type { TestInput, TestKind } from '../types/test';
 
 /** Where a finished test's save stands. */
 type SaveState =
@@ -28,8 +27,6 @@ export interface TestResult {
   input: TestInput;
   /** Each second's speed and errors, for the chart. */
   points: SpeedPoint[];
-  /** The words shown, for Same words. */
-  words: string[];
   /** ISO time it finished, on this device's clock. */
   finishedAt: string;
   /** The account it was typed under, or null for a guest's, which nothing was sent for or kept. */
@@ -41,7 +38,7 @@ export interface TestResult {
 interface UseTestResult {
   result: TestResult | null;
   /** Shows a finished test and saves it. Returns false, showing nothing, when nothing was typed. */
-  show: (run: Run, finished: FinishedTest) => boolean;
+  show: (kind: TestKind, finished: FinishedTest) => boolean;
   /** Sends a save that didn't land again, with the same test, so one whose answer was lost still saves once. */
   retry: () => void;
   /** Lets the result go, saved or not, for the next test. */
@@ -111,14 +108,13 @@ export function useTestResult(): UseTestResult {
   );
 
   const show = useCallback(
-    (run: Run, finished: FinishedTest): boolean => {
+    (kind: TestKind, finished: FinishedTest): boolean => {
       const { counts, durationMs, consistency, keyCounts, points } = finished;
       if (counts.correctChars + counts.incorrectChars + counts.extraChars === 0) return false;
-      const input: TestInput = { clientId: crypto.randomUUID(), wordList: 'english', ...run.kind, durationMs, ...counts, consistency, keyCounts };
+      const input: TestInput = { clientId: crypto.randomUUID(), wordList: 'english', ...kind, durationMs, ...counts, consistency, keyCounts };
       setResult({
         input,
         points,
-        words: [...run.engine.session.words],
         finishedAt: new Date().toISOString(),
         sub: usePlayer.getState().sub,
         save: { status: 'saving' },

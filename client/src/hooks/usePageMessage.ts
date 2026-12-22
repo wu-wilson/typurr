@@ -1,0 +1,51 @@
+import { useState } from 'react';
+
+import { giftCopy, NOTICE_COPY } from '../components/Notices/copy';
+
+import { useGiftReveal } from './useGiftReveal';
+import { useShownNotice } from './useShownNotice';
+import { usePlayer } from '../store/player';
+import { useUi } from '../store/ui';
+
+import type { TestPhase } from './useTypingTest';
+
+/** The one message a page shows. */
+export interface PageMessage {
+  /** Its React key, which stays while it's the same message, so it's never read out twice. */
+  key: number | 'gifts' | null;
+  title: string;
+  body: string | null;
+  /** Its one step: Open for a gift, or Sign in, whose press leaves desktop's open menu open (`signIn`). */
+  step: { label: string; press: () => void; signIn?: boolean } | null;
+}
+
+/**
+ * Picks the message a page shows, since they take turns: a line the data layer raised, then gifts waiting.
+ * @param signInStep - Whether Sign in may be its step
+ * @param phase - Where the test stands, on the typing screen: gifts show only before it starts, and nothing while it runs
+ * @returns The message, or null for none, as while a failed change is left to its own control
+ */
+export function usePageMessage(signInStep: boolean, phase?: TestPhase): PageMessage | null {
+  const changesInPlace = useUi((state) => state.changesInPlace);
+  const openSignIn = useUi((state) => state.openSignIn);
+  const openGift = useGiftReveal((state) => state.start);
+  // Gifts wait for the first cat, since before it there's no kibble in the header for them to land in.
+  const gifts = usePlayer((state) => (state.auth === 'signedIn' && state.cats.length > 0 ? state.gifts.length : 0));
+  // A change that fails in place raises its line only for its control to claim, so while one is on its way, a line about
+  // a change shows only if one was up before it went. The store swaps that one for the change's own until the control
+  // claims its own and the earlier one comes back, so meanwhile the newer line keeps the earlier one's key, and the line
+  // never blinks out or is read again.
+  const failed = usePlayer((state) => (state.notice?.kind === 'changeFailed' ? state.notice.id : null));
+  const claimable = failed !== null && changesInPlace > 0;
+  const [failedBefore, setFailedBefore] = useState(failed);
+  if (!claimable && failedBefore !== failed) setFailedBefore(failed);
+  const notice = useShownNotice(phase === 'running' || (claimable && failedBefore === null));
+
+  if (notice) {
+    const key = claimable ? failedBefore : notice.id;
+    const step = notice.kind === 'sessionEnded' && signInStep ? { label: 'Sign in', press: openSignIn, signIn: true } : null;
+    return { key, title: NOTICE_COPY[notice.kind], body: null, step };
+  }
+  if (gifts === 0 || (phase && phase !== 'ready')) return null;
+  return { key: 'gifts', ...giftCopy(gifts), step: { label: 'Open', press: openGift } };
+}

@@ -148,7 +148,8 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
 
   return (
     <div ref={boxRef} className="relative mt-2 touch-pan-y md:mt-3.5" style={{ height }} onPointerMove={handlePointer} onPointerDown={handlePointer} onPointerLeave={() => setPicked(null)}>
-      <svg width={width} height={height} role="img" aria-label={`Speed each second, ${slowest} to ${fastest} wpm, with errors in ${errorSeconds} of ${counted(points.length, 'second')}`} className="block overflow-visible">
+      {/* Its measured width trails the window as it narrows, and a phone turned upright would zoom out to fit the old one. */}
+      <svg width={width} height={height} role="img" aria-label={`Speed each second, ${slowest} to ${fastest} wpm, with errors in ${errorSeconds} of ${counted(points.length, 'second')}`} className="block max-w-full overflow-visible">
         <ChartPlot shape={geometry} />
         <path
           d={points

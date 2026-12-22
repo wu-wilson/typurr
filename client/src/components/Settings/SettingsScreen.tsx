@@ -49,7 +49,7 @@ const SettingsPage: React.FC = () => {
   };
 
   return (
-    // The page's lines sit under its title, as the Cafe's do.
+    // The page places its own message, under its title.
     <PageLayout title="Settings" notices={false} className="pb-16 md:pt-8">
       <SettingsEditorContext value={editor}>
         <h1 className="hidden text-title md:block">Settings</h1>

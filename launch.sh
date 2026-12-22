@@ -36,7 +36,9 @@ fi
 
 # Apply the schema to the server's database when it can be reached (it's idempotent, so this is safe on every start).
 DB_URL=$(server_env DATABASE_URL postgresql://localhost:5432/typurr)
-if command -v psql >/dev/null 2>&1 && psql "$DB_URL" -Atc "SELECT 1" >/dev/null 2>&1; then
+if ! command -v psql >/dev/null 2>&1; then
+  echo "Skipping schema (psql isn't on the PATH)."
+elif psql "$DB_URL" -Atc "SELECT 1" >/dev/null 2>&1; then
   echo "Applying schema.sql..."
   psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT_DIR/schema.sql"
 else

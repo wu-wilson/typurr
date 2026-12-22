@@ -22,8 +22,9 @@ export const NavLinks: React.FC = () => (
         key={place.to}
         to={place.to}
         end={place.to === '/'}
+        // The ring draws inside, since the links run to the window's top.
         className={({ isActive }) =>
-          `relative flex items-center px-3 text-[14px] ${isActive ? 'font-medium text-rail-ink after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-t-2xs after:bg-acc' : 'text-rail-ink-2 hover:text-rail-ink'}`
+          `relative flex items-center px-3 text-[14px] focus-visible:-outline-offset-4 ${isActive ? 'font-medium text-rail-ink after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-t-2xs after:bg-acc' : 'text-rail-ink-2 hover:text-rail-ink'}`
         }
       >
         {place.label}

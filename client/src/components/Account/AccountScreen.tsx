@@ -34,14 +34,14 @@ const AccountPage: React.FC<AccountPageProps> = ({ phase, onDelete, onReset }) =
   const signOut = usePlayer((state) => state.signOut);
   const navigate = useNavigate();
 
-  // Signing out works at once and loses nothing, so it lands back on the test, where one line says where the cats went.
+  // Signing out works at once and loses nothing, so it asks nothing first and lands back on the test.
   const handleSignOut = (): void => {
     void signOut();
     navigate('/', { replace: true });
   };
 
   return (
-    // The page's lines sit under its title, as the Cafe's do.
+    // The page places its own message, under its title.
     <PageLayout title="Account" notices={false} className="pb-16 md:pt-8">
       <h1 className="hidden text-title md:block">Account</h1>
       <Notices spacing="pt-4" />

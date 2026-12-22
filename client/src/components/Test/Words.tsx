@@ -19,7 +19,8 @@ const DRAWN = 72;
  */
 function caretShape(caret: Settings['caret'], lineHeight: number): { className: string; style: React.CSSProperties } {
   if (caret === 'block') {
-    return { className: 'bg-[color-mix(in_srgb,var(--acc)_30%,transparent)]', style: { width: '1ch', height: '1.2em', marginTop: `${(lineHeight - 1.2) / 2}em` } };
+    // Forced colors would paint a mixed color out, so the block opts out.
+    return { className: 'forced-color-adjust-none bg-[color-mix(in_srgb,var(--acc)_30%,transparent)]', style: { width: '1ch', height: '1.2em', marginTop: `${(lineHeight - 1.2) / 2}em` } };
   }
   if (caret === 'under') {
     return { className: 'bg-acc', style: { width: '1ch', height: 2, marginTop: `${(lineHeight - 1) / 2 + 0.95}em` } };

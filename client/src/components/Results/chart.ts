@@ -1,5 +1,3 @@
-import type { SpeedPoint } from '../Test/speed';
-
 /** A speed chart's padding around its plot (px): the speed axis's labels at the left, and the labels along the bottom. */
 export const PAD = { left: 30, right: 12, top: 8, bottom: 20 };
 
@@ -8,6 +6,12 @@ const SPEED_STEPS = [5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 150, 200, 250];
 
 /** The steps the seconds may be labeled at. The smallest that labels seven or fewer after the first wins. */
 const SECOND_STEPS = [5, 10, 15, 20, 30, 60, 120, 300];
+
+/** One point on a speed chart: a second of a result, or on Stats a test. */
+export interface ChartPoint {
+  wpm: number;
+  raw: number;
+}
 
 /** A label on an axis, and where it sits along it (px). */
 interface Tick {
@@ -23,7 +27,7 @@ export interface ChartShape {
   raw: string;
   /** The speed axis's ticks, each with its gridline's y, on the half pixel so each draws one pixel sharp. */
   speeds: Tick[];
-  /** The labels along the bottom, each with its x: a result's seconds, or Stats' tests numbered from 1. */
+  /** The points numbered along the bottom, from 1, each with its x. */
   labels: Tick[];
   /** Where a lone point sits, since one point draws no line. */
   dot: { x: number; y: number } | null;
@@ -32,23 +36,43 @@ export interface ChartShape {
   right: number;
   /** Where the labels along the bottom sit (px). */
   base: number;
-}
-
-/** A result's chart laid out at a size, with where each second sits and a speed's height for the pointer and the errors. */
-interface ChartGeometry extends ChartShape {
-  /** Each second's x. */
+  /** Each point's x. */
   xs: number[];
   /** A speed's y. */
   y: (speed: number) => number;
 }
 
 /**
- * Draws a line through points as SVG path data.
- * @param points - Each point's x and y (px), in order
- * @returns The path data, to a tenth of a pixel
+ * Lays out a speed chart, its points spread evenly across the width.
+ * @param points - The points, at least one
+ * @param width - The chart's width (px)
+ * @param height - Its height (px)
+ * @param speeds - The speed axis's ticks, from the lowest up, which span both lines
+ * @param numbered - The points to number along the bottom, from 1
+ * @returns The chart's shape
  */
-export function linePath(points: readonly (readonly [number, number])[]): string {
-  return points.map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+export function chartShape(points: readonly ChartPoint[], width: number, height: number, speeds: readonly number[], numbered: readonly number[]): ChartShape {
+  const { left } = PAD;
+  const right = Math.max(left, width - PAD.right);
+  const plot = height - PAD.top - PAD.bottom;
+  const low = speeds[0];
+  const high = speeds[speeds.length - 1];
+  const xs = points.map((_, index) => (points.length === 1 ? (left + right) / 2 : left + (index / (points.length - 1)) * (right - left)));
+  const y = (speed: number): number => PAD.top + ((high - speed) / (high - low)) * plot;
+  const line = (pick: (point: ChartPoint) => number): string =>
+    points.map((point, index) => `${index === 0 ? 'M' : 'L'}${xs[index].toFixed(1)} ${y(pick(point)).toFixed(1)}`).join(' ');
+  return {
+    wpm: line((point) => point.wpm),
+    raw: line((point) => point.raw),
+    speeds: speeds.map((value) => ({ value, at: Math.round(y(value)) + 0.5 })),
+    labels: numbered.map((value) => ({ value, at: xs[value - 1] })),
+    dot: points.length === 1 ? { x: xs[0], y: y(points[0].wpm) } : null,
+    left,
+    right,
+    base: height - 4,
+    xs,
+    y,
+  };
 }
 
 /**
@@ -69,50 +93,28 @@ function speedTicks(low: number, high: number, count: number): number[] {
 
 /**
  * The seconds labeled under the plot.
- * @param first - The first second
  * @param last - The last second
  * @param phone - Whether it's a phone's narrow chart, which labels only the first, the middle and the last
  * @returns The first and the last, and between them every step that isn't crowding the last
  */
-function secondTicks(first: number, last: number, phone: boolean): number[] {
-  if (last - first < 2) return [...new Set([first, last])];
-  if (phone) return [first, Math.round((first + last) / 2), last];
+function secondTicks(last: number, phone: boolean): number[] {
+  if (last < 3) return last === 1 ? [1] : [1, last];
+  if (phone) return [1, Math.round((1 + last) / 2), last];
   const step = SECOND_STEPS.find((each) => last / each <= 7) ?? SECOND_STEPS[SECOND_STEPS.length - 1];
   const between = Array.from({ length: Math.floor(last / step) }, (_, index) => (index + 1) * step).filter((second) => last - second >= step / 2);
-  return [first, ...between, last];
+  return [1, ...between, last];
 }
 
 /**
- * Lays out the speed chart: speed up the left from a stepped floor, and the seconds spread evenly across the width.
+ * Lays out a result's speed chart: speed up the left from a stepped floor, and the seconds along the bottom.
  * @param points - The test's seconds, at least one
  * @param width - The chart's width (px)
  * @param height - Its height (px)
  * @param phone - Whether it's a phone's narrow chart, with three speed ticks rather than four and three seconds labeled
- * @returns The geometry
+ * @returns The chart's shape
  */
-export function chartGeometry(points: readonly SpeedPoint[], width: number, height: number, phone: boolean): ChartGeometry {
+export function chartGeometry(points: readonly ChartPoint[], width: number, height: number, phone: boolean): ChartShape {
   const speeds = points.flatMap((point) => [point.wpm, point.raw]);
-  const values = speedTicks(Math.min(...speeds), Math.max(10, ...speeds), phone ? 3 : 4);
-  const low = values[0];
-  const high = values[values.length - 1];
-  const left = PAD.left;
-  const right = Math.max(left, width - PAD.right);
-  const plot = height - PAD.top - PAD.bottom;
-  const first = points[0].second;
-  const last = points[points.length - 1].second;
-  const x = (second: number): number => (last === first ? (left + right) / 2 : left + ((second - first) / (last - first)) * (right - left));
-  const y = (speed: number): number => PAD.top + ((high - speed) / (high - low)) * plot;
-  const line = (pick: (point: SpeedPoint) => number): string => linePath(points.map((point): [number, number] => [x(point.second), y(pick(point))]));
-  return {
-    wpm: line((point) => point.wpm),
-    raw: line((point) => point.raw),
-    speeds: values.map((value) => ({ value, at: Math.round(y(value)) + 0.5 })),
-    labels: secondTicks(first, last, phone).map((second) => ({ value: second, at: x(second) })),
-    xs: points.map((point) => x(point.second)),
-    y,
-    dot: points.length === 1 ? { x: x(first), y: y(points[0].wpm) } : null,
-    left,
-    right,
-    base: height - 4,
-  };
+  const ticks = speedTicks(Math.min(...speeds), Math.max(10, ...speeds), phone ? 3 : 4);
+  return chartShape(points, width, height, ticks, secondTicks(points.length, phone));
 }

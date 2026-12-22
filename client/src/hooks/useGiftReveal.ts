@@ -10,7 +10,7 @@ import type { ScreenPoint } from '../lib/geometry';
 import type { Gift } from '../types/api';
 
 interface GiftRevealState {
-  /** The card is open, from the line's Open until it closes. */
+  /** The card is open, from the message's Open until it closes. */
   open: boolean;
   /** The gift on the card, from the moment it's opened, with its claim going out alongside. */
   gift: Gift | null;

@@ -6,6 +6,8 @@ import { LiveRegion } from '../common/LiveRegion';
 import { Message } from '../common/Message';
 import { CHANGE_FAILED } from '../Notices/copy';
 
+import { useIntoView } from '../../hooks/useIntoView';
+
 import { isFocusLost } from '../../lib/focus';
 
 import type { SettingGroup } from '../../hooks/useSettingsEditor';
@@ -34,6 +36,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ id, title, gro
   const reset = group && editor?.reset?.group === group ? editor.reset : null;
   const failed = group !== undefined && editor?.failed === group;
   const canReset = Boolean(group && editor && !reset && editor.changed(group));
+  const lineRef = useIntoView(failed);
 
   // Reset offers Undo, which takes focus, and Undo hands it back to Reset.
   const handleReset = (): void => {
@@ -49,12 +52,10 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ id, title, gro
   };
 
   // A reset that didn't save takes Undo away, and an undo that didn't save can take Reset away with what it put back,
-  // once the last of it comes back, so the focus either had goes to Reset, or to the section when Reset went too.
+  // once the last of it comes back, so the focus either had goes to Reset, or to the section when Reset went too. The
+  // page stays where the player has scrolled it since.
   useEffect(() => {
-    if (isFocusLost() && ((undoShown.current && !reset) || failed)) {
-      if (resetRef.current) resetRef.current.focus();
-      else sectionRef.current?.focus({ preventScroll: true });
-    }
+    if (isFocusLost() && ((undoShown.current && !reset) || failed)) (resetRef.current ?? sectionRef.current)?.focus({ preventScroll: true });
     undoShown.current = reset !== null;
   }, [reset, failed, canReset]);
 
@@ -76,7 +77,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ id, title, gro
         </button>
       )}
       {group && editor && (
-        <LiveRegion>
+        <LiveRegion ref={lineRef}>
           {reset && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-3">
               <Message tone="news" title={`${title} settings are back to how they started.`} />

@@ -10,7 +10,7 @@ import { CapsLockNote } from '../Test/CapsLockNote';
 import { Shelf, ShelfMessage } from '../Test/Shelf';
 
 import { useCapsLock } from '../../hooks/useCapsLock';
-import { useImageStatus } from '../../hooks/useImageStatus';
+import { loadImage, useImageStatus } from '../../hooks/useImageStatus';
 import { useOnboarding } from '../../hooks/useOnboarding';
 
 import { isFocusLost } from '../../lib/focus';
@@ -19,6 +19,10 @@ import { STARTER_BOXES } from '../../constants/economy';
 
 /** The step's row: a button and its aside, side by side from desktop up and stacked on a phone. */
 const STEP = 'flex flex-wrap items-center gap-2 max-md:flex-col';
+
+// Asked for as the app starts, while the account is on its way, so the boxes and the button that waits for them draw with
+// the page rather than a moment after it. A failure is left to the welcome's own load.
+loadImage(MYSTERY_BOX_ART).catch(() => undefined);
 
 /**
  * A first visit on the words card's shelf: three boxes and Unlock your first cat, which asks a guest to sign in.
@@ -54,20 +58,16 @@ export const Welcome: React.FC = () => {
   // While the art loads the boxes hold their place unseen and the button waits. Each try draws them afresh, since a
   // picture that failed stays broken.
   const boxes = <BoxRow key={tries} count={STARTER_BOXES} className={status === 'loaded' ? '' : 'invisible'} />;
-  // Caps lock's note stands in the aside's place, which the aside keeps unseen in a slot as tall as the note, and from
-  // desktop up as tall as Continue with Google, so neither moves the words. While the boxes load, their loading line
-  // keeps the slot.
-  const caps = capsLock && status !== 'loading';
   // The step: Unlock your first cat, or Continue with Google once a guest is asked to sign in, and the aside. Beside
   // the wider Continue with Google the aside takes two lines from desktop up, so the step is no wider than the resting
   // one. On a phone, where the step stacks, Unlock your first cat holds the 44px Continue with Google takes, so it's no
   // taller either.
   const step = (signIn: boolean): React.ReactNode => {
-    let aside: React.ReactNode = "Or just start typing. They'll wait.";
-    if (signIn) aside = <>Or just start typing. <br className="max-md:hidden" />They&apos;ll wait.</>;
-    if (status === 'loading') aside = <LoadingLine>Getting your boxes ready</LoadingLine>;
-    // While Google's window is open Cancel takes the slot, ahead of caps lock's note, which is back once the wait ends.
-    const over = (signIn && cancel) || (caps && <CapsLockNote />);
+    const aside = signIn ? <>Or just start typing. <br className="max-md:hidden" />They&apos;ll wait.</> : "Or just start typing. They'll wait.";
+    // What stands in the aside's place, the first of these that applies: Cancel while Google's window is open, the
+    // boxes' loading line, then caps lock's note. The aside keeps its room unseen, in a slot as tall as the note, and
+    // from desktop up as tall as Continue with Google, so none of them moves the button or the words.
+    const over = (signIn && cancel) || (status === 'loading' && <LoadingLine>Getting your boxes ready</LoadingLine>) || (capsLock && <CapsLockNote />);
     return (
       <>
         {signIn ? (

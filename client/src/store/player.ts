@@ -17,13 +17,13 @@ import type { RequestOptions } from '../lib/api';
 import type { BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
 import type { OwnedCat } from '../types/cat';
 import type { TypurrFile } from '../types/file';
-import type { Notice, NoticeData } from '../types/notice';
+import type { Notice, NoticeKind } from '../types/notice';
 import type { ChangeOutcome, PlayerActions, PlayerState, SaveOutcome } from '../types/player';
 import type { ReduceMotion, Settings } from '../types/settings';
 import type { TestInput } from '../types/test';
 
 /** The fields that follow the account, which a guest sees empty. */
-type AccountView = Omit<PlayerState, 'signInStatus' | 'reduceMotion' | 'notices'>;
+type AccountView = Omit<PlayerState, 'signInStatus' | 'reduceMotion' | 'notice'>;
 
 /** A change to the account, laid over what the server holds until it answers. */
 type Change = (me: Me) => Me;
@@ -35,8 +35,8 @@ interface PendingChange {
   sets: string;
 }
 
-/** What the tabs hear: a sign out or delete, the account sign in's window signed in, or a change for them to read. */
-type TabEvent = { kind: 'signInDone'; sub: string | null } | { kind: 'signedOut' } | { kind: 'deleted' } | { kind: 'accountChanged' };
+/** What the tabs hear: a sign in started, the account its window signed in, a sign out or delete, or a change to read. */
+type TabEvent = { kind: 'signInStarted' } | { kind: 'signInDone'; sub: string | null } | { kind: 'signedOut' } | { kind: 'deleted' } | { kind: 'accountChanged' };
 
 /** Where this device keeps Reduce motion. */
 const REDUCE_MOTION_KEY = 'typurr:reduceMotion';
@@ -49,7 +49,8 @@ const REFRESH_AFTER_MS = 10 * 60_000;
 
 /** Desktop's layout, which opens on the 30 second test, where a phone's below it opens on the 15. */
 const desktop = window.matchMedia(DESKTOP_QUERY);
-const tabs = new BroadcastChannel('typurr');
+/** The channel to the other tabs, or null in a browser that refuses one. */
+const tabs = openTabs();
 
 /** Counts this tab's sessions, so an answer from an earlier one never lands and its action resolves as `stale`. */
 let session = 0;
@@ -72,6 +73,18 @@ let boxReveals = 0;
 let unrevealed: string | null = null;
 /** Reads asked while this tab has no session, which go on as the next one lands. */
 const waiting: (() => void)[] = [];
+
+/**
+ * Opens the channel this browser's tabs share.
+ * @returns The channel, or null where blocking site data refuses it, as in Firefox, which still leaves a guest to type
+ */
+function openTabs(): BroadcastChannel | null {
+  try {
+    return new BroadcastChannel('typurr');
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Fills in every setting, with this device's defaults under the player's choices.
@@ -191,14 +204,14 @@ function endSession(): void {
  * @param me - The account, or null for a guest
  * @param notice - The one line saying how it got here, or null for none
  */
-function land(me: Me | null, notice: NoticeData | null): void {
+function land(me: Me | null, notice: NoticeKind | null = null): void {
   endSession();
   confirmed = me;
   readAt = Date.now();
   usePlayer.setState((state) => ({
     ...(me ? accountView(me, state) : guestView()),
     signInStatus: 'idle',
-    notices: notice ? [{ ...notice, id: ++noticeId }] : [],
+    notice: notice && { kind: notice, id: ++noticeId },
   }));
   for (const resume of waiting.splice(0)) resume();
 }
@@ -214,16 +227,12 @@ function updateMe(asked: number, update: Change): void {
   show();
 }
 
-/**
- * Raises a line, replacing an earlier one of its kind.
- * @param notice - The line
- */
-function notify(notice: NoticeData): void {
-  const { notices } = usePlayer.getState();
-  const earlier = notices.find((shown) => shown.kind === notice.kind);
-  const raised = { ...notice, id: ++noticeId };
-  displaced = earlier ? { by: raised.id, notice: earlier } : null;
-  usePlayer.setState({ notices: [...notices.filter((shown) => shown !== earlier), raised] });
+/** Raises the line for a change that didn't save, replacing an earlier one. */
+function raiseChangeFailed(): void {
+  const { notice: earlier } = usePlayer.getState();
+  const raised: Notice = { kind: 'changeFailed', id: ++noticeId };
+  displaced = earlier && { by: raised.id, notice: earlier };
+  usePlayer.setState({ notice: raised });
 }
 
 /**
@@ -238,7 +247,7 @@ async function call<T>(path: string, options?: RequestOptions): Promise<T> {
   try {
     return await api<T>(path, options);
   } catch (err) {
-    if (err instanceof ApiError && err.status === 401 && asked === session && confirmed) land(null, { kind: 'sessionEnded' });
+    if (err instanceof ApiError && err.status === 401 && asked === session && confirmed) land(null, 'sessionEnded');
     throw err;
   }
 }
@@ -265,7 +274,7 @@ function inTurn<T>(asked: number, send: () => Promise<T>): Promise<T> {
  *   `shared`, with `ifAvailable` to give up rather than wait for a sign in
  * @param send - Sends the request or runs the sign in, told whether the lock was taken. Without Web Locks, as in
  *   Safari's Lockdown Mode, it runs at once as if it were
- * @returns What `send` resolves to
+ * @returns What `send` resolves to. It rejects as `send` does, or where blocking site data refuses the lock
  */
 async function withCookieLock<T>(options: LockOptions, send: (locked: boolean) => Promise<T>): Promise<T> {
   if (!('locks' in navigator)) return send(true);
@@ -290,7 +299,7 @@ async function refresh(): Promise<void> {
   if (asked !== session) return;
   // Another tab may have signed in, as this account or another.
   if (confirmed?.sub === me.sub) updateMe(asked, () => me);
-  else land(me, null);
+  else land(me);
 }
 
 /**
@@ -305,15 +314,15 @@ async function follow(sub: string): Promise<void> {
   // stays on screen until the new one answers, with nothing sent or read for it, though Sign out still signs out.
   endSession();
   const asked = session;
-  // As on load, an account that can't be read leaves a guest.
+  // An account that can't be read leaves a guest.
   const me = await inTurn(asked, () => api<Me>('/api/me')).catch(() => null);
-  if (asked === session) land(me, null);
+  if (asked === session) land(me);
 }
 
 /**
- * Lands how sign in's window ended: the tab that opened it says so, and every tab follows the account it signed in.
+ * Lands how sign in's window ended: every tab follows the account it signed in, and the tab that opened it settles.
  * @param sub - The account it signed in, or `null` when it didn't finish
- * @returns Resolves once the account shows with its welcome, or the opening tab says the sign in didn't finish
+ * @returns Resolves once the account shows, or the opening tab says the sign in didn't finish
  */
 async function signInDone(sub: string | null): Promise<void> {
   const opened = usePlayer.getState().signInStatus === 'waiting';
@@ -324,11 +333,7 @@ async function signInDone(sub: string | null): Promise<void> {
   if (!opened) return follow(sub);
   usePlayer.setState({ signInStatus: 'signingIn' });
   await follow(sub);
-  // Signed in already as this account, as from another tab, its session goes on with the welcome.
-  if (confirmed?.sub === sub) {
-    usePlayer.setState({ signInStatus: 'idle' });
-    notify({ kind: 'welcome', name: confirmed.name });
-  } else usePlayer.setState({ signInStatus: 'failed' });
+  usePlayer.setState({ signInStatus: confirmed?.sub === sub ? 'idle' : 'failed' });
 }
 
 /**
@@ -349,7 +354,8 @@ function signInSettled(): Promise<void> {
 
 /** Drops the account on screen once a sign out or delete in any tab clears the cookie, with no line as the player chose it. */
 function cookieCleared(): void {
-  if (usePlayer.getState().auth === 'signedIn') land(null, null);
+  // A tab that couldn't reach the server knows who's here now too: a guest.
+  if (usePlayer.getState().auth !== 'signedOut') land(null);
   // An account still being read for another tab's sign in is dropped too.
   else endSession();
 }
@@ -378,7 +384,7 @@ async function change(apply: Change, path: string, body: unknown, sets = path): 
     pending = pending.filter((item) => item !== sent);
     show();
     if (replaced) return { ok: false, reason: 'replaced' };
-    notify({ kind: 'changeFailed' });
+    raiseChangeFailed();
     return { ok: false, reason: 'failed' };
   }
   if (asked !== session) return { ok: false, reason: 'stale' };
@@ -474,7 +480,11 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   auth: 'loading',
   signInStatus: 'idle',
   reduceMotion: readReduceMotion(),
-  notices: [],
+  notice: null,
+
+  connect: start,
+
+  typeAsGuest: () => land(null),
 
   saveTest: async (finished) => {
     // The server takes whole milliseconds, and a timer may not give them.
@@ -499,6 +509,9 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       const balance: unknown = err.body && typeof err.body === 'object' ? Reflect.get(err.body, 'kibble') : null;
       if (typeof balance === 'number') {
         updateMe(asked, (me) => ({ ...me, kibble: balance }));
+        // The shop offers a box only with the kibble for it, so another tab or device has spent that on a cat, which this
+        // reads.
+        void refresh();
         return { ok: false, reason: 'short' };
       }
       // No starter box is left or every cat is met, which another tab or device may have changed, so it answers once the
@@ -541,8 +554,8 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     }
     if (asked !== session) return { ok: false, reason: 'stale' };
     updateMe(asked, (me) => ({ ...me, kibble: claim.kibble, gifts: me.gifts.filter((gift) => gift.id !== id) }));
-    // The other tabs read the account again, so the gift leaves their line and their kibble catches up.
-    tabs.postMessage({ kind: 'accountChanged' } satisfies TabEvent);
+    // The other tabs read the account again, so the gift leaves their message and their kibble catches up.
+    tabs?.postMessage({ kind: 'accountChanged' } satisfies TabEvent);
     return { ok: true, gift: claim.gift };
   },
 
@@ -577,6 +590,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       () => get().signInStatus === 'waiting',
       () => set({ signInStatus: 'failed' }),
     );
+    tabs?.postMessage({ kind: 'signInStarted' } satisfies TabEvent);
     // The cookie's lock stays taken while the window is out, so a sign out or delete on its way in any tab answers before
     // the window goes on to Google, and none starts until this sign in settles.
     void withCookieLock({ mode: 'exclusive' }, async () => {
@@ -587,6 +601,10 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       }
       if (!sendSignInWindow(deviceTimeZone())) set({ signInStatus: 'failed' });
       await signInSettled();
+    }).catch(() => {
+      // A browser that blocks site data refuses the lock, and would refuse the session's cookie too.
+      closeSignInWindow();
+      set({ signInStatus: 'failed' });
     });
   },
 
@@ -598,14 +616,14 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   signOut: async () => {
     // Even while another tab's sign in is read, which this ends too, since the tabs share the cookie.
     if (get().auth !== 'signedIn') return;
-    land(null, { kind: 'signedOut' });
-    tabs.postMessage({ kind: 'signedOut' } satisfies TabEvent);
+    land(null);
+    tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
     // This page is signed out either way. A session the server never heard end lasts until it expires. One signed in
     // while this waited for the lock ended with it, so every tab hears again, before the lock lets another sign in go.
     await withCookieLock({ mode: 'shared' }, async () => {
       await api('/api/auth/sign-out', { method: 'POST', body: {} });
       cookieCleared();
-      tabs.postMessage({ kind: 'signedOut' } satisfies TabEvent);
+      tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
     }).catch(() => undefined);
   },
 
@@ -619,14 +637,14 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
         withCookieLock({ mode: 'shared', ifAvailable: true }, async (locked) => {
           if (!locked || asked !== session) throw new Error('The cookie is changing');
           await call('/api/account', { method: 'DELETE', body: {} });
-          if (asked === session) tabs.postMessage({ kind: 'deleted' } satisfies TabEvent);
+          if (asked === session) tabs?.postMessage({ kind: 'deleted' } satisfies TabEvent);
         }),
       );
     } catch {
       return { ok: false, reason: asked === session ? 'failed' : 'stale' };
     }
     if (asked === session) {
-      land(null, null);
+      land(null);
       return { ok: true };
     }
     // Signed out meanwhile, as from another tab, the page still says the account is gone, never over another account.
@@ -646,12 +664,12 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     }
   },
 
-  dismissNotice: (id) => set((state) => ({ notices: state.notices.filter((notice) => notice.id !== id) })),
+  dismissNotice: (id) => set((state) => (state.notice?.id === id ? { notice: null } : state)),
 
   claimNotice: (id) =>
     set((state) => {
-      const back = displaced?.by === id ? [displaced.notice] : [];
-      return { notices: state.notices.flatMap((notice) => (notice.id === id ? back : [notice])) };
+      if (state.notice?.id !== id) return state;
+      return { notice: displaced?.by === id ? displaced.notice : null };
     }),
 }));
 
@@ -700,13 +718,19 @@ export async function readAccount<T>(path: string): Promise<T> {
 }
 
 /**
- * Starts the store: `GET /api/me` fills the account, and anything else leaves a guest with this device's defaults.
- * @returns Resolves once the first account or guest has landed, never rejecting
+ * Asks who's here as the app opens: `GET /api/me` fills the account, and a 401 leaves a guest with this device's defaults.
+ * @returns Resolves once an account or a guest has landed, or the store says the server is unreachable, never rejecting
  */
 async function start(): Promise<void> {
-  // A 401 is a guest. With the server out of reach there's no account to show either, so the player types as one.
-  const me = await api<Me>('/api/me').catch(() => null);
-  land(me, null);
+  const asked = session;
+  try {
+    const me = await api<Me>('/api/me');
+    if (asked === session) land(me);
+  } catch (err) {
+    if (asked !== session) return;
+    if (err instanceof ApiError && err.status === 401) land(null);
+    else usePlayer.setState({ auth: 'unreachable' });
+  }
 }
 
 /** The first read of the account. News from another tab waits for it, so this older answer never lands last. */
@@ -714,8 +738,13 @@ const starting = start();
 
 desktop.addEventListener('change', () => usePlayer.setState((state) => ({ settings: withDefaults(state.chosenSettings) })));
 
-tabs.addEventListener('message', (event: MessageEvent<TabEvent>) => {
+tabs?.addEventListener('message', (event: MessageEvent<TabEvent>) => {
   void starting.then(() => {
+    if (event.data.kind === 'signInStarted') {
+      // The player has moved on to that tab's sign in, so one still waiting here lets go of the lock it needs.
+      const { signInStatus, cancelSignIn } = usePlayer.getState();
+      return signInStatus === 'waiting' ? cancelSignIn() : undefined;
+    }
     if (event.data.kind === 'signInDone') return signInDone(event.data.sub);
     if (event.data.kind === 'accountChanged') return confirmed ? refresh() : undefined;
     // The tabs share one cookie, so this session ended too.
@@ -727,12 +756,16 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && confirmed && Date.now() - readAt > REFRESH_AFTER_MS) void refresh();
 });
 
-// A page the browser keeps for Back and Forward comes back with the account it had, which may have changed since, so
-// it counts as unread. Its restore reads it once, on `visibilitychange` where that comes first, or else on `pageshow`.
+// A page the browser keeps for Back and Forward comes back as it was, though the account, or who's signed in, may have
+// changed since, so it counts as unread. Its restore reads it once, on `visibilitychange` where that comes first, or
+// else on `pageshow`.
 window.addEventListener('pagehide', (event) => {
   if (event.persisted) readAt = 0;
 });
 
 window.addEventListener('pageshow', (event) => {
-  if (event.persisted && confirmed && readAt === 0) void refresh();
+  if (!event.persisted || readAt !== 0) return;
+  // One that never learned who's here asks as it did when it opened, since only that lands a guest.
+  const { auth } = usePlayer.getState();
+  void (auth === 'loading' || auth === 'unreachable' ? start() : refresh());
 });

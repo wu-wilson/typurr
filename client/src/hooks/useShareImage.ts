@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatSpeed } from '../components/Results/format';
 import { drawShareCard } from '../components/Results/shareCard';
 
+import { useIntoView } from './useIntoView';
 import { useTouch } from './useTouch';
 
 import { download } from '../lib/file';
@@ -21,19 +22,22 @@ export interface ShareImage {
   /** The file it saved last, named for its number, until another try. */
   file: string | null;
   save: () => void;
+  /** The region its line shows in, which comes into view with each line. */
+  lineRef: React.RefObject<HTMLDivElement | null>;
 }
 
 /**
  * Save image: draws the result's share card, then opens a touch screen's share sheet or downloads it elsewhere.
  * @param card - What the card shows
- * @returns Where saving stands, the file saved, and a way to save, whose failure only ever touches the picture, never
- *   the result
+ * @returns Where saving stands, the file saved, the ref for its line, and a way to save, whose failure only ever touches
+ *   the picture, never the result
  */
 export function useShareImage(card: ShareCard): ShareImage {
   const touch = useTouch();
   const [state, setState] = useState<ShareState>('idle');
   const [file, setFile] = useState<string | null>(null);
   const timer = useRef(0);
+  const lineRef = useIntoView(state === 'failed' ? state : file);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -66,5 +70,5 @@ export function useShareImage(card: ShareCard): ShareImage {
       .catch(() => setState('failed'));
   }, [card, touch]);
 
-  return { state, file, save };
+  return { state, file, save, lineRef };
 }

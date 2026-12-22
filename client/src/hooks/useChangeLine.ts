@@ -27,7 +27,8 @@ interface UseChangeLineResult {
  * @returns The line's id, or undefined while none is up
  */
 function changeFailedLine(): number | undefined {
-  return usePlayer.getState().notices.find((notice) => notice.kind === 'changeFailed')?.id;
+  const { notice } = usePlayer.getState();
+  return notice?.kind === 'changeFailed' ? notice.id : undefined;
 }
 
 /**
@@ -39,7 +40,7 @@ function changeFailedLine(): number | undefined {
  */
 async function sendChange(change: () => Promise<ChangeOutcome>, present: () => boolean): Promise<ChangeResult> {
   const { countChangeInPlace } = useUi.getState();
-  // While it's on its way, the page's own lines leave its failure to the control.
+  // While it's on its way, the page's message leaves its failure to the control.
   countChangeInPlace(1);
   try {
     const outcome = await change();

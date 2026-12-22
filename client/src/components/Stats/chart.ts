@@ -1,12 +1,6 @@
-import { linePath, PAD } from '../Results/chart';
+import { chartShape } from '../Results/chart';
 
-import type { ChartShape } from '../Results/chart';
-
-/** One point on the speed chart, a test. */
-export interface ChartPoint {
-  wpm: number;
-  raw: number;
-}
+import type { ChartPoint, ChartShape } from '../Results/chart';
 
 /** Gridline steps in wpm, smallest first. The first whose four gridlines, a step apart, span both lines wins, as 200 always does up to `MAX_RAW`. */
 const SPEED_STEPS = [5, 10, 15, 20, 25, 30, 40, 50, 100, 200];
@@ -51,22 +45,7 @@ function testNumbers(count: number, most: number): number[] {
  *   dot, the plot's edges and the numbers' baseline
  */
 export function chartGeometry(points: readonly ChartPoint[], width: number, height: number, most: number): ChartShape {
-  const ticks = speedTicks(points.flatMap((point) => [point.wpm, point.raw]));
-  const plotWidth = width - PAD.left - PAD.right;
-  const plotHeight = height - PAD.top - PAD.bottom;
-  const x = (index: number): number => PAD.left + (points.length === 1 ? plotWidth / 2 : (index / (points.length - 1)) * plotWidth);
-  const y = (value: number): number => PAD.top + plotHeight - ((value - ticks[0]) / (ticks[3] - ticks[0])) * plotHeight;
-  const line = (pick: (point: ChartPoint) => number): string => linePath(points.map((point, index): [number, number] => [x(index), y(pick(point))]));
-  return {
-    wpm: line((point) => point.wpm),
-    raw: line((point) => point.raw),
-    speeds: ticks.map((value) => ({ value, at: Math.round(y(value)) + 0.5 })),
-    labels: testNumbers(points.length, most).map((value) => ({ value, at: x(value - 1) })),
-    dot: points.length === 1 ? { x: x(0), y: y(points[0].wpm) } : null,
-    left: PAD.left,
-    right: width - PAD.right,
-    base: height - 4,
-  };
+  return chartShape(points, width, height, speedTicks(points.flatMap((point) => [point.wpm, point.raw])), testNumbers(points.length, most));
 }
 
 /**

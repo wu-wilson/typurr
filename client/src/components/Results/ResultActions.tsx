@@ -68,7 +68,7 @@ export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, onNe
   // Saving shows a quiet label, then names the file, and a failure says the result is fine, with Try again in the line.
   // From desktop up the line hangs under the results, in the space kept free below them, so they don't move as it comes.
   const status = (
-    <LiveRegion className="text-small text-ink-2 max-md:text-center md:absolute md:right-0 md:top-full md:text-right">
+    <LiveRegion ref={share.lineRef} className="text-small text-ink-2 max-md:text-center md:absolute md:right-0 md:top-full md:text-right">
       {share.file && (
         <p className="mt-2">
           <b className="font-medium text-ink">{share.file}</b> is in your downloads.

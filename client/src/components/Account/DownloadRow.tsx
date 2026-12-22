@@ -6,6 +6,7 @@ import { Message } from '../common/Message';
 import { SettingRow } from '../Settings/SettingRow';
 
 import { useDownload } from '../../hooks/useDownload';
+import { useIntoView } from '../../hooks/useIntoView';
 
 /**
  * Download my data's row, in Settings and on the Account page.
@@ -15,6 +16,7 @@ import { useDownload } from '../../hooks/useDownload';
 export const DownloadRow: React.FC = () => {
   const { state, start } = useDownload();
   const working = state.status === 'working';
+  const lineRef = useIntoView(state.status === 'done' || state.status === 'failed');
 
   return (
     <>
@@ -24,7 +26,7 @@ export const DownloadRow: React.FC = () => {
           {working ? 'Getting it ready' : 'Download'}
         </Button>
       </SettingRow>
-      <LiveRegion>
+      <LiveRegion ref={lineRef}>
         {state.status === 'done' && (
           <Message tone="news" title={`${state.name} is in your downloads.`} className="pb-2.5 pt-1.5">
             It holds everything in your account, a copy to keep.

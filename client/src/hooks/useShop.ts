@@ -47,7 +47,7 @@ export function useShop(): UseShopResult {
         if (!cancelled) setLoad({ sub, shop, left: shop.left, error: null });
       })
       .catch((err: unknown) => {
-        if (!cancelled) setLoad({ sub, shop: null, left: null, error: toUserMessage(err, "Couldn't load the shop.") });
+        if (!cancelled) setLoad({ sub, shop: null, left: null, error: toUserMessage(err, "The shop didn't load.") });
       });
     return () => {
       cancelled = true;

@@ -55,11 +55,11 @@ function token(name: string): string {
 /**
  * Reads one of the room's colors from the classes that paint it, so it follows the worn look as the room does.
  * @param className - The classes
- * @returns Their background color
+ * @returns Their background color, the look's own under forced colors too, since the picture is for anyone
  */
 function roomColor(className: string): string {
   const probe = document.createElement('div');
-  probe.className = className;
+  probe.className = `${className} forced-color-adjust-none`;
   document.body.append(probe);
   const color = getComputedStyle(probe).backgroundColor;
   probe.remove();

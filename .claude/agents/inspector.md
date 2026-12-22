@@ -33,7 +33,7 @@ Before releases, after major changes, or periodically during development.
 - The room keeps one whole pixel scale per width (2x below 1280px, 3x, 4x past 1920px), the cats breathe, blink and nap, and the moves play where the `pixel-art` skill says (walks in the cafe, a doze as a test starts, a reaction to a result, a hop out of a box)
 - Every tap target on a phone is at least 44px, and each screen has one filled button
 - No horizontal overflow on any screen
-- All states have designed UI (loading, empty, a failed load or save, a guest's sign in page, a screen that broke, not found)
+- All states have designed UI (loading, empty, a failed load or save, a guest's sign in page, a screen that broke, not found, a server out of reach as the app opens)
 - Reduced motion holds every cat on its first frame and plays no move, and shows a gift's card whole with no flight
 
 ### Conventions

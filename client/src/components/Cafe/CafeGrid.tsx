@@ -70,7 +70,7 @@ interface CafeGridProps {
 }
 
 /**
- * The cafe's grid of tiles: the cats unlocked, out cats first, then each locked cat by name over its silhouette.
+ * The cafe's grid of tiles: the cats unlocked, out cats first, then each locked cat named under its silhouette.
  * @param props - The tiles, how they work, who's out (while choosing, a cat waiting for a seat is ringed and the cats at
  *   home fade), the tile open beside it, and the handlers
  * @returns The grid, or in its place what a search found nothing for or that a filter has nobody in it

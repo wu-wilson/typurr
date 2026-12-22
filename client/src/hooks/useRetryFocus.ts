@@ -5,8 +5,8 @@ import { isFocusLost } from '../lib/focus';
 import type { RefObject } from 'react';
 
 /**
- * Keeps focus from falling to the page when a retry takes a line's button away.
- * @param retrying - Whether the line's retry is on its way
+ * Keeps focus from falling to the page when a retry takes a line's button away, or the end of sign in's wait its Cancel.
+ * @param retrying - Whether the line's retry, or the wait on Google's window, is on its way
  * @param targetRef - Where focus goes, like the results' heading
  */
 export function useRetryFocus(retrying: boolean, targetRef: RefObject<HTMLElement | null>): void {

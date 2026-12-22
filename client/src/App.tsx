@@ -7,6 +7,7 @@ import { CafeRoute } from './components/Cafe/CafeRoute';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { LoadingLine } from './components/common/LoadingLine';
 import { NotFound } from './components/common/NotFound';
+import { Unreachable } from './components/common/Unreachable';
 import { GiftReveal } from './components/Reveal/GiftReveal';
 import { SettingsScreen } from './components/Settings/SettingsScreen';
 import { ShopScreen } from './components/Shop/ShopScreen';
@@ -32,16 +33,20 @@ import { focusMain, isFocusLost } from './lib/focus';
  *   each new screen
  */
 export const App: React.FC = () => {
-  const { key } = useLocation();
-  const ready = usePlayer((state) => state.auth !== 'loading');
+  const { key, pathname } = useLocation();
+  const auth = usePlayer((state) => state.auth);
+  const ready = auth === 'signedIn' || auth === 'signedOut';
   const closeMenu = useUi((state) => state.closeMenu);
   const phone = useBreakpoint() === 'phone';
   const launching = useCafeLaunch();
-  const regionRef = useRouteChange(ready && !launching);
+  let screen: string | null = null;
+  if (auth === 'unreachable') screen = auth;
+  else if (ready && !launching) screen = pathname;
+  const regionRef = useRouteChange(screen);
   useTheme();
   useMotionSetting();
   useScrollbarWidth();
-  useEscapeKey();
+  useEscapeKey(ready);
 
   // The account menu closes on any navigation, even to the page it's on, and when the layout switches, which swaps its
   // dropdown and its sheet.
@@ -61,7 +66,8 @@ export const App: React.FC = () => {
   return (
     <>
       {/* A slow first answer from the server shows a line after a second, so the page is never blank for long. */}
-      {!ready && <LoadingLine className="flex min-h-dvh items-center justify-center">Waking everyone up</LoadingLine>}
+      {auth === 'loading' && <LoadingLine className="flex min-h-dvh items-center justify-center">Waking everyone up</LoadingLine>}
+      {auth === 'unreachable' && <Unreachable />}
       {/* The screens wait for the player's data, so a returning player never sees a first visit flash by, and for the
           launch, which opens the cafe on a phone with cats. A gift's reveal opens from a screen, and breaks like one. */}
       {ready && !launching && (

@@ -10,21 +10,40 @@ export interface Run {
   id: number;
   kind: TestKind;
   engine: Engine;
+  /** Gives a time test its next word, which Same words goes on with. A words test has all of its words from the start. */
+  more?: () => string;
 }
 
 let runs = 0;
 
 /**
- * Starts a test with fresh words, or replays earlier words for Same words.
+ * Starts a test on its words.
  * @param kind - The mode, length, punctuation and numbers
- * @param replay - The words to show again, if any, after which a time test keeps adding new words
+ * @param words - The words to start with
+ * @param more - Gives the next word, for a time test
  * @returns The new test
  */
-export function newRun(kind: TestKind, replay?: readonly string[]): Run {
-  const options = { punctuation: kind.punctuation, numbers: kind.numbers };
+function startRun(kind: TestKind, words: string[], more?: () => string): Run {
   runs += 1;
-  if (kind.mode === 'words') {
-    return { id: runs, kind, engine: createEngine(kind, replay ? [...replay] : generateWords(kind.length, options)) };
-  }
-  return { id: runs, kind, engine: createEngine(kind, replay ? [...replay] : [], createWordStream(options).next) };
+  return { id: runs, kind, engine: createEngine(kind, words, more), more };
+}
+
+/**
+ * Starts a test with fresh words.
+ * @param kind - The mode, length, punctuation and numbers
+ * @returns The new test
+ */
+export function newRun(kind: TestKind): Run {
+  const options = { punctuation: kind.punctuation, numbers: kind.numbers };
+  if (kind.mode === 'words') return startRun(kind, generateWords(kind.length, options));
+  return startRun(kind, [], createWordStream(options).next);
+}
+
+/**
+ * Starts a finished test's words again in its own combination, for Same words.
+ * @param run - The finished test
+ * @returns The new test, where a time test's words go on from where they stopped, so no sentence breaks off partway
+ */
+export function replayRun({ kind, engine, more }: Run): Run {
+  return startRun(kind, [...engine.session.words], more);
 }
