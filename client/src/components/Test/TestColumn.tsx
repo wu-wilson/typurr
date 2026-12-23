@@ -69,7 +69,7 @@ export const TestColumn: React.FC<TestColumnProps> = ({ test, phone, onboarding,
     // it comes back from under a line. A press on it keeps focus on the words, so its buttons work without pausing the
     // test.
     shelf = (
-      <div className="grid">
+      <div className="grid grid-cols-[minmax(0,1fr)]">
         <div
           aria-live={running ? 'off' : undefined}
           onMouseDown={running ? (event) => event.preventDefault() : undefined}

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import { Button } from './Button';
 import { CatSprite } from './CatSprite';
@@ -6,8 +6,6 @@ import { PageState } from './PageState';
 
 import { usePerchScale } from '../../hooks/usePerchScale';
 import { usePlayer } from '../../store/player';
-
-import { isFocusLost } from '../../lib/focus';
 
 /**
  * What the app opens on when the server can't say who's here, rather than a guest's page that looks like a lost account.
@@ -20,12 +18,6 @@ export const Unreachable: React.FC = () => {
   // Tries on their way, since coming back online starts one even while a press still waits on its own.
   const [tries, setTries] = useState(0);
   const trying = tries > 0;
-  const headingRef = useRef<HTMLHeadingElement>(null);
-
-  // It takes the loading line's place, so focus moves to the heading, which reads it out.
-  useEffect(() => {
-    if (isFocusLost()) headingRef.current?.focus();
-  }, []);
 
   const tryAgain = useCallback((): void => {
     setTries((count) => count + 1);
@@ -42,7 +34,7 @@ export const Unreachable: React.FC = () => {
       <PageState
         art={<CatSprite id="miso" pose="nap" scale={scale} />}
         title="Couldn't reach Typurr"
-        headingRef={headingRef}
+        swapsIn
         actions={
           <>
             {/* It rests through aria-disabled, so focus stays on it while it tries. */}

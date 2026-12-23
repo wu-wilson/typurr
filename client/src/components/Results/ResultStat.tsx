@@ -1,7 +1,8 @@
 import React from 'react';
 
-import { formatTenths } from './format';
 import { Tooltip } from '../common/Tooltip';
+
+import { formatTenths } from '../../lib/format';
 
 interface FigureProps {
   /** The figure as text, like 97.8. */

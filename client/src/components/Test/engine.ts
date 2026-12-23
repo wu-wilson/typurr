@@ -14,7 +14,7 @@ const LOOKAHEAD = 80;
 /** A finished test's counts and timing, before it's saved. */
 export interface FinishedTest {
   counts: CharCounts;
-  /** Typing time only, so a pause adds nothing. */
+  /** Typing time only, so a pause adds nothing, in whole ms, as the server takes it. */
   durationMs: number;
   keyCounts: KeyCounts;
   consistency: number;
@@ -24,13 +24,11 @@ export interface FinishedTest {
 /** One test in progress: its session and its clock, which counts typing time only. Times are `performance.now()`. */
 export interface Engine {
   session: Session;
-  /** Whether the first character has landed. */
-  started: () => boolean;
   /** Types one character, answering whether it changed what's typed. */
   type: (char: string, now: number) => boolean;
   /** Deletes back a letter, or the word with `whole`, answering whether it changed what's typed. */
   back: (whole: boolean, now: number) => boolean;
-  /** Notes a key that typed nothing, which still counts as a key for the idle limit. */
+  /** Counts as a key for the idle limit, typing nothing. */
   touch: (now: number) => void;
   pause: (now: number) => void;
   resume: (now: number) => void;
@@ -80,7 +78,6 @@ export function createEngine(kind: TestKind, words: string[], more?: () => strin
 
   return {
     session,
-    started: () => started,
     type: (char, now) => {
       if (stopped() || (!started && char === ' ')) return false;
       if (!started) {
@@ -119,7 +116,7 @@ export function createEngine(kind: TestKind, words: string[], more?: () => strin
       return countChars(session.words, session.typed).correctChars / 5 / minutes;
     },
     finish: (now) => {
-      const durationMs = endedAt ?? activeMs(now);
+      const durationMs = Math.round(endedAt ?? activeMs(now));
       since = null;
       banked = durationMs;
       const points = speedPoints(session.seconds, durationMs);

@@ -10,7 +10,8 @@ import { SignInPage } from '../SignIn/SignInPage';
 
 import { useShop } from '../../hooks/useShop';
 import { useShopBox } from '../../hooks/useShopBox';
-import { usePlayer } from '../../store/player';
+import { useToday } from '../../hooks/useToday';
+import { readNewDay, usePlayer } from '../../store/player';
 
 import { focusMain, isFocusLost } from '../../lib/focus';
 
@@ -43,6 +44,10 @@ const ShopMain: React.FC = () => {
   // so the card that loads is the one already showing, with as many odds rows.
   const left = useMemo(() => shopLeft ?? countUnmet(cats), [shopLeft, cats]);
   const allMet = left.common + left.rare + left.legendary === 0;
+  const today = useToday();
+
+  // The balance says when kibble can be earned again, so it follows the day on a page left open past midnight.
+  useEffect(readNewDay, [today]);
 
   // The last cat met takes the offer away, so focus that fell from its button goes to `main`.
   useEffect(() => {

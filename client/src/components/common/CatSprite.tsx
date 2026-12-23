@@ -23,6 +23,16 @@ export function poseSize(pose: CatPose): { width: number; height: number } {
   return { width: pose === 'nap' ? 48 : 32, height: 32 };
 }
 
+/**
+ * A pose's still picture.
+ * @param id - The cat's id in the cast
+ * @param pose - The pose
+ * @returns Its URL
+ */
+export function poseArt(id: string, pose: CatPose): string {
+  return art(`cats/poses/${id}-${pose === 'nap' ? 'sleep' : pose}.svg`);
+}
+
 interface CatSpriteProps {
   /** The cat's id in the cast. */
   id: string;
@@ -65,7 +75,7 @@ export const CatSprite: React.FC<CatSpriteProps> = ({ id, pose = 'sit', move, on
   const still =
     !loops || status === 'failed' ? (
       <img
-        src={art(`cats/poses/${id}-${pose === 'nap' ? 'sleep' : pose}.svg`)}
+        src={poseArt(id, pose)}
         alt={label ?? ''}
         draggable={false}
         className="pixelated block flex-none"

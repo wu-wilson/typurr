@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { useToday } from './useToday';
 import { readAccount, usePlayer } from '../store/player';
 
 import { toUserMessage } from '../lib/api';
@@ -26,7 +27,7 @@ interface StatsLoad {
 
 /** Result of {@link useStats}. */
 interface UseStatsResult extends Omit<StatsLoad, 'sub'> {
-  /** Loads again, after a load that didn't work, clearing its error at once. */
+  /** Loads again, after a load that didn't work. */
   retry: () => void;
 }
 
@@ -41,11 +42,13 @@ const NOTHING: StatsLoad = { sub: null, loaded: null, loading: false, error: nul
 export function useStats(kind: TestKind, range: StatsRange): UseStatsResult {
   const sub = usePlayer((state) => state.sub);
   const testCount = usePlayer((state) => state.testCount);
+  const today = useToday();
   const [load, setLoad] = useState<StatsLoad>(NOTHING);
   const [attempt, setAttempt] = useState(0);
   const { mode, length, punctuation, numbers } = kind;
 
-  // Loads again each time a test saves or the account changes. A guest, or an account before its first test, has none.
+  // Loads again each time a test saves, the day turns or the account changes. A guest, or an account before its first
+  // test, has none.
   useEffect(() => {
     if (sub === null || testCount === 0) return;
     let cancelled = false;
@@ -62,12 +65,9 @@ export function useStats(kind: TestKind, range: StatsRange): UseStatsResult {
     return () => {
       cancelled = true;
     };
-  }, [sub, mode, length, punctuation, numbers, range, testCount, attempt]);
+  }, [sub, mode, length, punctuation, numbers, range, testCount, today, attempt]);
 
-  const retry = useCallback(() => {
-    setLoad((current) => ({ ...current, loading: true, error: null }));
-    setAttempt((count) => count + 1);
-  }, []);
+  const retry = useCallback(() => setAttempt((count) => count + 1), []);
   // An account's stats are loading from its first render with a test, before the effect starts the request.
   const { loaded, loading, error } = load.sub === sub ? load : { ...NOTHING, loading: sub !== null && testCount > 0 };
 

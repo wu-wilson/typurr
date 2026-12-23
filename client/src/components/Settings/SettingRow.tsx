@@ -42,7 +42,7 @@ export const SettingRow: React.FC<SettingRowProps> = ({ title, help, phoneHelp, 
       <div ref={nameRef} className="flex flex-1 flex-col">
         <b className="whitespace-nowrap text-body font-medium">{title}</b>
         {/* Saved takes the help line's place for two seconds once a change saves, and a change that didn't save says so
-            there until the next one. Only those are announced, so the help line coming back stays quiet. */}
+            there until another is sent. Only those are announced, so the help line coming back stays quiet. */}
         <LiveRegion className="flex flex-col">
           {saved && <span className={`${line} fade ${saved.fading ? 'opacity-0' : ''}`}>Saved</span>}
         </LiveRegion>

@@ -14,7 +14,7 @@ import { Notices } from '../Notices/Notices';
 import { CafeRoom } from '../Room/CafeRoom';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
-import { useCafeNav } from '../../hooks/useCafeNav';
+import { dismissNotMet, useCafeNav } from '../../hooks/useCafeNav';
 import { useCafeView } from '../../hooks/useCafeView';
 import { useElementWidth } from '../../hooks/useElementWidth';
 import { useOutToggle } from '../../hooks/useOutToggle';
@@ -91,7 +91,7 @@ export const CafeMain: React.FC<CafeMainProps> = ({ grid, open, notMet }) => {
   // Choosing takes the whole grid, so a page open beside it closes, as choosing from a cat's page does.
   const handleChoose = (): void => {
     useCafeView.getState().choose(out);
-    notMet.dismiss();
+    dismissNotMet();
     if (open) navigate('/cafe');
   };
   let panel: React.ReactNode = null;

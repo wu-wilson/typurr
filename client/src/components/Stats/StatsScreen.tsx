@@ -1,5 +1,4 @@
-import React, { useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { ChartInvite } from './ChartBox';
 import { KeyMap } from './KeyMap';
@@ -18,6 +17,7 @@ import { useStats } from '../../hooks/useStats';
 import { usePlayer } from '../../store/player';
 
 import { bestFor, sameKind } from '../../lib/bests';
+import { isFocusLost } from '../../lib/focus';
 
 import type { Stats, StatsRange } from '../../types/api';
 import type { TestKind } from '../../types/test';
@@ -104,12 +104,15 @@ const StatsPage: React.FC = () => {
   const known = loading ? knownEmpty(range, tried, counts) : null;
   const shown = known ? { kind, range, stats: known } : loaded && !(loading && slow) ? loaded : { kind, range, stats: null };
   const filtersRef = useRef<HTMLDivElement>(null);
+  const failed = error !== null;
+  const hadFailed = useRef(false);
 
-  // Try again goes as the page comes back to load again, so focus moves to the mode it's loading.
-  const handleRetry = (): void => {
-    flushSync(retry);
-    filtersRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
-  };
+  // Try again goes as the page comes back to load again, pressed or not, as when another tab saves a test, so focus that
+  // fell with it moves to the mode it's loading.
+  useEffect(() => {
+    if (hadFailed.current && !failed && isFocusLost()) filtersRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
+    hadFailed.current = failed;
+  }, [failed]);
 
   // A load that didn't work shows the head alone, with the error under it.
   let body: React.ReactNode = null;
@@ -138,7 +141,7 @@ const StatsPage: React.FC = () => {
       <Head totals={testCount > 0} />
       <Notices spacing="pb-2 pt-4" />
       {body}
-      <LiveRegion>{testCount > 0 && error && <StatsError kind={kind} error={error} onRetry={handleRetry} />}</LiveRegion>
+      <LiveRegion>{testCount > 0 && error && <StatsError kind={kind} error={error} onRetry={retry} />}</LiveRegion>
     </PageLayout>
   );
 };

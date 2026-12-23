@@ -1,11 +1,12 @@
 import React from 'react';
 
-import { formatSpeed } from './format';
 import { Percent, ResultStat } from './ResultStat';
 
 import { numbersOf } from '../../hooks/useTestResult';
 
-import { formatLength } from '../../constants/typing';
+import { formatSpeed } from '../../lib/format';
+
+import { modePhrase } from '../../constants/typing';
 
 import type { TestResult } from '../../hooks/useTestResult';
 
@@ -34,8 +35,8 @@ export const ResultNumbers: React.FC<ResultNumbersProps> = ({ result, best }) =>
   const { wpm, accuracy } = numbersOf(result);
 
   return (
-    <div className="flex flex-col md:flex-row md:items-end">
-      <dl className="flex items-end gap-6 md:gap-10">
+    <div className="flex flex-col md:flex-row md:items-end md:gap-6">
+      <dl className="flex flex-wrap items-end gap-x-6 gap-y-2 md:gap-x-10">
         <ResultStat label="wpm" tip={WPM_TIP} valueClassName={`${FIGURE} text-ink`}>
           {formatSpeed(wpm)}
         </ResultStat>
@@ -43,7 +44,7 @@ export const ResultNumbers: React.FC<ResultNumbersProps> = ({ result, best }) =>
           <Percent value={accuracy} large />
         </ResultStat>
       </dl>
-      {best && <p className="mt-2.5 text-ui font-medium text-acc-t md:mb-2.5 md:ml-auto md:mt-0">New best at {formatLength(result.input)}</p>}
+      {best && <p className="mt-2.5 text-balance text-ui font-medium text-acc-t md:mb-2.5 md:mt-0 md:flex-1 md:text-right">New best at {modePhrase(result.input)}</p>}
     </div>
   );
 };

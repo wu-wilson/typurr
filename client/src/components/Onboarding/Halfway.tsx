@@ -2,7 +2,6 @@ import React from 'react';
 
 import { BoxRow } from './BoxRow';
 import { Button } from '../common/Button';
-import { listed } from '../Notices/copy';
 import { CapsLockNote } from '../Test/CapsLockNote';
 import { Shelf, ShelfMessage } from '../Test/Shelf';
 
@@ -11,6 +10,7 @@ import { startersOf, useOnboarding } from '../../hooks/useOnboarding';
 import { usePlayer } from '../../store/player';
 
 import { focusMain, isFocusLost } from '../../lib/focus';
+import { listed } from '../../lib/format';
 
 import { catName } from '../../constants/cats';
 

@@ -47,12 +47,15 @@ export const KibbleNews: React.FC<KibbleNewsProps> = ({ news, onMeetFirstCat, on
       <KibbleIcon />
       {news.kibble !== null && <KibbleBar value={news.kibble} />}
       <p className="min-w-0 flex-1">
-        <b className="font-medium text-ink">{news.lead}</b>
-        {news.toNext && ` ${news.toNext}`}
-        {news.rule && ` ${news.rule}`}
+        {/* The gap before the link belongs to the words, so a link that wraps starts its line flush. */}
+        <span className="md:mr-1.5">
+          <b className="font-medium text-ink">{news.lead}</b>
+          {news.toNext && ` ${news.toNext}`}
+          {news.rule && ` ${news.rule}`}
+        </span>{' '}
         {/* A phone's tab bar has the Shop a tap away. */}
         {news.enough && (
-          <Link to="/shop" className="lnk tap relative ml-2.5 whitespace-nowrap max-md:hidden">
+          <Link to="/shop" className="lnk tap relative whitespace-nowrap max-md:hidden">
             Go to the shop
           </Link>
         )}

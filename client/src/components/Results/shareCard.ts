@@ -1,9 +1,8 @@
-import { formatPercent, formatSpeed } from './format';
-
 import { art } from '../../lib/art';
+import { formatPercent, formatSpeed } from '../../lib/format';
 
 import { API_TIMEOUT_MS } from '../../constants/config';
-import { formatLength } from '../../constants/typing';
+import { formatLength, withExtras } from '../../constants/typing';
 
 import type { TestKind } from '../../types/test';
 
@@ -140,29 +139,32 @@ function drawRoom(context: CanvasRenderingContext2D, room: string, { monstera, b
  * @param logo - The logo's mark
  */
 function drawWords(context: CanvasRenderingContext2D, card: ShareCard, room: string, logo: HTMLImageElement): void {
-  context.textBaseline = 'top';
+  // Each y is a baseline, which every browser places alike. Safari takes `top` from higher over the letters, which would
+  // drop the number onto its wpm.
   context.drawImage(logo, 300, 76, 32, 32);
   context.fillStyle = token('ink');
   context.font = FONT.brand;
-  context.fillText('typurr', 342, 79);
+  context.fillText('typurr', 342, 100);
   context.font = FONT.number;
   context.letterSpacing = '-4px';
-  context.fillText(formatSpeed(card.wpm), 300, 118);
+  context.fillText(formatSpeed(card.wpm), 300, 251);
   context.letterSpacing = '0px';
   context.fillStyle = token('ink-3');
   context.font = FONT.unit;
-  context.fillText('wpm', 300, 292);
+  context.fillText('wpm', 300, 313);
   context.fillStyle = token('ink');
   context.font = FONT.line;
-  context.fillText(`${formatPercent(card.accuracy)} accuracy, ${formatLength(card.kind)}`, 300, 355);
+  context.fillText(`${formatPercent(card.accuracy)} accuracy, ${formatLength(card.kind)}`, 300, 373);
   if (card.best) {
     context.fillStyle = token('acc-t');
     context.font = FONT.best;
-    context.fillText(`New best at ${formatLength(card.kind)}`, 300, 394);
+    context.fillText(`New best at ${formatLength(card.kind)}`, 300, 408);
+    // Punctuation and numbers go on a line of their own, clear of the cat.
+    context.fillText(withExtras(card.kind).trim(), 300, 432);
   }
   context.fillStyle = darken(roomColor(`${room} bg-room-skirting`));
   context.font = FONT.date;
-  context.fillText(new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(new Date(card.finishedAt)), 300, 560);
+  context.fillText(new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(new Date(card.finishedAt)), 300, 574);
 }
 
 /**

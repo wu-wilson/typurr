@@ -160,8 +160,8 @@ function loadSheet(name: string): Promise<void> {
         else if (sheet) loadImage(sheet.src).catch(() => undefined);
         SHEETS.set(name, sheet);
       })
-      // A sheet that can't be read leaves the cat in its still poses, or its moves with no effects, which is all a failed
-      // load costs.
+      // A sheet that can't be read leaves the cat in its pose, or its moves with no effects, which is all a failed load
+      // costs.
       .catch(() => SHEETS.set(name, null))
       .then(() => window.clearTimeout(timer));
     LOADS.set(name, load);

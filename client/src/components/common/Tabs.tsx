@@ -21,7 +21,7 @@ interface TabsProps<T extends string> {
  * @returns The tabs
  */
 export const Tabs = <T extends string>({ options, value, onChange, label }: TabsProps<T>): React.ReactElement => (
-  <div role="group" aria-label={label} className="flex flex-none items-center gap-[22px]">
+  <div role="group" aria-label={label} className="flex flex-none flex-wrap items-center gap-x-[22px]">
     {options.map((option) => {
       const on = option.value === value;
       return (

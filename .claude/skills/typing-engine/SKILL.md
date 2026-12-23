@@ -49,7 +49,7 @@ Zod caps every number the server receives, and these checks cap what it computes
 
 ## Keys and focus
 
-- **Reaching the test.** Typing always reaches the test unless a control has focus or a reveal or a sheet is open. The first character other than a space starts it. A character no word can hold as one letter (an emoji, a variation selector, a zero width joiner, a combining mark or a control) types nothing, and so does a paste. A browser that translates the page leaves the words as written.
+- **Reaching the test.** Typing always reaches the test unless a control has focus or a reveal or a sheet is open. The first character other than a space starts it. A character no word can hold as one letter (an emoji, a variation selector, a zero width joiner, a combining mark or a control) types nothing, and so does a paste. Every kind of space types a plain one, like the no-break space of Option and Space on a Mac. A browser that translates the page leaves the words as written.
 - **Backspace** steps back into the word before only when that word holds a mistake, and Ctrl or Alt with it deletes the whole word.
 - **Pausing.** A test pauses when the input loses focus or the page goes to the background, which lets go of the input too, so a phone's keyboard stays down until a tap. A character key with no Ctrl, Alt or Meta held resumes it, untyped, and so does a click on the words.
 - **Left alone.** 10 seconds of a running test without a key ends it unsaved, even when its time has run out too.

@@ -16,7 +16,7 @@ export const MODE_NAMES: Record<Mode, { name: string; unit: string }> = {
 export const MODE_OPTIONS = MODES.map((mode) => ({ value: mode, label: MODE_NAMES[mode].name }));
 
 /**
- * A test's length with its unit, as a picker, a best, the share card and Stats' sentences name it.
+ * A test's length with its unit, as the pickers and the share card name it.
  * @param test - The mode and length
  * @returns Like 30 seconds or 25 words
  */
@@ -41,6 +41,15 @@ export function lengthOptions(mode: Mode): { value: string; label: string; name:
 export function withExtras({ punctuation, numbers }: TestKind): string {
   const extras = [punctuation && 'punctuation', numbers && 'numbers'].filter(Boolean).join(' and ');
   return extras ? ` with ${extras}` : '';
+}
+
+/**
+ * A combination as a sentence names it, like 30 seconds or 100 words with punctuation.
+ * @param kind - The combination
+ * @returns The phrase
+ */
+export function modePhrase(kind: TestKind): string {
+  return `${formatLength(kind)}${withExtras(kind)}`;
 }
 
 /** The test a phone opens on, until the player picks a default. */

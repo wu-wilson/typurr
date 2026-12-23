@@ -1,9 +1,9 @@
 import { KEY_MAP_TESTS } from './keyHeat';
-import { counted } from '../Notices/copy';
 
-import { localDay } from '../../lib/time';
+import { counted } from '../../lib/format';
+import { localDay, spokenDate } from '../../lib/time';
 
-import { formatLength, withExtras } from '../../constants/typing';
+import { modePhrase, withExtras } from '../../constants/typing';
 
 import type { StatsRange } from '../../types/api';
 import type { TestKind } from '../../types/test';
@@ -51,15 +51,6 @@ function typingTime(ms: number): string {
  */
 export function totalsLine(tests: number, ms: number): string {
   return `${counted(tests, 'test')}, ${typingTime(ms)} typing`;
-}
-
-/**
- * A combination as a sentence names it, like 30 seconds or 100 words with punctuation.
- * @param kind - The combination
- * @returns The phrase
- */
-export function modePhrase(kind: TestKind): string {
-  return `${formatLength(kind)}${withExtras(kind)}`;
 }
 
 /**
@@ -118,17 +109,6 @@ export function firstTestCopy(kind: TestKind, range: StatsRange): { title: strin
     body: tried ? `Your older ones are under All time. A new one takes ${takes}.` : `Your first one sets the best. It takes ${takes}.`,
     button: `Try ${kind.length} ${unit}s`,
   };
-}
-
-/**
- * A spoken date, like December 1, with the year only when it isn't this one.
- * @param time - When, as ISO time
- * @returns The date on the device's clock
- */
-export function spokenDate(time: string): string {
-  const date = new Date(time);
-  const sameYear = date.getFullYear() === new Date().getFullYear();
-  return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: sameYear ? undefined : 'numeric' });
 }
 
 /**

@@ -2,7 +2,7 @@
 # Launches the Typurr server and client for local development.
 #
 # The cleanup cron is NOT started here. It's a scheduled job on Railway. Run it once with:
-#   cd cron && npm install && npm run build && npm start
+#   cd cron && npm install && npm run dev
 
 set -e
 
@@ -21,6 +21,8 @@ shutdown() {
   kill $SERVER_PID $CLIENT_PID 2>/dev/null || true
   wait $SERVER_PID $CLIENT_PID 2>/dev/null || true
   echo "Done."
+  # A signal's trap returns to the script, which would go on to start whatever was still to come.
+  exit
 }
 trap shutdown EXIT INT TERM
 

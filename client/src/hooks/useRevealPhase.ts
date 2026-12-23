@@ -16,11 +16,11 @@ const REVEAL_FRAME_MS = 110;
 /** The wiggle while the box waits on its cat: twice, then a breath. */
 const WAITING = [-1, 1, -1, 1, 0, 0, 0, 0];
 
-/** Three hard shakes, two art pixels each way. */
-const HARD_SHAKES = [-2, 2, -2, 2, -2, 2];
+/** How long a legendary's three hard shakes take (frames), two art pixels each way. */
+const HARD_FRAMES = 6;
 
 /** The build up's frames after the last wiggle: three hard shakes, then a breath. */
-const BUILDUP_FRAMES = HARD_SHAKES.length + 4;
+const BUILDUP_FRAMES = HARD_FRAMES + 4;
 
 /** Result of {@link useRevealPhase}. */
 interface UseRevealPhaseResult {
@@ -47,15 +47,17 @@ export function useRevealPhase(cat: string | null, stuck: boolean): UseRevealPha
   // The furthest phase shown, so Reduce motion turning off, which adds back the frames it skipped, never puts the cat
   // back in its box.
   const [reached, setReached] = useState<RevealPhase>('opening');
+  // The count starts from the frame after the cat arrives, so the box finishes the nudge it's on and none is cut short.
+  if (cat !== null && knownAt === null) setKnownAt(tick + 1);
   const rarity = cat ? CAST_BY_ID.get(cat)?.rarity : undefined;
   // Twice more for a common and three times for a rare, then a legendary's build up of three hard shakes. Reduced motion
   // skips the wiggles, and a legendary still shakes once.
   const wiggleFrames = reduced ? 0 : rarity === 'rare' ? 6 : 4;
-  const buildupFrames = rarity === 'legendary' ? (reduced ? HARD_SHAKES.length : BUILDUP_FRAMES) : 0;
+  const buildupFrames = rarity === 'legendary' ? (reduced ? HARD_FRAMES : BUILDUP_FRAMES) : 0;
   const since = knownAt === null ? -1 : tick - knownAt;
   let phase: RevealPhase = 'opening';
-  if (knownAt !== null && (skipped || since >= wiggleFrames + buildupFrames)) phase = 'out';
-  else if (knownAt !== null && since >= wiggleFrames) phase = 'buildup';
+  if ((skipped && cat !== null) || since >= wiggleFrames + buildupFrames) phase = 'out';
+  else if (since >= wiggleFrames) phase = 'buildup';
   if (RANK[reached] > RANK[phase]) phase = reached;
   const out = phase === 'out';
 
@@ -63,21 +65,18 @@ export function useRevealPhase(cat: string | null, stuck: boolean): UseRevealPha
     setReached(phase);
   }, [phase]);
 
-  // The count starts from the frame the cat arrived on, and later frames leave it be.
-  useEffect(() => {
-    if (cat !== null) setKnownAt((known) => known ?? tick);
-  }, [cat, tick]);
-
   useEffect(() => {
     if (out || stuck) return;
     const timer = window.setInterval(() => setTick((count) => count + 1), REVEAL_FRAME_MS);
     return () => window.clearInterval(timer);
   }, [out, stuck]);
 
+  // Every shake keeps to the same clock, hard ones too, so each swings across from the one before.
+  const side = tick % 2 === 0 ? -1 : 1;
   let nudge = 0;
   if (stuck || phase === 'out') nudge = 0;
-  else if (phase === 'buildup') nudge = reduced && since > 1 ? 0 : (HARD_SHAKES[since - wiggleFrames] ?? 0);
-  else if (knownAt !== null) nudge = since % 2 === 0 ? -1 : 1;
+  else if (phase === 'buildup') nudge = since - wiggleFrames < (reduced ? 2 : HARD_FRAMES) ? 2 * side : 0;
+  else if (since >= 0) nudge = side;
   else if (!reduced) nudge = WAITING[tick % WAITING.length];
 
   return { phase, nudge, skip: () => setSkipped(true) };

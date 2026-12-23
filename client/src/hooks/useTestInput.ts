@@ -77,7 +77,7 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
       let next = value.slice(SENTINEL.length);
       // An input method can put spaces in what it's composing, like Pinyin's between syllables, so until that lands only
       // the letters before the first one type.
-      if (composing.current !== null) [next] = next.split(' ');
+      if (composing.current !== null) [next] = next.split(/\p{Zs}/u);
       let same = 0;
       while (same < next.length && same < word.length && next[same] === word[same]) same++;
       for (let count = word.length - same; count > 0; count--) back(false);
@@ -88,7 +88,7 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
     // A key mid composition, like a Tab or Enter that picks or commits its text, belongs to the input method, so here it
-    // only holds off the idle limit, and the page's key handlers leave it alone too.
+    // only counts as a key, and the page's key handlers leave it alone too.
     if (event.nativeEvent.isComposing) {
       touch();
       return;

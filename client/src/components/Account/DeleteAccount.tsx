@@ -1,18 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useShallow } from 'zustand/react/shallow';
 
 import { DeleteForm } from './DeleteForm';
 import { Button } from '../common/Button';
-import { Confirm } from '../common/Confirm';
 import { LiveRegion } from '../common/LiveRegion';
 import { Message } from '../common/Message';
-import { counted, listed } from '../Notices/copy';
 import { SettingRow } from '../Settings/SettingRow';
 
+import { useEscape } from '../../hooks/useEscape';
 import { usePlayer } from '../../store/player';
 
 import { isFocusLost } from '../../lib/focus';
+import { counted, listed } from '../../lib/format';
 
 import type { DeletePhase } from '../../hooks/useDeleteAccount';
 
@@ -44,20 +44,28 @@ interface DeleteAccountProps {
  */
 export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, onReset }) => {
   const [open, setOpen] = useState(false);
-  // Once a delete has failed, the confirm says first that nothing changed, and keeps Try again in place of the field,
+  // Once a delete has failed, the box says first that nothing changed, and keeps Try again in place of the field,
   // resting while it tries, until it folds away.
   const [failedBefore, setFailedBefore] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const copy = useDeleteCopy();
+  const copyId = useId();
   const failed = phase === 'failed';
   const working = phase === 'working';
+  // A delete still on its way when the page opens again shows in its box.
+  const boxed = open || phase !== 'idle';
   if (failed && !failedBefore) setFailedBefore(true);
 
-  // The first failed delete takes the field away, so focus moves to the confirm, which now says nothing changed. A
-  // retry that fails again leaves focus on Try again, which stayed in its place.
+  // The box takes focus as it opens, and what goes is its description, so a screen reader says it with the box's name.
   useEffect(() => {
-    if (failed && isFocusLost()) boxRef.current?.querySelector<HTMLElement>('[role="group"]')?.focus();
+    if (boxed) boxRef.current?.focus();
+  }, [boxed]);
+
+  // The first failed delete takes the field away, so focus moves to the box, which now says nothing changed. A retry
+  // that fails again leaves focus on Try again, which stayed in its place.
+  useEffect(() => {
+    if (failed && isFocusLost()) boxRef.current?.focus();
   }, [failed]);
 
   // Keep my account folds the box back into its row, and focus goes to the row's button. A delete already on its way
@@ -72,8 +80,9 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
     buttonRef.current?.focus();
   };
 
-  // A delete still on its way when the page opens again shows in its confirm.
-  if (!open && phase === 'idle') {
+  useEscape(handleKeep, boxed);
+
+  if (!boxed) {
     return (
       <SettingRow title="Delete my account" help="Everything in your account, for good.">
         <Button ref={buttonRef} variant="danger" size="sm" onClick={() => setOpen(true)}>
@@ -83,26 +92,18 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
     );
   }
   return (
-    <div ref={boxRef} className="mt-2">
-      <Confirm
-        title="Delete my account"
-        onCancel={handleKeep}
-        actions={
-          failedBefore ? (
-            <div className="mt-1.5 flex flex-wrap items-center gap-3.5">
-              {/* It rests through aria-disabled, so focus stays on it while it tries. */}
-              <Button variant="danger" size="sm" aria-disabled={working} onClick={working ? undefined : onDelete}>
-                {working ? 'Deleting' : 'Try again'}
-              </Button>
-              <button type="button" onClick={handleKeep} className="lnk tap relative text-ui">
-                Keep my account
-              </button>
-            </div>
-          ) : (
-            <DeleteForm working={working} onDelete={onDelete} onKeep={handleKeep} />
-          )
-        }
-      >
+    <div
+      ref={boxRef}
+      role="group"
+      aria-label="Delete my account"
+      aria-describedby={copyId}
+      tabIndex={-1}
+      className="mt-2 flex flex-col gap-2 rounded bg-err-box px-5 py-[18px] shadow-[inset_0_0_0_1px_var(--err-box-line)] focus:no-ring"
+    >
+      <p className="text-body font-medium text-err">Delete my account</p>
+      {/* What goes names the account, and a name can be one long word, which wraps anywhere rather than running past the
+          box. */}
+      <div className="text-ui text-ink-2 wrap-anywhere">
         <LiveRegion>
           {failed && (
             <Message title="Your account wasn't deleted.">
@@ -110,8 +111,21 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
             </Message>
           )}
         </LiveRegion>
-        {!failed && copy}
-      </Confirm>
+        {!failed && <p id={copyId}>{copy}</p>}
+      </div>
+      {failedBefore ? (
+        <div className="mt-1.5 flex flex-wrap items-center gap-3.5">
+          {/* It rests through aria-disabled, so focus stays on it while it tries. */}
+          <Button variant="danger" size="sm" aria-disabled={working} onClick={working ? undefined : onDelete}>
+            {working ? 'Deleting' : 'Try again'}
+          </Button>
+          <button type="button" onClick={handleKeep} className="lnk tap relative text-ui">
+            Keep my account
+          </button>
+        </div>
+      ) : (
+        <DeleteForm working={working} onDelete={onDelete} onKeep={handleKeep} />
+      )}
     </div>
   );
 };

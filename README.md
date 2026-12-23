@@ -77,7 +77,7 @@ The script installs dependencies on first run, applies `schema.sql` when the dat
 
 Without env files only a guest's test works. To sign in locally, set a Google web client's id and secret as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `server/.env`, with `http://localhost:3001/api/auth/google/callback` as an authorized redirect URI.
 
-`launch.sh` doesn't start the cron. To run it once: `cd cron && npm install && npm run build && npm start`.
+`launch.sh` doesn't start the cron. To run it once: `cd cron && npm install && npm run dev`.
 
 ## ☁️ Deployment
 
@@ -87,7 +87,7 @@ Deployed on [Railway](https://railway.app) with Postgres and three services: the
 
 Every variable ships with a working default for development, so `./launch.sh` runs on a fresh clone with no env files.
 
-- **Local dev:** create `client/.env`, `server/.env` or `cron/.env` (all gitignored).
+- **Local dev:** copy `.env.example` to `.env` in `client/`, `server/` or `cron/` (all gitignored).
 - **Production (Railway):** variables are declared in `.railway/railway.ts`.
 
 #### Client (`client/`)

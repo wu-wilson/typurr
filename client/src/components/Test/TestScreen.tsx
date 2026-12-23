@@ -28,7 +28,6 @@ export const TestScreen: React.FC = () => {
   // The starter boxes' reveal covers the test, and their pick takes its place until Start typing.
   const shown = stage === null || stage === 'welcome' || stage === 'halfway';
   useTestKeys(test, shown);
-  // A test another page asks for in the route's state starts at once.
   useRequestedTest();
 
   // A new test can take the pressed control with it, like Start again or Next test. With a keyboard the words have taken
@@ -38,8 +37,7 @@ export const TestScreen: React.FC = () => {
     if (run.id !== firstRun.current && isFocusLost()) focusMain();
   }, [run.id]);
 
-  // The boxes can open over a result, from Unlock your first cat or a guest signing in from its line, or over a test
-  // under way, from Unlock the next cat, and a fresh test waits under them.
+  // The boxes can open over a result or a test under way, so a fresh test waits under them.
   useEffect(() => {
     if (stage === 'reveal' && phase !== 'ready') restart();
   }, [stage, phase, restart]);

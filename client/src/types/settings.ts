@@ -10,5 +10,9 @@ export interface Settings {
   textSize: 's' | 'm' | 'l';
 }
 
-/** Reduce motion stays on the device and never follows an account. */
-export type ReduceMotion = 'device' | 'on' | 'off';
+/** The settings that stay on the device and never follow an account. */
+export interface DeviceSettings {
+  /** On, off, or as the device asks. */
+  reduceMotion: 'device' | 'on' | 'off';
+  sound: boolean;
+}

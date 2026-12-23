@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 
+import { wakeSounds } from './useSounds';
 import { usePlayer } from '../store/player';
 
 /** Where a shop box stands: on the shelf, opening in the reveal, or back on the shelf after it didn't open. */
@@ -33,6 +34,7 @@ export function useShopBox(): UseShopBoxResult {
   const settle = useCallback((box: ShopBoxState) => setKept((current) => ({ ...current, box })), []);
 
   const open = useCallback(() => {
+    wakeSounds();
     settle({ status: 'opening', cat: null });
     usePlayer
       .getState()

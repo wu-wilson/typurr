@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 
+import { wakeSounds } from './useSounds';
 import { usePlayer } from '../store/player';
 import { useUi } from '../store/ui';
 
@@ -15,6 +16,8 @@ const GRAY_LOOK = 'gray';
 interface OnboardingState {
   /** The starter reveal is open, over whichever screen started it. */
   revealing: boolean;
+  /** Counts the boxes opened here, so each gets a reveal of its own, which a stuck one tried again keeps. */
+  turn: number;
   /** Which starter box is opening, 1 to 3. */
   box: number;
   /** The starter boxes that can still open after this one, which run out early once every cat is met. */
@@ -75,11 +78,14 @@ export const useOnboarding = create<OnboardingState>((set, get) => {
    * @returns Resolves once the box has answered, never rejecting, since a failed box shows its own line
    */
   const open = async (): Promise<void> => {
+    wakeSounds();
     if (get().revealing && get().cat === null && !get().stuck) return;
+    const { turn, stuck } = get();
     const { cats, startersLeft } = usePlayer.getState();
-    // Each box takes the next starter slot, so the boxes opened count it.
-    const box = startersOf(cats).length + 1;
-    set({ revealing: true, box, left: startersLeft - 1, cat: null, stuck: false });
+    // Each box takes the next starter slot, so the boxes opened count it. A stuck one, or one still on its way, keeps its
+    // place, since it may have opened with its answer lost, and the account may count its cat by now.
+    const place = stuck || sending ? {} : { turn: turn + 1, box: startersOf(cats).length + 1, left: startersLeft - 1 };
+    set({ revealing: true, ...place, cat: null, stuck: false });
     // A box still on its way from a reveal that closed, as Back does, is waited for rather than asked for twice, so an
     // earlier answer never lands on the later reveal.
     sending ??= usePlayer
@@ -97,7 +103,17 @@ export const useOnboarding = create<OnboardingState>((set, get) => {
       if (get().revealing) get().stop();
       return;
     }
-    set(outcome?.ok ? { cat: outcome.cat.id } : { stuck: true });
+    if (!outcome?.ok) {
+      set({ stuck: true });
+      return;
+    }
+    // The answer says which box it was, since another device may have opened this one's slot meanwhile. What's left is the
+    // boxes past it, or fewer once the account counts one of those open or every cat met. The account leaves this cat out
+    // until the reveal shows it.
+    const { id, starterSlot } = outcome.cat;
+    const box = starterSlot ?? get().box;
+    const { cats: met, startersLeft: after } = usePlayer.getState();
+    set({ cat: id, box, left: Math.min(STARTER_BOXES - box, met.some((cat) => cat.id === id) ? after : after - 1) });
   };
 
   const reveal = (): void => {
@@ -107,9 +123,12 @@ export const useOnboarding = create<OnboardingState>((set, get) => {
 
   return {
     ...FRESH,
+    turn: 0,
     box: 1,
     left: STARTER_BOXES - 1,
     meet: () => {
+      // A guest's boxes open once the sign in lands, with no press of their own to start the audio in.
+      wakeSounds();
       if (usePlayer.getState().auth === 'signedIn') reveal();
       else set({ asking: true });
     },

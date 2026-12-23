@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 
-import { Key } from './Key';
 import { Shelf, ShelfMessage } from './Shelf';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
@@ -44,7 +43,7 @@ export const Paused: React.FC<PausedProps> = ({ run, onStartOver }) => {
   if (!phone && !touch && quickRestart === 'tab') {
     step = (
       <span className="flex items-center gap-1.5 text-label">
-        <Key>tab</Key> start over
+        <kbd>tab</kbd> start over
       </span>
     );
   } else if (!phone) {

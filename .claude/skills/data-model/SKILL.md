@@ -1,11 +1,9 @@
 ---
 name: data-model
-description: The seven tables, how the balance is counted, and the JSON contract for every endpoint. Read before writing server queries or client calls.
+description: The seven tables and the JSON contract for every endpoint. Read before writing server queries or client calls.
 ---
 
 # Typurr data model and API contract
-
-Only signed in players are kept. A guest can type and see a result, and nothing they do is saved anywhere. Signed in, the server is the only copy: the client holds the account in memory and every action calls the API.
 
 ## Tables (see `schema.sql`)
 
@@ -17,11 +15,7 @@ Only signed in players are kept. A guest can type and see a result, and nothing 
 - **kibble_gift_claims** `(user_id, gift_id) PK`, `claimed_at`: the gifts an account claimed, which are all its balance counts. Its key on `gift_id` has no cascade, so a claimed gift can't be deleted, and an index on it serves that check. An account delete takes its own gifts and their claims in the one statement.
 - **tests** `(user_id, client_id) PK`, the mode, length, punctuation, numbers, word list, the cat worn, `finished_at` (the server's clock), `duration_ms`, the four character counts, `wpm`, `raw_wpm`, `accuracy`, `consistency`, `key_counts`, `earn_date` and `earn_slot` (both NULL when it earned nothing), `was_best`. `(user_id, cat_id)` is a foreign key to `user_cats`, and an earning day must sit within a day of the finish's UTC date.
 
-## Rules the database and the server keep
-
-- **The balance isn't stored.** It's `20 × tests with an earn slot + the claimed gifts' amounts − 100 × cats with no starter slot`, two index-only counts and a sum over the claims' key, and it's never below 0 because a box only opens when it covers the cost.
-- **Five earning slots a day** per account, on the test's local day in the account's time zone, for a test saved while the account wears a cat, which it does from its first cat on.
-- **Writes lock the account's row, and a retry saves once.** `.claude/rules/server-patterns.md` says how.
+The `economy` skill has how a test takes its earning slot and how the balance is counted, and `.claude/rules/server-patterns.md` how writes take turns and a retry saves once.
 
 ## Shared shapes
 
@@ -62,7 +56,7 @@ interface Me {
   cats: OwnedCat[];                       // oldest first
   worn: string | null; profile: string | null;
   settings: Partial<Settings>;
-  startersLeft: number;                   // 3 minus the starter boxes opened
+  startersLeft: number;                   // 3 minus the starter boxes opened. The client stops it at the cats not met yet
   earnsLeftToday: number;                 // 0 to 5, on today in the account's zone
   bests: Best[];                          // one per combination with a test
   testCount: number; timeTypedMs: number;
@@ -122,7 +116,3 @@ On a cat page, `testsTogether` counts tests worn with that cat across every mode
 ## The file
 
 `Download my data` writes `{ format: 'typurr', version: 1, account, tests, cats, kibble, worn, profile, seats, settings, gifts }`. `account` is `{ sub, name, email, timeZone }`, `tests` are the saved tests with their results and `finishedAt`, `cats` are `OwnedCat`s and `seats` lists cat ids in seat order. `gifts` are every gift the account received, oldest given first, each `{ amount, message, givenAt, claimedAt }` with `claimedAt` null while it waits. Nothing reads a file back in.
-
-## The browser
-
-The session is an `HttpOnly` cookie, and the account lives in memory as the `usePlayer` store's own fields, one flat copy the screens read directly (`sub`, `name`, `email`, `kibble`, `cats`, `worn`, `profile` and the rest). `settings` has this device's defaults filled in, and `startersLeft` is no more than the cats not met yet, since each box holds one. Only Reduce motion is kept, in `localStorage`, since it belongs to the device and not the account. `.claude/rules/component-patterns.md` has how the store sends requests and keeps the tabs in step.

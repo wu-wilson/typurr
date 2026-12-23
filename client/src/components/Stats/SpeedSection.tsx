@@ -53,8 +53,8 @@ export const SpeedSection: React.FC<SpeedSectionProps> = ({ kind, range, stats, 
           {stats ? <SpeedChart points={stats.recent} span={full ? `over the last ${CHART_TESTS} tests` : `over ${testsIn(range, count)}`} /> : <ChartLoading slow={slow} />}
         </div>
         <p className="mt-2.5 text-label text-ink-3">
-          Raw counts every keystroke. wpm only counts the correct ones.
-          <span className="hidden md:inline"> The gap between them is what mistakes cost you.</span>
+          Raw counts every character you end with, wpm only the correct ones.
+          <span className="hidden md:inline"> The gap is what unfixed mistakes cost you.</span>
         </p>
       </section>
     </Card>

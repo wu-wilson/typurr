@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { flightTarget, useGiftReveal } from './useGiftReveal';
 import { useReducedMotion } from './useMotion';
+import { playSound, wakeSounds } from './useSounds';
 import { usePlayer } from '../store/player';
 
 import { middleOf } from '../lib/geometry';
@@ -61,6 +62,20 @@ export function useGiftCard(gift: Gift, glyphRef: RefObject<HTMLElement | null>)
     return () => window.clearTimeout(timer);
   }, [id, worded]);
 
+  // The kibble pours as the quantity counts up, once for each gift, and a press that moves past it fades it.
+  const hushed = skipped === id;
+  useEffect(() => {
+    if (hushed || closing) return;
+    let stop: (() => void) | undefined;
+    const timer = window.setTimeout(() => {
+      stop = playSound('giftOpen');
+    }, GIFT_BEATS.count);
+    return () => {
+      window.clearTimeout(timer);
+      stop?.();
+    };
+  }, [id, hushed, closing]);
+
   // A gift that didn't open here and has left the list since, claimed in another tab or taken back, closes its card.
   useEffect(() => {
     if (failed !== null && !failedShown) useGiftReveal.getState().close();
@@ -77,8 +92,11 @@ export function useGiftCard(gift: Gift, glyphRef: RefObject<HTMLElement | null>)
   // it. Esc waits out a claim on its way, so a gift collected is always one that's claimed.
   const collect = (): void => {
     if (closing || claiming) return;
+    // The audio rests while a gift stays open for long, so this press wakes it in time for the clink.
+    wakeSounds();
     const from = middleOf(glyphRef.current);
     if (failedShown || reduced || !from || !flightTarget()) {
+      if (!failedShown) playSound('giftCollect');
       useGiftReveal.getState().close();
       return;
     }
@@ -87,8 +105,8 @@ export function useGiftCard(gift: Gift, glyphRef: RefObject<HTMLElement | null>)
   };
 
   return {
-    done: reduced || skipped === id || played === id,
-    skipped: skipped === id,
+    done: reduced || hushed || played === id,
+    skipped: hushed,
     skip: () => setSkipped(id),
     more: gifts.length > 0 && !failedShown,
     failed: failedShown,

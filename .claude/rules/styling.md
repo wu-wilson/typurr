@@ -11,7 +11,7 @@ Clean, calm and professional, on a white page, with the cats as the pixel art (t
 ## Tokens and theming
 
 - Every color, size and layer is a token: custom properties in `index.css`, mapped to classes by its `@theme`. Never hardcode hex in a component (no `bg-[#ABC]`), and use the type scale (`text-body`, `text-ui`, `font-mono text-stat`) rather than raw sizes where a role fits. The `design-tokens` skill lists them.
-- The worn cat's look is ten custom properties (`constants/themes.ts`), set on `:root` by `useTheme`. The page, the cards and the ink primary button stay the same in every look, and a dark cat darkens only the header. The `design-tokens` skill lists where each of the ten goes.
+- The worn cat's look is ten custom properties (`constants/themes.ts`), set on `:root` by `useTheme`. The `design-tokens` skill lists where each goes.
 - The only literal colors in `index.css` are the tokens (the fixed ones, and the gray look the page starts in), the room's warm floor and its gray palette, the primary button's hover and pressed shades and its key hint, and Continue with Google.
 - A translucent color is `color-mix` in an arbitrary value, like the block caret's `bg-[color-mix(in_srgb,var(--acc)_30%,transparent)]`. It's the one form the app uses, and it renders the same in every look.
 
@@ -36,14 +36,16 @@ The shared components in `components/common/` carry these sizes, so a screen use
 - **Segmented** (`Segmented`): a `wash-2` track with 2px padding and 28px segments (40 in a phone's sheet). The chosen one is the tint with `acc-t` text in test and filter controls, and raised white in Settings.
 - **Tabs and search** (`Tabs`, `SearchField`): text tabs 22px apart with counts in Chivo Mono, the current one in ink, with no underline, pill or fill. The search field is a 240 by 30 underline (full width on a phone, and 44px tall there and on any touch screen).
 - **Card** (`Card`): white, a 1px `line` border, 8px corners and `shadow-card`, positioned so a cat can perch on it.
+- **Tip** (`.tip`): a few words in white `text-caption` on ink, like `Tooltip`'s, a cat's name in the cafe and the numbers on a result's chart and the key map.
 - **Cat tile** (`CatTile`): the 2x sprite on a 52px hairline, the name in 12.5/500 and a 15px footer, 8px corners with a 1px `line` inset. Out is the tint with Out in `acc-t`, and the tile whose page is open has a 2px `acc` ring. An unmet tile is the wash with the silhouette.
 - **Account menu** (`AccountMenu`): 248px with 34px rows (44 on a touch screen, 48 in a phone's sheet), the avatar, name and email at its head. It scrolls itself in a window too short for it, since it hangs from the sticky header.
 - **Sheet** (`Sheet`): white with 8px top corners, a 36 by 4 grab bar, the title and a 44px Done, over a 0.30 scrim that fades as the sheet is dragged down.
-- **The reveals** (`RevealShell`): the only modals, a 520px card over a 0.34 scrim that covers the whole window, with a cat at 4x on its top edge: a box's new cat, or the worn cat on a gift's. A gift's card sits higher (`tall`), its `tint` stage holding the gift's 120px tile (`GiftTile`, 112 on a phone) over flat `acc` rays (`GiftRays`), then the message in quotes and a quiet `text-label` button in place of a filled one: Tap anywhere to continue, or for the next gift while more wait, with Click for a mouse.
+- **The reveals** (`RevealShell`): the only modals, a 520px card over a 0.34 scrim that covers the whole window, with a cat at 4x on its top edge: a box's new cat, or the worn cat on a gift's. A gift's card sits higher (`tall`), its `tint` stage holding the gift's 120px tile (`GiftTile`, 112 on a phone) over flat `acc` rays (`GiftRays`), then the message in quotes and a quiet `text-label` button in place of a filled one.
 
 ## Typography
 
 - Lexend sets the interface and Chivo Mono the typing words and every figure: stats, the timer, kibble, prices, odds and lengths. Numbers inside sentences stay in Lexend. Large figures are light (300). Chivo Mono's characters are all one width, so figures line up on their own.
+- Sizes are in px, but a browser can still draw text larger, like Safari's Zoom Text Only. So a box whose words can wrap takes a least height (`min-h-9`), and a row that can fill up wraps.
 - Both faces are self-hosted from `public/fonts` as one variable file each with `font-display: block`, and `index.html` preloads them and Google Sans Flex, cut down to the letters Google's button uses. No pixel font, no font from a CDN and no font picker.
 
 ## Interactive states

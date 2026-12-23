@@ -33,6 +33,17 @@ const COMBINATION = 'user_id = $1 AND mode = $2 AND length = $3 AND punctuation 
 const IN_RANGE = `${COMBINATION} AND finished_at >= $6`;
 
 /**
+ * Write the SQL for the moment a local day starts in the account's zone.
+ * @param day - SQL for the day's midnight as a local `timestamp`, beside the account's `time_zone`
+ * @returns SQL for the `timestamptz`
+ */
+function startOf(day: string): string {
+  // Where clocks fall back over midnight, as in the Azores and Cuba, a day has two and Postgres reads the later one, so
+  // an hour after 11 the night before finds the first.
+  return `least((${day}) AT TIME ZONE time_zone, (${day} - interval '1 hour') AT TIME ZONE time_zone + interval '1 hour')`;
+}
+
+/**
  * Average some numbers.
  * @param values - At least one number
  * @returns Their mean, to two decimals
@@ -53,8 +64,8 @@ export async function getStats(userId: number, { range, ...combination }: StatsQ
   const params = [userId, combination.mode, combination.length, combination.punctuation, combination.numbers];
   return snapshot(async () => {
     const { rows: starts } = await query<Record<Exclude<StatsRange, 'all'>, Date>>(
-      `SELECT day AT TIME ZONE time_zone AS today, (day - interval '6 days') AT TIME ZONE time_zone AS "7d",
-              (day - interval '29 days') AT TIME ZONE time_zone AS "30d"
+      `SELECT ${startOf('day')} AS today, ${startOf("day - interval '6 days'")} AS "7d",
+              ${startOf("day - interval '29 days'")} AS "30d"
          FROM (SELECT time_zone, date_trunc('day', now() AT TIME ZONE time_zone) AS day FROM users WHERE id = $1) AS local`,
       [userId],
     );

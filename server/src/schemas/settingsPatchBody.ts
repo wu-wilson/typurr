@@ -4,7 +4,7 @@ import { MODE_LENGTHS } from '../constants';
 
 /** Body of `PUT /api/me/settings`: each key sets a choice, a null removes it, and unknown keys are dropped. */
 export const SettingsPatchBodySchema = z.object({
-  // Reduce motion stays on the device, so it isn't here.
+  // Reduce motion and Sound stay on the device, so they aren't here.
   settings: z.object({
     defaultTest: z
       .discriminatedUnion('mode', [

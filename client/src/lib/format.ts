@@ -1,4 +1,4 @@
-import type { TestKind } from '../../types/test';
+import type { TestKind } from '../types/test';
 
 /**
  * A speed as the screens show it, whole.
@@ -34,4 +34,23 @@ export function formatPercent(value: number): string {
  */
 export function formatMode(kind: TestKind): string {
   return [kind.mode, kind.length, kind.punctuation && 'punctuation', kind.numbers && 'numbers'].filter(Boolean).join(' ');
+}
+
+/**
+ * A count with its noun, like 1 cat or 3 cats.
+ * @param count - How many
+ * @param noun - The singular noun, which takes an s for any other count
+ * @returns The count and the noun
+ */
+export function counted(count: number, noun: string): string {
+  return `${count} ${count === 1 ? noun : `${noun}s`}`;
+}
+
+/**
+ * Lists words the way a sentence does, like Miso and Soot, or 3 cats, 40 kibble and 12 tests.
+ * @param items - The words, in order
+ * @returns The list, or nothing for none
+ */
+export function listed(items: readonly string[]): string {
+  return items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : (items[0] ?? '');
 }

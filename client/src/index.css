@@ -86,8 +86,8 @@
   --font-sans: Lexend, system-ui, sans-serif;
   --font-mono: 'Chivo Mono', ui-monospace, monospace;
 
-  /* The type scale, each role a size with its line height, tracking and weight. Lexend roles first, then Chivo Mono's
-     figures, which take `font-mono` too. */
+  /* The type scale, each role a size with its line height and tracking, and a weight where it isn't the regular. Lexend
+     roles first, then Chivo Mono's figures, which take `font-mono` too. */
   --text-*: initial;
   --text-title: 26px;
   --text-title--line-height: 1.15;
@@ -243,7 +243,8 @@
   --ink: #1e1a17;
   --ink-2: #4f4944;
   --ink-3: #6f6862;
-  /* Quiet only: axes, units, disabled text, the accuracy figure. Never the only carrier of meaning. */
+  /* Quiet only: axes, tab counts, a list's group names, disabled text, the accuracy figure. Never the only carrier of
+     meaning. */
   --ink-4: #a39c95;
 
   --line-strong: #d9d3cc;
@@ -423,19 +424,21 @@
     }
   }
 
-  /* Buttons: one primary per screen, in ink, then secondary, ghost and danger. 8px corners, never pills. The line height
-     is set plainly, since `leading-none` would hold a small button's `text-small` to it too. */
+  /* Buttons: one primary per screen, in ink, then secondary, ghost and danger. 8px corners, never pills. Each size is a
+     least height, so a label the browser draws larger wraps inside its button, and `h-fit` keeps a taller row from
+     stretching it. The line height is set plainly, since `leading-none` would hold a small button's `text-small` to it
+     too. */
   .btn {
-    @apply relative inline-flex h-9 flex-none items-center justify-center gap-2 whitespace-nowrap rounded px-3.5 text-ui font-medium;
+    @apply relative inline-flex h-fit min-h-9 max-w-full flex-none items-center justify-center gap-2 rounded px-3.5 py-1 text-center text-ui font-medium;
     line-height: 1;
   }
 
   .btn-sm {
-    @apply h-[30px] px-[11px] text-small;
+    @apply min-h-[30px] px-[11px] text-small;
   }
 
   .btn-lg {
-    @apply h-[42px] px-[18px] text-[14px];
+    @apply min-h-[42px] px-[18px] text-[14px];
   }
 
   .btn-primary {
@@ -500,6 +503,11 @@
     }
   }
 
+  /* Tips: a few words on ink, over the page beside what they explain. */
+  .tip {
+    @apply absolute z-tip rounded bg-ink px-2.5 py-2 text-caption text-white shadow-pop;
+  }
+
   /* Unmet cats: a sitting cat's outline, filled with the current color. */
   .sil {
     display: block;
@@ -533,7 +541,8 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 40px;
+    height: fit-content;
+    min-height: 40px;
     margin-bottom: 4px;
     padding: 0 12px;
     background: #ffffff;
@@ -543,7 +552,6 @@
     font: 500 14px/18px 'Google Sans Flex', arial, sans-serif;
     /* Google's 0.25px, and a little more, since Google Sans Flex sets these words a hair narrower than Google Sans. */
     letter-spacing: 0.28px;
-    white-space: nowrap;
     flex: none;
   }
 
@@ -880,19 +888,24 @@
     --ink-3: ButtonText;
   }
 
-  :is(.btn, kbd, .shadow-line, .shadow-strong, .shadow-tint, .shadow-raised, .shadow-menu, .shadow-pop, .shadow-modal, .bg-heat-2):not(:focus-visible),
+  :is(.btn, kbd, .shadow-line, .shadow-strong, .shadow-tint, .shadow-raised, .shadow-menu, .shadow-modal, .tip):not(:focus-visible),
   [role='option']:is(.bg-tint, .bg-wash) {
     outline: 1px solid;
     outline-offset: -1px;
   }
 
-  :is(.shadow-picked, .shadow-ring):not(:focus-visible) {
+  /* Just outside a reveal's card or a sheet, since a gift's stage runs to its card's edges and would cover it. */
+  .shadow-modal:not(:focus-visible) {
+    outline-offset: 0;
+  }
+
+  :is(.shadow-picked, .shadow-ring, .bg-heat-2):not(:focus-visible) {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
 
-  /* The current text tab, which has no outline to say so. */
-  [aria-pressed='true'] {
+  /* The current text tab, which has no outline to say so, and the key map's middle step, bolder than its first. */
+  :is([aria-pressed='true'], .bg-heat-2) {
     color: Highlight;
   }
 
@@ -904,5 +917,11 @@
 
   .sil {
     background: GrayText;
+  }
+
+  /* A chart's gridlines, a quarter as strong as the raw line over them, since a dark theme would otherwise draw both
+     alike. Not GrayText, which some themes make a bright green or a deep red. */
+  .stroke-line-soft {
+    stroke: color-mix(in srgb, var(--line-strong) 25%, transparent);
   }
 }

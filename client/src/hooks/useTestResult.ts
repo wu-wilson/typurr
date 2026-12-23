@@ -127,9 +127,6 @@ export function useTestResult(): UseTestResult {
 
   const retry = useCallback(() => {
     if (!result) return;
-    const { status } = result.save;
-    const waiting = result.save.status === 'failed' && result.save.retrying;
-    if ((status !== 'failed' && status !== 'signedOut') || waiting) return;
     setResult({ ...result, save: { status: 'failed', retrying: true } });
     save(result.input);
   }, [result, save]);

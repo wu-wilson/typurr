@@ -27,7 +27,7 @@ usePlayer.subscribe((state, before) => {
 /** Result of {@link useDeleteAccount}. */
 interface UseDeleteAccountResult {
   phase: DeletePhase;
-  /** Deletes the account. A refusal, or a server that didn't answer, changes nothing. */
+  /** Deletes the account. A refusal, or a delete that never reached the server, changes nothing. */
   start: () => void;
   /** Back to not started, as Keep my account does. */
   reset: () => void;

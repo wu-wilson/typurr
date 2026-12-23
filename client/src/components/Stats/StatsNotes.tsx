@@ -1,14 +1,16 @@
 import React, { useEffect, useRef } from 'react';
 
-import { modePhrase, totalsLine } from './statsCopy';
+import { totalsLine } from './statsCopy';
 import { Button } from '../common/Button';
 import { Message } from '../common/Message';
-import { formatSpeed } from '../Results/format';
 
 import { usePlayer } from '../../store/player';
 
 import { bestFor } from '../../lib/bests';
 import { isFocusLost } from '../../lib/focus';
+import { formatSpeed } from '../../lib/format';
+
+import { modePhrase } from '../../constants/typing';
 
 import type { TestKind } from '../../types/test';
 
@@ -44,7 +46,7 @@ export const StatsError: React.FC<StatsErrorProps> = ({ kind, error, onRetry }) 
           </Button>
         }
       >
-        Every test you've typed is saved. This is just the page.
+        Every test you've saved is safe. This is just the page.
       </Message>
       {best !== null && (
         <p className="text-small text-ink-3">

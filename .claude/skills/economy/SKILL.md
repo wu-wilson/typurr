@@ -33,7 +33,7 @@ A gift to everyone reaches only the accounts that exist as it's given, never one
 
 ## The balance
 
-The balance is counted, never stored: 20 for each test with an earning slot, plus the gifts claimed, less 100 for each cat with no starter slot. Each part reads from an index, so the balance can't drift from the rows it comes from. A test's save, a box and a gift's claim all answer with the balance after them, which the client shows as it is, a box's once its reveal brings the cat out and a gift's once its card closes and the kibble lands in the header.
+The balance is counted, never stored: 20 for each test with an earning slot, plus the gifts claimed, less 100 for each cat with no starter slot. It can't drift from the rows it comes from, and it's never below 0, since a box only opens when it covers the cost. A test's save, a box and a gift's claim all answer with the balance after them, which the client shows as it is, a box's once its reveal brings the cat out and a gift's once its card closes and the kibble lands in the header.
 
 ## Boxes
 

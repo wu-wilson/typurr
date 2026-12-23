@@ -1,7 +1,5 @@
 import React, { memo } from 'react';
 
-import { Key } from './Key';
-
 import { usePlayer } from '../../store/player';
 
 interface KeyHintsProps {
@@ -21,11 +19,11 @@ const KeyHintsView: React.FC<KeyHintsProps> = ({ faded }) => {
     <p className={`fade mt-3.5 flex min-h-9 items-center justify-end gap-5 text-label text-ink-3 max-md:hidden pointer-coarse:hidden ${faded ? 'opacity-30' : ''}`}>
       {quickRestart === 'tab' && (
         <span className="flex items-center gap-[7px]">
-          <Key>tab</Key> restart
+          <kbd>tab</kbd> restart
         </span>
       )}
       <span className="flex items-center gap-[7px]">
-        <Key>esc</Key> settings
+        <kbd>esc</kbd> settings
       </span>
     </p>
   );

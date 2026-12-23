@@ -78,8 +78,9 @@ export const RevealShell: React.FC<RevealShellProps> = ({
   };
 
   return createPortal(
-    // A scroll to a button or a line stops clear of the home indicator on an iPhone held sideways. A classic scrollbar has
-    // its room on both sides from the start, so the card never moves sideways as it grows past a short window.
+    // A scroll to a button or a line stops 8px short of the window's end, or of the home indicator on an iPhone held
+    // sideways, so a focus ring shows whole. A classic scrollbar has its room on both sides from the start, so the card
+    // never moves sideways as it grows past a short window.
     <div
       ref={dialogRef}
       role="dialog"
@@ -89,7 +90,7 @@ export const RevealShell: React.FC<RevealShellProps> = ({
       tabIndex={-1}
       onClick={onPress ? handleClick : undefined}
       onKeyDown={handleKeyDown}
-      className={`fixed inset-0 z-modal overflow-y-auto overscroll-contain [scrollbar-gutter:stable_both-edges] scroll-pb-[env(safe-area-inset-bottom)] bg-scrim px-5 pb-[calc(24px+env(safe-area-inset-bottom))] text-ink focus:no-ring ${className}`}
+      className={`fixed inset-0 z-modal overflow-y-auto overscroll-contain [scrollbar-gutter:stable_both-edges] scroll-pb-[calc(8px+env(safe-area-inset-bottom))] bg-scrim px-5 pb-[calc(24px+env(safe-area-inset-bottom))] text-ink focus:no-ring ${className}`}
     >
       {/* The card's top holds still as what's on it comes in, so it grows downward, with room over it for the 4x cat or
           box on its edge. It sits 45px above the window's middle, or 150px for a tall card. */}

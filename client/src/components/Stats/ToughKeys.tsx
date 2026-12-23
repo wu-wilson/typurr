@@ -37,10 +37,10 @@ export const ToughKeys: React.FC<ToughKeysProps> = ({ keys, active, onActive }) 
             aria-expanded={open}
             onClick={() => onActive(open ? null : stat.key)}
             // A scroll to it leaves room for its tip under it.
-            className={`relative flex h-8 scroll-mb-16 items-center gap-2.5 border-t border-line-soft text-left text-small max-md:h-11 pointer-coarse:h-11 ${open ? 'bg-wash' : ''}`}
+            className={`relative flex min-h-8 scroll-mb-16 items-center gap-2.5 border-t border-line-soft text-left text-small max-md:min-h-11 pointer-coarse:min-h-11 ${open ? 'bg-wash' : ''}`}
           >
             {/* An open row takes the wash, so its key turns white and keeps its box. */}
-            <b className={`grid h-[22px] w-6 flex-none place-items-center rounded-xs font-mono font-normal ${open ? 'bg-surface' : 'bg-wash'}`}>{stat.key}</b>
+            <b className={`flex min-h-[22px] w-6 flex-none items-center justify-center rounded-xs font-mono font-normal ${open ? 'bg-surface' : 'bg-wash'}`}>{stat.key}</b>
             <span className="h-1 flex-1 overflow-hidden rounded-2xs bg-line-soft">
               <i className="block h-full bg-acc" style={{ width: `${barWidth(stat.rate)}%` }} />
             </span>

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
+import { useStore } from 'zustand';
 
 import { TestColumn } from './TestColumn';
 import { Onboarding } from '../Onboarding/Onboarding';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
-import { useKeystrokes } from '../../hooks/useKeystrokes';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { useTestFocus } from '../../hooks/useTestFocus';
 import { useTestInput } from '../../hooks/useTestInput';
@@ -40,7 +40,7 @@ export const TestView: React.FC<TestViewProps> = ({ test, stage, shown }) => {
   if (sheetOpen && !phone) setSheetOpen(false);
   const handlers = useTestInput(test);
   // The test redraws with every keystroke, and the page around it doesn't.
-  useKeystrokes(test.keystrokes);
+  useStore(test.keystrokes);
   // A phone's test sheet covers the test while it's open, so the test takes focus back as it closes.
   useTestFocus(test, shown && !sheetOpen, phone, stage);
   const { session } = test.run.engine;
@@ -54,11 +54,15 @@ export const TestView: React.FC<TestViewProps> = ({ test, stage, shown }) => {
   const keyboardUp = phone && touch && focused && test.phase !== 'abandoned';
   const shelved = stage !== null && !keyboardUp;
   return (
-    <>
+    // With a mouse the input is placed in the column rather than the page, so it stays by the words as a shorter window
+    // moves both up.
+    <div className="pointer-fine:relative">
       {/* A real, labeled text field that stays mounted as the layout around it changes, so focus, and a phone's
-          keyboard, survive the change. From desktop up, and in a narrow window with a mouse, it's fixed to the window:
-          the browser scrolls to an input as it's typed in, which on a page that scrolls, like a short window, would
-          carry the words out of view. */}
+          keyboard, survive the change. The browser scrolls to an input as it's typed in, which on a page that scrolls
+          or is pinched larger would carry the words out of view. So with a mouse it goes along with the caret
+          (`useCaret`), centered on it and as tall as a line, which brings the whole line into view. Its text is about
+          that tall too, since Chrome brings in an input's own caret rather than its box. On a touch screen in desktop's
+          layout it's fixed to the window. */}
       <input
         ref={test.inputRef}
         type="text"
@@ -68,7 +72,7 @@ export const TestView: React.FC<TestViewProps> = ({ test, stage, shown }) => {
         autoCorrect="off"
         autoComplete="off"
         spellCheck={false}
-        className="pointer-events-none absolute left-0 top-0 h-px w-px text-[16px] opacity-0 md:fixed pointer-fine:fixed"
+        className="pointer-events-none absolute left-0 top-0 h-px w-px text-[16px] opacity-0 md:fixed pointer-fine:absolute pointer-fine:-mt-6 pointer-fine:h-12 pointer-fine:text-[36px] pointer-fine:[translate:var(--caret)]"
         data-keyboard-up={keyboardUp || undefined}
         {...handlers}
         onFocus={() => setFocused(true)}
@@ -91,6 +95,6 @@ export const TestView: React.FC<TestViewProps> = ({ test, stage, shown }) => {
         sheetOpen={sheetOpen}
         onSheetOpen={setSheetOpen}
       />
-    </>
+    </div>
   );
 };

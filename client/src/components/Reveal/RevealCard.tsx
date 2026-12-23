@@ -30,7 +30,7 @@ export const RevealCard: React.FC<RevealCardProps> = ({ cat, headingId, line, ac
 
   return (
     <>
-      <h2 id={headingId} className="text-reveal">
+      <h2 id={headingId} className="text-reveal wrap-anywhere">
         {info.name}
       </h2>
       <RarityLine rarity={info.rarity} className="mt-1.5 justify-center">
@@ -42,7 +42,7 @@ export const RevealCard: React.FC<RevealCardProps> = ({ cat, headingId, line, ac
         <Swatches cat={cat} />
         <p>{line}</p>
       </div>
-      <div ref={actionsRef} className="mt-5 flex flex-col gap-2.5 md:flex-row md:justify-center">
+      <div ref={actionsRef} className="mt-5 flex flex-col gap-2.5 md:flex-row md:flex-wrap md:justify-center">
         {actions}
       </div>
       {note}

@@ -1,11 +1,10 @@
 import React, { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { chartGeometry, PAD } from './chart';
-import { formatSpeed } from './format';
-import { counted } from '../Notices/copy';
 
 import { useElementWidth } from '../../hooks/useElementWidth';
 
+import { counted, formatSpeed } from '../../lib/format';
 import { roomOver } from '../../lib/geometry';
 
 import type { ChartShape } from './chart';
@@ -173,7 +172,7 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
         <p
           ref={tipRef}
           aria-hidden="true"
-          className={`pointer-events-none absolute z-tip w-max rounded bg-ink px-2.5 py-2 text-caption text-white shadow-pop ${above ? '' : 'top-2'}`}
+          className={`tip pointer-events-none w-max ${above ? '' : 'top-2'}`}
           style={{ left: tipLeft(geometry.xs[picked], tipWidth, width, above), bottom: above ? `calc(100% + ${TIP_RISE}px)` : undefined }}
         >
           <b className="font-medium">Second {point.second}</b>

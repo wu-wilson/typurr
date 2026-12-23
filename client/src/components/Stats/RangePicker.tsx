@@ -2,9 +2,10 @@ import React from 'react';
 
 import { RANGE_NAMES, RANGE_SHORT, RANGES } from './statsCopy';
 import { Dropdown } from '../common/Dropdown';
-import { counted } from '../Notices/copy';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
+
+import { counted } from '../../lib/format';
 
 import type { Stats, StatsRange } from '../../types/api';
 

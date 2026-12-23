@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { formatSpeed } from '../components/Results/format';
 import { drawShareCard } from '../components/Results/shareCard';
 
 import { useIntoView } from './useIntoView';
 import { useTouch } from './useTouch';
 
 import { download } from '../lib/file';
+import { formatSpeed } from '../lib/format';
 
 import type { ShareCard } from '../components/Results/shareCard';
 

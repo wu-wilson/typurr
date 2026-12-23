@@ -6,12 +6,12 @@ import { Button } from '../common/Button';
 import { LiveRegion } from '../common/LiveRegion';
 import { LoadingLine } from '../common/LoadingLine';
 import { Message } from '../common/Message';
-import { counted } from '../Notices/copy';
 
 import { useIntoView } from '../../hooks/useIntoView';
 import { usePlayer } from '../../store/player';
 
 import { isFocusLost } from '../../lib/focus';
+import { counted } from '../../lib/format';
 
 import { BOX_COST, KIBBLE_PER_TEST } from '../../constants/economy';
 

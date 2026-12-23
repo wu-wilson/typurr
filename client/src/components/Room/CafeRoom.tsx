@@ -7,12 +7,13 @@ import { Room } from './Room';
 import { RoomCat, Zzz } from './RoomCat';
 import { RoomLink } from './RoomLink';
 import { ScrollMarks } from './ScrollMarks';
-import { useCafeWalks } from './useCafeWalks';
 import { MYSTERY_BOX_SIZE, MysteryBox } from '../common/MysteryBox';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useCafeNav } from '../../hooks/useCafeNav';
+import { useCafeWalks } from '../../hooks/useCafeWalks';
 import { useElementWidth } from '../../hooks/useElementWidth';
+import { useImageStatus } from '../../hooks/useImageStatus';
 import { useReducedMotion } from '../../hooks/useMotion';
 import { useRoomScale } from '../../hooks/useRoomScale';
 import { useStirs } from '../../hooks/useStirs';
@@ -110,8 +111,11 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, boxes = 0 }) => {
     return { x: (start.left ?? 0) - (end.left ?? 0), y: (start.bottom ?? 0) - (end.bottom ?? 0) };
   };
   const { walks, end } = useCafeWalks(out, seated, still, between);
-  // The pair curl up together once neither is on its way, and until then each naps in his half of the bed.
-  const cuddle = pair && !walks.some((walk) => PAIR.includes(walk.id)) ? linkTo('naru', 'Naru and Sasu') : null;
+  // The pair's picture loads once either is out, so it's there as the other joins him.
+  const { status: cuddleArt } = useImageStatus(out.some((id) => PAIR.includes(id)) ? CUDDLE_SHEET.src : '');
+  // The pair curl up together once neither is on its way. Until then, or when their picture didn't load, each naps in his
+  // half of the bed.
+  const cuddle = pair && cuddleArt !== 'failed' && !walks.some((walk) => PAIR.includes(walk.id)) ? linkTo('naru', 'Naru and Sasu') : null;
   const candidates: StirCandidate[] = seated.flatMap(({ id, spot }) => {
     const moves = walks.some((walk) => walk.id === id) ? [] : stirsAt(spot, groupOf(spot), Math.max(available, width));
     return moves.length > 0 ? [{ id, moves }] : [];

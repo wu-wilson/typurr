@@ -141,7 +141,7 @@ export const RoomLink: React.FC<RoomLinkProps> = ({ to, label, tag, style, child
       {children}
       <span
         ref={tagRef}
-        className={`absolute bottom-full left-1/2 z-tip mb-1 -translate-x-1/2 whitespace-nowrap rounded bg-ink px-2.5 py-1 text-caption font-medium text-white shadow-pop group-hover:visible group-focus-visible:visible ${named ? 'visible' : 'invisible'}`}
+        className={`tip bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap py-1 font-medium group-hover:visible group-focus-visible:visible ${named ? 'visible' : 'invisible'}`}
       >
         {tag}
       </span>

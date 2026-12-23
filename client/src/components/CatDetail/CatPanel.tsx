@@ -59,14 +59,14 @@ export const CatPanel: React.FC<CatPanelProps> = ({ id, order }) => {
   const { close } = useCafeNav();
   const picture = useImageStatus(loopsOf(id).src);
   useCatNav(id, order, true);
-  useEscape(() => close(id));
+  useEscape(close);
   useOpened(panelRef, id);
 
   return (
     <aside ref={panelRef} aria-label={catName(id)} tabIndex={-1} className={PANEL}>
       <CatStage id={id} outline={picture.status === 'failed'} catRef={catRef}>
         <span className={CLOSE}>
-          <IconButton icon="close" label="Close" onClick={() => close(id)} />
+          <IconButton icon="close" label="Close" onClick={close} />
         </span>
       </CatStage>
       <div className="flex flex-col gap-3.5 px-6 py-5">

@@ -1,22 +1,26 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { useShallow } from 'zustand/react/shallow';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createStore } from 'zustand';
 
 import { newRun, replayRun } from '../components/Test/run';
 
-import { useKeystrokeStore } from './useKeystrokes';
 import { useTestKind } from './useTestKind';
-import { useTestLimits } from './useTestLimits';
 import { useTestResult } from './useTestResult';
 import { useTestOptions } from '../store/test';
 
 import { IDLE_END_MS } from '../constants/typing';
 
-import type { Keystrokes } from './useKeystrokes';
+import type { StoreApi } from 'zustand';
 import type { TestResult } from './useTestResult';
 import type { Run } from '../components/Test/run';
 
+/** How often (ms) a running test checks its limits. */
+const TICK_MS = 100;
+
 /** Characters that type nothing: controls, format characters and marks, like an emoji's joiners and selectors. */
 const UNTYPED = /[\p{Cc}\p{Cf}\p{M}]/u;
+
+/** Every space a keyboard sends, like the no-break space of Option and Space on a Mac, each typed as a plain one. */
+const SPACES = /\p{Zs}/gu;
 
 /** Where a test stands: ready for its first key, running, paused, on its results, or ended unsaved after 10 idle seconds. */
 export type TestPhase = 'ready' | 'running' | 'paused' | 'done' | 'abandoned';
@@ -33,11 +37,11 @@ export interface TypingTest {
   type: (text: string) => void;
   /** Deletes back a letter, or a word with `whole`. */
   back: (whole: boolean) => void;
-  /** Notes a key that typed nothing, which still holds off the idle limit. */
+  /** Notes a key without typing anything, which holds off the idle limit, or ends a test that has reached a limit. */
   touch: () => void;
   /** Pauses a running test, leaving focus where it is, or ends one that has reached a limit. */
   pause: () => void;
-  /** Resumes a paused test, which holds off the idle limit as a key does. */
+  /** Resumes a paused test, with focus on the words, and holds off the idle limit as a key does. */
   resume: () => void;
   /** Starts a fresh test in the latest combination. */
   restart: () => void;
@@ -47,8 +51,8 @@ export interface TypingTest {
   retrySave: () => void;
   /** A click or tap on the words: resumes a paused test, or gives a ready or running one focus. */
   focusWords: () => void;
-  /** Keystrokes that changed what's typed, which the test's own components redraw with through `useKeystrokes`. */
-  keystrokes: Keystrokes;
+  /** How many keystrokes have changed what's typed, as a store, so one redraws only what listens to it. */
+  keystrokes: StoreApi<number>;
 }
 
 /**
@@ -57,8 +61,8 @@ export interface TypingTest {
  */
 export function useTypingTest(): TypingTest {
   const kind = useTestKind();
-  // The words card's own picks, apart from the default test the kind falls back on, so a pick can be told from a new default.
-  const picks = useTestOptions(useShallow(({ picked, punctuation, numbers }) => ({ picked, punctuation, numbers })));
+  // New with each pick on the words card, so a pick can be told from a new default, which changes the kind too.
+  const picks = useTestOptions();
   const picksRef = useRef(picks);
   const inputRef = useRef<HTMLInputElement>(null);
   const kindRef = useRef(kind);
@@ -67,7 +71,7 @@ export function useTypingTest(): TypingTest {
   const [phase, setPhaseState] = useState<TestPhase>('ready');
   const phaseRef = useRef<TestPhase>('ready');
   const { result, show, retry: retrySave, clear } = useTestResult();
-  const keystrokes = useKeystrokeStore();
+  const [keystrokes] = useState(() => createStore<number>(() => 0));
 
   const setPhase = useCallback((next: TestPhase) => {
     phaseRef.current = next;
@@ -99,7 +103,8 @@ export function useTypingTest(): TypingTest {
     if (runRef.current.kind !== kind && (picked || phaseRef.current === 'ready')) start(newRun(kind));
   }, [kind, picks, start]);
 
-  // Each acts once, only while the test runs, so a tick already due as a test ends can't end it again or save it twice.
+  // `finish` and `abandon` act only while the test runs, so a tick already due as a test ends can't end it again or save
+  // it twice.
   const finish = useCallback(
     (now: number) => {
       if (phaseRef.current !== 'running') return;
@@ -136,7 +141,11 @@ export function useTypingTest(): TypingTest {
     [abandon, finish],
   );
 
-  useTestLimits(phase === 'running', endAtLimit);
+  useEffect(() => {
+    if (phase !== 'running') return;
+    const timer = window.setInterval(() => endAtLimit(performance.now()), TICK_MS);
+    return () => window.clearInterval(timer);
+  }, [phase, endAtLimit]);
 
   const type = useCallback(
     (text: string) => {
@@ -144,27 +153,28 @@ export function useTypingTest(): TypingTest {
       const now = performance.now();
       const { engine } = runRef.current;
       let changed = false;
-      // Characters no word can hold as one letter type nothing.
-      for (const char of text) {
-        if (engine.over(now)) break;
-        // Most emoji are two code units, which a word can't hold as one letter, so they type nothing too.
+      // Characters no word can hold as one letter type nothing, like most emoji, which are two code units.
+      for (const char of text.replace(SPACES, ' ')) {
         if (char.length === 1 && !UNTYPED.test(char)) changed = engine.type(char, now) || changed;
       }
-      if (engine.started() && phaseRef.current === 'ready') setPhase('running');
-      if (engine.over(now)) finish(now);
-      else if (changed) keystrokes.note();
+      if (changed && phaseRef.current === 'ready') setPhase('running');
+      if (!endAtLimit(now) && changed) keystrokes.setState((count) => count + 1);
     },
-    [finish, keystrokes, setPhase],
+    [endAtLimit, keystrokes, setPhase],
   );
 
   const back = useCallback((whole: boolean) => {
     if (phaseRef.current !== 'ready' && phaseRef.current !== 'running') return;
-    if (runRef.current.engine.back(whole, performance.now())) keystrokes.note();
+    if (runRef.current.engine.back(whole, performance.now())) keystrokes.setState((count) => count + 1);
   }, [keystrokes]);
 
-  const touch = useCallback(() => runRef.current.engine.touch(performance.now()), []);
+  // A test that reached a limit before a tick noticed ends with the next key or blur, rather than going on or pausing with
+  // nothing left.
+  const touch = useCallback(() => {
+    const now = performance.now();
+    if (!endAtLimit(now)) runRef.current.engine.touch(now);
+  }, [endAtLimit]);
 
-  // A test that reached a limit before a tick noticed ends here, rather than pausing with nothing left.
   const pause = useCallback(() => {
     if (phaseRef.current !== 'running') return;
     const now = performance.now();

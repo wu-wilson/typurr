@@ -31,7 +31,7 @@ export const KeyTip: React.FC<KeyTipProps> = ({ stat, side }) => {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute z-tip whitespace-nowrap rounded bg-ink px-2.5 py-2 text-left font-sans text-caption text-white shadow-pop ${SIDES[side]}`}
+      className={`tip pointer-events-none whitespace-nowrap text-left font-sans ${SIDES[side]}`}
     >
       <b className="font-medium">{missed}</b>
       <br />

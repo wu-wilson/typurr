@@ -66,16 +66,17 @@ export const TestGroup: React.FC<GroupProps> = ({ editor }) => {
 };
 
 /**
- * Look: the cat whose look the site wears, with its six colors and a link to the cafe, and Reduce motion.
+ * Look and sound: the cat whose look the site wears, with its six colors and a link to the cafe, Reduce motion and Sound.
  * @param props - Settings' editor
- * @returns The Look section
+ * @returns The Look and sound section
  */
 export const LookGroup: React.FC<GroupProps> = ({ editor }) => {
   const worn = usePlayer((state) => state.worn);
   const reduceMotion = usePlayer((state) => state.reduceMotion);
+  const sound = usePlayer((state) => state.sound);
 
   return (
-    <SettingsSection id="settings-look" title="Look" group="look">
+    <SettingsSection id="settings-look" title="Look and sound" group="look">
       <SettingRow title={worn ? `Wearing ${catName(worn)}` : 'No look yet'} help="Every look comes from a cat.">
         <span className="flex flex-none items-center gap-3">
           {worn && <Swatches cat={worn} />}
@@ -85,7 +86,10 @@ export const LookGroup: React.FC<GroupProps> = ({ editor }) => {
         </span>
       </SettingRow>
       <SettingRow title="Reduce motion" help="Kept on this device, not in your account." phoneHelp="Kept on this device." setting="reduceMotion">
-        <Segmented tone="plain" label="Reduce motion" options={choices(['device', 'Device'], ['on', 'On'], ['off', 'Off'])} value={reduceMotion} onChange={editor.setMotion} />
+        <Segmented tone="plain" label="Reduce motion" options={choices(['device', 'Device'], ['on', 'On'], ['off', 'Off'])} value={reduceMotion} onChange={(value) => editor.setOnDevice('reduceMotion', value)} />
+      </SettingRow>
+      <SettingRow title="Sound" help="For gifts and boxes. Kept on this device." phoneHelp="For gifts and boxes." setting="sound">
+        <Segmented tone="plain" label="Sound" options={choices(['on', 'On'], ['off', 'Off'])} value={sound ? 'on' : 'off'} onChange={(value) => editor.setOnDevice('sound', value === 'on')} />
       </SettingRow>
     </SettingsSection>
   );

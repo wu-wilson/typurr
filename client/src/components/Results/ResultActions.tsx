@@ -3,7 +3,6 @@ import React from 'react';
 import { Button } from '../common/Button';
 import { LiveRegion } from '../common/LiveRegion';
 import { Message } from '../common/Message';
-import { Key } from '../Test/Key';
 
 import { useRetryFocus } from '../../hooks/useRetryFocus';
 import { usePlayer } from '../../store/player';
@@ -29,7 +28,7 @@ const ImageFailed: React.FC<ImageFailedProps> = ({ retrying, onRetry, headingRef
 
   return (
     <Message title="The image didn't save." className="mt-2 justify-center md:justify-end">
-      Your result is fine. It&apos;s only the picture.{' '}
+      It&apos;s only the picture, not your result.{' '}
       {/* One button through the retry, quiet while it waits, so focus stays on it and a keyboard's next Enter can't
           start the next test in its place. */}
       <button
@@ -65,8 +64,9 @@ export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, onNe
   const retrying = share.state === 'retrying';
   const saving = share.state === 'saving' || retrying;
 
-  // Saving shows a quiet label, then names the file, and a failure says the result is fine, with Try again in the line.
-  // From desktop up the line hangs under the results, in the space kept free below them, so they don't move as it comes.
+  // Saving shows a quiet label, then names the file, and a failure says it's only the picture, with Try again in the
+  // line. From desktop up the line hangs under the results, in the space kept free below them, so they don't move as it
+  // comes.
   const status = (
     <LiveRegion ref={share.lineRef} className="text-small text-ink-2 max-md:text-center md:absolute md:right-0 md:top-full md:text-right">
       {share.file && (
@@ -101,7 +101,7 @@ export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, onNe
     <div className="ml-auto flex items-center gap-2">
       <Button onClick={onNext}>
         Next test
-        {quickRestart === 'tab' && <Key className="pointer-coarse:hidden">tab</Key>}
+        {quickRestart === 'tab' && <kbd className="pointer-coarse:hidden">tab</kbd>}
       </Button>
       <Button variant="secondary" onClick={onSameWords}>
         Same words

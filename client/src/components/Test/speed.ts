@@ -1,3 +1,5 @@
+import { quietSecond } from './session';
+
 import type { SecondTally } from './session';
 
 /** A final second shorter than this joins the one before, so a sliver of a second can't swing the chart. */
@@ -23,7 +25,7 @@ export interface SpeedPoint {
 export function speedPoints(seconds: readonly SecondTally[], durationMs: number): SpeedPoint[] {
   const count = Math.max(1, seconds.length, Math.ceil(durationMs / 1000));
   const spans = Array.from({ length: count }, (_, index) => ({
-    tally: { ...(seconds[index] ?? { presses: 0, errors: 0, correct: seconds.at(-1)?.correct ?? 0 }) },
+    tally: seconds[index] ?? quietSecond(seconds),
     ms: Math.max(0, Math.min(1000, durationMs - index * 1000)),
   }));
   const last = spans[spans.length - 1];

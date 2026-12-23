@@ -34,12 +34,15 @@ export const TypingArea: React.FC<TypingAreaProps> = ({ test, faded }) => {
   const textSize = usePlayer((state) => state.settings.textSize);
   const areaRef = useRef<HTMLDivElement>(null);
 
-  // In a short window the shelf's message comes into view as the words dim, which can carry them out of it, so they come
-  // back as the test goes on or a new one starts.
+  // In a short window, or one zoomed in, the words can start out of view, and the shelf's message, which comes into view
+  // as they dim, can carry them out of it. So they come into view as a test starts or goes on, and as a new one takes the
+  // message's place.
+  const running = test.phase === 'running';
   useEffect(() => {
-    if (!faded) return;
-    return () => areaRef.current?.firstElementChild?.scrollIntoView({ block: 'nearest' });
-  }, [faded]);
+    const show = (): void => areaRef.current?.firstElementChild?.scrollIntoView({ block: 'nearest' });
+    if (running) show();
+    return faded ? show : undefined;
+  }, [running, faded]);
 
   // A press never takes focus from the input, so clicking the words mid test doesn't pause it. The caret stands where the
   // last width put it until the words have wrapped anew, so whatever reaches past the card is cut off, or Chrome on a
@@ -51,7 +54,15 @@ export const TypingArea: React.FC<TypingAreaProps> = ({ test, faded }) => {
       onClick={test.focusWords}
       className={`fade cursor-text overflow-x-clip px-4 pb-[18px] pt-4 md:px-12 md:pb-[34px] md:pt-8 ${faded ? 'opacity-40' : ''}`}
     >
-      <Words key={test.run.id} session={test.run.engine.session} caret={caret} blink={test.phase === 'ready'} fontSize={TEXT_SIZE[layout][textSize]} {...LINES[layout]} />
+      <Words
+        key={test.run.id}
+        session={test.run.engine.session}
+        inputRef={test.inputRef}
+        caret={caret}
+        blink={test.phase === 'ready'}
+        fontSize={TEXT_SIZE[layout][textSize]}
+        {...LINES[layout]}
+      />
     </div>
   );
 };

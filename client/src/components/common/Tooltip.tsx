@@ -64,7 +64,8 @@ export const Tooltip: React.FC<TooltipProps> = ({ tip, children }) => {
         id={id}
         role="tooltip"
         hidden={!open}
-        className={`absolute left-0 z-tip w-max max-w-[280px] rounded bg-ink px-2.5 py-2 text-caption text-white shadow-pop [&_b]:font-medium ${below ? 'top-[calc(100%+8px)]' : 'bottom-[calc(100%+8px)]'}`}
+        // No wider than a phone's column, or it would run off a window under 320px.
+        className={`tip left-0 w-max max-w-[min(280px,calc(100vw-40px))] [&_b]:font-medium ${below ? 'top-[calc(100%+8px)]' : 'bottom-[calc(100%+8px)]'}`}
       >
         {tip}
       </span>

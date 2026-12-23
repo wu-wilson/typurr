@@ -4,13 +4,13 @@ import { api, ApiError } from '../lib/api';
 import { bestFor, withBest } from '../lib/bests';
 import { saveFile } from '../lib/file';
 import { closeSignInWindow, openSignInWindow, sendSignInWindow, watchSignInWindow } from '../lib/signInWindow';
-import { deviceTimeZone } from '../lib/time';
+import { deviceTimeZone, localDay } from '../lib/time';
 import { isPlausible, testNumbers } from '../lib/typing';
 
 import { CAST } from '../constants/cats';
-import { BOX_COST, KIBBLE_PER_TEST, STARTER_BOXES } from '../constants/economy';
+import { BOX_COST, KIBBLE_PER_TEST, SEATS, STARTER_BOXES } from '../constants/economy';
 import { DESKTOP_QUERY } from '../constants/layout';
-import { SETTING_DEFAULTS } from '../constants/settings';
+import { DEVICE_SETTING_DEFAULTS, SETTING_DEFAULTS } from '../constants/settings';
 import { DESKTOP_DEFAULT_TEST, PHONE_DEFAULT_TEST } from '../constants/typing';
 
 import type { RequestOptions } from '../lib/api';
@@ -19,11 +19,11 @@ import type { OwnedCat } from '../types/cat';
 import type { TypurrFile } from '../types/file';
 import type { Notice, NoticeKind } from '../types/notice';
 import type { ChangeOutcome, PlayerActions, PlayerState, SaveOutcome } from '../types/player';
-import type { ReduceMotion, Settings } from '../types/settings';
+import type { DeviceSettings, Settings } from '../types/settings';
 import type { TestInput } from '../types/test';
 
 /** The fields that follow the account, which a guest sees empty. */
-type AccountView = Omit<PlayerState, 'signInStatus' | 'reduceMotion' | 'notice'>;
+type AccountView = Omit<PlayerState, 'signInStatus' | keyof DeviceSettings | 'notice'>;
 
 /** A change to the account, laid over what the server holds until it answers. */
 type Change = (me: Me) => Me;
@@ -36,10 +36,10 @@ interface PendingChange {
 }
 
 /** What the tabs hear: a sign in started, the account its window signed in, a sign out or delete, or a change to read. */
-type TabEvent = { kind: 'signInStarted' } | { kind: 'signInDone'; sub: string | null } | { kind: 'signedOut' } | { kind: 'deleted' } | { kind: 'accountChanged' };
+type TabEvent = { kind: 'signInStarted' } | { kind: 'signInDone'; sub: string | null } | { kind: 'signedOut' } | { kind: 'accountChanged' };
 
-/** Where this device keeps Reduce motion. */
-const REDUCE_MOTION_KEY = 'typurr:reduceMotion';
+/** Where this device keeps its own settings, each under its key. */
+const DEVICE_PREFIX = 'typurr:';
 
 /** The Web Lock over the session cookie, which every tab of this origin shares. */
 const COOKIE_LOCK = 'typurr:cookie';
@@ -96,15 +96,18 @@ function withDefaults(chosen: Partial<Settings>): Settings {
 }
 
 /**
- * Reads Reduce motion from this device.
- * @returns The choice kept here, or `device` when there's none or storage can't be read
+ * Reads the settings kept on this device.
+ * @returns The choices kept here, with the default for each that has none, or for all when storage can't be read
  */
-function readReduceMotion(): ReduceMotion {
+function readDeviceSettings(): DeviceSettings {
   try {
-    const value = localStorage.getItem(REDUCE_MOTION_KEY);
-    return value === 'on' || value === 'off' ? value : 'device';
+    const motion = localStorage.getItem(`${DEVICE_PREFIX}reduceMotion`);
+    return {
+      reduceMotion: motion === 'on' || motion === 'off' ? motion : 'device',
+      sound: localStorage.getItem(`${DEVICE_PREFIX}sound`) !== 'false',
+    };
   } catch {
-    return 'device';
+    return DEVICE_SETTING_DEFAULTS;
   }
 }
 
@@ -269,16 +272,54 @@ function inTurn<T>(asked: number, send: () => Promise<T>): Promise<T> {
 }
 
 /**
+ * Sends a change to the account in its turn, and once more when the network drops it or its answer, then tells the tabs.
+ * @param asked - The session it was made in
+ * @param path - An API path beginning with `/api`
+ * @param options - The method and a JSON body
+ * @returns The parsed JSON. It rejects as `call` does, or without sending when the session changed. A change that failed
+ *   may still have landed, so it leaves the account counting as unread
+ */
+function write<T>(asked: number, path: string, options: RequestOptions): Promise<T> {
+  const send = (): Promise<T> => call<T>(path, options);
+  return inTurn(asked, () =>
+    send()
+      // Each change lands once however often it's sent. A timeout has waited long enough, and once the session changed
+      // the cookie may be another account's.
+      .catch((err: unknown) => (err instanceof TypeError && asked === session ? send() : Promise.reject(err)))
+      .then(
+        (answer) => {
+          tabs?.postMessage({ kind: 'accountChanged' } satisfies TabEvent);
+          return answer;
+        },
+        (err: unknown) => {
+          if (asked === session) readAt = 0;
+          throw err;
+        },
+      ),
+  );
+}
+
+/**
  * Holds the cookie's lock for a request or a sign in, so an answer that clears the cookie never lands on a later sign in.
  * @param options - `exclusive` for a sign in, which waits for the sign outs and deletes on their way in any tab, else
  *   `shared`, with `ifAvailable` to give up rather than wait for a sign in
  * @param send - Sends the request or runs the sign in, told whether the lock was taken. Without Web Locks, as in
- *   Safari's Lockdown Mode, it runs at once as if it were
- * @returns What `send` resolves to. It rejects as `send` does, or where blocking site data refuses the lock
+ *   Safari's Lockdown Mode or where blocking site data refuses them, it runs at once as if it were
+ * @returns What `send` resolves to. It rejects as `send` does
  */
 async function withCookieLock<T>(options: LockOptions, send: (locked: boolean) => Promise<T>): Promise<T> {
   if (!('locks' in navigator)) return send(true);
-  return navigator.locks.request(COOKIE_LOCK, options, (lock) => send(lock !== null));
+  let answered = false;
+  try {
+    return await navigator.locks.request(COOKIE_LOCK, options, (lock) => {
+      answered = true;
+      return send(lock !== null);
+    });
+  } catch (err) {
+    if (answered) throw err;
+    // Site data blocked for the app alone refuses the lock while the API's cookie still works, so a sign out still goes.
+    return send(true);
+  }
 }
 
 /**
@@ -300,6 +341,11 @@ async function refresh(): Promise<void> {
   // Another tab may have signed in, as this account or another.
   if (confirmed?.sub === me.sub) updateMe(asked, () => me);
   else land(me);
+}
+
+/** Reads the account again on a tab that's on screen, once it has gone too long unread. */
+function readWhenDue(): void {
+  if (document.visibilityState === 'visible' && confirmed && Date.now() - readAt > REFRESH_AFTER_MS) void refresh();
 }
 
 /**
@@ -352,6 +398,21 @@ function signInSettled(): Promise<void> {
   });
 }
 
+/**
+ * Settles a delete that failed, since one whose answer was lost may still have deleted the account.
+ * @param asked - The session it was made in
+ * @param err - Why it failed
+ * @returns Resolves when it got no answer and the account is gone, and rejects with `err` otherwise
+ */
+async function goneAnyway(asked: number, err: unknown): Promise<void> {
+  if (err instanceof ApiError) throw err;
+  const gone = await api('/api/me').then(
+    () => false,
+    (again: unknown) => again instanceof ApiError && again.status === 401,
+  );
+  if (!gone || asked !== session) throw err;
+}
+
 /** Drops the account on screen once a sign out or delete in any tab clears the cookie, with no line as the player chose it. */
 function cookieCleared(): void {
   // A tab that couldn't reach the server knows who's here now too: a guest.
@@ -377,7 +438,7 @@ async function change(apply: Change, path: string, body: unknown, sets = path): 
   pending = [...pending, sent];
   show();
   try {
-    await inTurn(asked, () => call(path, { method: 'PUT', body }));
+    await write(asked, path, { method: 'PUT', body });
   } catch {
     if (asked !== session) return { ok: false, reason: 'stale' };
     const replaced = pending.slice(pending.indexOf(sent) + 1).some((later) => later.sets === sets);
@@ -441,7 +502,7 @@ async function saveToAccount(input: TestInput): Promise<SaveOutcome> {
   const body = { test: input, timeZone: deviceTimeZone() };
   let answer: SaveTestResult;
   try {
-    answer = await inTurn(asked, () => call<SaveTestResult>('/api/tests', { method: 'POST', body }));
+    answer = await write<SaveTestResult>(asked, '/api/tests', { method: 'POST', body });
   } catch (err) {
     if (asked !== session) return { ok: false, reason: 'stale' };
     // A test the server's schema turns away would be turned away again, so a retry can't help.
@@ -454,7 +515,8 @@ async function saveToAccount(input: TestInput): Promise<SaveOutcome> {
   const { wpm, raw, accuracy, best } = result;
   // The server's account once every earlier save and box has answered, which the test was saved to, so a cat a box's
   // reveal still holds back counts.
-  const { cats, bests } = confirmed;
+  const { cats, bests, kibble: before } = confirmed;
+  const earned = result.earnSlot === null ? 0 : KIBBLE_PER_TEST;
   if (result.status === 'saved') {
     updateMe(asked, (me) => ({
       ...me,
@@ -464,13 +526,15 @@ async function saveToAccount(input: TestInput): Promise<SaveOutcome> {
       testCount: me.testCount + 1,
       timeTypedMs: me.timeTypedMs + input.durationMs,
     }));
-  } else {
-    // A retry whose first answer was lost may already be in the account last read, so it's read again, never counted twice.
-    void refresh();
   }
-  const earned = result.earnSlot === null ? 0 : KIBBLE_PER_TEST;
+  const catless = cats.length === 0;
+  // A retry whose first answer was lost may already be in the account last read, so it's read again, never counted twice.
+  // So is an account that doesn't explain the answer, by its balance or by earning with no cat, since a box or a gift went
+  // by unseen, as on another device.
+  if (result.status === 'duplicate' || kibble !== before + earned || (catless && earned > 0)) void refresh();
   const record = { wpm, raw, accuracy, best };
-  const saved = { record, earned, beforeFirstCat: cats.length === 0, kibble, earnsLeftToday, previousBest: bestFor(bests, input) };
+  const beforeFirstCat = catless && earned === 0;
+  const saved = { record, earned, beforeFirstCat, kibble, earnsLeftToday, previousBest: bestFor(bests, input) };
   return { ok: true, saved };
 }
 
@@ -479,16 +543,14 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   ...guestView(),
   auth: 'loading',
   signInStatus: 'idle',
-  reduceMotion: readReduceMotion(),
+  ...readDeviceSettings(),
   notice: null,
 
   connect: start,
 
   typeAsGuest: () => land(null),
 
-  saveTest: async (finished) => {
-    // The server takes whole milliseconds, and a timer may not give them.
-    const input = { ...finished, durationMs: Math.round(finished.durationMs) };
+  saveTest: async (input) => {
     if (!isPlausible(input)) return { ok: false, reason: 'refused' };
     if (confirmed) return saveToAccount(input);
     // An account still on screen while another tab's sign in is read has no session here, so its test can't save.
@@ -502,7 +564,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     boxKeys[kind] = requestId;
     let box: BoxResult;
     try {
-      box = await inTurn(asked, () => call<BoxResult>('/api/boxes', { method: 'POST', body: { requestId, kind } }));
+      box = await write<BoxResult>(asked, '/api/boxes', { method: 'POST', body: { requestId, kind } });
     } catch (err) {
       if (asked !== session) return { ok: false, reason: 'stale' };
       if (!(err instanceof ApiError && err.status === 409)) return { ok: false, reason: 'failed' };
@@ -519,24 +581,27 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       await refresh();
       return { ok: false, reason: asked === session ? 'failed' : 'stale' };
     }
-    if (asked !== session) return { ok: false, reason: 'stale' };
+    if (asked !== session || !confirmed) return { ok: false, reason: 'stale' };
     // A newer box of this kind keeps its own key for its retry.
     if (boxKeys[kind] === requestId) delete boxKeys[kind];
+    const { cats, kibble } = confirmed;
+    // A retried key answers with the cat it already opened, which counts once.
+    const isNew = !cats.some((cat) => cat.id === box.cat.id);
     // A reveal on screen brings the new cat out itself, so until then the screens behind it keep the account as it was.
-    if (boxReveals > 0 && !confirmed?.cats.some((cat) => cat.id === box.cat.id)) unrevealed = box.cat.id;
-    updateMe(asked, (me) => {
-      // A retried key answers with the cat it already opened, which counts once.
-      const isNew = !me.cats.some((cat) => cat.id === box.cat.id);
-      return {
-        ...me,
-        kibble: box.kibble,
-        worn: box.worn,
-        cats: isNew ? [...me.cats, box.cat] : me.cats,
-        startersLeft: isNew && kind === 'starter' ? Math.max(0, me.startersLeft - 1) : me.startersLeft,
-      };
-    });
-    // A seat already taken here means another tab or device has changed who's out, so the account is read again.
-    if (box.cat.out !== null && confirmed?.cats.some((cat) => cat.id !== box.cat.id && cat.out === box.cat.out)) void refresh();
+    if (boxReveals > 0 && isNew) unrevealed = box.cat.id;
+    updateMe(asked, (me) => ({
+      ...me,
+      kibble: box.kibble,
+      worn: box.worn,
+      cats: isNew ? [...me.cats, box.cat] : me.cats,
+      startersLeft: isNew && kind === 'starter' ? Math.max(0, me.startersLeft - 1) : me.startersLeft,
+    }));
+    // A new cat in any seat but the next one free here, or a balance this box doesn't explain, means another tab or device
+    // has changed the account, so it's read again.
+    const seated = cats.filter((cat) => cat.out !== null).length;
+    const nextSeat = seated < SEATS ? seated + 1 : null;
+    const spent = isNew && kind === 'shop' ? BOX_COST : 0;
+    if ((isNew && box.cat.out !== nextSeat) || box.kibble !== kibble - spent) void refresh();
     return { ok: true, cat: box.cat };
   },
 
@@ -545,17 +610,18 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     if (!confirmed) return { ok: false, reason: 'stale' };
     let claim: GiftClaim;
     try {
-      claim = await inTurn(asked, () => call<GiftClaim>(`/api/gifts/${id}/claim`, { method: 'POST', body: {} }));
+      claim = await write<GiftClaim>(asked, `/api/gifts/${id}/claim`, { method: 'POST', body: {} });
     } catch (err) {
       if (asked !== session) return { ok: false, reason: 'stale' };
       // A gift that's gone, as when it was taken back, leaves the list once the account is read again.
       if (err instanceof ApiError && err.status === 404) await refresh();
       return { ok: false, reason: asked === session ? 'failed' : 'stale' };
     }
-    if (asked !== session) return { ok: false, reason: 'stale' };
+    if (asked !== session || !confirmed) return { ok: false, reason: 'stale' };
+    const expected = confirmed.kibble + claim.gift.amount;
     updateMe(asked, (me) => ({ ...me, kibble: claim.kibble, gifts: me.gifts.filter((gift) => gift.id !== id) }));
-    // The other tabs read the account again, so the gift leaves their message and their kibble catches up.
-    tabs?.postMessage({ kind: 'accountChanged' } satisfies TabEvent);
+    // A balance the gift doesn't explain means the account has changed unseen, as with a box.
+    if (claim.kibble !== expected) void refresh();
     return { ok: true, gift: claim.gift };
   },
 
@@ -568,11 +634,11 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   setSetting: (key, value) =>
     change((me) => ({ ...me, settings: withSetting(me.settings, key, value) }), '/api/me/settings', { settings: { [key]: value } }, key),
 
-  setReduceMotion: (value) => {
-    set({ reduceMotion: value });
+  setDeviceSetting: (key, value) => {
+    set((state) => ({ ...state, [key]: value }));
     try {
-      if (value === 'device') localStorage.removeItem(REDUCE_MOTION_KEY);
-      else localStorage.setItem(REDUCE_MOTION_KEY, value);
+      if (value === DEVICE_SETTING_DEFAULTS[key]) localStorage.removeItem(DEVICE_PREFIX + key);
+      else localStorage.setItem(DEVICE_PREFIX + key, String(value));
     } catch {
       // Storage that can't be written still leaves the choice in place for this visit.
     }
@@ -581,7 +647,8 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   signIn: () => {
     const status = get().signInStatus;
     if (status === 'waiting' || status === 'signingIn') return;
-    if (!openSignInWindow()) {
+    // The window answers on the tabs' channel, so without one a sign in can't finish.
+    if (!tabs || !openSignInWindow()) {
       set({ signInStatus: 'failed' });
       return;
     }
@@ -590,7 +657,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       () => get().signInStatus === 'waiting',
       () => set({ signInStatus: 'failed' }),
     );
-    tabs?.postMessage({ kind: 'signInStarted' } satisfies TabEvent);
+    tabs.postMessage({ kind: 'signInStarted' } satisfies TabEvent);
     // The cookie's lock stays taken while the window is out, so a sign out or delete on its way in any tab answers before
     // the window goes on to Google, and none starts until this sign in settles.
     void withCookieLock({ mode: 'exclusive' }, async () => {
@@ -601,10 +668,6 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       }
       if (!sendSignInWindow(deviceTimeZone())) set({ signInStatus: 'failed' });
       await signInSettled();
-    }).catch(() => {
-      // A browser that blocks site data refuses the lock, and would refuse the session's cookie too.
-      closeSignInWindow();
-      set({ signInStatus: 'failed' });
     });
   },
 
@@ -636,8 +699,8 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       await inTurn(asked, () =>
         withCookieLock({ mode: 'shared', ifAvailable: true }, async (locked) => {
           if (!locked || asked !== session) throw new Error('The cookie is changing');
-          await call('/api/account', { method: 'DELETE', body: {} });
-          if (asked === session) tabs?.postMessage({ kind: 'deleted' } satisfies TabEvent);
+          await call('/api/account', { method: 'DELETE', body: {} }).catch((err: unknown) => goneAnyway(asked, err));
+          if (asked === session) tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
         }),
       );
     } catch {
@@ -692,6 +755,12 @@ export function showBoxCat(): void {
   show();
 }
 
+/** Reads the account again once its last read was on an earlier day, since its earning tests start over at midnight. */
+export function readNewDay(): void {
+  // One that counts as unread waits for the tab's return, since a box that failed may still have brought its cat.
+  if (confirmed && readAt !== 0 && localDay(new Date(readAt)) !== localDay(new Date())) void refresh();
+}
+
 /**
  * Reads from the API for the account on screen, as the data hooks do, so a 401 there lands signed out like any other.
  * @param path - An API path beginning with `/api`
@@ -738,6 +807,9 @@ const starting = start();
 
 desktop.addEventListener('change', () => usePlayer.setState((state) => ({ settings: withDefaults(state.chosenSettings) })));
 
+// Another tab changed a setting kept on this device.
+window.addEventListener('storage', () => usePlayer.setState(readDeviceSettings()));
+
 tabs?.addEventListener('message', (event: MessageEvent<TabEvent>) => {
   void starting.then(() => {
     if (event.data.kind === 'signInStarted') {
@@ -746,15 +818,17 @@ tabs?.addEventListener('message', (event: MessageEvent<TabEvent>) => {
       return signInStatus === 'waiting' ? cancelSignIn() : undefined;
     }
     if (event.data.kind === 'signInDone') return signInDone(event.data.sub);
-    if (event.data.kind === 'accountChanged') return confirmed ? refresh() : undefined;
+    if (event.data.kind === 'accountChanged') {
+      // On screen it reads the account at once, and out of sight as it comes back.
+      readAt = 0;
+      return readWhenDue();
+    }
     // The tabs share one cookie, so this session ended too.
     cookieCleared();
   });
 });
 
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && confirmed && Date.now() - readAt > REFRESH_AFTER_MS) void refresh();
-});
+document.addEventListener('visibilitychange', readWhenDue);
 
 // A page the browser keeps for Back and Forward comes back as it was, though the account, or who's signed in, may have
 // changed since, so it counts as unread. Its restore reads it once, on `visibilitychange` where that comes first, or

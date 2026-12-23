@@ -8,7 +8,7 @@ import { accountLimiter, signInLimiter } from '../middleware/rateLimiter';
 import { readSessionToken, setSessionCookie } from '../middleware/session';
 import { TimeZoneSchema } from '../schemas/fields';
 import { DatabaseUnavailableError } from '../services/db';
-import { finishGoogleSignIn, isGoogleSignInOn, startGoogleSignIn } from '../services/google';
+import { finishGoogleSignIn, GOOGLE_ERROR, isGoogleSignInOn, startGoogleSignIn } from '../services/google';
 import { createSession, endSession } from '../services/sessions';
 import { findOrCreateUser, updateTimeZone } from '../services/users';
 
@@ -31,9 +31,6 @@ const PENDING_SECONDS = 10 * 60;
 
 /** The app's page sign in's window lands back on, which tells the app how it went and closes. */
 const LANDING = `${config.allowedOrigins[0]}/signed-in.html`;
-
-/** An OAuth error code, as Google names a refusal in its answer (`access_denied`). */
-const GOOGLE_ERROR = /^[a-z_]{1,64}$/;
 
 /** A sign in on its way, as its cookie keeps it: the state and PKCE verifier Google's answer is checked against, and the device's zone. */
 const PendingSchema = z.object({ state: z.string(), verifier: z.string(), zone: TimeZoneSchema.nullable() });

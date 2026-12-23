@@ -20,6 +20,9 @@ interface GoogleSignIn {
   verifier: string;
 }
 
+/** An OAuth error code, as Google names a refusal (`access_denied`), which is safe to log. */
+export const GOOGLE_ERROR = /^[a-z_]{1,64}$/;
+
 /** Where Google sends sign in back to, listed in Google's console as an authorized redirect URI. */
 const REDIRECT_URI = `${config.apiUrl}/api/auth/google/callback`;
 
@@ -70,9 +73,11 @@ export async function finishGoogleSignIn(code: string, verifier: string): Promis
   try {
     ({ id_token: idToken } = (await client.getToken({ code, codeVerifier: verifier })).tokens);
   } catch (err) {
-    // An answer means Google refused the code, as one used twice or too old. Anything else never reached Google.
+    // An answer means Google refused, and its error code says what: `invalid_grant` is the code, as one used twice or too
+    // old, and `invalid_client` our own secret. Anything else never reached Google.
     if (err instanceof gaxios.GaxiosError && err.response) {
-      console.warn(`Google refused sign in's code (${err.response.status})`);
+      const why = GOOGLE_ERROR.test(err.message) ? ` ${err.message}` : '';
+      console.warn(`Google refused sign in's code (${err.response.status}${why})`);
       return null;
     }
     throw err;

@@ -3,6 +3,8 @@ import { flushSync } from 'react-dom';
 
 import { useReducedMotion } from './useMotion';
 
+import { holdBackPress } from '../lib/heldKeys';
+
 import type { ScreenPoint } from '../lib/geometry';
 
 /** How long the wipe takes (ms), in whole steps. */
@@ -57,14 +59,20 @@ export function useLookWipe(): (change: () => void, origin?: ScreenPoint | null)
         change();
         return;
       }
-      // A press does nothing until it lands, since the page is only a picture while it runs. It falls on the root, and
-      // is kept from taking focus there, as from the button a reveal has just given it to.
+      // A press does nothing until it lands, since the page is only a picture while it runs. A click falls on the root,
+      // and is kept from taking focus there, as from the button a reveal has just given it to. Space and Enter would
+      // still press that button, so they're held back too, or one meant to hurry a box would choose before the cat is seen.
       const transition = document.startViewTransition(() => flushSync(change));
-      const keepFocus = (event: MouseEvent): void => {
-        if (event.target === document.documentElement) event.preventDefault();
+      const hold = (event: MouseEvent | KeyboardEvent): void => {
+        if ('key' in event) holdBackPress(event);
+        else if (event.target === document.documentElement) event.preventDefault();
       };
-      document.addEventListener('mousedown', keepFocus);
-      const letGo = (): void => document.removeEventListener('mousedown', keepFocus);
+      document.addEventListener('mousedown', hold);
+      document.addEventListener('keydown', hold);
+      const letGo = (): void => {
+        document.removeEventListener('mousedown', hold);
+        document.removeEventListener('keydown', hold);
+      };
       transition.finished.then(letGo, letGo);
       transition.ready
         .then(() => {

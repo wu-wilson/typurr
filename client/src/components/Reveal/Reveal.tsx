@@ -1,15 +1,17 @@
-import React, { useEffect, useId, useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { RevealCard } from './RevealCard';
 import { REVEAL_SCALE, RevealShell } from './RevealShell';
 import { warmSheet } from '../common/catMoves';
 import { CatPerch } from '../common/CatPerch';
-import { CatSprite } from '../common/CatSprite';
+import { CatSprite, poseArt } from '../common/CatSprite';
 import { LiveRegion } from '../common/LiveRegion';
 import { MysteryBox } from '../common/MysteryBox';
 
 import { useAfterDelay } from '../../hooks/useAfterDelay';
+import { loadImage } from '../../hooks/useImageStatus';
 import { useRevealPhase } from '../../hooks/useRevealPhase';
+import { playSound } from '../../hooks/useSounds';
 import { useTouch } from '../../hooks/useTouch';
 import { holdBoxCats, showBoxCat } from '../../store/player';
 
@@ -65,6 +67,8 @@ export const Reveal: React.FC<RevealProps> = ({ cat, stuck: stuckLine, step, lin
   const outCat = phase === 'out' ? cat : null;
   const out = outCat !== null;
   const info = cat ? CAST_BY_ID.get(cat) : undefined;
+  // A reveal that opens with its cat already out, as after Back, stays quiet.
+  const [wasOut] = useState(cat !== null);
 
   const onOutRef = useRef(onOut);
   useEffect(() => {
@@ -75,14 +79,25 @@ export const Reveal: React.FC<RevealProps> = ({ cat, stuck: stuckLine, step, lin
   // layout effect, so the hold is in place before any answer can land.
   useLayoutEffect(() => holdBoxCats(), []);
 
-  // The cat's art loads while the box still wiggles, so it hops as it comes out rather than once its art arrives.
+  // Each nudge of the box shakes, a legendary's hard ones louder, until a slow one says it's taking its time. That line
+  // coming or going never shakes it on its own.
   useEffect(() => {
-    if (cat) warmSheet(cat);
+    if (nudge === 0 || slow) return;
+    return playSound('boxShake', { volume: Math.abs(nudge) === 2 ? 1.5 : 1, speed: nudge < 0 ? 0.95 : 1.05 });
+  }, [nudge]);
+
+  // The cat's art loads while the box still wiggles, so it hops as it comes out rather than once its art arrives, and the
+  // pose it rests in after the hop is there too.
+  useEffect(() => {
+    if (!cat) return;
+    warmSheet(cat);
+    loadImage(poseArt(cat, 'happy')).catch(() => undefined);
   }, [cat]);
 
   useEffect(() => {
     if (!out) return;
     showBoxCat();
+    if (!wasOut) playSound(info?.rarity === 'legendary' ? 'unlockLegendary' : 'unlock');
     const row = actionsRef.current;
     row?.querySelector<HTMLElement>('button, a')?.focus({ preventScroll: true });
     // A short window scrolls as far as the buttons need, then back up as far as the cat needs, but never so far the

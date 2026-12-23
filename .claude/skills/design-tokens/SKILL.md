@@ -17,7 +17,7 @@ The page is white. These never change with the worn cat.
 | `--ink` #1E1A17 | `ink` | Text, the primary button |
 | `--ink-2` #4F4944 | `ink-2` | Body copy |
 | `--ink-3` #6F6862 | `ink-3` | Secondary text and labels |
-| `--ink-4` #A39C95 | `ink-4` | Quiet only: axes, units, disabled text, the accuracy figure. Never the only carrier of meaning |
+| `--ink-4` #A39C95 | `ink-4` | Quiet only: axes, tab counts, a list's group names, disabled text, the accuracy figure. Never the only carrier of meaning |
 | `--line-strong` #D9D3CC | `line-strong` | Control outlines, a page's message, hairline floors, the chart's raw line |
 | `--line` #ECE8E3 | `line` | Card borders |
 | `--line-soft` #F4F1ED | `line-soft` | Dividers inside cards |
@@ -46,8 +46,6 @@ A look is ten custom properties, which `useTheme` sets on `:root` before paint. 
 | `cat-bg` | The profile avatar's backing |
 | `untyped` | Words not typed yet |
 
-The page stays light in every look. A dark cat only darkens the header.
-
 ### Deriving a look
 
 `constants/themes.ts` holds every cat's six seed colors (`SEEDS`: bg, panel, ink, sub, acc and blush, in the swatches' order), the four looks tuned by eye (Miso, Soot, Juniper and Pepper), and the rule for the rest (`deriveLook`), whose colors `lib/color.ts` mixes and measures:
@@ -64,7 +62,7 @@ A tuned value wins where it differs from the rule. Every look's `acc-t` and `err
 
 **Lexend** sets the interface (`font-sans`, the default) and **Chivo Mono** the typing words and every figure (`font-mono`, light at large sizes, with a plain zero). Both are one variable woff2 each in `client/public/fonts`, Latin only, `font-display: block`. Google Sans Flex sets only Continue with Google.
 
-The scale is the theme's `--text-*` tokens (each role sets size, line height, tracking and weight):
+The scale is the theme's `--text-*` tokens (each role sets size, line height and tracking, and a weight where the table has one):
 
 | Class | Size | Use |
 |---|---|---|

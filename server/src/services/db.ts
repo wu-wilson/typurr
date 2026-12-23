@@ -19,9 +19,10 @@ const pool = new Pool({
   max: 10,
   connectionTimeoutMillis: 5000,
   // The statement timeout ends a slow query on the server, and the longer client-side query timeout ends one a silent
-  // Postgres never answers. UTC, so a timestamp's text never depends on the server's zone.
+  // Postgres never answers. The idle timeout ends a transaction whose connection died unheard, which would keep its
+  // account locked for as long as TCP takes to notice. UTC, so a timestamp's text never depends on the server's zone.
   query_timeout: 15000,
-  options: '-c timezone=UTC -c statement_timeout=10000',
+  options: '-c timezone=UTC -c statement_timeout=10000 -c idle_in_transaction_session_timeout=10000',
 });
 
 pool.on('error', (err) => {

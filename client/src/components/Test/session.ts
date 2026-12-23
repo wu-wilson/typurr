@@ -35,6 +35,15 @@ export function createSession(words: string[]): Session {
 }
 
 /**
+ * A second nothing was typed in, which keeps the correct characters so far.
+ * @param seconds - The seconds before it
+ * @returns Its tally
+ */
+export function quietSecond(seconds: readonly SecondTally[]): SecondTally {
+  return { presses: 0, errors: 0, correct: seconds.at(-1)?.correct ?? 0 };
+}
+
+/**
  * Counts a press under the character the test expected.
  * @param keyCounts - The test's key counts, changed in place
  * @param expected - The character the test expected
@@ -53,7 +62,7 @@ function countPress(keyCounts: KeyCounts, expected: string, missed: boolean): vo
  */
 function tally(session: Session, second: number, press: 'none' | 'ok' | 'error'): void {
   const { seconds } = session;
-  while (seconds.length <= second) seconds.push({ presses: 0, errors: 0, correct: seconds.at(-1)?.correct ?? 0 });
+  while (seconds.length <= second) seconds.push(quietSecond(seconds));
   const slot = seconds[second];
   if (press !== 'none') slot.presses++;
   if (press === 'error') slot.errors++;
@@ -70,7 +79,7 @@ function tally(session: Session, second: number, press: 'none' | 'ok' | 'error')
 export function typeChar(session: Session, char: string, second: number): boolean {
   const { words, typed, keyCounts } = session;
   const index = typed.length - 1;
-  const word = words[index] ?? '';
+  const word = words[index];
   const attempt = typed[index];
   // A space moves to the next word, unless the word is still empty.
   if (char === ' ') {

@@ -4,12 +4,13 @@ import { CatInfo } from './CatInfo';
 import { RetryLine } from './RetryLine';
 import { WearControls } from './WearControls';
 import { Swatches } from '../common/Swatches';
-import { formatSpeed } from '../Results/format';
-import { spokenDate } from '../Stats/statsCopy';
 
 import { useCatPage } from '../../hooks/useCatPage';
 import { usePlayer } from '../../store/player';
 import { useUi } from '../../store/ui';
+
+import { formatSpeed } from '../../lib/format';
+import { spokenDate } from '../../lib/time';
 
 import { CAST_BY_ID, catName } from '../../constants/cats';
 
@@ -41,7 +42,7 @@ const LookRow: React.FC<{ id: string }> = ({ id }) => {
 
   return (
     <div
-      className="flex items-center gap-2.5"
+      className="flex flex-wrap items-center gap-2.5"
       onPointerEnter={(event) => event.pointerType === 'mouse' && setPreviewCat(id === worn ? null : id)}
       onPointerLeave={(event) => event.pointerType === 'mouse' && setPreviewCat(null)}
     >

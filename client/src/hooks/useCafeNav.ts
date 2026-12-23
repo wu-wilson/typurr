@@ -1,7 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router';
 
-import { useBreakpoint } from './useBreakpoint';
 import { useCafeView } from './useCafeView';
 
 import { focusMain, isFocusLost } from '../lib/focus';
@@ -20,8 +19,8 @@ let pending: CafePlace | null = null;
 /** The cafe's place when `NotMet` opened, put back when it closes. */
 let unmetPlace: CafePlace | null = null;
 
-/** A cat's page opened by its cat in the room, as its history entry keeps it. */
-const FROM_ROOM = 'room';
+/** What opened the cat's page showing, as a selector, which takes focus again as the page closes. */
+let openedBy: string | null = null;
 
 /**
  * What pans the cafe's room where it's wider than its screen.
@@ -109,7 +108,7 @@ interface UseCafeNavResult {
   /** Opens a cat's page in `NotMet`'s place, and from the cafe keeps the cafe's place for the way back. */
   open: (catId: string, options?: { fromCafe?: boolean; replace?: boolean; byRoom?: boolean }) => void;
   /** Closes a cat's panel back to the cafe where it was, focusing what opened it: its cat in the room, or its tile. */
-  close: (catId: string) => void;
+  close: () => void;
 }
 
 /**
@@ -118,51 +117,51 @@ interface UseCafeNavResult {
  */
 export function useCafeNav(): UseCafeNavResult {
   const navigate = useNavigate();
-  const { pathname, state } = useLocation();
-  const traveled = useNavigationType() === 'POP';
-  // A page reached through history, or by its address, goes back to its tile.
-  const fromRoom = state === FROM_ROOM && !traveled;
-  const phone = useBreakpoint() === 'phone';
+  const { pathname } = useLocation();
 
   return useMemo(
     () => ({
       open: (catId, { fromCafe = true, replace = false, byRoom = false } = {}) => {
         const path = `/cafe/${catId}`;
-        // From desktop up the panel takes focus as it opens, with the cafe still under it. A phone's page takes the
-        // cafe's place, so its way back focuses what opened it, or the tile of the cat it moved to.
-        const focus = phone ? opener(catId, byRoom) : null;
-        if (fromCafe) pending = placeNow(focus);
-        else if (pending) pending = { ...pending, focus };
-        // Moving between cats, or opening the page already showing, replaces it in history, so Back returns to the
-        // cafe. `byRoom` marks a page its cat in the room opened, so closing it goes back there.
-        navigate(path, { replace: replace || path === pathname, state: byRoom ? FROM_ROOM : null });
+        openedBy = opener(catId, byRoom);
+        if (fromCafe) pending = placeNow(openedBy);
+        else if (pending) pending = { ...pending, focus: openedBy };
+        // Moving between cats, or opening the page already showing, replaces it in history, so Back returns to the cafe.
+        navigate(path, { replace: replace || path === pathname });
       },
-      close: (catId) => {
-        pending = placeNow(opener(catId, fromRoom));
+      close: () => {
+        pending = placeNow(openedBy);
         navigate('/cafe');
       },
     }),
-    [navigate, pathname, fromRoom, phone],
+    [navigate, pathname],
   );
 }
 
-/** Puts the cafe back where it was after a cat's page opens or closes. */
-export function useCafeReturn(): void {
+/**
+ * Puts the cafe back where it was after a cat's page opens or closes, with focus on what opened the page once it's gone.
+ * @param open - The cat whose page is open beside the grid, if any
+ */
+export function useCafeReturn(open: string | null): void {
   const { key } = useLocation();
   const back = useNavigationType() === 'POP';
   const drawn = useRef(false);
 
   useLayoutEffect(() => {
-    const place = pending;
-    pending = null;
     const fresh = !drawn.current;
     drawn.current = true;
+    // Back from a page beside the grid closes it with no place noted, since the cafe under it never left.
+    const place = pending ?? (back && !fresh && !open && openedBy && isFocusLost() ? placeNow(openedBy) : null);
+    pending = null;
+    // A page reached through history, or by its address, goes back to its tile.
+    if (!open) openedBy = null;
+    else if (back) openedBy = tile(open);
     const choosing = useCafeView.getState().draft !== null;
     // A phone's page takes the cafe's place, so a cafe drawn again puts it back only on the way back from that page or
     // as it leaves to choose who's out, and reached any other way it opens like any page.
     if (!place || (fresh && !back && !choosing)) return;
-    // A cat's page that left to choose who's out leaves focus to the bar.
-    restore(choosing ? { ...place, focus: null } : place);
+    // A page opening beside the grid takes focus itself, and one that left to choose who's out leaves it to the bar.
+    restore(open || choosing ? { ...place, focus: null } : place);
   }, [key]);
 }
 
@@ -172,8 +171,6 @@ export interface UseNotMetResult {
   open: string | null;
   show: (catId: string) => void;
   close: () => void;
-  /** Closes it without putting the cafe back, as choosing who's out does, since its bar takes focus. */
-  dismiss: () => void;
 }
 
 /**
@@ -219,6 +216,5 @@ export function useNotMet(catOpen: string | null): UseNotMetResult {
       navigate('/cafe');
     },
     close: () => useCafeView.getState().setNotMet(null),
-    dismiss: dismissNotMet,
   };
 }

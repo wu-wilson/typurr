@@ -134,7 +134,7 @@ export const WearControls: React.FC<WearControlsProps> = ({ id, catRef }) => {
         </LiveRegion>
       </div>
       <div className="border-t border-line-soft py-0.5 md:py-3">
-        <div className="flex items-center justify-between gap-3 md:flex-col md:items-start md:gap-0">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 md:flex-col md:items-start">
           <Checkbox checked={seats.includes(id)} onChange={handleToggle}>
             Out in the cafe
           </Checkbox>

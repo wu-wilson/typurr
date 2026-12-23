@@ -30,10 +30,12 @@ function caretShape(caret: Settings['caret'], lineHeight: number): { className: 
 
 interface WordsProps {
   session: Session;
+  /** The typing input, which goes along with the caret. */
+  inputRef: React.RefObject<HTMLInputElement | null>;
   /** The text size in px. */
   fontSize: number;
   lineHeight: number;
-  /** How many lines show: three from desktop up, four on a phone. */
+  /** How many lines show. */
   lines: number;
   caret: Settings['caret'];
   /** Blinks the caret, as while the test waits for its first key. */
@@ -42,18 +44,18 @@ interface WordsProps {
 
 /**
  * The test's words in lines, with the line being typed second once it's past the first, and the caret.
- * @param props - The session, the text size and line height, how many lines show, the caret's shape and whether it
- *   blinks
+ * @param props - The session, the typing input, the text size and line height, how many lines show, the caret's shape
+ *   and whether it blinks
  * @returns The words
  */
-export const Words: React.FC<WordsProps> = ({ session, fontSize, lineHeight, lines, caret, blink }) => {
+export const Words: React.FC<WordsProps> = ({ session, inputRef, fontSize, lineHeight, lines, caret, blink }) => {
   const flowRef = useRef<HTMLDivElement>(null);
   const caretRef = useRef<HTMLSpanElement>(null);
   const index = session.typed.length - 1;
   const typedLength = session.typed[index].length;
   const first = useWordLines(flowRef, index, typedLength, fontSize);
   const shape = caretShape(caret, lineHeight);
-  useCaret(flowRef, caretRef, index, typedLength, blink);
+  useCaret(flowRef, caretRef, inputRef, index, typedLength, blink);
 
   // Screen readers read the input's description instead. The words up to the caret's are always drawn, so lines that
   // wrap anew from the first word partway through a test, at a new width or text size, find the caret's line again.

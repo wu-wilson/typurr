@@ -21,6 +21,7 @@ import { useEscapeKey } from './hooks/useEscape';
 import { useMotionSetting } from './hooks/useMotion';
 import { useRouteChange } from './hooks/useRouteChange';
 import { useScrollbarWidth } from './hooks/useScrollbarWidth';
+import { useSounds } from './hooks/useSounds';
 import { useTheme } from './hooks/useTheme';
 import { usePlayer } from './store/player';
 import { useUi } from './store/ui';
@@ -45,6 +46,7 @@ export const App: React.FC = () => {
   const regionRef = useRouteChange(screen);
   useTheme();
   useMotionSetting();
+  useSounds();
   useScrollbarWidth();
   useEscapeKey(ready);
 

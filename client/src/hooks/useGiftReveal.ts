@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import { playSound, wakeSounds } from './useSounds';
 import { usePlayer } from '../store/player';
 
 import { middleOf } from '../lib/geometry';
@@ -62,6 +63,7 @@ export const useGiftReveal = create<GiftRevealState>((set, get) => ({
     const oldest = usePlayer.getState().gifts[0];
     if (get().claiming || !oldest) return;
     const card = opened;
+    wakeSounds();
     // The gift plays at once with its claim going out alongside, and a press collects it only once the claim is in.
     set({ gift: oldest, claiming: true, failed: null });
     const outcome = await usePlayer.getState().claimGift(oldest.id);
@@ -87,6 +89,7 @@ export const useGiftReveal = create<GiftRevealState>((set, get) => ({
       set({ flight: null });
       return;
     }
+    playSound('giftCollect');
     set({ flight: null, held: null, landing: get().held });
     const run = ++landed;
     window.setTimeout(() => {

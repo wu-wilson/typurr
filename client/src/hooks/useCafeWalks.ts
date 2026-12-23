@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 
-import type { CafeSpot } from './cafeLayout';
-import type { Offset } from '../common/catMoves';
+import type { Offset } from '../components/common/catMoves';
+import type { CafeSpot } from '../components/Room/cafeLayout';
 
 /** A cat on its way: walking in to its spot, walking over to it from the spot it had, or poofing out where it was. */
 type CafeWalk =

@@ -23,7 +23,7 @@ paths:
 ## Database
 
 - Parameterized SQL only (`$1`, `$2`) through `query` in `services/db.ts`, with no ORM. Pass lists as arrays (`= ANY($2::text[])`, `array_position($2::text[], cat_id)`).
-- The pool is `max: 10`, with a 5s connect timeout, a 10s `statement_timeout`, a 15s client `query_timeout`, and every session in UTC. Its type parsers return `bigint` and `numeric` as numbers and `date` as its `YYYY-MM-DD` text.
+- The pool is `max: 10`, with a 5s connect timeout, a 10s `statement_timeout`, a 15s client `query_timeout`, a 10s `idle_in_transaction_session_timeout` so a lost connection can't keep an account locked, and every session in UTC. Its type parsers return `bigint` and `numeric` as numbers and `date` as its `YYYY-MM-DD` text.
 - `transaction(work)` runs writes in one read committed transaction, and `snapshot(read)` runs a request's reads in one read-only repeatable read snapshot so separate queries agree. Every `query` inside joins it through `AsyncLocalStorage`.
 - A write that saves a test, opens a box, claims a gift or changes an account's seats calls `lockUser` first (`SELECT ... FOR NO KEY UPDATE`), so writers take turns. Wearing a cat, picking the profile cat and patching settings are one `UPDATE` each, which takes the same row lock.
 - The balance is never stored. `countKibble` counts it from indexes (tests with an earning slot, claimed gifts by the claims' key, cats with no starter slot), inside the caller's transaction or snapshot.
@@ -50,7 +50,7 @@ paths:
 ## Environment and Logging
 
 - Env vars are read once at startup into a typed `config`, each with a working local default. A production start (`NODE_ENV=production`, which Railpack sets) stops when a required one is missing (`DATABASE_URL`, `API_URL`, `ALLOWED_ORIGINS`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the server, `DATABASE_URL` in the cron), and a malformed number falls back to its default.
-- `requestLogger` logs one line per request as its response closes (method, path, status and duration), with `closed early` in place of the status when the client leaves before the answer. Routes and services log an outcome by account id (`Signed in: account 12`, `Test refused for account 12: speed`), never a name, email, token, body or header.
+- `requestLogger` logs one line per request as its response closes (method, path, status, duration and the account's id when signed in), with `closed early` in place of the status when the client leaves before the answer. Routes and services log an outcome by account id (`Signed in: account 12`, `Test refused for account 12: speed`), never a name, email, token, body or header.
 
 ## The Cleanup Cron
 

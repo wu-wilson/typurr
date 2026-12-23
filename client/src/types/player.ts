@@ -1,7 +1,7 @@
 import type { Best, Gift } from './api';
 import type { OwnedCat } from './cat';
 import type { Notice } from './notice';
-import type { ReduceMotion, Settings } from './settings';
+import type { DeviceSettings, Settings } from './settings';
 import type { TestInput, TestRecord } from './test';
 
 /** Whether a player is signed in, which the screens wait for: `loading` until `GET /api/me` first answers, or `unreachable` when it can't. */
@@ -52,7 +52,7 @@ type GiftOutcome = { ok: true; gift: Gift } | Failed;
 export type BoxOutcome = { ok: true; cat: OwnedCat } | { ok: false; reason: 'short' } | Failed;
 
 /** What the screens read about the player: the account the server confirmed with changes on their way, or a guest. */
-export interface PlayerState {
+export interface PlayerState extends DeviceSettings {
   auth: AuthStatus;
   signInStatus: SignInStatus;
   /** Google's id for the account, null for a guest. */
@@ -71,8 +71,6 @@ export interface PlayerState {
   settings: Settings;
   /** Only the settings the player chose. */
   chosenSettings: Partial<Settings>;
-  /** Kept on this device in `localStorage`, never on the account. */
-  reduceMotion: ReduceMotion;
   /** Starter boxes that can still open: those not opened, but no more than the cats not met yet, which each one needs. */
   startersLeft: number;
   earnsLeftToday: number;
@@ -99,7 +97,8 @@ export interface PlayerActions {
   /** Cat ids in seat order, eight at most. */
   setOut: (catIds: string[]) => Promise<ChangeOutcome>;
   setSetting: <K extends keyof Settings>(key: K, value: Settings[K] | null) => Promise<ChangeOutcome>;
-  setReduceMotion: (value: ReduceMotion) => void;
+  /** Keeps a setting on this device, in `localStorage`. */
+  setDeviceSetting: <K extends keyof DeviceSettings>(key: K, value: DeviceSettings[K]) => void;
   /** Opens sign in's window, in the press itself. */
   signIn: () => void;
   cancelSignIn: () => void;

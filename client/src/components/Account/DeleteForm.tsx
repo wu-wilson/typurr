@@ -9,7 +9,7 @@ interface DeleteFormProps {
   /** The delete is on its way, so the red button rests and says so. */
   working: boolean;
   onDelete: () => void;
-  /** Keep my account, which folds the confirm away. */
+  /** Keep my account, which folds the box away. */
   onKeep: () => void;
 }
 

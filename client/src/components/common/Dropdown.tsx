@@ -74,9 +74,11 @@ export const Dropdown: React.FC<DropdownProps> = ({ label, spoken, groups, value
     close();
     if (picked !== value) onPick(picked);
   };
-  // Tabbing out of the menu closes it, so it never covers what's under it. A phone's sheet lives outside the box.
+  // Tabbing out of the menu closes it, so it never covers what's under it. A window that loses focus leaves it open, since
+  // focus comes back to the list with it. A phone's sheet lives outside the box.
   const handleBlur = (event: React.FocusEvent): void => {
-    if (menu && !(event.relatedTarget instanceof Node && boxRef.current?.contains(event.relatedTarget))) setOpenedOnPhone(null);
+    const inside = event.relatedTarget instanceof Node && boxRef.current?.contains(event.relatedTarget);
+    if (menu && !inside && document.hasFocus()) setOpenedOnPhone(null);
   };
   // A press on the trigger or the menu leaves focus on the list. Safari never focuses a pressed button, so the list's blur
   // would close the menu as the press lands, and the click would open it again.

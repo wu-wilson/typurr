@@ -1,6 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 
-import { Key } from './Key';
 import { Shelf, ShelfMessage } from './Shelf';
 import { Button } from '../common/Button';
 
@@ -48,7 +47,7 @@ export const LeftAlone: React.FC<LeftAloneProps> = ({ onStartAgain }) => {
           </Button>
           {quickRestart === 'tab' && (
             <span className="flex items-center gap-1.5 text-label [@media(max-width:1023px)]:hidden pointer-coarse:hidden">
-              <Key>tab</Key> works too
+              <kbd>tab</kbd> works too
             </span>
           )}
         </>

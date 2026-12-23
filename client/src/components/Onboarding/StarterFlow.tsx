@@ -58,8 +58,8 @@ const Stuck: React.FC<StuckProps> = ({ box }) => {
  * @returns The starter reveal, or nothing
  */
 export const StarterFlow: React.FC = () => {
-  const { revealing, box, left, cat, stuck, next, stop, pick } = useOnboarding(
-    useShallow(({ revealing, box, left, cat, stuck, next, stop, pick }) => ({ revealing, box, left, cat, stuck, next, stop, pick })),
+  const { revealing, turn, box, left, cat, stuck, next, stop, pick } = useOnboarding(
+    useShallow(({ revealing, turn, box, left, cat, stuck, next, stop, pick }) => ({ revealing, turn, box, left, cat, stuck, next, stop, pick })),
   );
   const setPreviewCat = useUi((state) => state.setPreviewCat);
   const wipe = useLookWipe();
@@ -77,7 +77,7 @@ export const StarterFlow: React.FC = () => {
 
   return (
     <Reveal
-      key={box}
+      key={turn}
       cat={cat}
       stuck={stuck && <Stuck box={box} />}
       step={`${box} of ${STARTER_BOXES}`}

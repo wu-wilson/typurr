@@ -31,7 +31,7 @@ const Cafe: React.FC<CafeProps> = ({ open }) => {
   const notMet = useNotMet(open);
   // A cat's page beside the grid names the screen, as a phone's page does, so moving between cats is announced by name.
   const title = open ? catName(open) : 'Cafe';
-  useCafeReturn();
+  useCafeReturn(open);
 
   if (phone && notMet.open !== null) return <NotMet id={notMet.open} phone onClose={notMet.close} />;
 

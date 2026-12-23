@@ -71,7 +71,7 @@ export const Welcome: React.FC = () => {
     return (
       <>
         {signIn ? (
-          <div className="w-full md:w-60">
+          <div className="w-full md:w-auto md:min-w-60">
             <GoogleButton full bare />
           </div>
         ) : (
@@ -124,7 +124,7 @@ export const Welcome: React.FC = () => {
   // stay put as the boxes come in. Caps lock's note stands in the line's place, and Try again keeps its own. From
   // desktop up the line is as tall as Try again, so one line centers on it.
   return (
-    <div className="grid">
+    <div className="grid grid-cols-[minmax(0,1fr)]">
       <div className={`col-start-1 row-start-1 ${failed ? 'invisible' : ''}`}>{welcome}</div>
       {failed && (
         <div className="col-start-1 row-start-1 self-end">
