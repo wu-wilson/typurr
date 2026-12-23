@@ -36,7 +36,7 @@ export const SearchField: React.FC<SearchFieldProps> = ({ value, onChange, place
         autoComplete="off"
         spellCheck={false}
         // Without the browser's own clear button, which no look colors and a finger can barely hit. Esc clears it.
-        className="h-[43px] min-w-0 flex-1 bg-transparent text-ui text-ink placeholder:text-ink-3 focus:no-ring [&::-webkit-search-cancel-button]:hidden md:h-[29px] md:pointer-coarse:h-[43px]"
+        className="h-[43px] min-w-0 flex-1 text-ui text-ink placeholder:text-ink-3 focus:no-ring [&::-webkit-search-cancel-button]:hidden md:h-[29px] md:pointer-coarse:h-[43px]"
       />
     </label>
   );

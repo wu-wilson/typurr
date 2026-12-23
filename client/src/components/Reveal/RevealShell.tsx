@@ -92,14 +92,10 @@ export const RevealShell: React.FC<RevealShellProps> = ({
       onKeyDown={handleKeyDown}
       className={`fixed inset-0 z-modal overflow-y-auto overscroll-contain [scrollbar-gutter:stable_both-edges] scroll-pb-[calc(8px+env(safe-area-inset-bottom))] bg-scrim px-5 pb-[calc(24px+env(safe-area-inset-bottom))] text-ink focus:no-ring ${className}`}
     >
-      {/* The card's top holds still as what's on it comes in, so it grows downward, with room over it for the 4x cat or
-          box on its edge. It sits 45px above the window's middle, or 150px for a tall card. */}
+      {/* The card's top holds still as what's on it comes in, so it grows downward. It sits 45px above the window's middle,
+          or 150px for a tall card, and never less than 152px down, the 38 art pixels a 4x cat reaches as it hops. */}
       <div
-        className={
-          tall
-            ? 'mx-auto w-full max-w-[520px] pt-[max(calc(136px+env(safe-area-inset-top)),calc(50dvh-150px))]'
-            : 'mx-auto w-full max-w-[520px] pt-[max(calc(150px+env(safe-area-inset-top)),calc(50dvh-45px))]'
-        }
+        className={`mx-auto w-full max-w-[520px] ${tall ? 'pt-[max(calc(152px+env(safe-area-inset-top)),calc(50dvh-150px))]' : 'pt-[max(calc(152px+env(safe-area-inset-top)),calc(50dvh-45px))]'}`}
       >
         <div className={`relative rounded bg-surface px-[30px] pb-6 pt-[26px] text-center shadow-modal max-md:px-5 ${cardClassName}`}>{children}</div>
       </div>

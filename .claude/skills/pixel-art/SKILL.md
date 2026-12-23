@@ -5,7 +5,7 @@ description: The sprite and loop sheets, how cats breathe and move in the app (e
 
 # Pixel art
 
-The art the app ships lives in `client/public/art/`: pixel art for the cats, the mystery box and the logo, and flat SVG for the room. Art is data, so a change replaces a file whole and keeps its path. Code names a file with `art()` (`lib/art.ts`), whose URL carries a hash of the whole folder that the build bakes in, so `serve.json` caches `/art/**` for a year and a changed file arrives with the next deploy. A browser reuses it without asking the server, as Safari on an iPhone otherwise does whenever a cat's frame changes, blanking the cat until it hears back.
+The art the app ships lives in `client/public/art/`: pixel art for the cats, the mystery box and the logo, and flat SVG for the room. Art is data, so a change replaces a file whole and keeps its path. Code names a file with `art()` (`lib/art.ts`), whose URL carries a hash of the whole folder that the build bakes in, so `serve.json` caches `/art/**` for a year and a changed file arrives with the next deploy. A browser reuses it without asking the server, as Safari on an iPhone otherwise does whenever a cat's frame changes, blanking the cat until it hears back. An `<img>` of art takes `hideBroken`, so one that fails to load shows nothing rather than a broken picture.
 
 ## Files (`client/public/art/`)
 
@@ -18,7 +18,7 @@ The art the app ships lives in `client/public/art/`: pixel art for the cats, the
 
 - Idle runs 1100ms and 800ms three times, then the blink at 60, 100 and 60ms, 5920ms in all. The nap is 1400ms each way, and so is the cuddle, Sasu breathing in and then Naru.
 - Frames step with `step-end`, never tween, and each cat gets its own `--d` delay so a room doesn't breathe in unison.
-- Sitting and napping cats play their loop sheet through `CatSprite` (`.cat-anim` with `.cat-sit` or `.cat-nap` in `index.css`), and show their still pose if it fails to load. Cheering and walking are still poses.
+- Sitting and napping cats play their loop sheet through `CatSprite` (`.cat-anim` with `.cat-sit` or `.cat-nap` in `index.css`), and show their still pose if it fails to load. Cheering and walking are still poses, and the cat sits until theirs has loaded.
 - Reduce motion (the setting or the device) holds every cat on its first frame and plays no move, so a cat rests in its pose on its spot, in one step from wherever a move had taken it. In the cafe a cat comes out and changes seats in one step, one sent home is gone at once with no poof, and nobody stirs.
 
 ## Moves
@@ -44,7 +44,7 @@ The art the app ships lives in `client/public/art/`: pixel art for the cats, the
 | `slowBlink` | Any other result, on the results card, and now and then on the words card | A breath, then the blink held 300, 900 and 300ms with a heart |
 | `hop` | Out of a box, onto the reveal's card (`Reveal`) | The hop, resting in the cheering pose |
 
-- Every cat has its own full sheet. One whose sheet fails to load, or stalls past `API_TIMEOUT_MS`, rests in its pose and plays no move but the poof.
+- Every cat has its own full sheet. One whose sheet fails to load, or stalls past `API_TIMEOUT_MS`, rests in its pose and plays no move but the poof, and the next time it's drawn its sheet is asked for again.
 - Effects come from `fx.png`: sparkles with the cheer and a heart with the slow blink, in the look's accent, and the poof in gray (`--ink-3`), through a mask (`.cat-fx`). A cat napping in the bed has the Zs over its far shoulder, whether in the bed's own seat or Naru or Sasu in his half, and the cuddle's rise from Sasu's back, where theirs meet: the zzz row's three frames in the accent, 700ms each (`Zzz` in `RoomCat`), held on the first under Reduce motion.
 - A cat's art starts loading while it's on screen (`warmSheet`), so its first move plays at once: its loop sheet, its sheet's JSON and image, and the effects. The effects' image loads in CORS mode, as their mask asks for it, so WebKit draws every effect from that one copy rather than loading it again. The reveal warms its cat during the wiggle, so the hop draws from the first frame out.
 
@@ -60,8 +60,8 @@ The art the app ships lives in `client/public/art/`: pixel art for the cats, the
 - A cat ticked out walks in to the next seat. One sent home poofs out where it is, and the last cat with a spot of its own walks over to its seat. A refused change puts the seats back, walking a cat back to its spot. A cat still poofing out in its spot that comes back to it just stays, and one that comes back to another walks in afresh. One poofing out on its way somewhere walks on from where it stood.
 - The cats are drawn over all the furniture in one layer, placed across the room from where `fitCafe` puts each group in whole art pixels, so a walk crosses from group to group. From 700 art pixels wide the room gains a wall shelf with a clock and a lounge corner, never a second window or bookshelf.
 - Before the first cat the three starter boxes (`MysteryBox`) stand in front of the rug and the bed (`BOX_SPOTS`), or in a row on a bare room's rug where the whole room won't fit, taking the bookshelf's place in a room too narrow for both. While the first opens in its reveal, the two left wait where they stood, as on the words card's shelf.
-- Every 20 to 45 seconds one awake cat on the floor in its spot gets up for a moment (`useStirs` in `CafeRoom`): it stretches, where the stretch stays in the room, or strolls toward the middle of its stretch of the room and back. Cats up on the furniture stay put, since the stretch reaches past the tower's and the counter's tops, and nappers never stir. Nobody stirs as the cafe opens, while Reduce motion is on or the tab is hidden, or while a cat walks or poofs.
+- Every 20 to 45 seconds one awake cat on the floor in its spot gets up for a moment (`useStirs` in `CafeRoom`): it stretches, where the stretch stays in the room, or strolls toward the middle of its stretch of the room and back, unless that runs into a cat beside it. Cats up on the furniture stay put, since the stretch reaches past the tower's and the counter's tops, and nappers never stir. Nobody stirs as the cafe opens, while Reduce motion is on or the tab is hidden, or while a cat walks or poofs.
 
 ## Scale
 
-Integer scales only, with `image-rendering: pixelated`. The room is 2x below a 1280px window and on phones, 3x to 1920px and 4x past it (`useRoomScale`), and a cat outside the room, on a card's edge or a hairline, takes `usePerchScale`: 3x from desktop up and 2x on a phone. The reveals' cats and a cat page's stage are 4x, and tiles 2x. The shop's card holds its box and cats at 3x on a phone too, and 2x under 360px, where three cats wouldn't fit. The shop before the first cat keeps the room's own scale.
+Integer scales only, with `image-rendering: pixelated`. The room is 2x below a 1280px window and on phones, 3x to 1920px and 4x past it (`useRoomScale`), and a cat outside the room, on a card's edge or a hairline, takes `usePerchScale`: 3x from desktop up and 2x on a phone. A reveal's box and cat and a cat page's stage are 4x, tiles and a row of starter boxes (`BoxRow`) are 2x at every width, the logo is 1x, and the profile cat is 1x in the header and the menu and 2x on the Account page. The shop's card holds its box and cats at 3x on a phone too, and 2x under 360px, where three cats wouldn't fit. The shop before the first cat keeps the room's own scale.

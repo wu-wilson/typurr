@@ -38,27 +38,37 @@ export const ShopReveal: React.FC<ShopRevealProps> = ({ cat, onClose }) => {
   const wear = useWear();
   const { failed, send } = useChangeLine(undefined, (state) => state.worn ?? '');
   // While a wear is on its way the choices wait, so Keep can't close the reveal on a look that's about to be worn.
-  const sending = useRef(false);
+  const [sending, setSending] = useState(false);
   const refused = cat !== null && failed === cat;
   // The line sits under the buttons, at the foot of a card a short window already scrolls, so it comes into view.
   const noteRef = useIntoView(refused);
   const name = cat ? catName(cat) : '';
   const wornName = worn ? catName(worn) : '';
 
-  // A reveal that closes some other way, like Back, takes its preview with it.
-  useEffect(() => () => useUi.getState().setPreviewCat(null), []);
+  // A reveal that closes some other way, like Back, takes its preview with it, even one whose wipe has yet to start.
+  const open = useRef(true);
+  useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+      useUi.getState().setPreviewCat(null);
+    };
+  }, []);
 
-  const handleOut = (origin: ScreenPoint | null): void => wipe(() => setPreviewCat(cat), origin);
+  const handleOut = (origin: ScreenPoint | null): void =>
+    wipe(() => {
+      if (open.current) setPreviewCat(cat);
+    }, origin);
   const handleWear = (): void => {
-    if (!cat || sending.current) return;
-    sending.current = true;
+    if (!cat) return;
+    setSending(true);
     void send(cat, () => wear(cat)).then((saved) => {
-      sending.current = false;
+      setSending(false);
       if (saved) onClose();
     });
   };
   const handleKeep = (): void => {
-    if (sending.current) return;
+    if (sending) return;
     setPreviewCat(null);
     onClose();
   };
@@ -69,10 +79,11 @@ export const ShopReveal: React.FC<ShopRevealProps> = ({ cat, onClose }) => {
       line={`Trying on ${name}'s look.`}
       actions={
         <>
-          <Button size="lg" onClick={handleWear}>
-            Wear this look
+          {/* Both rest through aria-disabled, so focus stays on the one pressed and is there to press again. */}
+          <Button size="lg" aria-disabled={sending} onClick={sending ? undefined : handleWear}>
+            {sending ? 'Saving' : 'Wear this look'}
           </Button>
-          <Button size="lg" variant="secondary" onClick={handleKeep}>
+          <Button size="lg" variant="secondary" aria-disabled={sending} onClick={handleKeep}>
             Keep {wornName}'s look
           </Button>
         </>

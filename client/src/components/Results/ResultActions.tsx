@@ -28,7 +28,7 @@ const ImageFailed: React.FC<ImageFailedProps> = ({ retrying, onRetry, headingRef
 
   return (
     <Message title="The image didn't save." className="mt-2 justify-center md:justify-end">
-      It&apos;s only the picture, not your result.{' '}
+      It's only the picture, not your result.{' '}
       {/* One button through the retry, quiet while it waits, so focus stays on it and a keyboard's next Enter can't
           start the next test in its place. */}
       <button

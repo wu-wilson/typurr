@@ -5,11 +5,10 @@
     "node": "26.x"
   },
   "description": "Typurr API server: accounts, sessions, tests, boxes, gifts, the shop and stats",
-  "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node --enable-source-maps dist/index.js"
   },
   "dependencies": {
     "cookie": "^1.1.1",

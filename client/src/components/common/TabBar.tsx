@@ -22,8 +22,9 @@ export const TabBar: React.FC<TabBarProps> = ({ ref, className }) => (
     aria-label="Places"
     // `.tab-bar` keeps whatever focus or a scroll brings into view clear of it (index.css). Under an overlay, which takes
     // a classic scrollbar away, it ends where the scrollbar was, so the tabs stay put. It fades itself, since Safari
-    // draws a fixed bar at full strength inside a faded parent with no height of its own.
-    className={`tab-bar fade fixed inset-x-0 bottom-0 z-header inert:right-(--scrollbar) grid grid-cols-4 border-t border-line bg-surface pb-[calc(8px+env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] ${className}`}
+    // draws a fixed bar at full strength inside a faded parent with no height of its own. A printout leaves it out, since
+    // it would cover the foot of every sheet of paper.
+    className={`tab-bar fade fixed inset-x-0 bottom-0 z-header inert:right-(--scrollbar) grid grid-cols-4 border-t border-line bg-surface pb-[calc(8px+env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] print:hidden ${className}`}
   >
     {PLACES.map((place) => (
       <NavLink

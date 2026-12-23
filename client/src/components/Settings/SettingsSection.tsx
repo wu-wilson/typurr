@@ -79,12 +79,16 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ id, title, gro
       {group && editor && (
         <LiveRegion ref={lineRef}>
           {reset && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-3">
-              <Message tone="news" title={`${title} settings are back to how they started.`} />
-              <button ref={undoRef} type="button" onClick={handleUndo} className="lnk tap relative text-small">
-                Undo
-              </button>
-            </div>
+            <Message
+              tone="news"
+              title={`${title} settings are back to how they started.`}
+              action={
+                <button ref={undoRef} type="button" onClick={handleUndo} className="lnk tap relative">
+                  Undo
+                </button>
+              }
+              className="pt-3"
+            />
           )}
           {failed && <Message title={CHANGE_FAILED} className="pt-3" />}
         </LiveRegion>

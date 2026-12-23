@@ -117,7 +117,7 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, boxes = 0 }) => {
   // half of the bed.
   const cuddle = pair && cuddleArt !== 'failed' && !walks.some((walk) => PAIR.includes(walk.id)) ? linkTo('naru', 'Naru and Sasu') : null;
   const candidates: StirCandidate[] = seated.flatMap(({ id, spot }) => {
-    const moves = walks.some((walk) => walk.id === id) ? [] : stirsAt(spot, groupOf(spot), Math.max(available, width));
+    const moves = walks.some((walk) => walk.id === id) ? [] : stirsAt(spot, seated, groupOf(spot), Math.max(available, width));
     return moves.length > 0 ? [{ id, moves }] : [];
   });
   // Now and then one of them gets up for a moment, though never while a cat walks or poofs.

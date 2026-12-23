@@ -29,7 +29,7 @@ export type KibbleNews =
       toNext: string | null;
       /** Enough for a new cat, which offers the shop. */
       enough: boolean;
-      /** The daily rule, on the fifth test of the day and the ones after it. */
+      /** The daily rule, once a test leaves none of the day's five to earn, and that a test with no kibble still counts. */
       rule: string | null;
     };
 
@@ -58,8 +58,8 @@ export function unsavedReason(status: UnsavedReason, signedIn: boolean): Unsaved
  * @param saved - How the test saved
  * @param balance - The balance it shows, which the meter fills and what's left for a new cat counts from
  * @param catsLeft - Whether a cat is left to unlock, without which there's no next cat to save for
- * @returns What it earned and what's left for a new cat, the rule once the day's five are used, or why it earned
- *   nothing
+ * @returns What it earned and what's left for a new cat, or that it earned nothing, with the rule once the day's five
+ *   are used
  */
 function kibbleNews(saved: SavedTest, balance: number, catsLeft: boolean): KibbleNews {
   const enough = catsLeft && balance >= BOX_COST;
@@ -71,7 +71,8 @@ function kibbleNews(saved: SavedTest, balance: number, catsLeft: boolean): Kibbl
       lead: 'No kibble this time.',
       toNext: null,
       enough,
-      rule: "Kibble comes from your first five tests each day, so it's back tomorrow. This test still counts in your stats.",
+      // One tried again may have saved before the first cat, or the day before, so today can still have kibble to earn.
+      rule: `${saved.earnsLeftToday === 0 ? "Kibble comes from your first five tests each day, so it's back tomorrow. " : ''}This test still counts in your stats.`,
     };
   }
   let toNext: string | null = null;
@@ -82,7 +83,8 @@ function kibbleNews(saved: SavedTest, balance: number, catsLeft: boolean): Kibbl
     lead: `+${saved.earned} kibble.`,
     toNext,
     enough,
-    rule: saved.earnsLeftToday === 0 ? 'Kibble comes from your first five tests each day. That was the fifth.' : null,
+    // One tried again may have saved before others that used the day's five, so it isn't always the fifth.
+    rule: saved.earnsLeftToday === 0 ? "Kibble comes from your first five tests each day. That's all five." : null,
   };
 }
 

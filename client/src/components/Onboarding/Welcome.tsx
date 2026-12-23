@@ -63,7 +63,7 @@ export const Welcome: React.FC = () => {
   // one. On a phone, where the step stacks, Unlock your first cat holds the 44px Continue with Google takes, so it's no
   // taller either.
   const step = (signIn: boolean): React.ReactNode => {
-    const aside = signIn ? <>Or just start typing. <br className="max-md:hidden" />They&apos;ll wait.</> : "Or just start typing. They'll wait.";
+    const aside = signIn ? <>Or just start typing. <br className="max-md:hidden" />They'll wait.</> : "Or just start typing. They'll wait.";
     // What stands in the aside's place, the first of these that applies: Cancel while Google's window is open, the
     // boxes' loading line, then caps lock's note. The aside keeps its room unseen, in a slot as tall as the note, and
     // from desktop up as tall as Continue with Google, so none of them moves the button or the words.
@@ -89,7 +89,7 @@ export const Welcome: React.FC = () => {
 
   const resting = (
     <ShelfMessage title="Three cats are waiting for you." headingRef={asking ? undefined : headingRef}>
-      They promise to stay off your keyboard (they&apos;re lying).
+      They promise to stay off your keyboard (they're lying).
     </ShelfMessage>
   );
   // Once a guest is asked to sign in, the sign in's message and Google's step stand over the resting ones, which keep
@@ -137,7 +137,7 @@ export const Welcome: React.FC = () => {
             }
           >
             <Message title="The boxes didn't load." className="md:min-h-[30px]">
-              Typing works while we try again. Your three cats aren&apos;t going anywhere.
+              Typing works without them. Your three cats aren't going anywhere.
             </Message>
           </Shelf>
         </div>

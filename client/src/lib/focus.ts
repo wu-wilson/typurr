@@ -10,14 +10,14 @@ export function appInert(): boolean {
 }
 
 /**
- * Whether keys pressed on an element stay off the page, so typing doesn't reach the test.
- * @param element - The focused element, or a key's target
+ * Whether an element takes the keys pressed on it, so the page leaves them alone.
+ * @param element - The focused element
  * @returns True for a control, and for anything at all while a reveal or a sheet holds the app inert, with focus inside
  *   it or fallen to the body under it. False for the page, `main` or a heading
  */
-export function keepsKeys(element: EventTarget | null): boolean {
+export function keepsKeys(element: Element | null): boolean {
   if (appInert()) return true;
-  return element instanceof HTMLElement && element.matches(CONTROLS);
+  return element !== null && element.matches(CONTROLS);
 }
 
 /**

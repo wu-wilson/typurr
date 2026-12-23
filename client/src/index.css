@@ -25,7 +25,7 @@
   }
 }
 
-/* What the classes draw with, the colors mapped to the custom properties in :root below. Inline, so a class reads each
+/* What the classes draw with, the colors mapped to the custom properties on :root. Inline, so a class reads each
    property where it's used, and a part of the page that sets its own, like the gray room, draws in its own. */
 @theme inline {
   /* Desktop's layout begins at md: the header on top, and no tab bar. */
@@ -233,7 +233,8 @@
   src: url('/fonts/google-sans-flex-500.woff2') format('woff2');
 }
 
-/* Every value once. The theme above maps the ones classes use. */
+/* Every value once. The theme above maps the ones classes use. The look's ten, from --rail to --untyped, live in
+   constants/themes.ts, and useTheme sets them here before the first paint, the gray look's too. */
 :root {
   color-scheme: light;
 
@@ -298,18 +299,6 @@
   --tabbar-h: 64px;
   /* The width a classic scrollbar takes from the window, which useScrollbarWidth keeps. */
   --scrollbar: 0px;
-
-  /* The worn cat's look, which useTheme replaces. This is the gray one, before the first cat and for a guest. */
-  --rail: #f4f2ef;
-  --rail-line: #e6e2dc;
-  --rail-ink: #1e1a17;
-  --rail-ink-2: #5b554f;
-  --tint: #f2efeb;
-  --tint-line: #e2ddd6;
-  --acc: #1e1a17;
-  --acc-t: #1e1a17;
-  --cat-bg: #eeeae5;
-  --untyped: #a69f98;
 }
 
 @media (min-width: 768px) {
@@ -326,6 +315,8 @@
     background: var(--page);
     scroll-padding-top: calc(var(--pbar-h) + 16px + env(safe-area-inset-top));
     scroll-padding-bottom: env(safe-area-inset-bottom);
+    /* A printout keeps the fills and background pictures, which draw the cats, the key map's shades and the meters. */
+    print-color-adjust: exact;
   }
 
   @media (min-width: 768px) {
@@ -549,7 +540,8 @@
     color: #3c4043;
     border: 1px solid #dadce0;
     border-radius: 4px;
-    font: 500 14px/18px 'Google Sans Flex', arial, sans-serif;
+    /* 1.286 is Google's 18px line, set by the size so that text the browser draws larger never wraps onto itself. */
+    font: 500 14px/1.286 'Google Sans Flex', arial, sans-serif;
     /* Google's 0.25px, and a little more, since Google Sans Flex sets these words a hair narrower than Google Sans. */
     letter-spacing: 0.28px;
     flex: none;
@@ -580,7 +572,6 @@
 
   /* Google's G as Google's own button draws it: its color field, cut to the G's shape. */
   .gbtn-g {
-    display: block;
     flex: none;
     width: 18px;
     height: 18px;
@@ -599,6 +590,11 @@
    meanwhile, so what's under it glides down rather than jumps. */
 .notice-in {
   animation: notice-in 240ms ease-out;
+}
+
+/* One held unseen fades in once it shows. */
+.invisible > .notice-in {
+  animation: none;
 }
 
 .notice-room {
@@ -632,7 +628,6 @@
 
 .cat-anim > i {
   position: absolute;
-  display: block;
   pointer-events: none;
   image-rendering: pixelated;
   background-repeat: no-repeat;
@@ -698,9 +693,6 @@
   98.986% {
     background-position: 100% 50%;
   }
-  100% {
-    background-position: 100% 50%;
-  }
 }
 
 /* The nap: 1400ms each way. */
@@ -709,9 +701,6 @@
     background-position: 0% 100%;
   }
   50% {
-    background-position: 50% 100%;
-  }
-  100% {
     background-position: 50% 100%;
   }
 }
@@ -724,9 +713,6 @@
   50% {
     background-position: 100% 0%;
   }
-  100% {
-    background-position: 100% 0%;
-  }
 }
 
 /* A cat mid move (common/MovingCat): one 64 by 40 cell of a sheet over the box its still pose has, 16 art pixels left
@@ -734,7 +720,6 @@
 .cat-move,
 .cat-fx {
   position: absolute;
-  display: block;
   pointer-events: none;
   image-rendering: pixelated;
   background-repeat: no-repeat;

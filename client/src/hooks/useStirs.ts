@@ -46,7 +46,7 @@ export function useStirs(candidates: StirCandidate[], quiet: boolean, every: Sti
 
   // A turn that comes while everyone should stay still, the tab is hidden or nobody can stir passes to the next.
   useEffect(() => {
-    if (stir) return undefined;
+    if (stir) return;
     const timer = window.setTimeout(
       () => {
         const { candidates: now, quiet: still } = latest.current;

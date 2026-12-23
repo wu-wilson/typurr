@@ -126,7 +126,7 @@ export function useCafeNav(): UseCafeNavResult {
         openedBy = opener(catId, byRoom);
         if (fromCafe) pending = placeNow(openedBy);
         else if (pending) pending = { ...pending, focus: openedBy };
-        // Moving between cats, or opening the page already showing, replaces it in history, so Back returns to the cafe.
+        // The previous or next cat, or the page already showing, replaces this one in history, so Back returns to the cafe.
         navigate(path, { replace: replace || path === pathname });
       },
       close: () => {

@@ -6,3 +6,6 @@ export const API_TIMEOUT_MS = 20_000;
 
 /** How long (ms) a load runs before its loading line appears, so a fast load never flashes it. */
 export const LOADING_DELAY_MS = 1000;
+
+/** How long (ms) a live region stands ready before its line, since a screen reader reads only what comes to one. */
+export const ANNOUNCE_DELAY_MS = 100;

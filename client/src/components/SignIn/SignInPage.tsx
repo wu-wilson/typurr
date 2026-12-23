@@ -7,8 +7,11 @@ import { PageLayout } from '../common/PageLayout';
 import { Notices } from '../Notices/Notices';
 import { CafeRoom } from '../Room/CafeRoom';
 
+import { useAfterDelay } from '../../hooks/useAfterDelay';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useIntoView } from '../../hooks/useIntoView';
+
+import { ANNOUNCE_DELAY_MS } from '../../constants/config';
 
 interface SignInPageProps {
   /** The page's name, which names the screen and heads the page. */
@@ -29,8 +32,10 @@ export const SignInPage: React.FC<SignInPageProps> = ({ title, line }) => {
   // Under the button, they can land past the end of a window as short as a phone held sideways.
   const linesRef = useIntoView(signIn.line ? 'line' : Boolean(signIn.cancel));
   // A line from the data layer, like a session that ended, sits under the title, or on a phone under the room, which
-  // meets the top bar there, and leaves signing in to the button.
-  const notices = <Notices spacing="pt-4" signInStep={false} />;
+  // meets the top bar there, and leaves signing in to the button. It comes with the page that takes a signed in one's
+  // place, so it holds its room unseen for a beat, or a screen reader wouldn't read it.
+  const readable = useAfterDelay(true, ANNOUNCE_DELAY_MS);
+  const notices = <Notices spacing={`pt-4 ${readable ? '' : 'invisible'}`} signInStep={false} />;
 
   return (
     <PageLayout title={title} notices={false} className="pb-10">
@@ -46,7 +51,8 @@ export const SignInPage: React.FC<SignInPageProps> = ({ title, line }) => {
           <GoogleButton bare />
           <div ref={linesRef} className="flex flex-col items-start md:col-span-2 md:col-start-2 md:row-start-2">
             <LiveRegion>{signIn.line && <div className="mt-3">{signIn.line}</div>}</LiveRegion>
-            {signIn.cancel && <div className="mt-3">{signIn.cancel}</div>}
+            {/* On a phone it keeps room below, so its 44px target stays clear of Privacy and terms. */}
+            {signIn.cancel && <div className="mt-3 max-md:pb-1.5">{signIn.cancel}</div>}
           </div>
         </div>
         <Link

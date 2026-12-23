@@ -2,7 +2,7 @@ import React from 'react';
 
 import { usePlayer } from '../../store/player';
 
-import { art } from '../../lib/art';
+import { art, hideBroken } from '../../lib/art';
 
 interface ProfileCatProps {
   /** The profile cat's id, or null before the first cat, which shows the account's initial. */
@@ -32,11 +32,14 @@ export const ProfileCat: React.FC<ProfileCatProps> = ({ id, size = 'md', classNa
     );
   }
   return (
-    <span aria-hidden="true" className={`flex flex-none justify-center overflow-hidden rounded bg-cat-bg ${box} ${className}`}>
+    <span aria-hidden="true" className={`flex flex-none items-start justify-center overflow-hidden rounded bg-cat-bg ${box} ${className}`}>
+      {/* Keyed by the cat, so one whose picture didn't load never hides the next. */}
       <img
+        key={id}
         src={art(`cats/poses/${id}-sit.svg`)}
         alt=""
         draggable={false}
+        onError={hideBroken}
         width={large ? 64 : 32}
         height={large ? 64 : 32}
         className={`pixelated block flex-none ${large ? 'mt-1' : 'mt-[3px]'}`}

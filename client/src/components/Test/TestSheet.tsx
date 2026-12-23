@@ -43,7 +43,7 @@ export const TestSheet: React.FC<TestSheetProps> = ({ open, onClose, kind }) => 
   const pickLength = useTestOptions((state) => state.pickLength);
   const setPunctuation = useTestOptions((state) => state.setPunctuation);
   const setNumbers = useTestOptions((state) => state.setNumbers);
-  // A mode picked anew starts at its middle length, 30 seconds or 25 words. The mode showing keeps its length.
+  // A mode picked anew starts at its second length, 30 seconds or 25 words. The mode showing keeps its length.
   const handleMode = (mode: Mode): void => {
     if (mode !== kind.mode) pickLength(mode, LENGTHS[mode][1]);
   };

@@ -9,8 +9,8 @@ interface DeleteFormProps {
   /** The delete is on its way, so the red button rests and says so. */
   working: boolean;
   onDelete: () => void;
-  /** Keep my account, which folds the box away. */
-  onKeep: () => void;
+  /** Keep my account, the button that folds the box away. */
+  keep: React.ReactNode;
 }
 
 /**
@@ -19,7 +19,7 @@ interface DeleteFormProps {
  * @returns The field and the buttons, where Delete everything rests until delete is typed, then fills red and Enter in
  *   the field presses it
  */
-export const DeleteForm: React.FC<DeleteFormProps> = ({ working, onDelete, onKeep }) => {
+export const DeleteForm: React.FC<DeleteFormProps> = ({ working, onDelete, keep }) => {
   const id = useId();
   const [typed, setTyped] = useState('');
   const armed = typed.trim().toLowerCase() === WORD;
@@ -50,9 +50,7 @@ export const DeleteForm: React.FC<DeleteFormProps> = ({ working, onDelete, onKee
         <Button type="submit" variant="dangerFilled" disabled={!armed} aria-disabled={working}>
           {working ? 'Deleting' : 'Delete everything'}
         </Button>
-        <button type="button" onClick={onKeep} className="lnk tap relative text-ui">
-          Keep my account
-        </button>
+        {keep}
       </div>
     </form>
   );

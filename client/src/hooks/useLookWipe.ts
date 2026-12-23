@@ -61,11 +61,14 @@ export function useLookWipe(): (change: () => void, origin?: ScreenPoint | null)
       }
       // A press does nothing until it lands, since the page is only a picture while it runs. A click falls on the root,
       // and is kept from taking focus there, as from the button a reveal has just given it to. Space and Enter would
-      // still press that button, so they're held back too, or one meant to hurry a box would choose before the cat is seen.
+      // still press that button, and Esc close the reveal, so they're held back too, or one meant to hurry a box would
+      // choose before the cat is seen.
       const transition = document.startViewTransition(() => flushSync(change));
       const hold = (event: MouseEvent | KeyboardEvent): void => {
-        if ('key' in event) holdBackPress(event);
-        else if (event.target === document.documentElement) event.preventDefault();
+        if ('key' in event) {
+          if (event.key === 'Escape') event.preventDefault();
+          else holdBackPress(event);
+        } else if (event.target === document.documentElement) event.preventDefault();
       };
       document.addEventListener('mousedown', hold);
       document.addEventListener('keydown', hold);

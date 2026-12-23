@@ -86,7 +86,7 @@ function letGo(id: string, note: LetGo): void {
   LET_GO.set(id, note);
   // The moment lasts the task, since a window crossing a breakpoint can redraw the page in a few commits, one for each
   // media query, and the same cat drawn again in the new layout can land in a later one.
-  setTimeout(() => {
+  window.setTimeout(() => {
     if (LET_GO.get(id) === note) LET_GO.delete(id);
   });
 }
@@ -206,7 +206,7 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
     // The same move let go in this moment, like the cat drawn again in another layout: played stays played.
     if (last?.move === move && last.from === fromKey && last.played) {
       finish();
-      return undefined;
+      return;
     }
     const ready = !reduced && status === 'loaded';
     // Carried on across a new scale or carrier, or from the same move let go in this moment, unless Reduce motion ends

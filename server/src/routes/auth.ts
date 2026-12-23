@@ -32,6 +32,9 @@ const PENDING_SECONDS = 10 * 60;
 /** The app's page sign in's window lands back on, which tells the app how it went and closes. */
 const LANDING = `${config.allowedOrigins[0]}/signed-in.html`;
 
+/** Where it lands when the sign in didn't finish. */
+const UNFINISHED = `${LANDING}#error`;
+
 /** A sign in on its way, as its cookie keeps it: the state and PKCE verifier Google's answer is checked against, and the device's zone. */
 const PendingSchema = z.object({ state: z.string(), verifier: z.string(), zone: TimeZoneSchema.nullable() });
 
@@ -92,7 +95,7 @@ function sameState(answered: string, kept: string): boolean {
  */
 function landBack(res: Response, sub: string | null): void {
   setPending(res, null);
-  res.redirect(303, `${LANDING}#${sub === null ? 'error' : `ok=${encodeURIComponent(sub)}`}`);
+  res.redirect(303, sub === null ? UNFINISHED : `${LANDING}#ok=${encodeURIComponent(sub)}`);
 }
 
 signInRouter.get('/auth/google/start', signInLimiter, async (req, res) => {
@@ -109,11 +112,16 @@ signInRouter.get('/auth/google/start', signInLimiter, async (req, res) => {
 signInRouter.get('/auth/google/callback', signInLimiter, async (req, res) => {
   const pending = readPending(req);
   const { code, state, error } = req.query;
-  if (!pending || typeof code !== 'string' || typeof state !== 'string' || !sameState(state, pending.state)) {
+  if (!pending || typeof state !== 'string' || !sameState(state, pending.state)) {
+    // A window left open when a newer sign in started can still answer, so the newer one's cookie stays for its own.
+    console.warn("Sign in didn't finish: no matching sign in");
+    res.redirect(303, UNFINISHED);
+    return;
+  }
+  if (typeof code !== 'string') {
     // Google's own refusal, as when the player cancels on its page, comes back with no code and its error code, the one
     // part of the query that reaches the logs.
-    const why = typeof error === 'string' && GOOGLE_ERROR.test(error) ? error : 'no matching sign in';
-    console.warn(`Sign in didn't finish: ${why}`);
+    console.warn(`Sign in didn't finish: ${typeof error === 'string' && GOOGLE_ERROR.test(error) ? error : 'no code'}`);
     landBack(res, null);
     return;
   }

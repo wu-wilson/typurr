@@ -58,7 +58,7 @@ export const RoomLink: React.FC<RoomLinkProps> = ({ to, label, tag, style, child
     return () => {
       if (document.activeElement !== link) return;
       focusedTo = to;
-      setTimeout(() => {
+      window.setTimeout(() => {
         if (focusedTo !== to) return;
         focusedTo = null;
         if (isFocusLost()) focusMain();

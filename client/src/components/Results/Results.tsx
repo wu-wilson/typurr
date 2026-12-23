@@ -73,8 +73,12 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
   const line = news && news.kind !== 'guest' && <KibbleNews news={news} onMeetFirstCat={onMeetFirstCat} onRetry={onRetry} headingRef={headingRef} />;
   const actions = <ResultActions share={share} phone={phone} onNext={onNext} onSameWords={onSameWords} headingRef={headingRef} />;
 
+  // From desktop up they stand in the middle of the space under the header, as the test does. The worn cat keeps at least
+  // 21px over it, as far as a slow blink's heart rises, unless a message there keeps room of its own.
+  const room = `md:flex-1 md:before:flex-1 md:after:flex-1 ${worn ? 'md:not-has-[.notice-in]:before:min-h-[21px]' : ''}`;
+
   return (
-    <section aria-labelledby="result-heading" className="flex w-full flex-col max-md:mb-auto max-md:pt-5 md:relative">
+    <section aria-labelledby="result-heading" className={`flex w-full flex-col max-md:mb-auto max-md:pt-5 ${room}`}>
       <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="sr-only">
         Your result
       </h2>
@@ -91,8 +95,8 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
         </>
       ) : (
         // A long kibble line wraps beside the actions, and only a narrow window drops them below it, still at the end. With
-        // no line, as for a guest, they keep the row to themselves.
-        <div className="mt-4 flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2">
+        // no line, as for a guest, they keep the row to themselves. Save image's line hangs from the row.
+        <div className="relative mt-4 flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2">
           {line && <div className="min-w-0 grow basis-96">{line}</div>}
           {actions}
         </div>

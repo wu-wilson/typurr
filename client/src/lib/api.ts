@@ -6,7 +6,7 @@ export class ApiError extends Error {
   readonly body: unknown;
 
   /**
-   * Make the error for an answer that wasn't 2xx.
+   * Makes the error for an answer that wasn't 2xx.
    * @param status - The answer's status
    * @param message - What failed, naming the path and the status but never the body
    * @param body - The answer's parsed JSON, or null when it wasn't JSON

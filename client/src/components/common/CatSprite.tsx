@@ -5,7 +5,7 @@ import { MovingCat } from './MovingCat';
 
 import { useImageStatus } from '../../hooks/useImageStatus';
 
-import { art } from '../../lib/art';
+import { art, hideBroken } from '../../lib/art';
 
 import { CAT_IDLE_MS, CAT_NAP_MS } from '../../constants/animations';
 
@@ -56,15 +56,17 @@ interface CatSpriteProps {
  * A cat in its pose at a whole number scale, with any move played over the pose, coming to rest in it.
  * @param props - The cat, its pose, its move, what to do once it's played, where it sets off and what walks with it, its
  *   scale and its spoken name
- * @returns The cat: sitting and napping play their loop sheet, or the still pose if it can't load, held on its first
- *   frame under Reduce motion, and cheering and walking are still poses
+ * @returns The cat: sitting and napping play their loop sheet, held on its first frame under Reduce motion, or show the
+ *   still pose if it can't load. Cheering and walking show their still pose, and sit until it has loaded
  */
 export const CatSprite: React.FC<CatSpriteProps> = ({ id, pose = 'sit', move, onMoved, from, carrier, scale = 2, label }) => {
   // Each cat starts from its own point in its loop, so a room never breathes in unison.
   const [delay] = useState(() => -Math.floor(Math.random() * (pose === 'nap' ? CAT_NAP_MS : CAT_IDLE_MS)));
   const loops = pose === 'sit' || pose === 'nap';
   const loopSheet = loopsOf(id).src;
-  const { status } = useImageStatus(loops ? loopSheet : '');
+  const posed = poseArt(id, pose);
+  const { status } = useImageStatus(loops ? loopSheet : posed);
+  const looping = loops ? status !== 'failed' : status !== 'loaded';
   const { width, height } = poseSize(pose);
   const size = { width: width * scale, height: height * scale };
   // A custom property, which React's style type has no key for.
@@ -72,26 +74,29 @@ export const CatSprite: React.FC<CatSpriteProps> = ({ id, pose = 'sit', move, on
 
   useEffect(() => warmSheet(id), [id]);
 
-  const still =
-    !loops || status === 'failed' ? (
-      <img
-        src={poseArt(id, pose)}
-        alt={label ?? ''}
-        draggable={false}
-        className="pixelated block flex-none"
-        style={size}
-      />
-    ) : (
-      <span
-        role={label ? 'img' : undefined}
-        aria-label={label}
-        aria-hidden={label ? undefined : true}
-        className={`cat-anim ${pose === 'nap' ? 'cat-nap' : 'cat-sit'}`}
-        style={{ ...size, ...offset }}
-      >
-        <i style={{ backgroundImage: `url(${loopSheet})` }} />
-      </span>
-    );
+  const still = looping ? (
+    <span
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      className={`cat-anim ${pose === 'nap' ? 'cat-nap' : 'cat-sit'}`}
+      style={{ ...size, ...offset }}
+    >
+      <i style={{ backgroundImage: `url(${loopSheet})` }} />
+    </span>
+  ) : (
+    // Keyed by its picture, so one that didn't load never hides the next. It may be wider than what it stands on, like a
+    // tile's hairline.
+    <img
+      key={posed}
+      src={posed}
+      alt={label ?? ''}
+      draggable={false}
+      onError={hideBroken}
+      className="pixelated block max-w-none flex-none"
+      style={size}
+    />
+  );
 
   if (!move) return still;
   return (

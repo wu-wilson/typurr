@@ -11,7 +11,7 @@ function entriesBefore(): number {
 }
 
 /**
- * Go back where the player came from, like a Back button.
+ * Goes back where the player came from, like a Back button.
  * @param fallback - Where to go when this is the first page of the visit, with nothing to go back to
  * @returns A function that goes back, the same one until the page changes
  */

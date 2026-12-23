@@ -54,6 +54,8 @@ const tabs = openTabs();
 
 /** Counts this tab's sessions, so an answer from an earlier one never lands and its action resolves as `stale`. */
 let session = 0;
+/** Counts the times another tab signed in as the account already here, which gives the cookie they share a new session. */
+let renewals = 0;
 /** The account as the server last answered, while signed in. */
 let confirmed: Me | null = null;
 /** Changes sent and not answered yet, in the order they were made. */
@@ -62,7 +64,7 @@ let pending: PendingChange[] = [];
 let queue: Promise<unknown> = Promise.resolve();
 /** Each kind of box's idempotency key, kept until a box of that kind opens, so a retry never opens a second one. */
 let boxKeys: Partial<Record<'starter' | 'shop', string>> = {};
-/** When the account was last read (ms since the epoch), or 0 while it counts as unread. */
+/** When the account's last read was sent (ms since the epoch), or 0 while it counts as unread. */
 let readAt = 0;
 let noticeId = 0;
 /** The line the last one raised took the place of, which comes back if a control claims the new one. */
@@ -210,13 +212,14 @@ function endSession(): void {
 function land(me: Me | null, notice: NoticeKind | null = null): void {
   endSession();
   confirmed = me;
-  readAt = Date.now();
   usePlayer.setState((state) => ({
     ...(me ? accountView(me, state) : guestView()),
     signInStatus: 'idle',
     notice: notice && { kind: notice, id: ++noticeId },
   }));
   for (const resume of waiting.splice(0)) resume();
+  // Another tab's change that came while the account was still being read may not be in it.
+  readWhenDue();
 }
 
 /**
@@ -247,10 +250,15 @@ function raiseChangeFailed(): void {
  */
 async function call<T>(path: string, options?: RequestOptions): Promise<T> {
   const asked = session;
+  const renewed = renewals;
   try {
     return await api<T>(path, options);
   } catch (err) {
-    if (err instanceof ApiError && err.status === 401 && asked === session && confirmed) land(null, 'sessionEnded');
+    if (err instanceof ApiError && err.status === 401 && asked === session && confirmed) {
+      // One sent before another tab signed in as this account carried the session that ended then, so it goes again.
+      if (renewed !== renewals) return call(path, options);
+      land(null, 'sessionEnded');
+    }
     throw err;
   }
 }
@@ -272,6 +280,16 @@ function inTurn<T>(asked: number, send: () => Promise<T>): Promise<T> {
 }
 
 /**
+ * Sends a request that lands once however often it's sent, and once more when the network drops it or its answer.
+ * @param asked - The session it's sent in, since once that changes the cookie may be another account's
+ * @param send - Sends it
+ * @returns The answer. It rejects as `send` does, at once on a timeout, which has waited long enough
+ */
+function sendTwice<T>(asked: number, send: () => Promise<T>): Promise<T> {
+  return send().catch((err: unknown) => (err instanceof TypeError && asked === session ? send() : Promise.reject(err)));
+}
+
+/**
  * Sends a change to the account in its turn, and once more when the network drops it or its answer, then tells the tabs.
  * @param asked - The session it was made in
  * @param path - An API path beginning with `/api`
@@ -280,22 +298,20 @@ function inTurn<T>(asked: number, send: () => Promise<T>): Promise<T> {
  *   may still have landed, so it leaves the account counting as unread
  */
 function write<T>(asked: number, path: string, options: RequestOptions): Promise<T> {
-  const send = (): Promise<T> => call<T>(path, options);
+  const tellTabs = (): void => tabs?.postMessage({ kind: 'accountChanged' } satisfies TabEvent);
   return inTurn(asked, () =>
-    send()
-      // Each change lands once however often it's sent. A timeout has waited long enough, and once the session changed
-      // the cookie may be another account's.
-      .catch((err: unknown) => (err instanceof TypeError && asked === session ? send() : Promise.reject(err)))
-      .then(
-        (answer) => {
-          tabs?.postMessage({ kind: 'accountChanged' } satisfies TabEvent);
-          return answer;
-        },
-        (err: unknown) => {
-          if (asked === session) readAt = 0;
-          throw err;
-        },
-      ),
+    sendTwice(asked, () => call<T>(path, options)).then(
+      (answer) => {
+        tellTabs();
+        return answer;
+      },
+      (err: unknown) => {
+        if (asked === session) readAt = 0;
+        // One that got no answer may still have landed, so they read too.
+        if (!(err instanceof ApiError)) tellTabs();
+        throw err;
+      },
+    ),
   );
 }
 
@@ -355,13 +371,17 @@ function readWhenDue(): void {
  */
 async function follow(sub: string): Promise<void> {
   // The changes on their way still belong to the account on screen, so it's read in turn after them.
-  if (confirmed?.sub === sub) return refresh();
+  if (confirmed?.sub === sub) {
+    renewals++;
+    return refresh();
+  }
   // What this tab queued would go out with another account's cookie, so the session ends at once. The old account
   // stays on screen until the new one answers, with nothing sent or read for it, though Sign out still signs out.
   endSession();
   const asked = session;
+  readAt = Date.now();
   // An account that can't be read leaves a guest.
-  const me = await inTurn(asked, () => api<Me>('/api/me')).catch(() => null);
+  const me = await inTurn(asked, () => sendTwice(asked, () => api<Me>('/api/me'))).catch(() => null);
   if (asked === session) land(me);
 }
 
@@ -684,7 +704,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     // This page is signed out either way. A session the server never heard end lasts until it expires. One signed in
     // while this waited for the lock ended with it, so every tab hears again, before the lock lets another sign in go.
     await withCookieLock({ mode: 'shared' }, async () => {
-      await api('/api/auth/sign-out', { method: 'POST', body: {} });
+      await sendTwice(session, () => api('/api/auth/sign-out', { method: 'POST', body: {} }));
       cookieCleared();
       tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
     }).catch(() => undefined);
@@ -792,6 +812,7 @@ export async function readAccount<T>(path: string): Promise<T> {
  */
 async function start(): Promise<void> {
   const asked = session;
+  readAt = Date.now();
   try {
     const me = await api<Me>('/api/me');
     if (asked === session) land(me);

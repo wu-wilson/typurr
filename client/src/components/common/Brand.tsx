@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router';
 
-import { art } from '../../lib/art';
+import { art, hideBroken } from '../../lib/art';
 
 /**
  * The logo, the cast's own head over a keyboard at 1x, and the typurr wordmark in the header's ink, linking home to Type.
@@ -9,7 +9,7 @@ import { art } from '../../lib/art';
  */
 export const Brand: React.FC = () => (
   <Link to="/" className="flex min-h-11 flex-none items-center gap-[9px] text-rail-ink">
-    <img src={art('brand/logo-mark.svg')} alt="" width={32} height={32} className="pixelated block flex-none" />
+    <img src={art('brand/logo-mark.svg')} alt="" width={32} height={32} onError={hideBroken} className="pixelated block flex-none" />
     <span className="text-wordmark max-md:text-[17px]">typurr</span>
   </Link>
 );

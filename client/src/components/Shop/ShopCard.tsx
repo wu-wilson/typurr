@@ -80,7 +80,7 @@ export const Price: React.FC<PriceProps> = ({ kibble }) => {
   const phone = useBreakpoint() === 'phone';
 
   return (
-    <p className="mt-2.5 flex items-center gap-2">
+    <p className="mt-2.5 flex flex-wrap items-center gap-2">
       <KibbleIcon size={phone ? 24 : 26} />
       <span className="font-mono text-price max-md:text-[32px]">{kibble}</span>
       <span className="self-end pb-1 text-small text-ink-3">kibble</span>

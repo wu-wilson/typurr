@@ -53,8 +53,12 @@ export const LeftAlone: React.FC<LeftAloneProps> = ({ onStartAgain }) => {
         </>
       }
     >
-      <ShelfMessage title={`You wandered off (${name ? `${name} dozed off` : "the room didn't mind"})`} headingRef={headingRef}>
-        No keys for 10 seconds, so this one won&apos;t count.
+      {/* A screen reader reads the heading as it takes focus, so the shelf's live region reads only the rest. */}
+      <ShelfMessage
+        title={<span aria-live="off">{`You wandered off (${name ? `${name} dozed off` : "the room didn't mind"})`}</span>}
+        headingRef={headingRef}
+      >
+        No keys for 10 seconds, so this one won't count.
       </ShelfMessage>
     </Shelf>
   );

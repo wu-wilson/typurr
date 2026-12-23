@@ -27,7 +27,8 @@ interface UseTestInputResult {
  * Reads the typing input by comparing its value with the word being typed, so every keyboard types the same way.
  * @param test - The test it types into
  * @returns The input's handlers, with which Tab restarts with Quick restart on, blurring pauses a running test, a
- *   character key resumes a paused one untyped, Enter starts the next after one left alone, and a paste types nothing
+ *   character key or any other text resumes a paused one untyped, Enter starts the next after one left alone, and a
+ *   paste types nothing
  */
 export function useTestInput(test: TypingTest): UseTestInputResult {
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
@@ -63,12 +64,17 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
   }, []);
 
   const handleInput = (event: React.FormEvent<HTMLInputElement>): void => {
-    const { value } = event.currentTarget;
+    const input = event.currentTarget;
+    const { value } = input;
     const word = attempt();
     const whole = wholeWord.current;
     // Text can also land with no `beforeinput`, as from an extension that dictates, and that deletes nothing.
     wholeWord.current = false;
-    if (whole || !value.startsWith(SENTINEL)) {
+    if (phaseRef.current === 'paused') {
+      // Text from an input method, a phone's keyboard or AltGr, whose keys may not say what they type, resumes it as a
+      // character key does. A composition that ends as focus goes doesn't.
+      if (value.length > SENTINEL.length + word.length && document.hasFocus() && document.activeElement === input) resume();
+    } else if (whole || !value.startsWith(SENTINEL)) {
       // A word delete takes the whole word, even where the browser's own stops at punctuation, like a comma. A delete that
       // took the sentinel too clears the word, as Cmd and Backspace does, and only from an empty one steps back into the
       // word before.

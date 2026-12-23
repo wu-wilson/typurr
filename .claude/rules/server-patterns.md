@@ -38,7 +38,7 @@ paths:
 
 ## Security
 
-- `app.set('trust proxy', 1)`: Railway is the one hop in front, so `req.ip` is the client's address.
+- The visitor's address is `X-Real-IP`, which Railway's edge sets, replacing any the visitor sends. Don't use `trust proxy`: the edge adds its own address to `X-Forwarded-For`, so `req.ip` would be the edge's.
 - Every `/api` response is `no-store`. A state changing request needs an `Origin` on `config.allowedOrigins` and a JSON body, or `checkOrigin` answers 403. CORS allows the same origins with credentials, `GET`, `POST`, `PUT` and `DELETE`, and the `Content-Type` header.
 - `securityHeaders` sends `nosniff`, a trimmed referrer and `frame-ancestors 'none'`, the same three as `serve.json`.
 - JSON bodies are capped at 100 KB and parsed after the origin check, so a request that would be refused is never read.

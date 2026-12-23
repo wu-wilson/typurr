@@ -16,7 +16,7 @@ export const AccountCounts: React.FC = () => {
   ];
 
   return (
-    <dl className="mb-2.5 mt-1.5 flex gap-10">
+    <dl className="mb-2.5 mt-1.5 flex flex-wrap gap-x-10 gap-y-2">
       {counts.map(({ label, value }) => (
         <div key={label} className="flex flex-col">
           <dt className="text-label text-ink-3">{label}</dt>

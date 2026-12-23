@@ -1,3 +1,6 @@
+import { STROLL } from '../common/catMoves';
+import { poseSize } from '../common/CatSprite';
+
 import type { Place } from './place';
 import type { PropArt } from './Prop';
 import type { CatMove } from '../common/catMoves';
@@ -232,21 +235,33 @@ export function walkPlace({ pose, place }: CafeSpot): Place {
   return { left: (place.left ?? 0) + (pose === 'nap' ? 8 : 0), bottom: isUp(place) ? -10 : place.bottom };
 }
 
-/** How far right of a sitting cat's left side its stretch reaches, in art pixels: 14 past its 32. */
-const STRETCH_REACH = 46;
+/** How far past a sitting cat's box its body reaches on either side, turned to walk or stretched out, in art pixels. */
+const BODY_REACH = 14;
 
 /**
  * What a cat in a spot may do when it gets up for a moment.
  * @param spot - The spot
+ * @param seated - Every cat's spot
  * @param group - Its group, placed in the room
  * @param room - The room's width in art pixels
- * @returns For a cat sitting on the floor, a stretch if it stays in the room and a stroll toward the middle of its group
- *   and back. None for a napping cat, or one up on the furniture, whose stretch would reach past the tower's or counter's
- *   top
+ * @returns For a cat sitting on the floor, a stretch if it stays in the room, and a stroll toward the middle of its group
+ *   and back unless that runs into a cat beside it, like Sasu in his half of the bed. None for a napping cat, or one up on
+ *   the furniture, whose stretch would reach past the tower's or counter's top
  */
-export function stirsAt({ pose, place }: CafeSpot, group: PlacedGroup, room: number): CatMove[] {
-  const left = place.left ?? 0;
-  if (pose !== 'sit' || isUp(place)) return [];
-  const stroll = left + 16 > group.width / 2 ? 'strollLeft' : 'strollRight';
-  return group.x + left + STRETCH_REACH <= room ? ['stretch', stroll] : [stroll];
+export function stirsAt(spot: CafeSpot, seated: { spot: CafeSpot }[], group: PlacedGroup, room: number): CatMove[] {
+  if (spot.pose !== 'sit' || isUp(spot.place)) return [];
+  const span = ({ pose, place }: CafeSpot): { left: number; right: number } => ({ left: place.left ?? 0, right: (place.left ?? 0) + poseSize(pose).width });
+  const { left, right } = span(spot);
+  const leftward = left + right > group.width;
+  // Its body trails behind it there and back, so it takes room on both sides.
+  const from = left - BODY_REACH - (leftward ? STROLL.most : 0);
+  const to = right + BODY_REACH + (leftward ? 0 : STROLL.most);
+  const blocked = seated.some(({ spot: other }) => {
+    const beside = other !== spot && other.group === spot.group && !isUp(other.place);
+    return beside && span(other).left < to && span(other).right > from;
+  });
+  const moves: CatMove[] = [];
+  if (group.x + right + BODY_REACH <= room) moves.push('stretch');
+  if (!blocked) moves.push(leftward ? 'strollLeft' : 'strollRight');
+  return moves;
 }

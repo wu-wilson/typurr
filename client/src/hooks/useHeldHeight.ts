@@ -16,7 +16,8 @@ export function useHeldHeight(ref: RefObject<HTMLElement | null>, key: number): 
     if (!element) return;
     const observer = new ResizeObserver(() => {
       const { height } = element.getBoundingClientRect();
-      setHeld((shown) => (shown.key === key ? { key, height: Math.max(shown.height, height) } : { key, height }));
+      // Set only when it's taller, so a new test with no message, or a message that goes, redraws nothing.
+      setHeld((shown) => (height > (shown.key === key ? shown.height : 0) ? { key, height } : shown));
     });
     observer.observe(element);
     return () => observer.disconnect();

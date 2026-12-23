@@ -7,7 +7,7 @@ interface CatPerchProps {
   align?: 'start' | 'end' | 'center';
   /** Its distance from that end in px: 32 from desktop up and 16 on a phone unless given. Ignored at the center. */
   inset?: number;
-  /** A surface with no border, like the reveal's card, so the row stands at 100% instead of over a 1px border. */
+  /** A surface with no border, like the reveal's card, so the row stands right on its top. */
   borderless?: boolean;
   /** The space between what stands on the edge, like a box and a cat, in px. */
   gap?: number;
@@ -24,12 +24,15 @@ interface CatPerchProps {
 export const CatPerch: React.FC<CatPerchProps> = ({ align = 'end', inset, borderless = false, gap = 14, children }) => {
   const phone = useBreakpoint() === 'phone';
   const side = inset ?? (phone ? 16 : 32);
+  // Centered, it stops short of the surface's round corners, where a contrast theme would show its border.
   const place: React.CSSProperties =
-    align === 'center' ? { left: 0, right: 0 } : align === 'start' ? { left: side } : { right: side };
+    align === 'center' ? { left: 8, right: 8 } : align === 'start' ? { left: side } : { right: side };
 
   return (
+    // Its unseen border lies over the surface's, since a browser draws a border in whole screen pixels, and `1px` over it
+    // would leave a gap under the feet on a screen scaled to 125%.
     <div
-      className={`absolute z-perch flex items-end ${align === 'center' ? 'justify-center' : ''} ${borderless ? 'bottom-full' : 'bottom-[calc(100%+1px)]'}`}
+      className={`absolute bottom-full z-perch flex items-end ${align === 'center' ? 'justify-center' : ''} ${borderless ? '' : 'border-b border-transparent'}`}
       style={{ ...place, gap }}
     >
       {children}

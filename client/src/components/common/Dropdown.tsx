@@ -100,7 +100,7 @@ export const Dropdown: React.FC<DropdownProps> = ({ label, spoken, groups, value
         className="field-ring tap group relative inline-flex h-11 items-center gap-2 whitespace-nowrap rounded pl-3 pr-2.5 text-ui text-ink-2 shadow-strong disabled:cursor-default disabled:bg-wash disabled:text-ink-4 disabled:shadow-none md:h-8"
       >
         {children}
-        <Icon name="down" size={14} className="ml-auto text-ink-3 group-disabled:text-ink-4" />
+        <Icon name="down" size={14} className="text-ink-3 group-disabled:text-ink-4" />
       </button>
       {menu && (
         <div className={`absolute top-[calc(100%+6px)] z-dropdown w-60 rounded bg-surface p-1.5 shadow-menu ${align === 'end' ? 'right-0' : 'left-0'}`}>{list}</div>

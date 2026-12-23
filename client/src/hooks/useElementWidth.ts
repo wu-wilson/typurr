@@ -3,7 +3,7 @@ import { useLayoutEffect, useState } from 'react';
 import type { RefObject } from 'react';
 
 /**
- * Track an element's content width as it resizes.
+ * Tracks an element's content width as it resizes.
  * @param ref - The element to measure
  * @returns Its width in CSS pixels, or 0 before the first measure
  */

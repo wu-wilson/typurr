@@ -42,13 +42,15 @@ export function useCatNav(id: string, order: string[], panel: boolean): UseCatNa
   const start = useRef<{ x: number; y: number } | null>(null);
   const index = order.indexOf(id);
   const total = order.length;
-  // On a phone the cafe isn't under the page, so moving between cats leaves its place alone.
-  const previous = (): void => open(order[(index - 1 + total) % total], { fromCafe: panel, replace: true });
-  const next = (): void => open(order[(index + 1) % total], { fromCafe: panel, replace: true });
+  // An only cat has nowhere to move on to. On a phone the cafe isn't under the page, so moving between cats leaves its
+  // place alone.
+  const move = (by: 1 | -1): void => {
+    if (total > 1) open(order[(index + by + total) % total], { fromCafe: panel, replace: true });
+  };
 
-  const moves = useRef({ previous, next });
+  const latest = useRef(move);
   useEffect(() => {
-    moves.current = { previous, next };
+    latest.current = move;
   });
 
   useEffect(() => {
@@ -56,11 +58,11 @@ export function useCatNav(id: string, order: string[], panel: boolean): UseCatNa
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       // A held arrow moves once, since every cat it passed would load its figures, and an hour's reads are limited.
-      if (event.repeat || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || keepsArrows(event.target)) return;
+      // With Shift it grows a selection, and with the rest it's the browser's or the system's own.
+      if (event.repeat || event.defaultPrevented || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || keepsArrows(event.target)) return;
       // A reveal open over the panel, like a gift's, holds the app inert, and the panel under it stays put.
       if (appInert()) return;
-      if (event.key === 'ArrowLeft') moves.current.previous();
-      else moves.current.next();
+      latest.current(event.key === 'ArrowLeft' ? -1 : 1);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -77,8 +79,7 @@ export function useCatNav(id: string, order: string[], panel: boolean): UseCatNa
       if (!from) return;
       const across = event.clientX - from.x;
       if (Math.abs(across) < SWIPE.across || Math.abs(event.clientY - from.y) > SWIPE.stray) return;
-      if (across > 0) previous();
-      else next();
+      move(across > 0 ? -1 : 1);
     },
   };
 }

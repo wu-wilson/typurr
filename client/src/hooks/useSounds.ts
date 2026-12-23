@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useLocation } from 'react-router';
+import { useMatch } from 'react-router';
 
 import { usePlayer } from '../store/player';
 
@@ -42,7 +42,8 @@ async function load(): Promise<void> {
   try {
     // The page's own audio waits for a press, but this decodes without one.
     const decoder = new OfflineAudioContext(1, 1, 44_100);
-    await Promise.all(Object.values(FILES).map(async (file) => clips.set(file, await decoder.decodeAudioData(await (await fetch(file)).arrayBuffer()))));
+    const missing = Object.values(FILES).filter((file) => !clips.has(file));
+    await Promise.all(missing.map(async (file) => clips.set(file, await decoder.decodeAudioData(await (await fetch(file)).arrayBuffer()))));
   } catch {
     // Nothing waits on a sound, so one that didn't load is only silent.
     loaded = false;
@@ -101,7 +102,8 @@ export function playSound(sound: keyof typeof FILES, { volume = 1, speed = 1 } =
 
 /** Loads the sounds while a gift, a starter box or the shop's box can open. Call once, from the app shell. */
 export function useSounds(): void {
-  const inShop = useLocation().pathname === '/shop';
+  // As the routes match it, so `/shop/` counts too.
+  const inShop = useMatch('/shop') !== null;
   const near = usePlayer((state) => {
     const shopBox = inShop && state.kibble >= BOX_COST && state.cats.length < CAST.length;
     return state.sound && state.auth === 'signedIn' && (shopBox || state.startersLeft > 0 || state.gifts.length > 0);

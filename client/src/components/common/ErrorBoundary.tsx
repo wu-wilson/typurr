@@ -56,7 +56,7 @@ interface ErrorBoundaryProps {
 }
 
 /**
- * Show a designed page, with the top bar, when a screen throws while rendering (a class, as React has no hook for it).
+ * Shows a designed page, with the top bar, when a screen throws while rendering (a class, as React has no hook for it).
  * @param props - The screens to guard and the key that clears a failure
  * @returns The screens, or the broken page once one has thrown
  */

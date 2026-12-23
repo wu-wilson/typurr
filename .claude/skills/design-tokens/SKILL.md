@@ -5,7 +5,7 @@ description: The fixed tokens, the worn cat's ten look tokens and the rule that 
 
 # Design tokens
 
-Every value lives once, as a custom property in `client/src/index.css`, and the `@theme` at its top maps the ones classes use (`bg-wash`, `text-ink-3`, `shadow-card`). No hex in components: seed colors shown as swatches are data, set through `style`.
+Every value lives once: the look's ten in `client/src/constants/themes.ts`, and the rest as custom properties in `client/src/index.css`, whose `@theme` maps the ones classes use (`bg-wash`, `text-ink-3`, `shadow-card`). No hex in components: seed colors shown as swatches are data, set through `style`.
 
 ## Fixed colors
 
@@ -32,7 +32,7 @@ The page is white. These never change with the worn cat.
 
 ## The worn cat's look
 
-A look is ten custom properties, which `useTheme` sets on `:root` before paint. `index.css` starts from the gray one, `GUEST_LOOK`, worn before the first cat and by a guest. `useUi().previewCat` wears a cat's look for a moment (a starter box opening, the pick, the shop's reveal, a cat page's look under the pointer).
+A look is ten custom properties, which `useTheme` sets on `:root` before paint. The gray one, `GUEST_LOOK`, is worn before the first cat and by a guest. `useUi().previewCat` wears a cat's look for a moment (a starter box opening, the pick, the shop's reveal, a cat page's look under the pointer).
 
 | Token | Role |
 |---|---|

@@ -33,7 +33,7 @@ const FX_ROWS = ['sparkle', 'heart', 'poof'];
 const WALK_IN = 24;
 
 /** How far a stroll goes before it turns back, in art pixels. */
-const STROLL = { least: 8, most: 16 };
+export const STROLL = { least: 8, most: 16 };
 
 /** The poof's frame whose cloud covers the cat, from which the cat is gone. */
 const POOF_COVER = 2;
@@ -86,6 +86,7 @@ export interface MovePlan {
 
 /** Sheets read so far: a sheet, or null when it couldn't be read. */
 const SHEETS = new Map<string, CatSheet | null>();
+/** Each sheet's load, in or on its way. One that failed goes, so the next cat drawn asks again. */
 const LOADS = new Map<string, Promise<void>>();
 
 /**
@@ -136,7 +137,7 @@ function loadMask(src: string, signal: AbortSignal): Promise<void> {
 }
 
 /**
- * Reads a sheet once a visit and loads its image, keeping null if the sheet fails or outlasts `API_TIMEOUT_MS`.
+ * Reads a sheet and loads its image, once unless that fails or outlasts `API_TIMEOUT_MS`, which keeps null.
  * @param name - The sheet, like miso or fx
  * @returns Resolves once its JSON is in, and for the effects their picture too, or once it has failed, rather than
  *   waiting on a stalled connection
@@ -163,7 +164,10 @@ function loadSheet(name: string): Promise<void> {
       // A sheet that can't be read leaves the cat in its pose, or its moves with no effects, which is all a failed load
       // costs.
       .catch(() => SHEETS.set(name, null))
-      .then(() => window.clearTimeout(timer));
+      .then(() => {
+        window.clearTimeout(timer);
+        if (!SHEETS.get(name)) LOADS.delete(name);
+      });
     LOADS.set(name, load);
   }
   return load;

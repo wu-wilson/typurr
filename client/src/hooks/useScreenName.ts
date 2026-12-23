@@ -7,7 +7,7 @@ const SITE_NAME = 'Typurr';
 let current = SITE_NAME;
 
 /**
- * Name the screen on show, so a screen change can read it aloud. The tab's title stays the site's name throughout.
+ * Names the screen on show, so a screen change can read it aloud. The tab's title stays the site's name throughout.
  * @param name - The screen's name, like Cafe, or null for Type, named by the site name alone
  */
 export function useScreenName(name: string | null): void {

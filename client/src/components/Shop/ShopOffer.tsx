@@ -7,12 +7,14 @@ import { LiveRegion } from '../common/LiveRegion';
 import { LoadingLine } from '../common/LoadingLine';
 import { Message } from '../common/Message';
 
+import { useAfterDelay } from '../../hooks/useAfterDelay';
 import { useIntoView } from '../../hooks/useIntoView';
 import { usePlayer } from '../../store/player';
 
 import { isFocusLost } from '../../lib/focus';
 import { counted } from '../../lib/format';
 
+import { ANNOUNCE_DELAY_MS } from '../../constants/config';
 import { BOX_COST, KIBBLE_PER_TEST } from '../../constants/economy';
 
 import type { ShopBoxState } from '../../hooks/useShopBox';
@@ -92,7 +94,9 @@ export const ShopOffer: React.FC<ShopOfferProps> = ({ shop, left, error, onRetry
   // The balance is the account's, so it follows a test or a box at once.
   const kibble = usePlayer((state) => state.kibble);
   const afford = shop !== null && kibble >= shop.cost;
-  const failed = shop !== null && box.status === 'failed';
+  // The reveal holds the page inert until it has gone, so the line comes a beat later, or a screen reader wouldn't read
+  // it.
+  const failed = useAfterDelay(shop !== null && box.status === 'failed', ANNOUNCE_DELAY_MS);
   const loadFailed = shop === null && error !== null;
   // In a short window the line lands below the fold as the reveal closes, so it comes into view.
   const failedRef = useIntoView(failed);

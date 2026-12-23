@@ -69,7 +69,7 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
   }, [failed]);
 
   // Keep my account folds the box back into its row, and focus goes to the row's button. A delete already on its way
-  // can't be called back, so Keep and Esc wait for its answer rather than promise what may not hold.
+  // can't be called back, so Keep rests and Esc waits for its answer rather than promise what may not hold.
   const handleKeep = (): void => {
     if (working) return;
     flushSync(() => {
@@ -91,6 +91,11 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
       </SettingRow>
     );
   }
+  const keep = (
+    <button type="button" aria-disabled={working} onClick={handleKeep} className={`tap relative text-ui ${working ? 'font-medium text-ink-3' : 'lnk'}`}>
+      Keep my account
+    </button>
+  );
   return (
     <div
       ref={boxRef}
@@ -119,12 +124,10 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
           <Button variant="danger" size="sm" aria-disabled={working} onClick={working ? undefined : onDelete}>
             {working ? 'Deleting' : 'Try again'}
           </Button>
-          <button type="button" onClick={handleKeep} className="lnk tap relative text-ui">
-            Keep my account
-          </button>
+          {keep}
         </div>
       ) : (
-        <DeleteForm working={working} onDelete={onDelete} onKeep={handleKeep} />
+        <DeleteForm working={working} onDelete={onDelete} keep={keep} />
       )}
     </div>
   );

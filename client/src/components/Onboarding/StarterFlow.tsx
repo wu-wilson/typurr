@@ -12,6 +12,8 @@ import { useUi } from '../../store/ui';
 import { catName } from '../../constants/cats';
 import { STARTER_BOXES } from '../../constants/economy';
 
+import type { ScreenPoint } from '../../lib/geometry';
+
 interface StuckProps {
   /** Which starter box is stuck, 1 to 3. */
   box: number;
@@ -40,8 +42,8 @@ const Stuck: React.FC<StuckProps> = ({ box }) => {
   return (
     <>
       <h2 className="text-message">This box is stuck</h2>
-      <p className="mt-1 text-small text-ink-3">The connection dropped. Your cat is safe inside.</p>
-      <div className="mt-5 flex flex-col gap-2.5 md:flex-row md:justify-center">
+      <p className="mt-1 text-small text-ink-3">It wouldn't open this time. Your cat is safe inside.</p>
+      <div className="mt-5 flex flex-col gap-2.5 md:flex-row md:flex-wrap md:justify-center">
         <Button size="lg" onClick={next}>
           Try again
         </Button>
@@ -70,6 +72,11 @@ export const StarterFlow: React.FC = () => {
   // The boxes run out before the third once every cat is met.
   const last = left === 0;
 
+  // A wipe starts a moment later, so one whose reveal has closed meanwhile, as Back closes it, changes nothing.
+  const handleOut = (origin: ScreenPoint | null): void =>
+    wipe(() => {
+      if (useOnboarding.getState().revealing) setPreviewCat(cat);
+    }, origin);
   const handlePick = (): void => {
     pick();
     if (pathname !== '/') navigate('/');
@@ -88,7 +95,7 @@ export const StarterFlow: React.FC = () => {
         </Button>
       }
       onEscape={stop}
-      onOut={(origin) => wipe(() => setPreviewCat(cat), origin)}
+      onOut={handleOut}
     />
   );
 };

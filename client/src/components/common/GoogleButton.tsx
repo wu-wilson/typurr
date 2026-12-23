@@ -82,7 +82,8 @@ export const GoogleButton: React.FC<GoogleButtonProps> = ({ full = false, bare =
         <span className="flex-1 text-center">{label}</span>
       </button>
       <LiveRegion>{!bare && status === 'waiting' && line && <div className="mt-3">{line}</div>}</LiveRegion>
-      {!bare && cancel && <div className="mt-3 flex">{cancel}</div>}
+      {/* Under a finger it keeps room below, so its 44px target stays clear of the account menu's Privacy and terms. */}
+      {!bare && cancel && <div className="mt-3 flex max-md:pb-3.5 pointer-coarse:pb-3.5">{cancel}</div>}
     </div>
   );
 };

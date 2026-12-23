@@ -24,8 +24,6 @@ import { describeError } from './lib/describeError';
 
 const app = express();
 
-// Resolves req.ip to the client behind Railway's proxy.
-app.set('trust proxy', 1);
 app.disable('x-powered-by');
 
 // Middleware

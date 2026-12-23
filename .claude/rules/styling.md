@@ -12,7 +12,7 @@ Clean, calm and professional, on a white page, with the cats as the pixel art (t
 
 - Every color, size and layer is a token: custom properties in `index.css`, mapped to classes by its `@theme`. Never hardcode hex in a component (no `bg-[#ABC]`), and use the type scale (`text-body`, `text-ui`, `font-mono text-stat`) rather than raw sizes where a role fits. The `design-tokens` skill lists them.
 - The worn cat's look is ten custom properties (`constants/themes.ts`), set on `:root` by `useTheme`. The `design-tokens` skill lists where each goes.
-- The only literal colors in `index.css` are the tokens (the fixed ones, and the gray look the page starts in), the room's warm floor and its gray palette, the primary button's hover and pressed shades and its key hint, and Continue with Google.
+- The only literal colors in `index.css` are the fixed tokens, the room's warm floor and its gray palette, the primary button's hover and pressed shades and its key hint, and Continue with Google.
 - A translucent color is `color-mix` in an arbitrary value, like the block caret's `bg-[color-mix(in_srgb,var(--acc)_30%,transparent)]`. It's the one form the app uses, and it renders the same in every look.
 
 ## Visual language
@@ -29,7 +29,7 @@ Clean, calm and professional, on a white page, with the cats as the pixel art (t
 
 The shared components in `components/common/` carry these sizes, so a screen uses them rather than restyling.
 
-- **Buttons** (`Button`, `ButtonLink`), 8px corners and Lexend 500, in three sizes: `sm` 30px (padding 0 11, 13px), `md` 36 (0 14, 13.5) and `lg` 42 (0 18, 14). Primary is the ink fill, secondary white with a 1px `line-strong` inset, ghost no fill in `ink-2`, danger `err` text with a 1px `--err-line` inset, and danger filled the `err` fill with white text. `full` runs one the width of its card, as the shop's buy button and a cat page's buttons do, and a phone's primaries run that wide too, apart from Done while choosing who's out. A key hint (`kbd`) inside a primary follows its label, as in Next test tab.
+- **Buttons** (`Button`, `ButtonLink`), 8px corners and Lexend 500, in three least heights: `sm` 30px (11px at the sides, 13px type), `md` 36 (14, 13.5) and `lg` 42 (18, 14). Primary is the ink fill, secondary white with a 1px `line-strong` inset, ghost no fill in `ink-2`, danger `err` text with a 1px `--err-line` inset, and danger filled the `err` fill with white text. `full` runs one the width of its card, as the shop's buy button and a cat page's buttons do, and a phone's primaries run that wide too, apart from Done while choosing who's out. A key hint (`kbd`) inside a primary follows its label, as in Next test tab.
 - **Header** (`DesktopBar`): 56px plus a 1px `rail-line` hairline, sticky, on the look's `rail`, its contents in the column: the logo, then Type, Cafe, Shop and Stats (the current one in `rail-ink` with a 2px `acc` underline on the hairline), then kibble and the profile cat, or Sign in. **A phone** gets a 52px top bar and a 64px tab bar with four 20px icons over 11px labels. Both go to 0.24 while a test runs, and a phone's stay there while it's paused.
 - **Dropdown** (`Dropdown`): a 32px trigger (44 on a phone) with a 14px chevron, opening a 240px menu 6px below with 32px rows (44 on a touch screen), the chosen row on the tint with `acc-t` text and a check. On a phone the list is a sheet.
 - **Checkbox** (`Checkbox`): a 14px box (18 on a phone) with 4px corners, filled `acc-t` with a white tick once checked, in a 32px row (44 on a phone) that is all hit area. `TickBox` draws the box alone, for a cafe tile's Out while choosing (14px on a phone too) and a picked starter card.
@@ -45,7 +45,7 @@ The shared components in `components/common/` carry these sizes, so a screen use
 ## Typography
 
 - Lexend sets the interface and Chivo Mono the typing words and every figure: stats, the timer, kibble, prices, odds and lengths. Numbers inside sentences stay in Lexend. Large figures are light (300). Chivo Mono's characters are all one width, so figures line up on their own.
-- Sizes are in px, but a browser can still draw text larger, like Safari's Zoom Text Only. So a box whose words can wrap takes a least height (`min-h-9`), and a row that can fill up wraps.
+- Sizes are in px, but a browser can still draw text larger, like Safari's Zoom Text Only. So a box whose words can wrap takes a least height (`min-h-9`) and a line height set by its size, never in px, and a row that can fill up wraps.
 - Both faces are self-hosted from `public/fonts` as one variable file each with `font-display: block`, and `index.html` preloads them and Google Sans Flex, cut down to the letters Google's button uses. No pixel font, no font from a CDN and no font picker.
 
 ## Interactive states

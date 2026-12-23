@@ -6,7 +6,7 @@ import type { LinkProps } from 'react-router';
 /** Primary is the screen's one filled button, and dangerFilled, a typed confirm's once it's ready, takes its place. */
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dangerFilled';
 
-/** 30, 36 or 42px tall. Every size takes a 44px tap below 768px and on a touch screen. */
+/** At least 30, 36 or 42px tall. Every size takes a 44px tap below 768px and on a touch screen. */
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<ButtonVariant, string> = {

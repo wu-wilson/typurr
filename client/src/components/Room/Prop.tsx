@@ -2,7 +2,7 @@ import React, { useContext } from 'react';
 
 import { placeStyle, RoomContext } from './place';
 
-import { art } from '../../lib/art';
+import { art, hideBroken } from '../../lib/art';
 
 import type { Place } from './place';
 
@@ -46,6 +46,7 @@ export const Prop: React.FC<PropProps> = ({ art, ...place }) => {
       src={src}
       alt=""
       draggable={false}
+      onError={hideBroken}
       className="block"
       style={{ ...placeStyle(place, scale, width), width: width * scale, height: height * scale }}
     />

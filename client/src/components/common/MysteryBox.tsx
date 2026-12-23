@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { art } from '../../lib/art';
+import { art, hideBroken } from '../../lib/art';
 
 /** The mystery box's art. */
 export const MYSTERY_BOX_ART = art('boxes/mystery.svg');
@@ -29,6 +29,6 @@ export const MysteryBox: React.FC<MysteryBoxProps> = ({ scale, decorative = fals
     className="block flex-none"
     style={{ width: MYSTERY_BOX_SIZE.width * scale, height: MYSTERY_BOX_SIZE.height * scale, ...style }}
   >
-    <img src={MYSTERY_BOX_ART} alt="" draggable={false} className="pixelated block h-full w-full" />
+    <img src={MYSTERY_BOX_ART} alt="" draggable={false} onError={hideBroken} className="pixelated block h-full w-full" />
   </span>
 );

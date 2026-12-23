@@ -47,7 +47,7 @@ export const Unreachable: React.FC = () => {
           </>
         }
       >
-        Nothing you&apos;ve saved is lost (everyone&apos;s still asleep).
+        Nothing you've saved is lost (everyone's still asleep).
       </PageState>
     </main>
   );

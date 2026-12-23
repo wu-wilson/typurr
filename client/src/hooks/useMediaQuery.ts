@@ -37,7 +37,7 @@ function follow(query: string): FollowedQuery {
 }
 
 /**
- * Track whether a CSS media query matches, updating as the viewport changes.
+ * Tracks whether a CSS media query matches, updating as the viewport changes.
  * @param query - A media query list string, e.g. `(min-width: 768px)`
  * @returns True while the query matches
  */

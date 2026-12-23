@@ -5,7 +5,6 @@
     "node": "26.x"
   },
   "description": "Daily cleanup for Typurr: deletes expired sessions",
-  "main": "dist/index.js",
   "scripts": {
     "dev": "tsx src/index.ts",
     "build": "tsc",

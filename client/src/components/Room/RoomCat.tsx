@@ -31,7 +31,7 @@ export const Zzz: React.FC<{ scale: number }> = ({ scale }) => {
   const cell = { width: CELL.width * scale, height: CELL.height * scale };
 
   useEffect(() => {
-    if (still) return undefined;
+    if (still) return;
     const steps = stepped(Array.from({ length: ZZZ.frames }, (_, frame) => ({ style: { maskPosition: `${-frame * cell.width}px 0` }, ms: ZZZ.ms })));
     const animation = ref.current?.animate(steps, { duration: ZZZ.frames * ZZZ.ms, iterations: Infinity });
     return () => animation?.cancel();

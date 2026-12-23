@@ -5,10 +5,9 @@ import { screenName } from './useScreenName';
 
 import { focusMain, isFocusLost } from '../lib/focus';
 
-import type { RefObject } from 'react';
+import { ANNOUNCE_DELAY_MS } from '../constants/config';
 
-/** How long (ms) the announcer waits before reading a name, so its emptied state is rendered first. */
-const ANNOUNCE_DELAY_MS = 100;
+import type { RefObject } from 'react';
 
 /**
  * On a route change, jumps to the top before paint, then moves focus to the screen's `main` and announces its name.

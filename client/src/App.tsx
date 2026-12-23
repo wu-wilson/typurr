@@ -30,8 +30,8 @@ import { focusMain, isFocusLost } from './lib/focus';
 
 /**
  * The app shell: what every page shares, like the look, Esc and sign in, around the routed screens.
- * @returns The route's screen once the player's data is in, any gift's reveal over it, and the live region that names
- *   each new screen
+ * @returns The route's screen with any gift's reveal over it, once the player's data is in, a loading line or the page
+ *   for a server out of reach until then, and the live region that names each new screen
  */
 export const App: React.FC = () => {
   const { key, pathname } = useLocation();

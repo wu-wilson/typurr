@@ -14,14 +14,25 @@ const HOUR_MS = 60 * 60 * 1000;
 const IPV6_SUBNET = 56;
 
 /**
- * Key a request on its account when signed in, else on its IPv4 address or IPv6 /56.
+ * Key a request on the visitor's IPv4 address or IPv6 /56.
+ * @param req - The request
+ * @returns The request's bucket key
+ */
+function visitorIp(req: Request): string {
+  // Railway's edge sets X-Real-IP, replacing any the visitor sends. It also adds its own address to X-Forwarded-For, so
+  // `trust proxy` would count everyone behind one edge together. Development has no header, only the socket's IP.
+  return `ip:${ipKeyGenerator(req.get('x-real-ip') ?? req.ip ?? '', IPV6_SUBNET)}`;
+}
+
+/**
+ * Key a request on its account when signed in, else on the visitor's IP.
  * @param req - The request, whose IP keys a guest
  * @param res - The response, whose `locals.session` keys an account
  * @returns The request's bucket key
  */
 function accountOrIp(req: Request, res: Response): string {
   const session = res.locals.session;
-  return session ? `user:${session.userId}` : `ip:${ipKeyGenerator(req.ip ?? '', IPV6_SUBNET)}`;
+  return session ? `user:${session.userId}` : visitorIp(req);
 }
 
 /**
@@ -34,7 +45,7 @@ function bucket(limit: number, byIp = false): RateLimitRequestHandler {
   return rateLimit({
     windowMs: HOUR_MS,
     limit,
-    ...(byIp ? { ipv6Subnet: IPV6_SUBNET } : { keyGenerator: accountOrIp }),
+    keyGenerator: byIp ? visitorIp : accountOrIp,
     standardHeaders: true,
     legacyHeaders: false,
     // Passed on as an error, so the tail handler answers it as JSON and sign in's window lands back instead.
