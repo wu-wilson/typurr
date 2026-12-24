@@ -5,6 +5,7 @@ import { newRun, replayRun } from '../components/Test/run';
 
 import { useTestKind } from './useTestKind';
 import { useTestResult } from './useTestResult';
+import { usePlayer } from '../store/player';
 import { useTestOptions } from '../store/test';
 
 import { IDLE_END_MS } from '../constants/typing';
@@ -70,6 +71,8 @@ export function useTypingTest(): TypingTest {
   const runRef = useRef(run);
   const [phase, setPhaseState] = useState<TestPhase>('ready');
   const phaseRef = useRef<TestPhase>('ready');
+  /** The account signed in as the test's first key landed, or null for a guest. */
+  const startedByRef = useRef<string | null>(null);
   const { result, show, retry: retrySave, clear } = useTestResult();
   const [keystrokes] = useState(() => createStore<number>(() => 0));
 
@@ -109,7 +112,7 @@ export function useTypingTest(): TypingTest {
     (now: number) => {
       if (phaseRef.current !== 'running') return;
       const current = runRef.current;
-      if (!show(current.kind, current.engine.finish(now))) {
+      if (!show(current.kind, current.engine.finish(now), startedByRef.current)) {
         // Nothing typed, so nothing to show or save: the next test, in the latest combination, with focus on the words.
         restart();
         return;
@@ -157,7 +160,10 @@ export function useTypingTest(): TypingTest {
       for (const char of text.replace(SPACES, ' ')) {
         if (char.length === 1 && !UNTYPED.test(char)) changed = engine.type(char, now) || changed;
       }
-      if (changed && phaseRef.current === 'ready') setPhase('running');
+      if (changed && phaseRef.current === 'ready') {
+        startedByRef.current = usePlayer.getState().sub;
+        setPhase('running');
+      }
       if (!endAtLimit(now) && changed) keystrokes.setState((count) => count + 1);
     },
     [endAtLimit, keystrokes, setPhase],

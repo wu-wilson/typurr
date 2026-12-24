@@ -53,7 +53,8 @@ export function useBarFocus(phone: boolean): RefCallback<HTMLElement> {
       controls.find((control) => place.href !== null && control.getAttribute('href') === place.href) ??
       controls.find((control) => control.matches('[data-account]')) ??
       controls[0];
-    target?.focus();
+    // The bars are always on screen, so the page stays where it's scrolled.
+    target?.focus({ preventScroll: true });
   });
 
   // A ref's cleanup runs while its bar is still on the page, so it can tell whether focus is in it. Focus in the sheet

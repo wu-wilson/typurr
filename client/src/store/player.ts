@@ -436,9 +436,39 @@ async function goneAnyway(asked: number, err: unknown): Promise<void> {
 /** Drops the account on screen once a sign out or delete in any tab clears the cookie, with no line as the player chose it. */
 function cookieCleared(): void {
   // A tab that couldn't reach the server knows who's here now too: a guest.
-  if (usePlayer.getState().auth !== 'signedOut') land(null);
-  // An account still being read for another tab's sign in is dropped too.
-  else endSession();
+  if (usePlayer.getState().auth !== 'signedOut') {
+    land(null);
+    return;
+  }
+  // An account still being read for another tab's sign in is dropped too, and so is the line about a sign out that hadn't
+  // finished.
+  endSession();
+  usePlayer.setState((state) => (state.notice?.kind === 'signOutFailed' ? { notice: null } : state));
+}
+
+/**
+ * Ends the session on the server and tells the tabs, or raises the line saying the sign out didn't finish.
+ * @param options - How it waits for the cookie's lock
+ * @returns Resolves once the server or the line has answered, never rejecting
+ */
+async function sendSignOut(options: LockOptions): Promise<void> {
+  try {
+    // One signed in while this waited for the lock ends with it, so every tab hears again, before the lock lets another
+    // sign in go.
+    await withCookieLock(options, async (locked) => {
+      if (!locked) throw new Error('The cookie is changing');
+      await sendTwice(session, () => api('/api/auth/sign-out', { method: 'POST', body: {} }));
+      cookieCleared();
+      tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
+    });
+  } catch {
+    // A session the server never heard end lasts until it expires, or until a sign in here, which ends it. A line still
+    // up from the last try keeps its id, so it's the same line with its step back.
+    usePlayer.setState((state) => {
+      if (state.auth !== 'signedOut') return state;
+      return { notice: { kind: 'signOutFailed', id: state.notice?.kind === 'signOutFailed' ? state.notice.id : ++noticeId } };
+    });
+  }
 }
 
 /**
@@ -701,13 +731,13 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     if (get().auth !== 'signedIn') return;
     land(null);
     tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
-    // This page is signed out either way. A session the server never heard end lasts until it expires. One signed in
-    // while this waited for the lock ended with it, so every tab hears again, before the lock lets another sign in go.
-    await withCookieLock({ mode: 'shared' }, async () => {
-      await sendTwice(session, () => api('/api/auth/sign-out', { method: 'POST', body: {} }));
-      cookieCleared();
-      tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
-    }).catch(() => undefined);
+    await sendSignOut({ mode: 'shared' });
+  },
+
+  retrySignOut: async () => {
+    set(({ notice }) => ({ notice: notice && { ...notice, retrying: true } }));
+    // Never once a sign in has taken the lock, since waiting for it would sign out the account it signs in.
+    await sendSignOut({ mode: 'shared', ifAvailable: true });
   },
 
   deleteAccount: async () => {

@@ -309,12 +309,13 @@
 
 @layer base {
   /* The sticky header covers the page's top, so a scroll to something stops clear of it, as far under a phone's top bar
-     as under desktop's header. At the page's foot it stops clear of a phone's home indicator. */
+     as under desktop's header. At the page's foot it stops 8px short of the window's end, or of a phone's home
+     indicator, so a focus ring shows whole. */
   html {
     overflow-x: hidden;
     background: var(--page);
     scroll-padding-top: calc(var(--pbar-h) + 16px + env(safe-area-inset-top));
-    scroll-padding-bottom: env(safe-area-inset-bottom);
+    scroll-padding-bottom: calc(8px + env(safe-area-inset-bottom));
     /* A printout keeps the fills and background pictures, which draw the cats, the key map's shades and the meters. */
     print-color-adjust: exact;
   }

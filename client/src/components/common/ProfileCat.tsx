@@ -1,8 +1,10 @@
 import React from 'react';
 
+import { poseArt } from './CatSprite';
+
 import { usePlayer } from '../../store/player';
 
-import { art, hideBroken } from '../../lib/art';
+import { hideBroken } from '../../lib/art';
 
 interface ProfileCatProps {
   /** The profile cat's id, or null before the first cat, which shows the account's initial. */
@@ -36,7 +38,7 @@ export const ProfileCat: React.FC<ProfileCatProps> = ({ id, size = 'md', classNa
       {/* Keyed by the cat, so one whose picture didn't load never hides the next. */}
       <img
         key={id}
-        src={art(`cats/poses/${id}-sit.svg`)}
+        src={poseArt(id, 'sit')}
         alt=""
         draggable={false}
         onError={hideBroken}

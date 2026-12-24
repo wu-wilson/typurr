@@ -64,8 +64,9 @@ export const Tooltip: React.FC<TooltipProps> = ({ tip, children }) => {
         id={id}
         role="tooltip"
         hidden={!open}
-        // No wider than a phone's column, or it would run off a window under 320px.
-        className={`tip left-0 w-max max-w-[min(280px,calc(100vw-40px))] [&_b]:font-medium ${below ? 'top-[calc(100%+8px)]' : 'bottom-[calc(100%+8px)]'}`}
+        // No wider than a phone's column, or it would run off a window under 320px. The gap to its trigger counts as the
+        // tip's, so a mouse that crosses it onto the tip keeps it open.
+        className={`tip left-0 w-max max-w-[min(280px,calc(100vw-40px))] before:absolute before:inset-x-0 before:h-2 [&_b]:font-medium ${below ? 'top-[calc(100%+8px)] before:bottom-full' : 'bottom-[calc(100%+8px)] before:top-full'}`}
       >
         {tip}
       </span>

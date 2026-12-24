@@ -102,8 +102,10 @@ export interface PlayerActions {
   /** Opens sign in's window, in the press itself. */
   signIn: () => void;
   cancelSignIn: () => void;
-  /** Always lands signed out, even when the request can't reach the server. */
+  /** Always lands signed out, with a line when the request didn't reach the server. */
   signOut: () => Promise<void>;
+  /** Sends a sign out that didn't reach the server again, whose line stays up until it does. */
+  retrySignOut: () => Promise<void>;
   deleteAccount: () => Promise<ServerOutcome>;
   download: () => Promise<DownloadOutcome>;
   dismissNotice: (id: number) => void;

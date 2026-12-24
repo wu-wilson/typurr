@@ -83,8 +83,7 @@ export const ProfilePicker: React.FC = () => {
                 tabIndex={checked ? 0 : -1}
                 onClick={() => pick(cat.id)}
                 onKeyDown={(event) => handleKeyDown(event, index)}
-                // A scroll to it leaves room for its focus ring.
-                className="scroll-my-1.5 rounded"
+                className="rounded"
               >
                 <ProfileCat id={cat.id} size="lg" className={checked ? 'shadow-ring' : ''} />
               </button>

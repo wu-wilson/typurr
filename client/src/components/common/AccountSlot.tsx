@@ -58,18 +58,19 @@ const AccountDropdown: React.FC<AccountDropdownProps> = ({ buttonRef }) => {
 
   // Opened from a Sign in in the page, focus comes up to its button, one Tab before Continue with Google. Closed, focus
   // in it or fallen to the page goes back there. A layout effect's cleanup runs while the menu is still on the page, so
-  // it can tell where focus is.
+  // it can tell where focus is. The page stays where it's scrolled, since the header is always on screen and its button
+  // sits in the page's scroll padding, which a browser would scroll to clear.
   useLayoutEffect(() => {
     const menu = menuRef.current;
-    if (document.activeElement?.closest('main')) buttonRef.current?.focus();
+    if (document.activeElement?.closest('main')) buttonRef.current?.focus({ preventScroll: true });
     return () => {
-      if (isFocusLost() || menu?.contains(document.activeElement)) buttonRef.current?.focus();
+      if (isFocusLost() || menu?.contains(document.activeElement)) buttonRef.current?.focus({ preventScroll: true });
     };
   }, [buttonRef]);
 
   // A Sign in in the page pressed while it's open brings focus up the same way.
   useLayoutEffect(() => {
-    if (signInAsked && document.activeElement?.closest('main')) buttonRef.current?.focus();
+    if (signInAsked && document.activeElement?.closest('main')) buttonRef.current?.focus({ preventScroll: true });
   }, [signInAsked, buttonRef]);
 
   return (

@@ -9,14 +9,23 @@ import { useUi } from '../store/ui';
 
 import type { TestPhase } from './useTypingTest';
 
+/** A message's one step: Open for a gift, Try again for a sign out that didn't finish, or Sign in. */
+interface MessageStep {
+  label: string;
+  press: () => void;
+  /** Its press leaves desktop's open menu open, as Sign in's does. */
+  signIn?: boolean;
+  /** It rests, as while a sign out tried again is on its way. */
+  waiting?: boolean;
+}
+
 /** The one message a page shows. */
 export interface PageMessage {
   /** Its React key, which stays while it's the same message, so it's never read out twice. */
   key: number | 'gifts' | null;
   title: string;
   body: string | null;
-  /** Its one step: Open for a gift, or Sign in, whose press leaves desktop's open menu open (`signIn`). */
-  step: { label: string; press: () => void; signIn?: boolean } | null;
+  step: MessageStep | null;
 }
 
 /**
@@ -28,6 +37,7 @@ export interface PageMessage {
 export function usePageMessage(signInStep: boolean, phase?: TestPhase): PageMessage | null {
   const changesInPlace = useUi((state) => state.changesInPlace);
   const openSignIn = useUi((state) => state.openSignIn);
+  const retrySignOut = usePlayer((state) => state.retrySignOut);
   const openGift = useGiftReveal((state) => state.start);
   // Gifts wait for the first cat, since before it there's no kibble in the header for them to land in.
   const gifts = usePlayer((state) => (state.auth === 'signedIn' && state.cats.length > 0 ? state.gifts.length : 0));
@@ -43,8 +53,10 @@ export function usePageMessage(signInStep: boolean, phase?: TestPhase): PageMess
 
   if (notice) {
     const key = claimable ? failedBefore : notice.id;
-    const step = notice.kind === 'sessionEnded' && signInStep ? { label: 'Sign in', press: openSignIn, signIn: true } : null;
-    return { key, title: NOTICE_COPY[notice.kind], body: null, step };
+    let step: MessageStep | null = null;
+    if (notice.kind === 'sessionEnded' && signInStep) step = { label: 'Sign in', press: openSignIn, signIn: true };
+    if (notice.kind === 'signOutFailed') step = { label: notice.retrying ? 'Signing out' : 'Try again', press: () => void retrySignOut(), waiting: notice.retrying };
+    return { key, ...NOTICE_COPY[notice.kind], step };
   }
   if (gifts === 0 || (phase && phase !== 'ready')) return null;
   return { key: 'gifts', ...giftCopy(gifts), step: { label: 'Open', press: openGift } };

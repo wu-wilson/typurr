@@ -1,4 +1,7 @@
+import { poseArt } from '../common/CatSprite';
+
 import { art } from '../../lib/art';
+import { mix } from '../../lib/color';
 import { formatPercent, formatSpeed } from '../../lib/format';
 
 import { API_TIMEOUT_MS } from '../../constants/config';
@@ -13,8 +16,8 @@ const HEIGHT = 630;
 /** Where the room's layers start, from the top (px): the wainscot's rail and panel, the skirting and the floor. */
 const ROOM = { rail: 332, panel: 344, skirting: 488, floor: 500 };
 
-/** How much of the skirting's color the date on the floor keeps in each channel, 0 to 1. */
-const DATE_SHADE = 0.58;
+/** How much of its color a line on the wainscot or the floor keeps, 0 to 1, so it reads in every look. */
+const SHADE = { best: 0.9, date: 0.46 };
 
 /** The card's two faces, each with the fallbacks the page's own text falls back to. */
 const SANS = 'Lexend, system-ui, sans-serif';
@@ -66,13 +69,15 @@ function roomColor(className: string): string {
 }
 
 /**
- * Darkens a color toward black, for the date on the floor.
- * @param color - An `rgb()` color
- * @returns The darker color
+ * Sets the fill to a color darkened toward black.
+ * @param context - The card's canvas
+ * @param color - The color, with no transparency
+ * @param shade - How much of it stays, 0 to 1
  */
-function darken(color: string): string {
-  const [red = 0, green = 0, blue = 0] = (color.match(/\d+/g) ?? []).map((channel) => Math.round(Number(channel) * DATE_SHADE));
-  return `rgb(${red} ${green} ${blue})`;
+function fillDarker(context: CanvasRenderingContext2D, color: string, shade: number): void {
+  context.fillStyle = color;
+  // A canvas reads a solid color back as `#rrggbb`, however it was written.
+  context.fillStyle = mix(String(context.fillStyle), '#000000', shade);
 }
 
 /**
@@ -156,13 +161,13 @@ function drawWords(context: CanvasRenderingContext2D, card: ShareCard, room: str
   context.font = FONT.line;
   context.fillText(`${formatPercent(card.accuracy)} accuracy, ${formatLength(card.kind)}`, 300, 373);
   if (card.best) {
-    context.fillStyle = token('acc-t');
+    fillDarker(context, token('acc-t'), SHADE.best);
     context.font = FONT.best;
     context.fillText(`New best at ${formatLength(card.kind)}`, 300, 408);
     // Punctuation and numbers go on a line of their own, clear of the cat.
     context.fillText(withExtras(card.kind).trim(), 300, 432);
   }
-  context.fillStyle = darken(roomColor(`${room} bg-room-skirting`));
+  fillDarker(context, roomColor(`${room} bg-room-skirting`), SHADE.date);
   context.font = FONT.date;
   context.fillText(new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(new Date(card.finishedAt)), 300, 574);
 }
@@ -175,7 +180,7 @@ function drawWords(context: CanvasRenderingContext2D, card: ShareCard, room: str
  */
 export async function drawShareCard(card: ShareCard): Promise<Blob> {
   const sources = [art('cafe/monstera.svg'), art('cafe/bookshelf.svg'), art('cafe/rug.svg'), art('brand/logo-mark.svg')];
-  if (card.catId) sources.push(art(`cats/poses/${card.catId}-${card.best ? 'happy' : 'sit'}.svg`));
+  if (card.catId) sources.push(poseArt(card.catId, card.best ? 'happy' : 'sit'));
   // A face that failed to load stays failed, so the card draws in its fallback, as the page does, rather than fail
   // every Try again.
   const fonts = Promise.all(Object.values(FONT).map((font) => document.fonts.load(font).catch(() => [])));

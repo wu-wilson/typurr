@@ -29,6 +29,12 @@ pool.on('error', (err) => {
   console.error(`Unexpected database pool error: ${describeError(err)}`);
 });
 
+// The pool stops listening as it hands a client over, and a connection dropped with nobody listening would crash the
+// process. This listener stays on for the client's life, so its next query fails instead and the request answers 503.
+pool.on('connect', (client) => {
+  client.on('error', () => undefined);
+});
+
 /** The connection holding the current transaction, which `query` sends through while `transaction` or `snapshot` runs. */
 const current = new AsyncLocalStorage<PoolClient>();
 
@@ -83,7 +89,7 @@ function isConnectionError(err: unknown): boolean {
   return (
     'message' in err &&
     typeof err.message === 'string' &&
-    /Connection terminated|server closed the connection|ECONNREFUSED|timeout expired|timeout exceeded when trying to connect|Query read timeout/i.test(err.message)
+    /Connection terminated|server closed the connection|not queryable|ECONNREFUSED|timeout expired|timeout exceeded when trying to connect|Query read timeout/i.test(err.message)
   );
 }
 
@@ -139,13 +145,7 @@ async function runInTransaction<T>(begin: string, work: () => Promise<T>): Promi
   } catch (err) {
     throw isUnavailable(err) ? new DatabaseUnavailableError(err) : err;
   }
-  // A checked-out client has no pool listener, so a dropped connection would otherwise crash the process. The next
-  // query fails instead and the request degrades to a 503.
   let broken = false;
-  const handleError = (): void => {
-    broken = true;
-  };
-  client.on('error', handleError);
   try {
     await client.query(begin);
     const result = await current.run(client, work);
@@ -153,17 +153,14 @@ async function runInTransaction<T>(begin: string, work: () => Promise<T>): Promi
     return result;
   } catch (err) {
     // `query` has already wrapped a failure inside `work`, so judge the connection by the underlying error.
-    const cause = err instanceof DatabaseUnavailableError ? err.cause : err;
-    broken = broken || isConnectionError(cause);
-    const failure = err instanceof DatabaseUnavailableError ? err : broken || isUnavailable(err) ? new DatabaseUnavailableError(err) : err;
+    broken = isConnectionError(err instanceof DatabaseUnavailableError ? err.cause : err);
     if (!broken) {
       await client.query('ROLLBACK').catch(() => {
         broken = true;
       });
     }
-    throw failure;
+    throw isUnavailable(err) ? new DatabaseUnavailableError(err) : err;
   } finally {
-    client.off('error', handleError);
     client.release(broken);
   }
 }

@@ -19,7 +19,7 @@ type SaveState =
   | { status: 'refused' }
   /** It didn't reach the account. Try again sends the same test, which saves once. */
   | { status: 'failed'; retrying: boolean }
-  /** The session ended before it saved. */
+  /** The session ended while it was typed or before it saved. */
   | { status: 'signedOut' };
 
 /** A finished test on the results screen. */
@@ -37,8 +37,8 @@ export interface TestResult {
 /** Result of {@link useTestResult}. */
 interface UseTestResult {
   result: TestResult | null;
-  /** Shows a finished test and saves it. Returns false, showing nothing, when nothing was typed. */
-  show: (kind: TestKind, finished: FinishedTest) => boolean;
+  /** Shows a finished test and saves it, given who started it (null for a guest), or returns false if nothing was typed. */
+  show: (kind: TestKind, finished: FinishedTest, startedBy: string | null) => boolean;
   /** Sends a save that didn't land again, with the same test, so one whose answer was lost still saves once. */
   retry: () => void;
   /** Lets the result go, saved or not, for the next test. */
@@ -108,18 +108,21 @@ export function useTestResult(): UseTestResult {
   );
 
   const show = useCallback(
-    (kind: TestKind, finished: FinishedTest): boolean => {
+    (kind: TestKind, finished: FinishedTest, startedBy: string | null): boolean => {
       const { counts, durationMs, consistency, keyCounts, points } = finished;
       if (counts.correctChars + counts.incorrectChars + counts.extraChars === 0) return false;
       const input: TestInput = { clientId: crypto.randomUUID(), wordList: 'english', ...kind, durationMs, ...counts, consistency, keyCounts };
+      const { sub } = usePlayer.getState();
+      // A test whose session ended under it is still the typist's, to save once they're signed back in, never a guest's.
+      const signedOut = sub === null && startedBy !== null;
       setResult({
         input,
         points,
         finishedAt: new Date().toISOString(),
-        sub: usePlayer.getState().sub,
-        save: { status: 'saving' },
+        sub: sub ?? startedBy,
+        save: { status: signedOut ? 'signedOut' : 'saving' },
       });
-      save(input);
+      if (!signedOut) save(input);
       return true;
     },
     [save],

@@ -15,9 +15,8 @@ import type { Rarity } from '../../constants/cats';
 /** How a met cat's tile works: a link to its page, or one big Out checkbox while choosing who's out. */
 export type TileMode = 'link' | 'select';
 
-// A scroll to a tile stops 8px short of the window's end, so its focus ring shows whole.
 /** Every tile's frame: the sprite on its hairline, the name and a 15px footer, so met and unmet tiles stand alike. */
-const FRAME = 'relative flex scroll-mb-2 flex-col items-center gap-[5px] rounded px-1 pb-[9px] pt-[18px] text-center';
+const FRAME = 'relative flex flex-col items-center gap-[5px] rounded px-1 pb-[9px] pt-[18px] text-center';
 
 /**
  * A tile's rarity stars, top right.

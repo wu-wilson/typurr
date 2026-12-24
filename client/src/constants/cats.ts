@@ -36,7 +36,7 @@ export const CAST: readonly CastCat[] = [
   { id: 'butter', name: 'Butter', coat: 'Cream tabby', rarity: 'common', trait: 'Sun hat', bio: 'Sunbathes professionally.' },
   { id: 'inky', name: 'Inky', coat: 'Black with socks', rarity: 'common', trait: 'Pencil', bio: 'Takes notes. Loses pencils.' },
   { id: 'comet', name: 'Comet', coat: 'White, odd eyes', rarity: 'legendary', trait: 'Starry hat', bio: 'Fell from somewhere bright.' },
-  { id: 'duchess', name: 'Duchess', coat: 'Cream persian', rarity: 'legendary', trait: 'Tiara and pearls', bio: 'Accepts compliments.' },
+  { id: 'duchess', name: 'Duchess', coat: 'Cream Persian', rarity: 'legendary', trait: 'Tiara and pearls', bio: 'Accepts compliments.' },
   { id: 'naru', name: 'Naru', coat: 'Orange tabby', rarity: 'legendary', trait: 'Headband and a shy blush', bio: 'Shy at first. Clingy forever.' },
   { id: 'sasu', name: 'Sasu', coat: 'White and tabby', rarity: 'legendary', trait: 'Headband and a drumstick', bio: 'Loves you. Loves chicken more.' },
   { id: 'pip', name: 'Pip', coat: 'Chocolate', rarity: 'common', trait: 'Sprout', bio: 'New here. Very curious.' },

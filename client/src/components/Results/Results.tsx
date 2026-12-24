@@ -96,8 +96,10 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
       ) : (
         // A long kibble line wraps beside the actions, and only a narrow window drops them below it, still at the end. With
         // no line, as for a guest, they keep the row to themselves. Save image's line hangs from the row.
-        <div className="relative mt-4 flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2">
-          {line && <div className="min-w-0 grow basis-96">{line}</div>}
+        <div className="relative mt-4 flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2.5">
+          {/* The line keeps its room while the test saves, and its margins let two lines fit in the actions' height, so
+              neither moves the results as it comes. The row's gap makes up for the margins where the actions drop below. */}
+          {line && <div className="-my-px min-h-lh min-w-0 grow basis-96 text-small">{line}</div>}
           {actions}
         </div>
       )}

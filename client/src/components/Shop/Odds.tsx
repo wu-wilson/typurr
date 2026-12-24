@@ -28,31 +28,23 @@ export const Odds: React.FC<OddsProps> = ({ odds, left }) => {
   return (
     <>
       <h2 className="text-body font-medium max-md:sr-only">The odds</h2>
-      {odds ? (
-        <>
-          <dl className="mt-2.5">
-            {rarities.map((rarity) => (
-              <div key={rarity} className="grid h-10 grid-cols-[1fr_auto] content-center items-baseline border-b border-line-soft text-body text-ink-2">
-                <dt>
-                  <RarityStars rarity={rarity} word />
-                </dt>
-                <dd className="font-mono text-odds text-ink">{odds[rarity]}%</dd>
-              </div>
-            ))}
-          </dl>
-          {note}
-        </>
-      ) : (
-        <>
-          <div aria-hidden="true" className="mt-2.5">
-            {rarities.map((rarity) => (
-              <div key={rarity} className="h-10 border-b border-line-soft" />
-            ))}
+      {/* While the shop loads the names hold their rows' height unseen. */}
+      <dl aria-hidden={odds ? undefined : true} className="mt-2.5">
+        {rarities.map((rarity) => (
+          <div key={rarity} className="flex min-h-10 flex-wrap content-center items-baseline gap-x-2 border-b border-line-soft text-body text-ink-2">
+            <dt className={odds ? '' : 'invisible'}>
+              <RarityStars rarity={rarity} word />
+            </dt>
+            <dd className="ml-auto font-mono text-odds text-ink">{odds && `${odds[rarity]}%`}</dd>
           </div>
-          <Held line={note}>
-            <span aria-hidden="true" className="mt-0.5 block h-3.5 w-[240px] max-w-full rounded-xs bg-wash" />
-          </Held>
-        </>
+        ))}
+      </dl>
+      {odds ? (
+        note
+      ) : (
+        <Held line={note}>
+          <span aria-hidden="true" className="mt-0.5 block h-3.5 w-[240px] max-w-full rounded-xs bg-wash" />
+        </Held>
       )}
     </>
   );

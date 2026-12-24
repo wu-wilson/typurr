@@ -4,10 +4,12 @@ import type { NoticeKind } from '../../types/notice';
 export const CHANGE_FAILED = "That change didn't save, so it's back the way it was.";
 
 /** The words of each line the data layer raises. */
-export const NOTICE_COPY: Record<NoticeKind, string> = {
+export const NOTICE_COPY: Record<NoticeKind, { title: string; body: string | null }> = {
   // It promises nothing about the account, which may have been deleted on another device.
-  sessionEnded: 'You were signed out.',
-  changeFailed: CHANGE_FAILED,
+  sessionEnded: { title: 'You were signed out.', body: null },
+  // Only may, since the request can land with its answer lost.
+  signOutFailed: { title: "Signing out didn't finish.", body: 'This browser may still be signed in.' },
+  changeFailed: { title: CHANGE_FAILED, body: null },
 };
 
 /** The line for a gift that didn't open, on the gift's card. */

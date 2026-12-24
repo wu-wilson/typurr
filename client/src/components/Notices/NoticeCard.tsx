@@ -3,6 +3,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Button } from '../common/Button';
 import { LiveRegion } from '../common/LiveRegion';
 
+import { focusMain, isFocusLost } from '../../lib/focus';
+
 import type { PageMessage } from '../../hooks/usePageMessage';
 
 interface CardProps {
@@ -23,17 +25,18 @@ const Card: React.FC<CardProps> = ({ message, late, className }) => {
   const { key, title, body, step } = message;
 
   // On one line from desktop up it's 44px with a step or without, so one taking another's place moves nothing under it.
+  // Where larger text leaves the words under 9em beside it, the step drops under them.
   return (
     <div className={`grid ${makesRoom ? 'notice-room' : ''}`}>
       <div className="min-h-0">
         <div className={className}>
-          <div key={key} className={`notice-in flex min-h-11 w-fit items-center gap-[18px] rounded border border-line-strong bg-surface py-2.5 pl-4 text-ui text-ink-2 shadow-card ${step ? 'pr-3 md:py-1.5 md:pr-2' : 'pr-4'}`}>
-            <p className="min-w-0 text-pretty">
+          <div key={key} className={`notice-in flex min-h-11 w-fit flex-wrap items-center gap-x-[18px] gap-y-2 rounded border border-line-strong bg-surface py-2.5 pl-4 text-ui text-ink-2 shadow-card ${step ? 'pr-3 md:py-1.5 md:pr-2' : 'pr-4'}`}>
+            <p className="min-w-0 flex-[1_1_9em] text-pretty">
               <b className="font-medium text-ink">{title}</b>
               {body && ` ${body}`}
             </p>
             {step && (
-              <Button variant="secondary" size="sm" data-sign-in={step.signIn} onClick={step.press}>
+              <Button variant="secondary" size="sm" data-sign-in={step.signIn} aria-disabled={step.waiting} onClick={step.waiting ? undefined : step.press}>
                 {step.label}
               </Button>
             )}
@@ -64,6 +67,14 @@ export const NoticeCard: React.FC<NoticeCardProps> = ({ message, test, className
   useEffect(() => {
     opened.current = test;
   }, [test]);
+
+  // A sign out tried again takes its line, and the step with focus on it, as it lands.
+  const waiting = message?.step?.waiting ?? false;
+  const wasWaiting = useRef(waiting);
+  useEffect(() => {
+    if (wasWaiting.current && !waiting && isFocusLost()) focusMain();
+    wasWaiting.current = waiting;
+  }, [waiting]);
 
   return <LiveRegion>{message && <Card message={message} late={opened.current === test} className={className} />}</LiveRegion>;
 };
