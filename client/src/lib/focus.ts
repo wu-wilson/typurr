@@ -30,6 +30,16 @@ export function isCharacterKey(event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'a
 }
 
 /**
+ * Whether a key press belongs to an input method, like the Enter that picks what it composed or the Esc that drops it.
+ * @param event - The key press
+ * @returns True mid composition, and for the key that ends one
+ */
+export function isInputMethodKey(event: Pick<KeyboardEvent, 'isComposing' | 'keyCode'>): boolean {
+  // Safari sends the key that ends a composition once it's over, and only this code still marks it.
+  return event.isComposing || event.keyCode === 229;
+}
+
+/**
  * Whether focus has fallen to the page, where a route change or a closing modal leaves it.
  * @returns True when focus sits on nothing, the body or `main`, the one time a control that just went hands focus on,
  *   so it never takes focus from where the player put it

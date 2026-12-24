@@ -361,7 +361,8 @@ async function refresh(): Promise<void> {
 
 /** Reads the account again on a tab that's on screen, once it has gone too long unread. */
 function readWhenDue(): void {
-  if (document.visibilityState === 'visible' && confirmed && Date.now() - readAt > REFRESH_AFTER_MS) void refresh();
+  // `Math.abs`, since a device's clock set back leaves the last read in its future.
+  if (document.visibilityState === 'visible' && confirmed && Math.abs(Date.now() - readAt) > REFRESH_AFTER_MS) void refresh();
 }
 
 /**

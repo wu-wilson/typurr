@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import { usePlayer } from '../store/player';
 
-import { caretToEnd, isCharacterKey } from '../lib/focus';
+import { caretToEnd, isCharacterKey, isInputMethodKey } from '../lib/focus';
 
 import type { TypingTest } from './useTypingTest';
 
@@ -34,8 +34,8 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
   // The test a composition in progress started in, whose value is left to the input method until it ends.
   const composing = useRef<number | null>(null);
-  // Whether the change on its way deletes a whole word.
-  const wholeWord = useRef(false);
+  // What the change on its way does, as an input type.
+  const change = useRef('');
   const { inputRef, phaseRef, run, type, back, touch, pause, resume, restart } = test;
   const attempt = (): string => run.engine.session.typed.at(-1) ?? '';
 
@@ -57,7 +57,7 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
   // delete too, and it would clear the word it steps back into.
   useEffect(() => {
     const handleBeforeInput = (event: InputEvent): void => {
-      wholeWord.current = event.inputType === 'deleteWordBackward';
+      change.current = event.inputType;
     };
     window.addEventListener('beforeinput', handleBeforeInput);
     return () => window.removeEventListener('beforeinput', handleBeforeInput);
@@ -67,9 +67,13 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
     const input = event.currentTarget;
     const { value } = input;
     const word = attempt();
-    const whole = wholeWord.current;
+    const inputType = change.current;
     // Text can also land with no `beforeinput`, as from an extension that dictates, and that deletes nothing.
-    wholeWord.current = false;
+    change.current = '';
+    // Safari takes a composition out and puts it back as it lands, which would count its keys twice. The composition's end
+    // reads what's left.
+    if (inputType === 'deleteCompositionText' && composing.current !== null) return;
+    const whole = inputType === 'deleteWordBackward';
     if (phaseRef.current === 'paused') {
       // Text from an input method, a phone's keyboard or AltGr, whose keys may not say what they type, resumes it as a
       // character key does. A composition that ends as focus goes doesn't.
@@ -93,9 +97,9 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
-    // A key mid composition, like a Tab or Enter that picks or commits its text, belongs to the input method, so here it
-    // only counts as a key, and the page's key handlers leave it alone too.
-    if (event.nativeEvent.isComposing) {
+    // One an input method takes, like the Tab or Enter that picks its text, only counts as a key here, and the page's key
+    // handlers leave it alone too.
+    if (isInputMethodKey(event.nativeEvent)) {
       touch();
       return;
     }

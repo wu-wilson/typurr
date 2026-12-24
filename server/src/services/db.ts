@@ -18,6 +18,8 @@ const pool = new Pool({
   connectionString: config.databaseUrl,
   max: 10,
   connectionTimeoutMillis: 5000,
+  // Lets the process exit once its last request is answered, rather than wait on connections nobody is using.
+  allowExitOnIdle: true,
   // The statement timeout ends a slow query on the server, and the longer client-side query timeout ends one a silent
   // Postgres never answers. The idle timeout ends a transaction whose connection died unheard, which would keep its
   // account locked for as long as TCP takes to notice. UTC, so a timestamp's text never depends on the server's zone.

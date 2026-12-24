@@ -4,7 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useChangeLine } from './useChangeLine';
 import { usePlayer } from '../store/player';
 
-import { DEVICE_SETTING_DEFAULTS } from '../constants/settings';
+import { DEVICE_SETTING_DEFAULTS, SETTING_DEFAULTS } from '../constants/settings';
 
 import type { PlayerState } from '../types/player';
 import type { DeviceSettings, Settings } from '../types/settings';
@@ -73,10 +73,16 @@ export function useSettingsEditor(): SettingsEditor {
   const [reset, setReset] = useState<SettingsEditor['reset']>(null);
   const timers = useRef<number[]>([]);
 
-  const changed = (group: SettingGroup): boolean =>
-    GROUP_KEYS[group].some((key) => (isOnDevice(key) ? device[key] !== DEVICE_SETTING_DEFAULTS[key] : chosen[key] !== undefined));
-  // The first setting to go back, or one changed since from another tab or device, takes Undo away with its line.
-  if (reset && changed(reset.group)) setReset(null);
+  const differs = (key: SettingKey): boolean => {
+    if (isOnDevice(key)) return device[key] !== DEVICE_SETTING_DEFAULTS[key];
+    if (chosen[key] === undefined) return false;
+    // Any default test picked counts, since what it starts as depends on the device.
+    return key === 'defaultTest' || chosen[key] !== SETTING_DEFAULTS[key];
+  };
+  const changed = (group: SettingGroup): boolean => GROUP_KEYS[group].some(differs);
+  // The first setting to go back, one changed since from another tab or device, or a change that didn't save, takes Undo
+  // away with its line.
+  if (reset && (changed(reset.group) || failed === reset.group)) setReset(null);
 
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
 
@@ -116,15 +122,13 @@ export function useSettingsEditor(): SettingsEditor {
   // Reset doesn't ask first. It offers Undo instead, which puts back what the group held.
   const resetGroup = (group: SettingGroup): void => {
     const restores: (() => void)[] = [];
-    for (const key of GROUP_KEYS[group]) {
+    for (const key of GROUP_KEYS[group].filter(differs)) {
       if (isOnDevice(key)) {
         restores.push(() => setDeviceSetting(key, device[key]));
         setDeviceSetting(key, DEVICE_SETTING_DEFAULTS[key]);
         continue;
       }
-      const value = chosen[key];
-      if (value === undefined) continue;
-      restores.push(() => void send(group, () => setSetting(key, value)));
+      restores.push(() => void send(group, () => setSetting(key, chosen[key] ?? null)));
       void send(group, () => setSetting(key, null));
     }
     unmark();

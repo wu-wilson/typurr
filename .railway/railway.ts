@@ -35,6 +35,8 @@ export default defineRailway(() => {
         healthcheckTimeout: 100,
         restartPolicyType: "ON_FAILURE",
         restartPolicyMaxRetries: 10,
+        // Time for open requests to finish on SIGTERM. The app gives up on one after 20 seconds.
+        drainingSeconds: 20,
       },
       domains: [domain],
       env,

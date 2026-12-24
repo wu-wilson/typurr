@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useTouch } from './useTouch';
 import { usePlayer } from '../store/player';
 
-import { appInert, isCharacterKey, keepsKeys } from '../lib/focus';
+import { appInert, isCharacterKey, isInputMethodKey, keepsKeys } from '../lib/focus';
 
 import type { TypingTest } from './useTypingTest';
 
@@ -54,7 +54,7 @@ export function useTestKeys(test: TypingTest, shown: boolean): void {
       // Focus can rest on what was pressed, like the account button as its menu closes, or Punctuation on a tablet with a
       // keyboard. A letter typed there is still the test's.
       const kept = plain && event.key !== ' ' && focused?.matches(PRESSED) ? appInert() : keepsKeys(focused);
-      if (!reachable || event.defaultPrevented || event.isComposing || kept) return;
+      if (!reachable || event.defaultPrevented || isInputMethodKey(event) || kept) return;
       const phase = current.phaseRef.current;
       const tab = event.key === 'Tab' && !event.shiftKey && restartKey === 'tab';
       // On results or a test left alone Enter, or Tab with Quick restart on, starts the next test. That Tab restarts a

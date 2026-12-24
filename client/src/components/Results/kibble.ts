@@ -14,8 +14,8 @@ export type KibbleNews =
   | { kind: 'guest' }
   /** Before the first cat: the three starter boxes wait here. */
   | { kind: 'boxes' }
-  /** The account hasn't answered yet, which a slow save says after a second. */
-  | { kind: 'saving' }
+  /** The account hasn't answered yet, which a slow save says after a second, in the room of the line it should land as. */
+  | { kind: 'saving'; likely: KibbleNews | null }
   /** The test didn't save. A failed save offers Try again, and says so while it tries. */
   | { kind: 'unsaved'; reason: UnsavedReason; retrying: boolean }
   /** The test saved: what it earned, and what's left for a new cat. */
@@ -104,7 +104,10 @@ export function resultNews(result: TestResult, sub: string | null, kibble: numbe
   const signedIn = sub !== null;
   if (result.sub === null) return signedIn ? null : { kind: 'guest' };
   if (fromAnotherAccount(result, sub)) return null;
-  if (save.status === 'saving') return { kind: 'saving' };
+  if (save.status === 'saving') {
+    const { likely } = save;
+    return { kind: 'saving', likely: resultNews({ ...result, save: { status: 'saved', saved: likely } }, sub, likely.kibble, catsLeft, hasCat) };
+  }
   if (save.status === 'saved') {
     // Signed out, it counts from the balance the test left.
     if (!save.saved.beforeFirstCat) return kibbleNews(save.saved, signedIn ? kibble : save.saved.kibble, catsLeft);

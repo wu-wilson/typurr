@@ -12,7 +12,8 @@ guardHeldKeys();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    {/* A move draws at once, not as a transition, so signing out and its move to Type land in the same frame. */}
+    <BrowserRouter useTransitions={false}>
       <App />
     </BrowserRouter>
   </StrictMode>,

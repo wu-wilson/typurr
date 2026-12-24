@@ -11,12 +11,14 @@ import type { GoogleProfile } from './google';
 /** The settings a player can choose, so a stored key that names none never reaches the account or its file. */
 const SETTING_KEYS = new Set(Object.keys(SettingsPatchBodySchema.shape.settings.shape));
 
-/** The account's own fields, as the file shows them and `GET /api/me` does without the zone. */
+/** The account's own fields, as the file shows them and `GET /api/me` does without the zone or `createdAt`. */
 export interface Account {
   sub: string;
   name: string | null;
   email: string;
   timeZone: string;
+  /** ISO 8601, UTC. */
+  createdAt: string;
   /** Only the choices the player made. */
   settings: Record<string, unknown>;
   /** The cat whose look themes the site, or `null` before the first cat. */
@@ -72,10 +74,15 @@ export async function loadAccount(userId: number): Promise<Account> {
     name: string | null;
     email: string;
     time_zone: string;
+    created_at: Date;
     settings: Record<string, unknown>;
     worn_cat_id: string | null;
     profile_cat_id: string | null;
-  }>('SELECT google_sub, name, email, time_zone, settings, worn_cat_id, profile_cat_id FROM users WHERE id = $1', [userId]);
+  }>(
+    `SELECT google_sub, name, email, time_zone, created_at, settings, worn_cat_id, profile_cat_id
+       FROM users WHERE id = $1`,
+    [userId],
+  );
   if (rows.length === 0) throw new HttpError(401, 'Not signed in');
   const row = rows[0];
   return {
@@ -83,6 +90,7 @@ export async function loadAccount(userId: number): Promise<Account> {
     name: row.name,
     email: row.email,
     timeZone: row.time_zone,
+    createdAt: row.created_at.toISOString(),
     settings: Object.fromEntries(Object.entries(row.settings).filter(([key]) => SETTING_KEYS.has(key))),
     worn: row.worn_cat_id,
     profile: row.profile_cat_id,

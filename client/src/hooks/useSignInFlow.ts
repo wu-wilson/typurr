@@ -45,10 +45,10 @@ export function useSignInFlow(): void {
       return;
     }
     // Focus that fell as the account changed, or with Cancel as the wait on Google's window ended, goes to the page's
-    // `main`. A page still on its way, as signing out sends one, places focus itself as it shows.
+    // `main`.
     const waited = before === 'waiting' && status !== 'waiting';
-    if ((landed || swapped || waited) && window.location.pathname === pathname && isFocusLost()) focusMain();
-  }, [status, auth, sub, pathname, closeMenu]);
+    if ((landed || swapped || waited) && isFocusLost()) focusMain();
+  }, [status, auth, sub, closeMenu]);
 
   // A sign in that didn't finish clears as the menu closes, so a sign in page never shows one tried elsewhere.
   useEffect(() => {

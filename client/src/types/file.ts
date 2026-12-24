@@ -6,7 +6,7 @@ import type { TestRecord } from './test';
 export interface TypurrFile {
   format: 'typurr';
   version: 1;
-  account: { sub: string; name: string | null; email: string; timeZone: string };
+  account: { sub: string; name: string | null; email: string; timeZone: string; createdAt: string };
   /** Oldest finished first. */
   tests: TestRecord[];
   cats: OwnedCat[];

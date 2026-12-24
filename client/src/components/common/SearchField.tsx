@@ -2,6 +2,8 @@ import React from 'react';
 
 import { Icon } from './Icon';
 
+import { isInputMethodKey } from '../../lib/focus';
+
 interface SearchFieldProps {
   value: string;
   onChange: (value: string) => void;
@@ -20,7 +22,7 @@ export const SearchField: React.FC<SearchFieldProps> = ({ value, onChange, place
   const handleKeyDown = (event: React.KeyboardEvent): void => {
     if (event.key !== 'Escape' || !value) return;
     event.preventDefault();
-    if (!event.nativeEvent.isComposing) onChange('');
+    if (!isInputMethodKey(event.nativeEvent)) onChange('');
   };
 
   return (

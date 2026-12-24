@@ -78,12 +78,19 @@ function fail(err: unknown): void {
 probeDb()
   .then(() => {
     // Express 5 calls back with the error when the port can't be bound, rather than rejecting.
-    app.listen(config.port, (err?: Error) => {
+    const server = app.listen(config.port, (err?: Error) => {
       if (err) {
         fail(err);
         return;
       }
       console.log(`Typurr API running on port ${config.port}${isGoogleSignInOn() ? '' : ', with sign in off'}`);
+    });
+    // Railway sends SIGTERM as a new deploy takes over. Open requests finish, and then nothing keeps the process alive. A
+    // connection the edge goes on using would never fall idle, so each closes after one more answer.
+    process.on('SIGTERM', () => {
+      console.log('Typurr API stopping once its open requests finish');
+      server.maxRequestsPerSocket = 1;
+      server.close();
     });
   })
   .catch(fail);

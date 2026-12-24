@@ -2,17 +2,21 @@ import { useCallback, useState } from 'react';
 
 import { usePlayer } from '../store/player';
 
+import { bestFor } from '../lib/bests';
 import { testNumbers } from '../lib/typing';
+
+import { KIBBLE_PER_TEST } from '../constants/economy';
 
 import type { FinishedTest } from '../components/Test/engine';
 import type { SpeedPoint } from '../components/Test/speed';
 import type { TestNumbers } from '../lib/typing';
-import type { SavedTest, SaveOutcome } from '../types/player';
+import type { PlayerState, SavedTest, SaveOutcome } from '../types/player';
 import type { TestInput, TestKind } from '../types/test';
 
 /** Where a finished test's save stands. */
 type SaveState =
-  | { status: 'saving' }
+  /** On its way, with what it should save as, whose lines keep their room unseen so nothing moves as it lands. */
+  | { status: 'saving'; likely: SavedTest }
   /** Saved to the account, or worked out for a guest, with what it earned. */
   | { status: 'saved'; saved: SavedTest }
   /** It didn't add up, so the server turned it away, or would have, and a retry can't help. */
@@ -77,6 +81,27 @@ export function numbersOf(result: TestResult): TestNumbers {
 }
 
 /**
+ * Works out what a test should save as, by the server's rules.
+ * @param input - The finished test
+ * @param account - The account as the test ended, or a guest's empty one
+ * @returns The answer to expect, which a test on another device since can still change
+ */
+function likelySave(input: TestInput, { bests, cats, earnsLeftToday, kibble }: PlayerState): SavedTest {
+  const numbers = testNumbers(input);
+  const previousBest = bestFor(bests, input);
+  const beforeFirstCat = cats.length === 0;
+  const earned = beforeFirstCat || earnsLeftToday === 0 ? 0 : KIBBLE_PER_TEST;
+  return {
+    record: { ...numbers, best: previousBest !== null && numbers.wpm > previousBest },
+    earned,
+    beforeFirstCat,
+    kibble: kibble + earned,
+    earnsLeftToday: Math.max(0, earnsLeftToday - 1),
+    previousBest,
+  };
+}
+
+/**
  * Turns the store's answer into the result's save state.
  * @param outcome - The store's answer, where a stale one means the session ended before it saved
  * @returns The save state
@@ -112,7 +137,8 @@ export function useTestResult(): UseTestResult {
       const { counts, durationMs, consistency, keyCounts, points } = finished;
       if (counts.correctChars + counts.incorrectChars + counts.extraChars === 0) return false;
       const input: TestInput = { clientId: crypto.randomUUID(), wordList: 'english', ...kind, durationMs, ...counts, consistency, keyCounts };
-      const { sub } = usePlayer.getState();
+      const account = usePlayer.getState();
+      const { sub } = account;
       // A test whose session ended under it is still the typist's, to save once they're signed back in, never a guest's.
       const signedOut = sub === null && startedBy !== null;
       setResult({
@@ -120,7 +146,7 @@ export function useTestResult(): UseTestResult {
         points,
         finishedAt: new Date().toISOString(),
         sub: sub ?? startedBy,
-        save: { status: signedOut ? 'signedOut' : 'saving' },
+        save: signedOut ? { status: 'signedOut' } : { status: 'saving', likely: likelySave(input, account) },
       });
       if (!signedOut) save(input);
       return true;

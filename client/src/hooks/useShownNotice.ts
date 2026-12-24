@@ -22,9 +22,7 @@ export function useShownNotice(held: boolean): Notice | null {
   useEffect(() => {
     if (!notice) return;
     if (seen?.id !== notice.id) {
-      // A sign out that fails at once raises its line before the router has drawn the next page, where the line belongs.
-      // The address changes first.
-      if (!held && pathname === window.location.pathname) seen = { id: notice.id, page: pathname };
+      if (!held) seen = { id: notice.id, page: pathname };
     } else if (held || seen.page !== pathname) dismissNotice(notice.id);
   }, [held, notice, pathname, dismissNotice]);
 

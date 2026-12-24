@@ -97,7 +97,7 @@ export const Dropdown: React.FC<DropdownProps> = ({ label, spoken, groups, value
         aria-expanded={open}
         disabled={disabled}
         onClick={() => (open ? close() : setOpenedOnPhone(phone))}
-        className="field-ring tap group relative inline-flex h-11 items-center gap-2 whitespace-nowrap rounded pl-3 pr-2.5 text-ui text-ink-2 shadow-strong disabled:cursor-default disabled:bg-wash disabled:text-ink-4 disabled:shadow-none md:h-8"
+        className="field-ring tap group relative inline-flex h-11 items-center gap-2 whitespace-nowrap rounded pl-3 pr-2.5 text-ui text-ink-2 shadow-strong disabled:bg-wash disabled:text-ink-4 disabled:shadow-none md:h-8"
       >
         {children}
         <Icon name="down" size={14} className="text-ink-3 group-disabled:text-ink-4" />

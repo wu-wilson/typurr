@@ -55,7 +55,7 @@ export function watchSignInWindow(waiting: () => boolean, giveUp: () => void): v
   // Google's page cuts the window off from this one, so whether it closed can't be read, and focus coming back stands
   // in for it.
   window.clearInterval(watcher);
-  const started = Date.now();
+  const started = performance.now();
   let away = false;
   let backAt = 0;
   watcher = window.setInterval(() => {
@@ -70,7 +70,7 @@ export function watchSignInWindow(waiting: () => boolean, giveUp: () => void): v
       backAt = 0;
       return;
     }
-    const now = Date.now();
+    const now = performance.now();
     if (away && backAt === 0) backAt = now;
     if (away ? now - backAt >= FOCUS_GRACE_MS : now - started >= WAIT_LIMIT_MS) {
       window.clearInterval(watcher);

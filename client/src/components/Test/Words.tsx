@@ -14,7 +14,7 @@ const DRAWN = 72;
 /**
  * A caret's shape in the accent, sized in em so it follows the text size.
  * @param caret - Settings' caret
- * @returns Its classes and style, with its top margin from its line's top, which centers it on the line
+ * @returns Its classes and style, whose top margin centers it on its line, or sets an underscore under the letters
  */
 function caretShape(caret: Settings['caret']): { className: string; style: React.CSSProperties } {
   if (caret === 'block') {

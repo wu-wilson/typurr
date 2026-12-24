@@ -26,7 +26,20 @@ interface KibbleNewsProps {
  * @returns The line
  */
 export const KibbleNews: React.FC<KibbleNewsProps> = ({ news, onMeetFirstCat, onRetry, headingRef }) => {
-  if (news.kind === 'saving') return <LoadingLine>Saving</LoadingLine>;
+  if (news.kind === 'saving') {
+    const { likely } = news;
+    // The line it should land as keeps its room unseen, so on a phone Next test stays put as it comes.
+    return (
+      <div className="grid items-center">
+        <LoadingLine className="col-start-1 row-start-1">Saving</LoadingLine>
+        {likely && likely.kind !== 'guest' && (
+          <div className="invisible col-start-1 row-start-1">
+            <KibbleNews news={likely} onMeetFirstCat={onMeetFirstCat} onRetry={onRetry} headingRef={headingRef} />
+          </div>
+        )}
+      </div>
+    );
+  }
   if (news.kind === 'unsaved') return <UnsavedLine reason={news.reason} retrying={news.retrying} onRetry={onRetry} headingRef={headingRef} />;
   // Outlined, so Next test stays the one filled button.
   if (news.kind === 'boxes') {

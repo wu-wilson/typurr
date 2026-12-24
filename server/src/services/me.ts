@@ -19,8 +19,8 @@ interface Best {
   wpm: number;
 }
 
-/** What `GET /api/me` answers: the account but its zone, which only the server reads, and everything the screens show from it. */
-interface Me extends Omit<Account, 'timeZone'> {
+/** What `GET /api/me` answers: the account without its zone or `createdAt`, and everything the screens show from it. */
+interface Me extends Omit<Account, 'timeZone' | 'createdAt'> {
   /** Counted from the account's tests, claimed gifts and shop cats. */
   kibble: number;
   /** Oldest met first. */
@@ -44,7 +44,7 @@ interface Me extends Omit<Account, 'timeZone'> {
  */
 export async function getMe(userId: number): Promise<Me> {
   return snapshot(async () => {
-    const { timeZone, ...account } = await loadAccount(userId);
+    const { timeZone, createdAt, ...account } = await loadAccount(userId);
     const cats = await loadOwnedCats(userId);
     // Each combination's best, count and time typed, all from the stats index alone.
     const { rows: combos } = await query<{

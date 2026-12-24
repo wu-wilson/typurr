@@ -115,4 +115,4 @@ On a cat page, `testsTogether` counts tests worn with that cat across every mode
 
 ## The file
 
-`Download my data` writes `{ format: 'typurr', version: 1, account, tests, cats, kibble, worn, profile, seats, settings, gifts }`. `account` is `{ sub, name, email, timeZone }`, `tests` are the saved tests with their results and `finishedAt`, `cats` are `OwnedCat`s and `seats` lists cat ids in seat order. `gifts` are every gift the account received, oldest given first, each `{ amount, message, givenAt, claimedAt }` with `claimedAt` null while it waits. Nothing reads a file back in.
+`Download my data` writes `{ format: 'typurr', version: 1, account, tests, cats, kibble, worn, profile, seats, settings, gifts }`. `account` is `{ sub, name, email, timeZone, createdAt }`, `tests` are the saved tests with their results and `finishedAt`, `cats` are `OwnedCat`s and `seats` lists cat ids in seat order. `gifts` are every gift the account received, oldest given first, each `{ amount, message, givenAt, claimedAt }` with `claimedAt` null while it waits. Nothing reads a file back in.

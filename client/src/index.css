@@ -307,6 +307,19 @@
   }
 }
 
+/* Nothing casts a shadow on paper, since macOS draws a PDF's soft shadows as solid gray boxes. */
+@media print {
+  :root {
+    --sh-card: 0 0 transparent;
+    --sh-pop: 0 0 transparent;
+    --sh-modal: 0 0 transparent;
+  }
+
+  .shadow-raised {
+    box-shadow: none;
+  }
+}
+
 @layer base {
   /* The sticky header covers the page's top, so a scroll to something stops clear of it, as far under a phone's top bar
      as under desktop's header. At the page's foot it stops 8px short of the window's end, or of a phone's home
@@ -355,8 +368,8 @@
     @apply inline-block rounded-xs bg-surface px-[5px] font-mono text-[11px] leading-4 text-ink-3 shadow-strong;
   }
 
-  /* Buttons show the pointer until they're disabled. */
-  button:not(:disabled) {
+  /* Buttons show the pointer, except while they're disabled or rest through aria-disabled. */
+  button:not(:disabled, [aria-disabled='true']) {
     cursor: pointer;
   }
 
@@ -476,7 +489,7 @@
 
   /* Disabled: a quiet fill and no outline, with a label that still says why. */
   .btn:is(:disabled, [aria-disabled='true']) {
-    @apply cursor-default bg-wash text-ink-4 shadow-none;
+    @apply bg-wash text-ink-4 shadow-none;
   }
 
   /* A key hint inside the primary button, as in Next test tab. */
@@ -559,11 +572,6 @@
     }
   }
 
-  /* One that can't be pressed yet stays focusable, so focus waits on it. */
-  .gbtn[aria-disabled='true'] {
-    cursor: default;
-  }
-
   /* Waiting, in Google's own disabled style. */
   .gbtn-wait {
     background: #ffffff61;
@@ -585,6 +593,17 @@
    Reduce motion makes them instant. */
 .fade {
   transition: opacity 200ms ease;
+}
+
+/* The header's underline grows out from its middle as its place is picked, since each page draws the header anew. */
+.nav-line::after {
+  animation: nav-line 200ms ease-out;
+}
+
+@keyframes nav-line {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 /* A page's message (Notices/NoticeCard) fades in as it rises 4px. One that comes to a page already open makes its room
@@ -839,8 +858,8 @@
   }
 }
 
-/* Reduce motion holds every cat on its first frame, makes the fades instant and shows a message or a gift's card as it
-   ends. */
+/* Reduce motion holds every cat on its first frame, makes the fades instant and shows a message, a gift's card or the
+   header's underline as it ends. */
 .cat-anim > i,
 .notice-in,
 .notice-room,
@@ -854,6 +873,14 @@
 .gift-bump {
   @variant still {
     animation: none;
+  }
+}
+
+.nav-line {
+  @variant still {
+    &::after {
+      animation: none;
+    }
   }
 }
 

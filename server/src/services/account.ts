@@ -35,7 +35,7 @@ interface TestRecord {
 interface AccountFile {
   format: 'typurr';
   version: 1;
-  account: { sub: string; name: string | null; email: string; timeZone: string };
+  account: { sub: string; name: string | null; email: string; timeZone: string; createdAt: string };
   /** Oldest finished first. */
   tests: TestRecord[];
   cats: OwnedCat[];
@@ -92,7 +92,13 @@ export async function exportAccount(userId: number): Promise<AccountFile> {
     return {
       format: 'typurr',
       version: 1,
-      account: { sub: account.sub, name: account.name, email: account.email, timeZone: account.timeZone },
+      account: {
+        sub: account.sub,
+        name: account.name,
+        email: account.email,
+        timeZone: account.timeZone,
+        createdAt: account.createdAt,
+      },
       tests: tests.map((test) => ({
         clientId: test.client_id,
         mode: test.mode,

@@ -58,4 +58,4 @@ Zod caps every number the server receives, and these checks cap what it computes
 - **Late taps.** On a touch screen the page drops taps for half a second after a test ends, since a finger still typing would press what was under the keyboard, like Next test or the tab bar.
 - **Esc** closes whatever is open first. Otherwise it opens Settings (which asks a guest to sign in), setting aside a test in progress without saving it, and on Settings it goes back.
 - **Caps lock.** While it's on, a note says so on the shelf above the words, unless a paused test or one left alone has its own line there. It takes the place of the shelf's words, or on a first visit of the quiet line beside its button, which keep their room unseen. So the words never move, and the starter boxes keep their buttons.
-- **Input methods.** A key pressed mid composition, like an input method's Tab or Enter, is left to the input method.
+- **Input methods.** A key an input method takes, like the Tab or Enter that picks what it composed or the Esc that drops it, is left to the input method.

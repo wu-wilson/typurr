@@ -3,6 +3,8 @@ import { useMatch, useNavigate } from 'react-router';
 
 import { useBack } from './useBack';
 
+import { isInputMethodKey } from '../lib/focus';
+
 /** Whatever is open, most recent last. Esc closes the last one. */
 const open: Array<{ close: () => void }> = [];
 
@@ -43,7 +45,7 @@ export function useEscapeKey(shown: boolean): void {
     const handleKeyDown = (event: KeyboardEvent): void => {
       // A held Esc acts once, so it never flips between Settings and the page it came from. A control that uses Esc
       // itself, like a search field clearing its words, calls `preventDefault` and is left alone.
-      if (event.key !== 'Escape' || event.repeat || event.defaultPrevented || event.isComposing) return;
+      if (event.key !== 'Escape' || event.repeat || event.defaultPrevented || isInputMethodKey(event)) return;
       const last = open.at(-1);
       if (last) last.close();
       else if (onSettings) back();

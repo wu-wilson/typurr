@@ -10,9 +10,9 @@ import { useTestOptions } from '../store/test';
 
 import { IDLE_END_MS } from '../constants/typing';
 
-import type { StoreApi } from 'zustand';
 import type { TestResult } from './useTestResult';
 import type { Run } from '../components/Test/run';
+import type { StoreApi } from 'zustand';
 
 /** How often (ms) a running test checks its limits. */
 const TICK_MS = 100;
