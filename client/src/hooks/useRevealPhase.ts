@@ -50,8 +50,8 @@ export function useRevealPhase(cat: string | null, stuck: boolean): UseRevealPha
   // The count starts from the frame after the cat arrives, so the box finishes the nudge it's on and none is cut short.
   if (cat !== null && knownAt === null) setKnownAt(tick + 1);
   const rarity = cat ? CAST_BY_ID.get(cat)?.rarity : undefined;
-  // Twice more for a common and three times for a rare, then a legendary's build up of three hard shakes. Reduced motion
-  // skips the wiggles, and a legendary still shakes once.
+  // Twice more, or three times for a rare, then a legendary's build up of three hard shakes. Reduced motion skips the
+  // wiggles, and a legendary still shakes once.
   const wiggleFrames = reduced ? 0 : rarity === 'rare' ? 6 : 4;
   const buildupFrames = rarity === 'legendary' ? (reduced ? HARD_FRAMES : BUILDUP_FRAMES) : 0;
   const since = knownAt === null ? -1 : tick - knownAt;

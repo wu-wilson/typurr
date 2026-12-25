@@ -88,7 +88,7 @@ export const CafeGrid: React.FC<CafeGridProps> = ({ tiles, mode, out, selected, 
     empty = (
       <div className="flex flex-col gap-1">
         <p className="text-message">{filterLine.title}</p>
-        <p className="text-small text-ink-3">{filterLine.line}</p>
+        <p className="text-pretty text-small text-ink-3">{filterLine.line}</p>
       </div>
     );
   }

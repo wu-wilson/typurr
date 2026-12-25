@@ -2,7 +2,7 @@
 export type NoticeKind =
   /** A session ended without a sign out, by expiry or a delete on another device. Its one step is Sign in. */
   | 'sessionEnded'
-  /** A sign out didn't reach the server, so the browser may still hold the session. Its one step is Try again. */
+  /** A sign out didn't finish on the server, so the browser may still hold the session. Its one step is Try again. */
   | 'signOutFailed'
   /** A change to the coat, the picture, the seats or a setting didn't save, so it was put back. */
   | 'changeFailed';

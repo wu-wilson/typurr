@@ -36,15 +36,14 @@ export function useShopBox(): UseShopBoxResult {
   const open = useCallback(() => {
     wakeSounds();
     settle({ status: 'opening', cat: null });
-    usePlayer
+    void usePlayer
       .getState()
       .openBox('shop')
-      .catch(() => null)
       // A box that didn't open says so in place. Too little kibble closes the reveal quietly, since the store already
       // took the server's balance and the shop shows what's missing, and a stale answer changes nothing.
       .then((outcome) => {
-        if (outcome?.ok) settle({ status: 'opening', cat: outcome.cat.id });
-        else if (outcome?.reason !== 'stale') settle(outcome?.reason === 'short' ? IDLE : { status: 'failed' });
+        if (outcome.ok) settle({ status: 'opening', cat: outcome.cat.id });
+        else if (outcome.reason !== 'stale') settle(outcome.reason === 'short' ? IDLE : { status: 'failed' });
       });
   }, [settle]);
 

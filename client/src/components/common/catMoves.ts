@@ -35,6 +35,9 @@ const WALK_IN = 24;
 /** How far a stroll goes before it turns back, in art pixels. */
 export const STROLL = { least: 8, most: 16 };
 
+/** How far past a sitting cat's box its body reaches on either side, turned to walk or stretched out, in art pixels. */
+export const BODY_REACH = 14;
+
 /** The poof's frame whose cloud covers the cat, from which the cat is gone. */
 const POOF_COVER = 2;
 
@@ -148,7 +151,8 @@ function loadSheet(name: string): Promise<void> {
     // A controller and timer rather than `AbortSignal.timeout`, which older Safari lacks.
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), API_TIMEOUT_MS);
-    load = fetch(art(`cats/sheets/${name}.json`), { signal: controller.signal })
+    // Low, since a fetch otherwise goes ahead of the pictures on screen.
+    load = fetch(art(`cats/sheets/${name}.json`), { signal: controller.signal, priority: 'low' })
       .then((response) => (response.ok ? response.json() : null))
       .then(async (data: unknown) => {
         const sheet = readSheet(name, data, name === 'fx' ? FX_ROWS : CAT_ROWS);
@@ -198,7 +202,7 @@ export function useCatSheet(name: string): CatSheet | null | undefined {
 }
 
 /**
- * Starts loading a cat's loop sheet, its sheet and the effects while it's on screen, so its first move plays at once.
+ * Starts loading a cat's loop sheet, its sheet and the effects ahead of its first move, so it plays at once.
  * @param id - The cat's id in the cast
  */
 export function warmSheet(id: string): void {
@@ -363,10 +367,10 @@ export function planMove(move: CatMove, id: string, sheet: CatSheet | null, fx: 
   }
   if (!sheet) return null;
   // A walk in heads for its place, mid stride from the right for a cat that's just come on screen. A cat that sets off
-  // from somewhere else, like one moving seats, stands and turns first.
+  // from somewhere else, like one moving seats, stands and turns first, and one put back before it left only stands.
   if (move === 'walkIn') {
-    if (here && away) return once(leg(sheet, start, PLACE));
-    return once([...walk(sheet, start, PLACE), ...play(sheet, away ? 'turn-left' : 'turn-right'), ...play(sheet, 'stand')]);
+    if (here) return once(away ? leg(sheet, start, PLACE) : play(sheet, 'stand'));
+    return once([...walk(sheet, start, PLACE), ...play(sheet, 'turn-left'), ...play(sheet, 'stand')]);
   }
   // A move played in its place walks back there first, from wherever the cat stands.
   const back = away ? leg(sheet, start, PLACE) : [];

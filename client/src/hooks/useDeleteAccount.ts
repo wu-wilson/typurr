@@ -56,14 +56,12 @@ export function useDeleteAccount(): UseDeleteAccountResult {
     const settle = (failed: boolean): void =>
       useDeleteState.setState((current) => (current.sub === sub ? { phase: failed && pages > 0 ? 'failed' : 'idle' } : current));
     useDeleteState.setState({ sub, phase: 'working' });
-    deleteAccount()
-      .then((outcome) => {
-        // The store already shows a guest, so the deleted page takes over before a frame paints the sign in page. It
-        // shows even when another tab signed out meanwhile, and stays until an account signs in.
-        if (outcome.ok) flushSync(() => useDeleteState.setState({ sub: null, phase: 'gone' }));
-        else settle(outcome.reason !== 'stale');
-      })
-      .catch(() => settle(true));
+    void deleteAccount().then((outcome) => {
+      // The store already shows a guest, so the deleted page takes over before a frame paints the sign in page. It shows
+      // even when another tab signed out meanwhile, and stays until an account signs in.
+      if (outcome.ok) flushSync(() => useDeleteState.setState({ sub: null, phase: 'gone' }));
+      else settle(outcome.reason !== 'stale');
+    });
   };
 
   return { phase, start, reset: () => useDeleteState.setState({ phase: 'idle' }) };

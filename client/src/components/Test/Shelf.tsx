@@ -77,7 +77,7 @@ export const Shelf: React.FC<ShelfProps> = ({ art, note, children, actions }) =>
     );
   }
   // The worn cat stands 32px in and reaches 144px, so the shelf's words stop 32px short of it. Where the row can't keep
-  // the message 240px wide, enough for a heading on one line, the step drops under it.
+  // the message 240px wide, enough for the welcome's heading on one line, the step drops under it.
   return (
     <div className={`mt-5 flex min-h-[76px] w-full items-end gap-4 pl-6 ${perched ? 'pr-[208px]' : 'pr-6'}`}>
       {art}

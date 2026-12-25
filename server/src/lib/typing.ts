@@ -63,7 +63,7 @@ export function findImplausibility(test: PlausibilityInput, results: TypingResul
   const fits =
     test.mode === 'time'
       ? Math.abs(test.durationMs - test.length * 1000) <= TIME_TEST_SLACK_MS
-      : test.durationMs >= WORDS_TEST_MS.min && test.durationMs <= WORDS_TEST_MS.max;
+      : test.durationMs >= WORDS_TEST_MS.min;
   if (!fits) return 'duration';
   if (results.wpm > MAX_WPM || results.raw > MAX_RAW) return 'speed';
 

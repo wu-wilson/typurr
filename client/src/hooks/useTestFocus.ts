@@ -21,7 +21,7 @@ export function useTestFocus(test: TypingTest, shown: boolean, phone: boolean, s
   // Only with a keyboard and a mouse, since on a phone only a tap on the words may bring up the keyboard.
   const keyboard = useMediaQuery('(hover: hover) and (pointer: fine)');
   const menuOpen = useUi((state) => state.menuOpen);
-  const giftOpen = useGiftReveal((state) => state.open);
+  const giftOpen = useGiftReveal((state) => state.gift !== null);
   const { inputRef, phase, run } = test;
   const ready = keyboard && shown && !menuOpen && !giftOpen && phase === 'ready';
 

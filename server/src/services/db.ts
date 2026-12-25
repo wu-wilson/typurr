@@ -91,7 +91,7 @@ function isConnectionError(err: unknown): boolean {
   return (
     'message' in err &&
     typeof err.message === 'string' &&
-    /Connection terminated|server closed the connection|not queryable|ECONNREFUSED|timeout expired|timeout exceeded when trying to connect|Query read timeout/i.test(err.message)
+    /Connection terminated|not queryable|timeout expired|timeout exceeded when trying to connect|Query read timeout/.test(err.message)
   );
 }
 

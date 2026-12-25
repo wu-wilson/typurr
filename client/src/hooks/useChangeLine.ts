@@ -47,8 +47,8 @@ async function sendChange(change: () => Promise<ChangeOutcome>, present: () => b
     if (outcome.ok) return 'saved';
     const line = changeFailedLine();
     // The store raises a new line for each change that failed, and none for one that went stale or that a later change
-    // to the same thing replaced, so the line up now is this change's. A control that has gone, like a menu that closed,
-    // or moved on to another cat leaves its line to the page.
+    // to the same thing replaced, so the line up now is this change's. A control that has gone, like a cat's page that
+    // closed, or moved on to another cat leaves its line to the page.
     if (outcome.reason !== 'failed' || line === undefined || !present()) return 'left';
     usePlayer.getState().claimNotice(line);
     return 'shown';

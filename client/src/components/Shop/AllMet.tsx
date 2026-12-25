@@ -35,7 +35,7 @@ export const AllMet: React.FC = () => {
       left={
         <>
           <h2 className="text-headline max-md:text-[22px]">You've unlocked all {CAST.length}</h2>
-          <p className="mt-2 text-ui text-ink-2">Every cat is already in your cafe. New ones arrive with updates, and your kibble keeps until then.</p>
+          <p className="mt-2 text-pretty text-ui text-ink-2">Every cat is already in your cafe. New ones arrive with updates, and your kibble keeps until then.</p>
           <Button size="lg" full disabled className="mt-[18px] max-md:mt-3.5">
             Nothing new yet
           </Button>
@@ -45,7 +45,7 @@ export const AllMet: React.FC = () => {
         <>
           <h2 className="text-body font-medium max-md:mt-6">Saved up</h2>
           <Price kibble={kibble} />
-          <p className="mt-2 text-small text-ink-3">{savedLine(kibble)}</p>
+          <p className="mt-2 text-pretty text-small text-ink-3">{savedLine(kibble)}</p>
         </>
       }
     />

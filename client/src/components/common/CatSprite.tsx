@@ -4,6 +4,7 @@ import { loopsOf, warmSheet } from './catMoves';
 import { MovingCat } from './MovingCat';
 
 import { useImageStatus } from '../../hooks/useImageStatus';
+import { useReducedMotion } from '../../hooks/useMotion';
 
 import { art, hideBroken } from '../../lib/art';
 
@@ -60,6 +61,7 @@ interface CatSpriteProps {
  *   still pose if it can't load. Cheering and walking show their still pose, and sit until it has loaded
  */
 export const CatSprite: React.FC<CatSpriteProps> = ({ id, pose = 'sit', move, onMoved, from, carrier, scale = 2, label }) => {
+  const reduced = useReducedMotion();
   // Each cat starts from its own point in its loop, so a room never breathes in unison.
   const [delay] = useState(() => -Math.floor(Math.random() * (pose === 'nap' ? CAT_NAP_MS : CAT_IDLE_MS)));
   const loops = pose === 'sit' || pose === 'nap';
@@ -72,7 +74,11 @@ export const CatSprite: React.FC<CatSpriteProps> = ({ id, pose = 'sit', move, on
   // A custom property, which React's style type has no key for.
   const offset = { '--d': `${delay}ms` } as React.CSSProperties;
 
-  useEffect(() => warmSheet(id), [id]);
+  // Once the cat itself is in, so the sheets its moves play from never hold up what's on screen, like the cafe's
+  // furniture, and not under Reduce motion, which plays no move.
+  useEffect(() => {
+    if (status !== 'loading' && !reduced) warmSheet(id);
+  }, [id, status, reduced]);
 
   const still = looping ? (
     <span

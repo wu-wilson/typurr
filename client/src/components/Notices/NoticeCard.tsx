@@ -68,7 +68,7 @@ export const NoticeCard: React.FC<NoticeCardProps> = ({ message, test, className
     opened.current = test;
   }, [test]);
 
-  // A sign out tried again takes its line, and the step with focus on it, as it lands.
+  // A sign out or a test sent again takes its line, and the step with focus on it, as it lands.
   const waiting = message?.step?.waiting ?? false;
   const wasWaiting = useRef(waiting);
   useEffect(() => {

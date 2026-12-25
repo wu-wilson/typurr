@@ -82,7 +82,12 @@ export const RoomCat: React.FC<RoomCatProps> = ({ id, pose, move, onMoved, from,
   const scale = useContext(RoomContext);
   // What a walk moves, so the link's tag and focus ring stay with a cat that has walked off its place.
   const [carrier, setCarrier] = useState<HTMLElement | null>(null);
-  const style = placeStyle(place, scale, poseSize(pose).width);
+  // Its layer is how far in front of the floor line it stands, so one walking past another draws behind it or over it as
+  // it should. One changing spots goes by the spot farther back, and one up on the furniture is behind them all.
+  const layer = Math.max(0, -(place.bottom ?? 0) - Math.max(0, from?.y ?? 0));
+  // `--raised` is its layer while its tag shows (`RoomLink`), over every cat without one up. React's style type has no key
+  // for a custom property.
+  const style = { ...placeStyle(place, scale, poseSize(pose).width), zIndex: layer, '--raised': layer + 100 } as React.CSSProperties;
   const sprite = <CatSprite id={id} pose={pose} move={move} onMoved={onMoved} from={from} carrier={carrier} scale={scale} label={link ? undefined : label} />;
   const zs = zzz && <Zzz scale={scale} />;
 

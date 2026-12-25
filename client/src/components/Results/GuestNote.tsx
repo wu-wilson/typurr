@@ -16,8 +16,9 @@ import { usePlayer } from '../../store/player';
 export const GuestNote: React.FC = () => {
   const ask = useOnboarding((state) => state.ask);
   const { line, cancel } = useSignInLines();
-  // On a phone Cancel comes up under the button, where a short window may end.
-  const cancelRef = useIntoView(Boolean(cancel));
+  // On a phone Cancel comes up under the button, where a short window may end, and sign in's line can run longer than the
+  // note's and push it further down.
+  const cancelRef = useIntoView(line ? 'line' : Boolean(cancel));
 
   // It asks for a sign in while it shows. Leaving it puts back whether the welcome had already asked, unless the guest
   // has signed in since.
@@ -34,7 +35,7 @@ export const GuestNote: React.FC = () => {
       <div className="flex items-center gap-3">
         <KibbleIcon />
         <div className="grid">
-          <p className={`col-start-1 row-start-1 ${line ? 'invisible' : ''}`}>
+          <p className={`col-start-1 row-start-1 text-pretty ${line ? 'invisible' : ''}`}>
             <b className="font-medium text-ink">Your cats live in your account.</b> Sign in and the boxes open.
           </p>
           <LiveRegion className="col-start-1 row-start-1 self-center">{line}</LiveRegion>

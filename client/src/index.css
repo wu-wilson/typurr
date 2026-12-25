@@ -185,7 +185,7 @@
   --shadow-line: inset 0 0 0 1px var(--line);
   --shadow-strong: inset 0 0 0 1px var(--line-strong);
   --shadow-tint: inset 0 0 0 1px var(--tint-line);
-  /* The selected tile, while its page is open. */
+  /* A tile whose page is open, or whose cat waits for a seat. */
   --shadow-picked: inset 0 0 0 2px var(--acc);
   /* The chosen avatar in the profile picker: a 2px accent ring outside a 2px gap. */
   --shadow-ring: 0 0 0 2px var(--page), 0 0 0 4px var(--acc);
@@ -365,7 +365,7 @@
 
   /* Key hints, like tab restart. */
   kbd {
-    @apply inline-block rounded-xs bg-surface px-[5px] font-mono text-[11px] leading-4 text-ink-3 shadow-strong;
+    @apply inline-block rounded-xs bg-surface px-[5px] font-mono text-[11px] leading-[calc(16/11)] text-ink-3 shadow-strong;
   }
 
   /* Buttons show the pointer, except while they're disabled or rest through aria-disabled. */
@@ -812,7 +812,6 @@
   }
 }
 
-/* 0.4 to 1.12 to 1. */
 @keyframes gift-pop {
   0% {
     opacity: 0;

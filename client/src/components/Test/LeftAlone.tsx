@@ -36,8 +36,8 @@ export const LeftAlone: React.FC<LeftAloneProps> = ({ onStartAgain }) => {
     if (isFocusLost()) headingRef.current?.focus({ preventScroll: true });
   }, [phone]);
 
-  // Tab's hint joins Start again from 1024px up. Narrower, beside the napping cat, it would push the heading onto a
-  // second line and move the words, and the hints under the card already name tab.
+  // Tab's hint joins Start again from 1024px up. Narrower, beside the napping cat, it can push the heading onto a second
+  // line and move the words, and the hints under the card already name tab.
   return (
     <Shelf
       actions={

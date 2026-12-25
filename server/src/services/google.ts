@@ -66,7 +66,7 @@ export async function startGoogleSignIn(): Promise<GoogleSignIn> {
  * @param code - The code Google sent back
  * @param verifier - The PKCE verifier the sign in started with
  * @returns The account's Google id, email and name, or `null` when Google refuses the code or the token, or the token
- *   carries no email. A failure to reach Google, a timeout included, throws
+ *   carries no email. A failure to reach Google or fetch its certificates, a timeout included, throws
  */
 export async function finishGoogleSignIn(code: string, verifier: string): Promise<GoogleProfile | null> {
   let idToken: string | null | undefined;
@@ -74,7 +74,7 @@ export async function finishGoogleSignIn(code: string, verifier: string): Promis
     ({ id_token: idToken } = (await client.getToken({ code, codeVerifier: verifier })).tokens);
   } catch (err) {
     // An answer means Google refused, and its error code says what: `invalid_grant` is the code, as one used twice or too
-    // old, and `invalid_client` our own secret. Anything else never reached Google.
+    // old, and `invalid_client` our own secret. Anything else got no answer.
     if (err instanceof gaxios.GaxiosError && err.response) {
       const why = GOOGLE_ERROR.test(err.message) ? ` ${err.message}` : '';
       console.warn(`Google refused sign in's code (${err.response.status}${why})`);
@@ -86,8 +86,11 @@ export async function finishGoogleSignIn(code: string, verifier: string): Promis
   try {
     payload = idToken ? (await client.verifyIdToken({ idToken, audience: config.googleClientId })).getPayload() : undefined;
   } catch (err) {
-    // Fetching Google's certificates failed, so the token was never checked.
-    if (err instanceof gaxios.GaxiosError) throw err;
+    if (err instanceof gaxios.GaxiosError) {
+      // Fetching Google's certificates failed, so the token was never checked. The library's message for an error answer is
+      // the whole page that came back, so only its status is kept.
+      throw err.response ? new Error(`Google's certificates answered ${err.response.status}`) : err;
+    }
     // Any other failure is a token Google refuses, which leaves no payload.
   }
   if (!payload?.sub || !payload.email) {

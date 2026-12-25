@@ -28,7 +28,7 @@ const NotMetBody: React.FC<{ id: string; choosing: boolean }> = ({ id, choosing 
         <h2 className="text-name">{cat.name}</h2>
         <RarityLine rarity={cat.rarity}>Locked</RarityLine>
       </div>
-      <p className="text-body text-ink-2">{cat.name} is still out there. Every box in the shop holds a locked cat, maybe this one.</p>
+      <p className="text-pretty text-body text-ink-2">{cat.name} is still out there. Every box in the shop holds a locked cat, maybe this one.</p>
       <p className="text-small text-ink-3">
         A box is <span className="font-mono">{BOX_COST}</span> kibble.
       </p>

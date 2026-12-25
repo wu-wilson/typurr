@@ -127,7 +127,7 @@ export const WearControls: React.FC<WearControlsProps> = ({ id, catRef }) => {
             Wear this look
           </Button>
         )}
-        {wearing && previous && <p className="text-small text-ink-3">{previous}'s still in the cafe. Pick any cat to change again.</p>}
+        {wearing && previous && <p className="text-pretty text-small text-ink-3">{previous}'s still in the cafe. Pick any cat to change again.</p>}
         {/* While it's empty, the region takes back the gap before it. */}
         <LiveRegion ref={wearLineRef} className="empty:-mt-2">
           {wearRefused && <Message title={CHANGE_FAILED} />}

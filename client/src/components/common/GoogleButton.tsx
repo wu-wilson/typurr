@@ -33,7 +33,7 @@ export function useSignInLines(onPage = true): UseSignInLinesResult {
   const slow = useAfterDelay(status === 'waiting', SLOW_MS);
   let line: React.ReactNode = null;
   if (status === 'failed') line = <Message title="Sign in didn't finish.">Nothing changed. Try again when you're ready.</Message>;
-  else if (slow) line = <p className="text-small text-ink-3">Still waiting after 10 seconds? The Google {phone ? 'tab' : 'window'} may be behind this one.</p>;
+  else if (slow) line = <p className="text-pretty text-small text-ink-3">Still waiting after 10 seconds? The Google {phone ? 'tab' : 'window'} may be behind this one.</p>;
   const cancel = status === 'waiting' && (
     <button type="button" onClick={cancelSignIn} className="lnk tap relative text-[14px]">
       Cancel
@@ -75,7 +75,7 @@ export const GoogleButton: React.FC<GoogleButtonProps> = ({ full = false, bare =
         ref={buttonRef}
         type="button"
         onClick={waiting ? undefined : signIn}
-        aria-disabled={waiting || undefined}
+        aria-disabled={waiting}
         className={`gbtn tap relative ${full ? 'w-full' : 'w-[220px]'} ${waiting ? 'gbtn-wait' : ''}`}
       >
         <i className={`gbtn-g ${waiting ? 'opacity-[0.38]' : ''}`} aria-hidden="true" />

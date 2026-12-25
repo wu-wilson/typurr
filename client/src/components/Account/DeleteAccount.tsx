@@ -116,7 +116,7 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
             </Message>
           )}
         </LiveRegion>
-        {!failed && <p id={copyId}>{copy}</p>}
+        {!failed && <p id={copyId} className="text-pretty">{copy}</p>}
       </div>
       {failedBefore ? (
         <div className="mt-1.5 flex flex-wrap items-center gap-3.5">

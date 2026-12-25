@@ -76,7 +76,7 @@ function roomColor(className: string): string {
  */
 function fillDarker(context: CanvasRenderingContext2D, color: string, shade: number): void {
   context.fillStyle = color;
-  // A canvas reads a solid color back as `#rrggbb`, however it was written.
+  // A canvas reads a solid hex or `rgb()` color back as `#rrggbb`.
   context.fillStyle = mix(String(context.fillStyle), '#000000', shade);
 }
 

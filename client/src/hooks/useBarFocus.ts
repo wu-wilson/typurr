@@ -16,7 +16,7 @@ interface Place {
  * @returns Its address and its name
  */
 function placeOf(control: Element): Place {
-  return { href: control.getAttribute('href'), name: control.getAttribute('aria-label') ?? control.textContent ?? '' };
+  return { href: control.getAttribute('href'), name: control.getAttribute('aria-label') ?? control.textContent };
 }
 
 // Both outlive a page's frame, so a switch that draws the page anew, as a cat's page does, hands them on to the new one.

@@ -30,7 +30,7 @@ const Broken: React.FC = () => {
               Try again
             </Button>
             {/* In the app, since a fresh load at / opens the cafe on a phone with cats. The new location clears the failure. */}
-            <Link to="/" className="lnk tap relative">
+            <Link to="/" className="lnk tap relative self-center">
               Keep typing
             </Link>
           </>

@@ -87,7 +87,7 @@ The scale is the theme's `--text-*` tokens (each role sets size, line height and
 
 - Corners stop at 8px: `rounded` (8) for buttons, fields, cards, tiles, menus and a sheet's top, `rounded-sm` (6) for segments, menu and dropdown rows and keys, `rounded-xs` (4) for checkboxes, swatches and `kbd`, `rounded-2xs` (2) for thin bars like the meter, the grab bar and the nav underline, and `rounded-px` (1) for the caret and the charts' legends. No pills.
 - Shadows are three: `shadow-card` (always with a 1px `border-line`, `line-strong` on a page's message, or `tint-line` on a gift's tile and the choosing bar), `shadow-pop` (menus and tips, with `shadow-menu` adding its hairline ring) and `shadow-modal` (the reveals and sheets). 1px outlines that take no room are inset shadows: `shadow-line`, `shadow-strong`, `shadow-tint`. They share names with colors and win over them, so `shadow-tint` is always the outline, never a shadow's color. `shadow-picked` is a selected tile's 2px accent ring, `shadow-ring` the chosen avatar's, and `shadow-raised` lifts the chosen segment in Settings. No gradients, glows or blur.
-- Layers (`z-*`): `perch` 2, `tip` 5, `dropdown` 10, `header` 20, `modal` 40, `scrim` 45, `sheet` 50.
+- Layers (`z-*`): `perch` 2, `tip` 5, `dropdown` 10, `header` 20, `modal` 40, `scrim` 45, `sheet` 50. The cafe's room is isolated, so its cats' own layers (`RoomCat`) never meet these.
 
 ## The column and the room
 

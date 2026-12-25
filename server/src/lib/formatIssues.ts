@@ -10,7 +10,7 @@ const LOGGABLE_SEGMENT = /^(?:\d+|[a-z][A-Za-z]{0,31})$/;
  * Summarize Zod issues as `path: code` pairs for the logs, with no received values, so no payload lands there.
  * @param issues - Issues from a failed `safeParse`
  * @returns The first 10 as a comma-separated list, like `test.durationMs: too_big`, with a path segment not shaped like
- *   a field name or an index masked (`keyCounts.*: invalid_key`), plus a count of the rest
+ *   a field name or an index masked (`test.keyCounts.*: invalid_key`), plus a count of the rest
  */
 export function formatIssues(issues: ZodError['issues']): string {
   const listed = issues

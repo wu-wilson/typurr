@@ -9,9 +9,10 @@ import { NavLinks } from './NavLinks';
  * @returns The logo, the four places, and at the right kibble and the profile cat, or Sign in for a guest
  */
 export const DesktopBar: React.FC = () => (
-  <div className="mx-auto flex h-header w-col items-center gap-9">
+  <div className="mx-auto flex h-header w-col items-center">
     <Brand />
     <NavLinks />
+    {/* No gap before it, so a long balance still fits a 768px window with its text doubled. */}
     <AccountSlot />
   </div>
 );

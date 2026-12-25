@@ -90,7 +90,7 @@ export function typeChar(session: Session, char: string, second: number): boolea
     tally(session, second, skipped ? 'error' : 'ok');
     return true;
   }
-  if (attempt.length >= Math.max(word.length, MAX_TYPED)) return false;
+  if (attempt.length >= MAX_TYPED) return false;
   // Past a word's end a letter is extra, which no key counts, since nothing was expected there.
   const expected = attempt.length < word.length ? word[attempt.length] : null;
   if (expected !== null) countPress(keyCounts, expected, char !== expected);

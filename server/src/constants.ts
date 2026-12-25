@@ -1,5 +1,6 @@
 // The economy and the limits the server checks. Keep in step with the client's `constants/economy.ts` and
-// `constants/typing.ts`, and where they disagree, the server wins. `schema.sql` repeats the limits in its checks.
+// `constants/typing.ts`, and where they disagree, the server wins. `schema.sql` repeats the lengths, slots, seats and
+// top speeds in its checks.
 
 /** Kibble a test earns in one of its day's slots. */
 export const KIBBLE_PER_TEST = 20;

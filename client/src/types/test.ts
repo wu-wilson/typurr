@@ -28,20 +28,3 @@ export interface TestInput extends TestKind {
   consistency: number;
   keyCounts: KeyCounts;
 }
-
-/** A test with its results, as the file holds it. */
-export interface TestRecord extends TestInput {
-  /** The cat worn while typing, or null before the first cat. */
-  catId: string | null;
-  /** ISO time it finished. */
-  finishedAt: string;
-  wpm: number;
-  raw: number;
-  accuracy: number;
-  /** The local day it earned on, as `YYYY-MM-DD`, or null when it earned nothing. */
-  earnDate: string | null;
-  /** Which of that day's five slots it took, 1 to 5, or null when it earned nothing. */
-  earnSlot: number | null;
-  /** Whether it was a new best when it saved. */
-  best: boolean;
-}

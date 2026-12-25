@@ -8,8 +8,8 @@ export interface OwnedCat {
   id: string;
   /** ISO 8601, UTC. */
   metAt: string;
-  /** Which starter box it came from, or `null` for a shop cat. */
-  starterSlot: 1 | 2 | 3 | null;
+  /** Which starter box it came from, 1 to 3, or `null` for a shop cat. */
+  starterSlot: number | null;
   /** Its seat in the cafe, 1 to 8, or `null` when it's home. */
   out: number | null;
 }
@@ -43,15 +43,6 @@ const CHOOSE_SQL: Record<CatChoice, string> = {
 };
 
 /**
- * Narrow a starter slot column, which the table checks to 1 to 3.
- * @param value - The column's value
- * @returns The slot, or `null` for a shop cat
- */
-function toStarterSlot(value: number | null): 1 | 2 | 3 | null {
-  return value === 1 || value === 2 || value === 3 ? value : null;
-}
-
-/**
  * Shape a `user_cats` row for the API.
  * @param row - A row selected with `OWNED_CAT_COLUMNS`
  * @returns The cat as the API sends it
@@ -60,7 +51,7 @@ export function toOwnedCat(row: OwnedCatRow): OwnedCat {
   return {
     id: row.cat_id,
     metAt: row.met_at.toISOString(),
-    starterSlot: toStarterSlot(row.starter_slot),
+    starterSlot: row.starter_slot,
     out: row.out_slot,
   };
 }

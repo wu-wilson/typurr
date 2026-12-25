@@ -22,10 +22,10 @@ const MARK = 3;
 /**
  * Places a second's tip clear of its line: above the chart, or beside it, after it where it fits, else before it.
  * @param x - The second's x (px)
- * @param tip - The tip's width (px)
+ * @param tip - The tip's width (px), the chart's at most
  * @param width - The chart's width (px)
  * @param above - Whether the tip sits above the chart, centered on the second
- * @returns The tip's left (px), never past the chart's left edge, nor past its right when above
+ * @returns The tip's left (px), which keeps it inside the chart, over its line where neither side has room
  */
 function tipLeft(x: number, tip: number, width: number, above: boolean): number {
   if (above) return Math.max(0, Math.min(x - tip / 2, width - tip));
@@ -67,15 +67,21 @@ export const ChartLegend: React.FC<ChartLegendProps> = ({ errors = false, classN
 interface ChartPlotProps {
   /** The chart laid out at its size. */
   shape: ChartShape;
+  /** Its spoken name. */
+  label: string;
+  /** What else it draws, over the lines, like a result's errors. */
+  children?: React.ReactNode;
 }
 
 /**
  * A speed chart's plot, as a result's and Stats' both draw it: the axes, raw as a fine line and wpm in the accent over it.
- * @param props - The chart laid out at its size
- * @returns The plot's marks, for the chart's SVG, with a lone point's dot where one point draws no line
+ * @param props - The chart laid out at its size, its spoken name, and what else it draws
+ * @returns The chart's SVG, with a lone point's dot where one point draws no line
  */
-export const ChartPlot: React.FC<ChartPlotProps> = ({ shape }) => (
-  <>
+export const ChartPlot: React.FC<ChartPlotProps> = ({ shape, label, children }) => (
+  // Its measured width trails the window as it narrows and never takes the paper's, so the drawing shrinks to fit. A phone
+  // turned upright would otherwise zoom out to fit the old width, and a printout would cut the chart off.
+  <svg width={shape.width} height={shape.height} viewBox={`0 0 ${shape.width} ${shape.height}`} role="img" aria-label={label} className="block max-w-full overflow-visible">
     <g className="fill-ink-4 font-mono text-axis" aria-hidden="true">
       {shape.speeds.map(({ value, at }) => (
         <Fragment key={value}>
@@ -94,7 +100,8 @@ export const ChartPlot: React.FC<ChartPlotProps> = ({ shape }) => (
     <path d={shape.raw} fill="none" className="stroke-line-strong" strokeWidth="1.25" strokeLinejoin="round" />
     <path d={shape.wpm} fill="none" className="stroke-acc" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
     {shape.dot && <circle cx={shape.dot.x} cy={shape.dot.y} r="3" className="fill-acc" />}
-  </>
+    {children}
+  </svg>
 );
 
 interface SpeedChartProps {
@@ -147,9 +154,7 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
 
   return (
     <div ref={boxRef} className="relative mt-2 touch-pan-y md:mt-3.5" style={{ height }} onPointerMove={handlePointer} onPointerDown={handlePointer} onPointerLeave={() => setPicked(null)}>
-      {/* Its measured width trails the window as it narrows, and a phone turned upright would zoom out to fit the old one. */}
-      <svg width={width} height={height} role="img" aria-label={`Speed each second, ${slowest} to ${fastest} wpm, with errors in ${errorSeconds} of ${counted(points.length, 'second')}`} className="block max-w-full overflow-visible">
-        <ChartPlot shape={geometry} />
+      <ChartPlot shape={geometry} label={`Speed each second, ${slowest} to ${fastest} wpm, with errors in ${errorSeconds} of ${counted(points.length, 'second')}`}>
         <path
           d={points
             .map((item, index) => (item.errors > 0 ? `M${geometry.xs[index] - MARK} ${geometry.y(item.raw) - MARK}l6 6m0 -6l-6 6` : ''))
@@ -165,14 +170,14 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
             <circle cx={geometry.xs[picked]} cy={geometry.y(point.wpm)} r="3.5" className="fill-acc" />
           </g>
         )}
-      </svg>
+      </ChartPlot>
       {/* Drawn over the chart, whose top gridline and tallest peaks can pass behind it. */}
       {!phone && <ChartLegend errors className="absolute -top-1 right-0" />}
       {point && picked !== null && (
         <p
           ref={tipRef}
           aria-hidden="true"
-          className={`tip pointer-events-none w-max ${above ? '' : 'top-2'}`}
+          className={`tip pointer-events-none w-max max-w-full ${above ? '' : 'top-2'}`}
           style={{ left: tipLeft(geometry.xs[picked], tipWidth, width, above), bottom: above ? `calc(100% + ${TIP_RISE}px)` : undefined }}
         >
           <b className="font-medium">Second {point.second}</b>

@@ -44,8 +44,8 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
   const share = useShareImage(card);
   const { news } = view;
   const guest = news?.kind === 'guest';
-  // A guest's note waits while a line says the session ended, as it can over a test from before the first cat, since the
-  // two would push Next test off a short window.
+  // A guest's note waits while the page has a message, as when a session ends over a test from before the first cat,
+  // since the two would push Next test off a short window.
   const noted = usePlayer((state) => guest && state.notice === null);
   const signedOut = news?.kind === 'unsaved' && news.reason === 'signedOut';
   const sessionLine = usePlayer((state) => (state.notice?.kind === 'sessionEnded' ? state.notice.id : null));
@@ -83,8 +83,9 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
         Your result
       </h2>
       {/* The page's message sits at the top, so Save image's line hangs right under the actions. It stands clear of the
-          top of the cat's frame, where a hop, sparkles or a heart can reach, and off the header in a short window. */}
-      <Notices spacing="pb-3 md:pb-6 md:pt-3" />
+          top of the cat's frame, where a hop, sparkles or a heart can reach, and off the header in a short window. Larger
+          text can stretch the line beside the cat up to it, so it lies on top, where its button stays in reach. */}
+      <Notices spacing="relative z-tip pb-3 md:pb-6 md:pt-3" />
       <ResultCard result={result} view={view} phone={phone} />
       {noted && <GuestNote />}
       {phone ? (

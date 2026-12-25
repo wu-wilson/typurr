@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { usePlayer } from '../store/player';
 
@@ -21,7 +21,7 @@ type SaveState =
   | { status: 'saved'; saved: SavedTest }
   /** It didn't add up, so the server turned it away, or would have, and a retry can't help. */
   | { status: 'refused' }
-  /** It didn't reach the account. Try again sends the same test, which saves once. */
+  /** It got no answer, or an error. Try again sends the same test, which saves once. */
   | { status: 'failed'; retrying: boolean }
   /** The session ended while it was typed or before it saved. */
   | { status: 'signedOut' };
@@ -76,8 +76,7 @@ export function fromAnotherAccount(result: TestResult, sub: string | null): bool
  *   is, and the device's math until then or when it didn't save
  */
 export function numbersOf(result: TestResult): TestNumbers {
-  const { wpm, raw, accuracy } = savedOf(result)?.record ?? testNumbers(result.input);
-  return { wpm, raw, accuracy };
+  return savedOf(result)?.record ?? testNumbers(result.input);
 }
 
 /**
@@ -96,7 +95,7 @@ function likelySave(input: TestInput, { bests, cats, earnsLeftToday, kibble }: P
     earned,
     beforeFirstCat,
     kibble: kibble + earned,
-    earnsLeftToday: Math.max(0, earnsLeftToday - 1),
+    earnsLeftToday: earned > 0 ? earnsLeftToday - 1 : earnsLeftToday,
     previousBest,
   };
 }
@@ -116,20 +115,33 @@ function settled(outcome: SaveOutcome): SaveState {
 /**
  * Holds the results screen's test and saves each one as it finishes, to the account, or nowhere for a guest.
  * @returns The result showing, at once from the device's math until the server's answer follows, a way to show and save
- *   the next, a retry for a save that didn't land, and a way to clear it
+ *   the next, a retry for a save that didn't land, and a way to clear it. A save that fails once its result has gone
+ *   leaves its test with the store
  */
 export function useTestResult(): UseTestResult {
   const saveTest = usePlayer((state) => state.saveTest);
+  const keepUnsaved = usePlayer((state) => state.keepUnsaved);
   const [result, setResult] = useState<TestResult | null>(null);
+  /** The test whose result is on screen, or null once it's let go or the player leaves the page. */
+  const shownRef = useRef<TestInput | null>(null);
 
-  // A save's answer lands only on its own test, never on the next one.
+  useEffect(
+    () => () => {
+      shownRef.current = null;
+    },
+    [],
+  );
+
+  // A save's answer lands only on its own test, never on the next one. With its result gone, a failure would go unseen,
+  // so the page's message says so instead.
   const save = useCallback(
     (input: TestInput) => {
-      saveTest(input)
-        .catch((): SaveOutcome => ({ ok: false, reason: 'failed' }))
-        .then((outcome) => setResult((shown) => (shown?.input === input ? { ...shown, save: settled(outcome) } : shown)));
+      void saveTest(input).then((outcome) => {
+        if (shownRef.current === input) setResult((shown) => shown && { ...shown, save: settled(outcome) });
+        else if (!outcome.ok && outcome.reason === 'failed') keepUnsaved(input);
+      });
     },
-    [saveTest],
+    [saveTest, keepUnsaved],
   );
 
   const show = useCallback(
@@ -141,6 +153,7 @@ export function useTestResult(): UseTestResult {
       const { sub } = account;
       // A test whose session ended under it is still the typist's, to save once they're signed back in, never a guest's.
       const signedOut = sub === null && startedBy !== null;
+      shownRef.current = input;
       setResult({
         input,
         points,
@@ -160,7 +173,10 @@ export function useTestResult(): UseTestResult {
     save(result.input);
   }, [result, save]);
 
-  const clear = useCallback(() => setResult(null), []);
+  const clear = useCallback(() => {
+    shownRef.current = null;
+    setResult(null);
+  }, []);
 
   return { result, show, retry, clear };
 }

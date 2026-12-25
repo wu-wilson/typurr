@@ -23,7 +23,7 @@ export interface SpeedPoint {
  * @returns One point per second, from the first, with a short final second joined to the one before
  */
 export function speedPoints(seconds: readonly SecondTally[], durationMs: number): SpeedPoint[] {
-  const count = Math.max(1, seconds.length, Math.ceil(durationMs / 1000));
+  const count = Math.max(seconds.length, Math.ceil(durationMs / 1000));
   const spans = Array.from({ length: count }, (_, index) => ({
     tally: seconds[index] ?? quietSecond(seconds),
     ms: Math.max(0, Math.min(1000, durationMs - index * 1000)),

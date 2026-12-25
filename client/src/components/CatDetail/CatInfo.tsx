@@ -32,7 +32,7 @@ export const CatInfo: React.FC<CatInfoProps> = ({ id, headingRef, pictureFailed,
         </h2>
         <RarityLine rarity={cat.rarity}>{cat.coat}</RarityLine>
       </div>
-      <p className="text-body text-ink-2">{cat.bio}</p>
+      <p className="text-pretty text-body text-ink-2">{cat.bio}</p>
       <RetryLine title={pictureFailed ? `${cat.name}'s picture didn't load.` : null} onRetry={onRetryPicture}>
         Everything else works, including Wear this look.
       </RetryLine>

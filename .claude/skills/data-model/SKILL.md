@@ -98,7 +98,7 @@ Every state changing request has a JSON body and an `Origin` on the allowlist, o
 | `DELETE /api/account` | `{}` | 204 and clears the cookie. Its sessions, cats, tests, own gifts and claims go with it |
 
 ```ts
-type StatsRange = 'today' | '7d' | '30d' | 'all';   // local days in the account's zone. A missing range means 'all'
+type StatsRange = 'today' | '7d' | '30d' | 'all';   // local days in the account's zone
 
 interface Stats {                         // one mode, length, punctuation and numbers, within the range
   testCount: number;

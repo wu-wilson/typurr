@@ -3,7 +3,7 @@ import React, { memo } from 'react';
 /** How a letter reads: typed right, typed wrong, typed past the word's end, skipped, or not reached yet. */
 type LetterState = 'ok' | 'wrong' | 'extra' | 'missed' | 'ahead';
 
-/** Wrong, extra and skipped letters are underlined as well as colored, so they read without color. */
+/** Wrong, extra and skipped letters are underlined, so they read without color. */
 const UNDERLINE = 'underline decoration-2 underline-offset-[0.25em]';
 
 const LETTER_CLASS: Record<LetterState, string> = {

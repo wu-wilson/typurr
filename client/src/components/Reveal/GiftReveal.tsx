@@ -46,8 +46,8 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
   const press = useTouch() ? 'Tap' : 'Click';
   const { done, skipped, skip, more, failed, claiming, closing, next, collect } = useGiftCard(gift, glyphRef);
   const slow = useAfterDelay(claiming, SLOW_MS);
-  // The gift the cat cheers for, from a task after it comes on, once a cheer still under way for the gift before has let
-  // go of the cat (`MovingCat`), so each gift gets a cheer of its own. The cat sits in between.
+  // The gift the cat cheers for, from a task after it comes on, once the cheer for the gift before has let go of the cat
+  // (`MovingCat`), so each gift gets a cheer of its own. The cat sits in between.
   const [cheering, setCheering] = useState<number | null>(null);
   useEffect(() => {
     const timer = window.setTimeout(() => setCheering(gift.id));
@@ -109,7 +109,7 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
           the move it had rather than playing it again. */}
       {worn && (
         <CatPerch align="center" borderless>
-          <CatSprite id={worn} move={cheering === gift.id ? 'giftCheer' : undefined} onMoved={() => setCheering(null)} scale={REVEAL_SCALE} />
+          <CatSprite id={worn} move={cheering === gift.id ? 'giftCheer' : undefined} scale={REVEAL_SCALE} />
         </CatPerch>
       )}
       {/* Each gift plays afresh from its tile's pop. */}
@@ -159,7 +159,7 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
             {GIFT_FAILED.body}
           </Message>
         ) : (
-          slow && <p className="mt-3.5 text-small text-ink-3">{SLOW_LINE}</p>
+          slow && <p className="mt-3.5 text-pretty text-small text-ink-3">{SLOW_LINE}</p>
         )}
       </LiveRegion>
     </RevealShell>
@@ -171,13 +171,12 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
  * @returns The card while it's open, and the glyph while it flies, or nothing
  */
 export const GiftReveal: React.FC = () => {
-  const open = useGiftReveal((state) => state.open);
   const gift = useGiftReveal((state) => state.gift);
   const flight = useGiftReveal((state) => state.flight);
 
   return (
     <>
-      {open && gift && <GiftCard gift={gift} />}
+      {gift && <GiftCard gift={gift} />}
       {flight && <GiftFlight from={flight} />}
     </>
   );

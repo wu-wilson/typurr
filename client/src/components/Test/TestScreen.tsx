@@ -43,7 +43,7 @@ export const TestScreen: React.FC = () => {
   }, [stage, phase, restart]);
 
   let content = <TestView test={test} stage={stage} shown={shown} />;
-  if (phase === 'done' && test.result) {
+  if (test.result) {
     content = <Results result={test.result} onNext={restart} onSameWords={replay} onMeetFirstCat={meet} onRetry={retrySave} />;
   }
 

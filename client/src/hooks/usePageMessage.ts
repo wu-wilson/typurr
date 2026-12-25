@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { giftCopy, NOTICE_COPY } from '../components/Notices/copy';
+import { giftCopy, NOTICE_COPY, unsavedCopy } from '../components/Notices/copy';
 
 import { useGiftReveal } from './useGiftReveal';
 import { useShownNotice } from './useShownNotice';
@@ -9,27 +9,27 @@ import { useUi } from '../store/ui';
 
 import type { TestPhase } from './useTypingTest';
 
-/** A message's one step: Open for a gift, Try again for a sign out that didn't finish, or Sign in. */
+/** A message's one step: Open for a gift, Try again for a sign out that didn't finish or tests that didn't save, or Sign in. */
 interface MessageStep {
   label: string;
   press: () => void;
   /** Its press leaves desktop's open menu open, as Sign in's does. */
   signIn?: boolean;
-  /** It rests, as while a sign out tried again is on its way. */
+  /** It rests, as while what it sent again is on its way. */
   waiting?: boolean;
 }
 
 /** The one message a page shows. */
 export interface PageMessage {
   /** Its React key, which stays while it's the same message, so it's never read out twice. */
-  key: number | 'gifts' | null;
+  key: number | 'unsaved' | 'gifts' | null;
   title: string;
   body: string | null;
   step: MessageStep | null;
 }
 
 /**
- * Picks the message a page shows, since they take turns: a line the data layer raised, then gifts waiting.
+ * Picks the message a page shows, since they take turns: a line the data layer raised, tests to save, then gifts waiting.
  * @param signInStep - Whether Sign in may be its step
  * @param phase - Where the test stands, on the typing screen: gifts show only before it starts, and nothing while it runs
  * @returns The message, or null for none, as while a failed change is left to its own control
@@ -38,6 +38,9 @@ export function usePageMessage(signInStep: boolean, phase?: TestPhase): PageMess
   const changesInPlace = useUi((state) => state.changesInPlace);
   const openSignIn = useUi((state) => state.openSignIn);
   const retrySignOut = usePlayer((state) => state.retrySignOut);
+  const unsaved = usePlayer((state) => state.unsaved.length);
+  const resending = usePlayer((state) => state.resending);
+  const resendUnsaved = usePlayer((state) => state.resendUnsaved);
   const openGift = useGiftReveal((state) => state.start);
   // Gifts wait for the first cat, since before it there's no kibble in the header for them to land in.
   const gifts = usePlayer((state) => (state.auth === 'signedIn' && state.cats.length > 0 ? state.gifts.length : 0));
@@ -57,6 +60,9 @@ export function usePageMessage(signInStep: boolean, phase?: TestPhase): PageMess
     if (notice.kind === 'sessionEnded' && signInStep) step = { label: 'Sign in', press: openSignIn, signIn: true };
     if (notice.kind === 'signOutFailed') step = { label: notice.retrying ? 'Signing out' : 'Try again', press: () => void retrySignOut(), waiting: notice.retrying };
     return { key, ...NOTICE_COPY[notice.kind], step };
+  }
+  if (unsaved > 0 && phase !== 'running') {
+    return { key: 'unsaved', ...unsavedCopy(unsaved), step: { label: resending ? 'Saving' : 'Try again', press: () => void resendUnsaved(), waiting: resending } };
   }
   if (gifts === 0 || (phase && phase !== 'ready')) return null;
   return { key: 'gifts', ...giftCopy(gifts), step: { label: 'Open', press: openGift } };

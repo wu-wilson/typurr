@@ -25,7 +25,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ sheet = false }) => {
   const closeMenu = useUi((state) => state.closeMenu);
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const row = `flex w-full items-center rounded-sm px-2.5 text-left text-ink-2 hover:bg-wash hover:text-ink focus-visible:bg-wash focus-visible:text-ink focus-visible:-outline-offset-2 ${sheet ? 'h-12 text-[15px]' : 'h-[34px] text-ui pointer-coarse:h-11'}`;
+  const row = `flex items-center rounded-sm px-2.5 text-left text-ink-2 hover:bg-wash hover:text-ink focus-visible:bg-wash focus-visible:text-ink focus-visible:-outline-offset-2 ${sheet ? 'h-12 text-[15px]' : 'h-[34px] text-ui pointer-coarse:h-11'}`;
 
   const handleSignOut = (): void => {
     closeMenu();
@@ -38,7 +38,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ sheet = false }) => {
       <div className="flex flex-col gap-3 p-2.5">
         <div className="flex flex-col gap-0.5">
           <p className="text-ui font-medium">Sign in to unlock cats.</p>
-          <p className="text-caption text-ink-3">Your cats and tests stick around (cats are clingy like that).</p>
+          <p className="text-pretty text-caption text-ink-3">Your cats and tests stick around (cats are clingy like that).</p>
         </div>
         <GoogleButton full />
         <Link to="/about" onClick={closeMenu} className="lnk tap relative self-start text-caption font-normal text-ink-3">

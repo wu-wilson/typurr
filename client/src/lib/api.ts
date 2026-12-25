@@ -22,7 +22,7 @@ export class ApiError extends Error {
 /** How to send one request. */
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
-  /** Sent as JSON. Every state changing request has one, so the server's origin check applies. */
+  /** Sent as JSON. Every state changing request has one, since the server's origin check refuses one without. */
   body?: unknown;
 }
 
@@ -30,7 +30,7 @@ export interface RequestOptions {
  * Calls the Typurr API with the session cookie, failing a request that outlasts `API_TIMEOUT_MS`.
  * @param path - An API path beginning with `/api`
  * @param options - The method and a JSON body
- * @returns The parsed JSON, or undefined for a 204. It rejects with an `ApiError` on any other non-2xx answer, a
+ * @returns The parsed JSON, or undefined for a 204. It rejects with an `ApiError` on any answer that isn't 2xx, a
  *   `TypeError` when the network fails, an `AbortError` on timeout and a `SyntaxError` for a body that isn't JSON
  */
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {

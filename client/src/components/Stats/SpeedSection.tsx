@@ -12,9 +12,6 @@ import type { TestKind } from '../../types/test';
 /** Tests the chart shows. */
 const CHART_TESTS = 50;
 
-/** The card's padding, a phone's tighter. */
-const PAD = 'p-3.5 md:px-5 md:py-[18px]';
-
 interface SpeedSectionProps {
   kind: TestKind;
   range: StatsRange;
@@ -44,7 +41,7 @@ export const SpeedSection: React.FC<SpeedSectionProps> = ({ kind, range, stats, 
   const full = count === 0 || count >= CHART_TESTS;
   return (
     <Card className="min-w-0">
-      <section aria-label="Speed" className={`flex flex-col ${PAD}`}>
+      <section aria-label="Speed" className="flex flex-col p-3.5 md:px-5 md:py-[18px]">
         <div className="flex items-center gap-3">
           <h2 className="min-w-0 flex-1 text-section max-md:text-[15px]">{full ? `Last ${CHART_TESTS} tests` : rangeCount(range, count)}</h2>
           <ChartLegend />
@@ -52,7 +49,7 @@ export const SpeedSection: React.FC<SpeedSectionProps> = ({ kind, range, stats, 
         <div className="mt-3">
           {stats ? <SpeedChart points={stats.recent} span={full ? `over the last ${CHART_TESTS} tests` : `over ${testsIn(range, count)}`} /> : <ChartLoading slow={slow} />}
         </div>
-        <p className="mt-2.5 text-label text-ink-3">
+        <p className="mt-2.5 text-pretty text-label text-ink-3">
           Raw counts every character you end with, wpm only the correct ones.
           <span className="hidden md:inline"> The gap is what unfixed mistakes cost you.</span>
         </p>

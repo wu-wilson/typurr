@@ -37,7 +37,7 @@ The shared components in `components/common/` carry these sizes, so a screen use
 - **Tabs and search** (`Tabs`, `SearchField`): text tabs 22px apart with counts in Chivo Mono, the current one in ink, with no underline, pill or fill. The search field is a 240 by 30 underline (full width on a phone, and 44px tall there and on any touch screen).
 - **Card** (`Card`): white, a 1px `line` border, 8px corners and `shadow-card`, positioned so a cat can perch on it.
 - **Tip** (`.tip`): a few words in white `text-caption` on ink, like `Tooltip`'s, a cat's name in the cafe and the numbers on a result's chart and the key map.
-- **Cat tile** (`CatTile`): the 2x sprite on a 52px hairline, the name in 12.5/500 and a 15px footer, 8px corners with a 1px `line` inset. Out is the tint with Out in `acc-t`, and the tile whose page is open has a 2px `acc` ring. An unmet tile is the wash with the silhouette.
+- **Cat tile** (`CatTile`): the 2x sprite on a 52px hairline, the name in 12.5/500 and a 15px footer, 8px corners with a 1px `line` inset. Out is the tint with Out in `acc-t`, and a tile whose page is open, or whose cat waits for a seat, has a 2px `acc` ring. An unmet tile is the wash with the silhouette.
 - **Account menu** (`AccountMenu`): 248px with 34px rows (44 on a touch screen, 48 in a phone's sheet), the avatar, name and email at its head. It scrolls itself in a window too short for it, since it hangs from the sticky header.
 - **Sheet** (`Sheet`): white with 8px top corners, a 36 by 4 grab bar, the title and a 44px Done, over a 0.30 scrim that fades as the sheet is dragged down.
 - **The reveals** (`RevealShell`): the only modals, a 520px card over a 0.34 scrim that covers the whole window, with a cat at 4x on its top edge: a box's new cat, or the worn cat on a gift's. A gift's card sits higher (`tall`), its `tint` stage holding the gift's 120px tile (`GiftTile`, 112 on a phone) over flat `acc` rays (`GiftRays`), then the message in quotes and a quiet `text-label` button in place of a filled one.
@@ -45,7 +45,7 @@ The shared components in `components/common/` carry these sizes, so a screen use
 ## Typography
 
 - Lexend sets the interface and Chivo Mono the typing words and every figure: stats, the timer, kibble, prices, odds and lengths. Numbers inside sentences stay in Lexend, but for a locked cat's price. Large figures are light (300). Chivo Mono's characters are all one width, so figures line up on their own.
-- Sizes are in px, but a browser can still draw text larger, like Safari's Zoom Text Only. So a box whose words can wrap takes a least height (`min-h-9`) and a line height set by its size, never in px, and a row that can fill up wraps.
+- Sizes are in px, but a browser can still draw text larger, like Safari's Zoom Text Only. So a box whose words can wrap takes a least height (`min-h-9`) and a line height set by its size, never in px, and a row that can fill up wraps. A line that can wrap takes `text-pretty`, so it doesn't end on a lone word, or `text-balance` where Safari's `text-pretty` would add a line.
 - Both faces are self-hosted from `public/fonts` as one variable file each with `font-display: block`, and `index.html` preloads them and Google Sans Flex, cut down to the letters Google's button uses.
 
 ## Interactive states

@@ -10,7 +10,7 @@ import { usePlayer } from '../../store/player';
  * @returns The profile, the side column from desktop up and a row over the sections on a phone
  */
 export const ProfileHeader: React.FC = () => {
-  const { name, email, profile } = usePlayer(useShallow((state) => ({ name: state.name, email: state.email ?? '', profile: state.profile })));
+  const { name, email, profile } = usePlayer(useShallow((state) => ({ name: state.name, email: state.email, profile: state.profile })));
 
   return (
     <div className="flex items-center gap-4 md:flex-col md:items-start md:gap-3">

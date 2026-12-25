@@ -16,14 +16,13 @@ import { DESKTOP_DEFAULT_TEST, PHONE_DEFAULT_TEST } from '../constants/typing';
 import type { RequestOptions } from '../lib/api';
 import type { BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
 import type { OwnedCat } from '../types/cat';
-import type { TypurrFile } from '../types/file';
 import type { Notice, NoticeKind } from '../types/notice';
 import type { ChangeOutcome, PlayerActions, PlayerState, SaveOutcome } from '../types/player';
 import type { DeviceSettings, Settings } from '../types/settings';
 import type { TestInput } from '../types/test';
 
 /** The fields that follow the account, which a guest sees empty. */
-type AccountView = Omit<PlayerState, 'signInStatus' | keyof DeviceSettings | 'notice'>;
+type AccountView = Omit<PlayerState, 'signInStatus' | keyof DeviceSettings | 'unsaved' | 'resending' | 'notice'>;
 
 /** A change to the account, laid over what the server holds until it answers. */
 type Change = (me: Me) => Me;
@@ -58,7 +57,7 @@ let session = 0;
 let renewals = 0;
 /** The account as the server last answered, while signed in. */
 let confirmed: Me | null = null;
-/** Changes sent and not answered yet, in the order they were made. */
+/** Changes not answered yet, in the order they were made. */
 let pending: PendingChange[] = [];
 /** The account request on its way, which the next waits for. */
 let queue: Promise<unknown> = Promise.resolve();
@@ -215,6 +214,8 @@ function land(me: Me | null, notice: NoticeKind | null = null): void {
   usePlayer.setState((state) => ({
     ...(me ? accountView(me, state) : guestView()),
     signInStatus: 'idle',
+    unsaved: [],
+    resending: false,
     notice: notice && { kind: notice, id: ++noticeId },
   }));
   for (const resume of waiting.splice(0)) resume();
@@ -223,12 +224,11 @@ function land(me: Me | null, notice: NoticeKind | null = null): void {
 }
 
 /**
- * Updates what the server holds from its answer, unless the session changed since the request went.
- * @param asked - The session the request was made in
+ * Updates what the server holds from its answer, once the caller knows the session is still the one that asked.
  * @param update - The change the answer confirms
  */
-function updateMe(asked: number, update: Change): void {
-  if (asked !== session || !confirmed) return;
+function updateMe(update: Change): void {
+  if (!confirmed) return;
   confirmed = update(confirmed);
   show();
 }
@@ -355,7 +355,7 @@ async function refresh(): Promise<void> {
   }
   if (asked !== session) return;
   // Another tab may have signed in, as this account or another.
-  if (confirmed?.sub === me.sub) updateMe(asked, () => me);
+  if (confirmed?.sub === me.sub) updateMe(() => me);
   else land(me);
 }
 
@@ -501,7 +501,7 @@ async function change(apply: Change, path: string, body: unknown, sets = path): 
   }
   if (asked !== session) return { ok: false, reason: 'stale' };
   pending = pending.filter((item) => item !== sent);
-  updateMe(asked, apply);
+  updateMe(apply);
   return { ok: true };
 }
 
@@ -543,9 +543,9 @@ function guestResult(input: TestInput): SaveOutcome {
 }
 
 /**
- * Saves a test to the account, taking the balance, earns left, best and totals from the server's answer.
+ * Saves a test to the account, taking the balance and earns left from the answer and adding it to the bests and totals.
  * @param input - The finished test, already plausible by the device's checks
- * @returns The saved result, `refused` when the server turned it away, `failed` when it didn't reach the account, or
+ * @returns The saved result, `refused` when the server turned it away, `failed` on any other error or no answer, or
  *   `stale` when the session ended meanwhile
  */
 async function saveToAccount(input: TestInput): Promise<SaveOutcome> {
@@ -569,7 +569,7 @@ async function saveToAccount(input: TestInput): Promise<SaveOutcome> {
   const { cats, bests, kibble: before } = confirmed;
   const earned = result.earnSlot === null ? 0 : KIBBLE_PER_TEST;
   if (result.status === 'saved') {
-    updateMe(asked, (me) => ({
+    updateMe((me) => ({
       ...me,
       kibble,
       earnsLeftToday,
@@ -595,6 +595,8 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   auth: 'loading',
   signInStatus: 'idle',
   ...readDeviceSettings(),
+  unsaved: [],
+  resending: false,
   notice: null,
 
   connect: start,
@@ -606,6 +608,21 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     if (confirmed) return saveToAccount(input);
     // An account still on screen while another tab's sign in is read has no session here, so its test can't save.
     return get().auth === 'signedIn' ? { ok: false, reason: 'stale' } : guestResult(input);
+  },
+
+  keepUnsaved: (input) => set((state) => ({ unsaved: [...state.unsaved, input] })),
+
+  resendUnsaved: async () => {
+    const asked = session;
+    set({ resending: true });
+    for (const input of get().unsaved) {
+      const outcome = await get().saveTest(input);
+      if (asked !== session) return;
+      // The rest wait with it, since they'd most likely fail too.
+      if (!outcome.ok && outcome.reason === 'failed') break;
+      set((state) => ({ unsaved: state.unsaved.filter((kept) => kept !== input) }));
+    }
+    set({ resending: false });
   },
 
   openBox: async (kind) => {
@@ -621,7 +638,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       if (!(err instanceof ApiError && err.status === 409)) return { ok: false, reason: 'failed' };
       const balance: unknown = err.body && typeof err.body === 'object' ? Reflect.get(err.body, 'kibble') : null;
       if (typeof balance === 'number') {
-        updateMe(asked, (me) => ({ ...me, kibble: balance }));
+        updateMe((me) => ({ ...me, kibble: balance }));
         // The shop offers a box only with the kibble for it, so another tab or device has spent that on a cat, which this
         // reads.
         void refresh();
@@ -635,24 +652,25 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     if (asked !== session || !confirmed) return { ok: false, reason: 'stale' };
     // A newer box of this kind keeps its own key for its retry.
     if (boxKeys[kind] === requestId) delete boxKeys[kind];
-    const { cats, kibble } = confirmed;
+    const { cats, kibble, startersLeft } = confirmed;
     // A retried key answers with the cat it already opened, which counts once.
     const isNew = !cats.some((cat) => cat.id === box.cat.id);
     // A reveal on screen brings the new cat out itself, so until then the screens behind it keep the account as it was.
     if (boxReveals > 0 && isNew) unrevealed = box.cat.id;
-    updateMe(asked, (me) => ({
+    updateMe((me) => ({
       ...me,
       kibble: box.kibble,
       worn: box.worn,
       cats: isNew ? [...me.cats, box.cat] : me.cats,
-      startersLeft: isNew && kind === 'starter' ? Math.max(0, me.startersLeft - 1) : me.startersLeft,
+      startersLeft: isNew && kind === 'starter' ? me.startersLeft - 1 : me.startersLeft,
     }));
-    // A new cat in any seat but the next one free here, or a balance this box doesn't explain, means another tab or device
-    // has changed the account, so it's read again.
+    // A new cat in any seat or starter box but the next one here, or a balance this box doesn't explain, means another
+    // tab or device has changed the account, so it's read again.
     const seated = cats.filter((cat) => cat.out !== null).length;
     const nextSeat = seated < SEATS ? seated + 1 : null;
+    const nextStarter = kind === 'starter' ? STARTER_BOXES - startersLeft + 1 : null;
     const spent = isNew && kind === 'shop' ? BOX_COST : 0;
-    if ((isNew && box.cat.out !== nextSeat) || box.kibble !== kibble - spent) void refresh();
+    if ((isNew && (box.cat.out !== nextSeat || box.cat.starterSlot !== nextStarter)) || box.kibble !== kibble - spent) void refresh();
     return { ok: true, cat: box.cat };
   },
 
@@ -670,7 +688,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     }
     if (asked !== session || !confirmed) return { ok: false, reason: 'stale' };
     const expected = confirmed.kibble + claim.gift.amount;
-    updateMe(asked, (me) => ({ ...me, kibble: claim.kibble, gifts: me.gifts.filter((gift) => gift.id !== id) }));
+    updateMe((me) => ({ ...me, kibble: claim.kibble, gifts: me.gifts.filter((gift) => gift.id !== id) }));
     // A balance the gift doesn't explain means the account has changed unseen, as with a box.
     if (claim.kibble !== expected) void refresh();
     return { ok: true, gift: claim.gift };
@@ -770,7 +788,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     if (!confirmed) return { ok: false, reason: 'stale' };
     try {
       // In turn, so the file holds every change made before it was asked for.
-      const file = await inTurn(asked, () => call<TypurrFile>('/api/account/export'));
+      const file = await inTurn(asked, () => call('/api/account/export'));
       if (asked !== session) return { ok: false, reason: 'stale' };
       return { ok: true, name: saveFile(file) };
     } catch {

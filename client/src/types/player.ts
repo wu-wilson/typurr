@@ -2,7 +2,7 @@ import type { Best, Gift } from './api';
 import type { OwnedCat } from './cat';
 import type { Notice } from './notice';
 import type { DeviceSettings, Settings } from './settings';
-import type { TestInput, TestRecord } from './test';
+import type { TestInput } from './test';
 
 /** Whether a player is signed in, which the screens wait for: `loading` until `GET /api/me` first answers, or `unreachable` when it can't. */
 type AuthStatus = 'loading' | 'unreachable' | 'signedOut' | 'signedIn';
@@ -13,7 +13,7 @@ type SignInStatus = 'idle' | 'waiting' | 'signingIn' | 'failed';
 /** A finished test's result, for the results screen. A guest's comes from the client's math and isn't kept. */
 export interface SavedTest {
   /** Its speed and accuracy, the server's for an account and the device's for a guest, and whether it set a best. */
-  record: Pick<TestRecord, 'wpm' | 'raw' | 'accuracy' | 'best'>;
+  record: { wpm: number; raw: number; accuracy: number; best: boolean };
   /** Kibble this test earned, 20 or 0. */
   earned: number;
   /** Saved before the account's first cat, which is why it earned nothing. */
@@ -26,10 +26,10 @@ export interface SavedTest {
   previousBest: number | null;
 }
 
-/** An action that changed nothing. */
+/** An action that didn't go through, as far as this tab knows. */
 type Failed = {
   ok: false;
-  /** `failed` when it didn't reach the account or was refused, `stale` when its session ended before it answered or was made. */
+  /** `failed` on an error or no answer, `stale` when its session ended before it answered or was made. */
   reason: 'failed' | 'stale';
 };
 
@@ -57,7 +57,7 @@ export interface PlayerState extends DeviceSettings {
   signInStatus: SignInStatus;
   /** Google's id for the account, null for a guest. */
   sub: string | null;
-  /** Google's given name, or null for a guest or an account Google gave none. */
+  /** Google's given name, else its full name, or null for a guest or an account Google gave neither. */
   name: string | null;
   /** Null for a guest. */
   email: string | null;
@@ -79,6 +79,10 @@ export interface PlayerState extends DeviceSettings {
   timeTypedMs: number;
   /** Gifts not claimed yet, oldest given first. */
   gifts: Gift[];
+  /** Tests whose save failed after their result had gone, oldest first, kept until they save or the session ends. */
+  unsaved: TestInput[];
+  /** Those tests are on their way again. */
+  resending: boolean;
   /** The line the data layer raised, one at a time, or null for none. */
   notice: Notice | null;
 }
@@ -90,6 +94,10 @@ export interface PlayerActions {
   /** Goes on as a guest instead of waiting for the server. */
   typeAsGuest: () => void;
   saveTest: (input: TestInput) => Promise<SaveOutcome>;
+  /** Keeps a test whose save failed after its result had gone, for the page's message to send again. */
+  keepUnsaved: (input: TestInput) => void;
+  /** Sends the tests kept again, oldest first, stopping at one that fails again. */
+  resendUnsaved: () => Promise<void>;
   openBox: (kind: 'starter' | 'shop') => Promise<BoxOutcome>;
   claimGift: (id: number) => Promise<GiftOutcome>;
   wear: (catId: string) => Promise<ChangeOutcome>;
@@ -102,9 +110,9 @@ export interface PlayerActions {
   /** Opens sign in's window, in the press itself. */
   signIn: () => void;
   cancelSignIn: () => void;
-  /** Always lands signed out, with a line when the request didn't reach the server. */
+  /** Always lands signed out, with a line when it didn't finish on the server. */
   signOut: () => Promise<void>;
-  /** Sends a sign out that didn't reach the server again, whose line stays up until it does. */
+  /** Sends again a sign out that didn't finish, whose line stays up until it does. */
   retrySignOut: () => Promise<void>;
   deleteAccount: () => Promise<ServerOutcome>;
   download: () => Promise<DownloadOutcome>;

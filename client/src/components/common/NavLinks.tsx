@@ -16,7 +16,7 @@ export const PLACES: { to: string; label: string; icon: IconName }[] = [
  * @returns The navigation, the current place in the header's ink with a 2px accent underline under its label
  */
 export const NavLinks: React.FC = () => (
-  <nav aria-label="Places" className="-ml-3 flex gap-1 self-stretch">
+  <nav aria-label="Places" className="ml-6 flex gap-1 self-stretch">
     {PLACES.map((place) => (
       <NavLink
         key={place.to}

@@ -12,7 +12,7 @@ interface NoticesProps {
 }
 
 /**
- * What a page has to say: a line the data layer raised, or gifts waiting.
+ * What a page has to say: a line the data layer raised, tests to save, or gifts waiting.
  * @param props - The space around it and whether Sign in may be its step
  * @returns The message as a card, in a live region that stays mounted
  */

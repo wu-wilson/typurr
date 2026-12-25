@@ -3,7 +3,7 @@ import { KEY_MAP_TESTS } from './keyHeat';
 import { counted } from '../../lib/format';
 import { localDay, spokenDate } from '../../lib/time';
 
-import { modePhrase, withExtras } from '../../constants/typing';
+import { formatLength, modePhrase, withExtras } from '../../constants/typing';
 
 import type { StatsRange } from '../../types/api';
 import type { TestKind } from '../../types/test';
@@ -102,12 +102,12 @@ export function earlyGuess(count: number, kind: TestKind, range: StatsRange): st
  */
 export function firstTestCopy(kind: TestKind, range: StatsRange): { title: string; body: string; button: string } {
   const unit = kind.mode === 'time' ? 'second' : 'word';
-  const takes = kind.mode === 'time' ? (kind.length === 60 ? 'a minute' : `${kind.length} seconds`) : WORDS_TAKE[kind.length];
+  const takes = kind.mode === 'time' ? (kind.length === 60 ? 'a minute' : formatLength(kind)) : WORDS_TAKE[kind.length];
   const tried = range !== 'all';
   return {
     title: `No ${kind.length} ${unit} tests${withExtras(kind)}${tried ? RANGE_ENDINGS[range] : ' yet'}`,
     body: tried ? `Your older ones are under All time. A new one takes ${takes}.` : `Your first one sets the best. It takes ${takes}.`,
-    button: `Try ${kind.length} ${unit}s`,
+    button: `Try ${formatLength(kind)}`,
   };
 }
 

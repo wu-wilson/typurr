@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 
 import { Button } from './Button';
 import { CatSprite } from './CatSprite';
@@ -14,6 +15,7 @@ import { usePlayer } from '../../store/player';
 export const Unreachable: React.FC = () => {
   const connect = usePlayer((state) => state.connect);
   const typeAsGuest = usePlayer((state) => state.typeAsGuest);
+  const navigate = useNavigate();
   const scale = usePerchScale();
   // Tries on their way, since coming back online starts one even while a press still waits on its own.
   const [tries, setTries] = useState(0);
@@ -29,6 +31,12 @@ export const Unreachable: React.FC = () => {
     return () => window.removeEventListener('online', tryAgain);
   }, [tryAgain]);
 
+  // On to the test, since most other pages would only ask a guest to sign in, which needs the server too.
+  const handleGuest = (): void => {
+    typeAsGuest();
+    navigate('/', { replace: true });
+  };
+
   return (
     <main className="mx-auto flex min-h-dvh w-col flex-col">
       <PageState
@@ -41,7 +49,7 @@ export const Unreachable: React.FC = () => {
             <Button size="lg" aria-disabled={trying} onClick={trying ? undefined : tryAgain}>
               {trying ? 'Trying again' : 'Try again'}
             </Button>
-            <button type="button" onClick={typeAsGuest} className="lnk tap relative self-center">
+            <button type="button" onClick={handleGuest} className="lnk tap relative self-center">
               Type as a guest
             </button>
           </>

@@ -89,7 +89,7 @@ export const RoomLink: React.FC<RoomLinkProps> = ({ to, label, tag, style, child
     const tag = tagRef.current;
     const view = tag?.closest('[data-room]')?.parentElement;
     if (!tag || !view) return;
-    // A hidden tag waits until it shows, so a pan with eight cats out measures one tag at most.
+    // A hidden tag waits until it shows, so a pan with eight cats out never measures all eight.
     const handleScroll = (): void => {
       if (getComputedStyle(tag).visibility === 'visible') fitTag();
     };
@@ -124,14 +124,14 @@ export const RoomLink: React.FC<RoomLinkProps> = ({ to, label, tag, style, child
   };
 
   return (
-    // Raised while its tag shows, since a walk's transform makes the link a layer of its own that holds the tag in. The
-    // tag is compact, so a cat napping on the windowsill at 2x keeps all of it inside the room, and a scroll to the link
-    // leaves room for it under the header.
+    // Raised over its own layer (`RoomCat`) while its tag shows, since the layer holds the tag in. The pair's bed has none,
+    // so it goes to 100. The tag is compact, so a cat napping on the windowsill at 2x keeps all of it inside the room, and
+    // a scroll to the link leaves room for it under the header.
     <Link
       ref={setLink}
       to={to}
       aria-label={label}
-      className={`group scroll-mt-8 hover:z-tip focus-visible:z-tip ${named ? 'z-tip' : ''}`}
+      className={`group scroll-mt-8 hover:z-[var(--raised,100)]! focus-visible:z-[var(--raised,100)]! ${named ? 'z-[var(--raised,100)]!' : ''}`}
       style={style}
       onPointerEnter={fitTag}
       onFocus={fitTag}

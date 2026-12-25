@@ -3,7 +3,7 @@ import React from 'react';
 interface LiveRegionProps {
   /** The region, to measure it or to scroll to a line that lands past the window's end. */
   ref?: React.Ref<HTMLDivElement>;
-  children?: React.ReactNode;
+  children: React.ReactNode;
   className?: string;
 }
 

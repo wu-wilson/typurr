@@ -49,7 +49,7 @@ export const StatsError: React.FC<StatsErrorProps> = ({ kind, error, onRetry }) 
         Every test you've saved is safe. This is just the page.
       </Message>
       {best !== null && (
-        <p className="text-small text-ink-3">
+        <p className="text-pretty text-small text-ink-3">
           Your best at {modePhrase(kind)} is still {formatSpeed(best)} wpm.
         </p>
       )}

@@ -143,7 +143,7 @@ interface MovingCatProps {
  * @param props - The cat, its move, its still pose's box, whether it naps, its scale, where the move sets off, its
  *   spoken name, the still cat, what walks with it, and what to do once it's played
  * @returns The cat mid move, setting off from where it stands so it never jumps, or the still cat under Reduce motion,
- *   which ends every move at once, and for a cat with no such move or art that fails to load
+ *   which ends every move at once, and when its art fails to load
  */
 export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, napping, scale, from, label, still, carrier = null, onDone }) => {
   const reduced = useReducedMotion();

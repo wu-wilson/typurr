@@ -72,12 +72,12 @@ export const PickCat: React.FC = () => {
   const [chosen, setChosen] = useState(() => (worn && starters.includes(worn) ? worn : starters[0]));
   const name = catName(chosen);
 
-  // The page wears the chosen cat's look from the first paint. Leaving for another page takes the preview with it, and
-  // coming back starts again.
+  // The page wears the chosen cat's look from the first paint, whatever another tab puts on meanwhile. Leaving for
+  // another page takes the preview with it, and coming back starts again.
   useLayoutEffect(() => {
-    if (chosen !== worn) useUi.getState().setPreviewCat(chosen);
-    return () => useUi.getState().setPreviewCat(null);
-  }, []);
+    setPreviewCat(chosen);
+    return () => setPreviewCat(null);
+  }, [chosen, setPreviewCat]);
 
   // Focus starts on the chosen cat, so the arrow keys move between cats and Enter starts, once the closing reveal has
   // let the page take focus again.
@@ -85,10 +85,6 @@ export const PickCat: React.FC = () => {
     groupRef.current?.querySelector<HTMLInputElement>('input:checked')?.focus({ preventScroll: true });
   }, []);
 
-  const handleChoose = (id: string): void => {
-    setChosen(id);
-    setPreviewCat(id === worn ? null : id);
-  };
   // The pick goes as it starts, so focus moves to the page first, and on to the words where there's a keyboard.
   const handleStart = (): void => {
     focusMain();
@@ -115,7 +111,7 @@ export const PickCat: React.FC = () => {
         className="mt-6 grid gap-3 md:grid-cols-3 md:gap-5"
       >
         {starters.map((id) => (
-          <PickCard key={id} id={id} checked={id === chosen} onChoose={handleChoose} />
+          <PickCard key={id} id={id} checked={id === chosen} onChoose={setChosen} />
         ))}
       </div>
       <Button size="lg" className="mt-6 md:self-start" onClick={handleStart}>

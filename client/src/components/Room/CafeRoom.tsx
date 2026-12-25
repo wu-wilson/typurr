@@ -23,7 +23,7 @@ import { art } from '../../lib/art';
 
 import { catName } from '../../constants/cats';
 
-import type { CafeSpot, PlacedGroup } from './cafeLayout';
+import type { CafeSpot, CatPlace, PlacedGroup } from './cafeLayout';
 import type { Place } from './place';
 import type { RoomLinkTarget } from './RoomLink';
 import type { Offset } from '../common/catMoves';
@@ -71,7 +71,7 @@ const Boxes: React.FC<{ spots: Place[] }> = ({ spots }) => {
 };
 
 interface CafeRoomProps {
-  /** Cat ids out in the cafe, in seat order, eight at most. Left out with nobody to seat, before the first cat. */
+  /** Cat ids out in the cafe, in seat order. Left out with nobody to seat, before the first cat. */
   cats?: string[];
   /** How many starter boxes stand in it before the first cat, from the first of their spots. */
   boxes?: number;
@@ -104,11 +104,11 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, boxes = 0 }) => {
   const linkTo = (id: string, tag = catName(id)): RoomLinkTarget => ({ to: `/cafe/${id}`, tag, onOpen: () => open(id, { byRoom: true }) });
   // A spot's place in the room, and the floor a cat walks along to it, in art pixels from the room's left edge.
   const groupOf = (spot: CafeSpot): PlacedGroup => groups.find((group) => group.id === spot.group) ?? groups[0];
-  const inRoom = (spot: CafeSpot, place: Place): Place => ({ ...place, left: groupOf(spot).x + (place.left ?? 0) });
-  const floorOf = (spot: CafeSpot): Place => inRoom(spot, walkPlace(spot));
+  const inRoom = (spot: CafeSpot, place: CatPlace): CatPlace => ({ ...place, left: groupOf(spot).x + place.left });
+  const floorOf = (spot: CafeSpot): CatPlace => inRoom(spot, walkPlace(spot));
   const between = (from: CafeSpot, to: CafeSpot): Offset => {
     const [start, end] = [floorOf(from), floorOf(to)];
-    return { x: (start.left ?? 0) - (end.left ?? 0), y: (start.bottom ?? 0) - (end.bottom ?? 0) };
+    return { x: start.left - end.left, y: (start.bottom ?? 0) - (end.bottom ?? 0) };
   };
   const { walks, end } = useCafeWalks(out, seated, still, between);
   // The pair's picture loads once either is out, so it's there as the other joins him.
@@ -125,6 +125,20 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, boxes = 0 }) => {
 
   const cat = ({ id, spot }: { id: string; spot: CafeSpot }): React.ReactNode => {
     const walk = walks.find((each) => each.id === id);
+    // A cat sent home poofs out where it was drawn, in its spot or on its way there.
+    if (walk?.way === 'home') {
+      return (
+        <RoomCat
+          key={id}
+          id={id}
+          pose={walk.walking ? 'walk' : spot.pose}
+          move="poof"
+          onMoved={() => end(id, 'home')}
+          label={`${catName(id)} going home`}
+          {...(walk.walking ? floorOf(spot) : inRoom(spot, spot.place))}
+        />
+      );
+    }
     if (walk?.way === 'in' || walk?.way === 'over') {
       const from = walk.way === 'over' ? walk.from : undefined;
       return (
@@ -157,22 +171,9 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, boxes = 0 }) => {
       />
     );
   };
-  // A cat sent home poofs out where it was drawn, in its spot or on its way there.
-  const poofs = walks.flatMap((walk) =>
-    walk.way === 'home'
-      ? [
-          <RoomCat
-            key={walk.id}
-            id={walk.id}
-            pose={walk.walking ? 'walk' : walk.spot.pose}
-            move="poof"
-            onMoved={() => end(walk.id, 'home')}
-            label={`${catName(walk.id)} going home`}
-            {...(walk.walking ? floorOf(walk.spot) : inRoom(walk.spot, walk.spot.place))}
-          />,
-        ]
-      : [],
-  );
+  // Everyone in the room, by name, an order no change of seats moves, since a cat whose element moves in the page starts
+  // its breath over.
+  const everyone = [...seated, ...walks.filter((walk) => walk.way === 'home')].sort((a, b) => a.id.localeCompare(b.id));
 
   return (
     // 18px under the title from desktop up. On a phone it meets the top bar, its top line tucked under the bar's own.
@@ -201,7 +202,7 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, boxes = 0 }) => {
                 </div>
               ))}
               {/* The cats over all the furniture, placed across the whole room, so one walks from group to group. */}
-              {[...seated.map(cat), ...poofs]}
+              {everyone.map(cat)}
             </Room>
           </div>
         )}

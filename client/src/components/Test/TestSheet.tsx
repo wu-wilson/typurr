@@ -74,7 +74,7 @@ export const TestSheet: React.FC<TestSheetProps> = ({ open, onClose, kind }) => 
             Numbers
           </Checkbox>
         </div>
-        <p className="mt-2.5 px-1 text-small text-ink-3">Changes apply at once. Your default lives in Settings.</p>
+        <p className="mt-2.5 px-1 text-pretty text-small text-ink-3">Changes apply at once. Your default lives in Settings.</p>
       </div>
     </Sheet>
   );

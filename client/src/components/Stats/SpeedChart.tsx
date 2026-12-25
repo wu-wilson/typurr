@@ -27,16 +27,10 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, span }) => {
   const boxRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(boxRef);
   const { height, numbers } = SIZE[useBreakpoint() === 'phone' ? 'phone' : 'desktop'];
-  const shape = width > 0 ? chartGeometry(points, width, height, numbers) : null;
 
   return (
     <div ref={boxRef} className="w-full contain-inline-size" style={{ height }}>
-      {/* Its measured width trails the window as it narrows, and a phone turned upright would zoom out to fit the old one. */}
-      {shape && (
-        <svg width={width} height={height} role="img" aria-label={`Speed ${trend(points)} ${span}`} className="block max-w-full overflow-visible">
-          <ChartPlot shape={shape} />
-        </svg>
-      )}
+      <ChartPlot shape={chartGeometry(points, width, height, numbers)} label={`Speed ${trend(points)} ${span}`} />
     </div>
   );
 };

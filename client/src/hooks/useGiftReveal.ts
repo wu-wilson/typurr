@@ -11,9 +11,7 @@ import type { ScreenPoint } from '../lib/geometry';
 import type { Gift } from '../types/api';
 
 interface GiftRevealState {
-  /** The card is open, from the message's Open until it closes. */
-  open: boolean;
-  /** The gift on the card, from the moment it's opened, with its claim going out alongside. */
+  /** The gift on the card, its claim going out alongside, or null while no card is open. */
   gift: Gift | null;
   /** The claim for the gift on the card is out, so a press can't collect it yet. */
   claiming: boolean;
@@ -38,7 +36,7 @@ interface GiftRevealState {
 }
 
 /** Where the reveal starts for a new session, with nothing open or flying. */
-const CLOSED = { open: false, gift: null, claiming: false, failed: null, held: null, flight: null, landing: null };
+const CLOSED = { gift: null, claiming: false, failed: null, held: null, flight: null, landing: null };
 
 /** The header's kibble glyph, where the flight lands, while it's on screen. */
 let target: HTMLElement | null = null;
@@ -54,9 +52,9 @@ export const useGiftReveal = create<GiftRevealState>((set, get) => ({
   ...CLOSED,
   start: () => {
     const oldest = usePlayer.getState().gifts[0];
-    if (get().open || !oldest) return;
+    if (get().gift || !oldest) return;
     opened++;
-    set((state) => ({ open: true, gift: oldest, failed: null, held: state.held ?? usePlayer.getState().kibble }));
+    set((state) => ({ gift: oldest, failed: null, held: state.held ?? usePlayer.getState().kibble }));
     void get().claim();
   },
   claim: async () => {
@@ -68,7 +66,7 @@ export const useGiftReveal = create<GiftRevealState>((set, get) => ({
     set({ gift: oldest, claiming: true, failed: null });
     const outcome = await usePlayer.getState().claimGift(oldest.id);
     // A session that ended meanwhile closed the card, and its answer changes nothing, then or on a card opened since.
-    if (card !== opened || !get().open) return;
+    if (card !== opened || !get().gift) return;
     if (outcome.ok) {
       set({ claiming: false, gift: outcome.gift });
       return;
@@ -82,10 +80,10 @@ export const useGiftReveal = create<GiftRevealState>((set, get) => ({
     else get().close();
   },
   fly: (from) => set({ flight: from }),
-  close: () => set((state) => ({ open: false, gift: null, failed: null, held: state.flight ? state.held : null })),
+  close: () => set((state) => ({ gift: null, failed: null, held: state.flight ? state.held : null })),
   land: () => {
     // A card opened again meanwhile keeps the header held, and its own close counts everything in.
-    if (get().open) {
+    if (get().gift) {
       set({ flight: null });
       return;
     }
@@ -114,12 +112,12 @@ export function flightTarget(): ScreenPoint | null {
 /**
  * Makes the header's kibble glyph the flight's target while it's on screen, as its callback ref.
  * @param element - The glyph as it mounts
- * @returns Lets it go as it unmounts, unless another took its place first, as a layout switch's bar does
+ * @returns Lets it go as it unmounts
  */
 export function flightTargetRef(element: HTMLElement | null): (() => void) | undefined {
   if (!element) return undefined;
   target = element;
   return () => {
-    if (target === element) target = null;
+    target = null;
   };
 }

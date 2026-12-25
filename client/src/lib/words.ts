@@ -106,7 +106,7 @@ export function generateWords(count: number, options: WordOptions): string[] {
   const stream = createWordStream(options);
   const words = Array.from({ length: count }, () => stream.next());
   const last = words.length - 1;
-  if (options.punctuation && last >= 0 && !/[.?!]$/.test(words[last])) {
+  if (options.punctuation && !/[.?!]$/.test(words[last])) {
     words[last] = `${words[last].replace(/,$/, '')}.`;
   }
   return words;

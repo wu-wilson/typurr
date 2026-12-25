@@ -5,6 +5,7 @@ import { Button } from '../common/Button';
 import { Message } from '../common/Message';
 
 import { useRetryFocus } from '../../hooks/useRetryFocus';
+import { usePlayer } from '../../store/player';
 import { useUi } from '../../store/ui';
 
 import type { UnsavedReason } from './kibble';
@@ -27,6 +28,7 @@ interface UnsavedLineProps {
  */
 export const UnsavedLine: React.FC<UnsavedLineProps> = ({ reason, retrying, onRetry, headingRef }) => {
   const openSignIn = useUi((state) => state.openSignIn);
+  const othersSaved = usePlayer((state) => state.unsaved.length === 0);
   useRetryFocus(retrying, headingRef);
   const { title, body } = UNSAVED_LINES[reason];
   let action: React.ReactNode = null;
@@ -48,7 +50,8 @@ export const UnsavedLine: React.FC<UnsavedLineProps> = ({ reason, retrying, onRe
 
   return (
     <Message title={title} action={action}>
-      {body}
+      {/* The page's message says when an earlier test didn't save either. */}
+      {othersSaved && body}
     </Message>
   );
 };

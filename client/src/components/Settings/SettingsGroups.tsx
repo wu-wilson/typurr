@@ -51,8 +51,8 @@ export const TestGroup: React.FC<GroupProps> = ({ editor }) => {
       </SettingRow>
       <SettingRow title="Live speed" help="Off keeps the screen calm. Your results don't change." phoneHelp="Off keeps the screen calm." setting="liveSpeed">
         <Segmented
-          label="Live speed"
           tone="plain"
+          label="Live speed"
           options={choices(['on', 'On'], ['off', 'Off'])}
           value={settings.liveSpeed ? 'on' : 'off'}
           onChange={(value) => editor.set('liveSpeed', value === 'on')}

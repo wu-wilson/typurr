@@ -58,8 +58,7 @@ export async function getMe(userId: number): Promise<Me> {
     }>(
       `SELECT mode, length, punctuation, numbers, max(wpm) AS wpm, count(*) AS tests, sum(duration_ms) AS typed_ms
          FROM tests WHERE user_id = $1
-        GROUP BY mode, length, punctuation, numbers
-        ORDER BY mode, length, punctuation, numbers`,
+        GROUP BY mode, length, punctuation, numbers`,
       [userId],
     );
     return {

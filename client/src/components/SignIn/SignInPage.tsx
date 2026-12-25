@@ -45,8 +45,8 @@ export const SignInPage: React.FC<SignInPageProps> = ({ title, line }) => {
       {phone && notices}
       {/* Sign in's own line and Cancel go under the button, from desktop up in a row of their own, so the page's line
           and Privacy and terms stay centered on the button as they come and go. */}
-      <div className="mt-7 flex flex-col gap-5 md:grid md:grid-cols-[auto_auto_1fr] md:items-center md:gap-x-5 md:gap-y-0">
-        <p className="text-body text-ink-2">{line}</p>
+      <div className="mt-7 flex flex-col gap-5 md:grid md:grid-cols-[auto_auto_1fr] md:items-center md:gap-y-0">
+        <p className="text-pretty text-body text-ink-2">{line}</p>
         <div className="flex flex-col items-start md:contents">
           <GoogleButton bare />
           <div ref={linesRef} className="flex flex-col items-start md:col-span-2 md:col-start-2 md:row-start-2">

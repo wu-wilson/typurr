@@ -1,4 +1,4 @@
-import { STROLL } from '../common/catMoves';
+import { BODY_REACH, STROLL } from '../common/catMoves';
 import { poseSize } from '../common/CatSprite';
 
 import type { Place } from './place';
@@ -84,7 +84,7 @@ export const BARE_CAFE: { art: PropArt; place: Place }[] = [
   { art: 'bookshelf', place: { right: 17, bottom: 0 } },
 ];
 
-/** The least width in art pixels of a bare room whose bookshelf clears the starter boxes on its rug. */
+/** The least width in art pixels of a bare room whose bookshelf stands 2 clear of the starter boxes on its rug. */
 export const BARE_SHELF_ROOM = 218;
 
 /** Where the three starter boxes stand, in art pixels: in the whole room's bed group, or on a bare room's rug. */
@@ -104,11 +104,16 @@ export const CUDDLE: Place = { left: 55, bottom: -4 };
 /** Where a room too wide for its screen starts panned to, in art pixels: just left of the bed group. */
 export const PAN_START = 94;
 
+/** A cat's place, always from its group's left edge, or from the room's once `CafeRoom` puts it there. */
+export interface CatPlace extends Place {
+  left: number;
+}
+
 /** A real cat spot, where a cat out in the cafe settles. */
 export interface CafeSpot {
   group: CafeGroup['id'];
   pose: CatPose;
-  place: Place;
+  place: CatPlace;
   /** What a cat here is doing, said after its name. */
   doing: string;
   /** Zs float over a cat napping here, where the wall above has room for them. */
@@ -149,6 +154,8 @@ export function seatCafe(cats: string[]): { pair: boolean; seated: { id: string;
   const inBed = cats.filter((id) => PAIR.includes(id));
   // While the bed is taken, the cat in its seat sits under the window, the last spot, which no other seat reaches then.
   const spare = CAFE_SPOTS[CAFE_SPOTS.length - 1];
+  // Nine can be out until the account is read again, as when a box's new cat takes a seat another device just freed. The
+  // ninth has no spot, so it waits.
   const others = cats.filter((id) => !PAIR.includes(id)).slice(0, CAFE_SPOTS.length);
   const seated = others.map((id, index) => ({ id, spot: inBed.length > 0 && index === BED_SEAT ? spare : CAFE_SPOTS[index] }));
   return { pair: inBed.length === PAIR.length, seated: [...seated, ...inBed.map((id) => ({ id, spot: PAIR_SPOTS[PAIR.indexOf(id)] }))] };
@@ -161,14 +168,8 @@ export function seatCafe(cats: string[]): { pair: boolean; seated: { id: string;
  * @returns The seats left, in order
  */
 export function seatsWithout(seats: string[], id: string): string[] {
-  const index = seats.indexOf(id);
-  if (index < 0) return seats;
-  let last = seats.length - 1;
-  while (last > index && PAIR.includes(seats[last])) last -= 1;
-  const next = [...seats];
-  if (!PAIR.includes(id) && last > index) next[index] = seats[last];
-  next.splice(PAIR.includes(id) || last === index ? index : last, 1);
-  return next;
+  const last = PAIR.includes(id) ? id : (seats.filter((seat) => !PAIR.includes(seat)).at(-1) ?? id);
+  return seats.filter((seat) => seat !== last).map((seat) => (seat === id ? last : seat));
 }
 
 /**
@@ -231,12 +232,9 @@ const isUp = ({ top, bottom }: Place): boolean => top !== undefined || (bottom ?
  * @returns The walk's place in art pixels: the spot itself on the floor, or the floor in front of one on the furniture,
  *   centered under a nap's wider box
  */
-export function walkPlace({ pose, place }: CafeSpot): Place {
-  return { left: (place.left ?? 0) + (pose === 'nap' ? 8 : 0), bottom: isUp(place) ? -10 : place.bottom };
+export function walkPlace({ pose, place }: CafeSpot): CatPlace {
+  return { left: place.left + (pose === 'nap' ? 8 : 0), bottom: isUp(place) ? -10 : place.bottom };
 }
-
-/** How far past a sitting cat's box its body reaches on either side, turned to walk or stretched out, in art pixels. */
-const BODY_REACH = 14;
 
 /**
  * What a cat in a spot may do when it gets up for a moment.
@@ -250,7 +248,7 @@ const BODY_REACH = 14;
  */
 export function stirsAt(spot: CafeSpot, seated: { spot: CafeSpot }[], group: PlacedGroup, room: number): CatMove[] {
   if (spot.pose !== 'sit' || isUp(spot.place)) return [];
-  const span = ({ pose, place }: CafeSpot): { left: number; right: number } => ({ left: place.left ?? 0, right: (place.left ?? 0) + poseSize(pose).width });
+  const span = ({ pose, place }: CafeSpot): { left: number; right: number } => ({ left: place.left, right: place.left + poseSize(pose).width });
   const { left, right } = span(spot);
   const leftward = left + right > group.width;
   // Its body trails behind it there and back, so it takes room on both sides.

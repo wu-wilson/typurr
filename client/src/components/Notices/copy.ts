@@ -16,6 +16,15 @@ export const NOTICE_COPY: Record<NoticeKind, { title: string; body: string | nul
 export const GIFT_FAILED = { title: "The gift didn't open.", body: "It's still yours." } as const;
 
 /**
+ * Writes the message about tests whose save failed after their result had gone, which offers to send them again.
+ * @param count - Tests that didn't save
+ * @returns The copy
+ */
+export function unsavedCopy(count: number): { title: string; body: null } {
+  return { title: `${count === 1 ? 'An earlier test' : `${count} earlier tests`} didn't save.`, body: null };
+}
+
+/**
  * Writes the message about gifts waiting, which offers to open the oldest.
  * @param count - Gifts waiting
  * @returns The copy

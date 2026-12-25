@@ -31,9 +31,9 @@ interface RevealShellProps {
 /**
  * Whether a key or a click landed on a control, which handles its own.
  * @param target - Where it landed
- * @returns True for a button or a link, or anything inside one
+ * @returns True for a button, or anything inside one
  */
-const onControl = (target: EventTarget): boolean => target instanceof Element && target.closest('button, a') !== null;
+const onControl = (target: EventTarget): boolean => target instanceof Element && target.closest('button') !== null;
 
 /**
  * A reveal's frame, and the only kind of modal: a card over a scrim that covers the whole window, in a portal.

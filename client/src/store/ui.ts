@@ -4,7 +4,7 @@ import { create } from 'zustand';
 interface UiState {
   /** The account menu: a dropdown from desktop up, a sheet on a phone. A guest's holds Continue with Google. */
   menuOpen: boolean;
-  /** Sign in asked for, from the header or a message, until the shell opens the menu where Continue with Google lives. */
+  /** Sign in asked for in the page, as from a message, until the shell opens the menu where Continue with Google lives. */
   signInOpen: boolean;
   /** A cat whose look the site wears for now without being worn, like a starter box as it opens. Null wears the worn cat. */
   previewCat: string | null;
@@ -30,5 +30,5 @@ export const useUi = create<UiState>((set) => ({
   openSignIn: () => set({ signInOpen: true }),
   closeSignIn: () => set({ signInOpen: false }),
   setPreviewCat: (previewCat) => set({ previewCat }),
-  countChangeInPlace: (step) => set((state) => ({ changesInPlace: Math.max(0, state.changesInPlace + step) })),
+  countChangeInPlace: (step) => set((state) => ({ changesInPlace: state.changesInPlace + step })),
 }));

@@ -20,7 +20,7 @@ interface OnboardingState {
   turn: number;
   /** Which starter box is opening, 1 to 3. */
   box: number;
-  /** The starter boxes that can still open after this one, which run out early once every cat is met. */
+  /** The starter boxes that can still open after this one, fewer once another tab opens one or every cat is met. */
   left: number;
   /** The cat in it, once known. */
   cat: string | null;
@@ -54,7 +54,7 @@ interface OnboardingState {
 const FRESH = { revealing: false, cat: null, stuck: false, picking: false, later: false, asking: false };
 
 /** The starter box on its way, which a reveal that closes and opens again before it answers waits for. */
-let sending: Promise<BoxOutcome | null> | null = null;
+let sending: Promise<BoxOutcome> | null = null;
 
 /** How many screens that show the starter reveal are mounted. */
 let screens = 0;
@@ -88,23 +88,18 @@ export const useOnboarding = create<OnboardingState>((set, get) => {
     set({ revealing: true, ...place, cat: null, stuck: false });
     // A box still on its way from a reveal that closed, as Back does, is waited for rather than asked for twice, so an
     // earlier answer never lands on the later reveal.
-    sending ??= usePlayer
-      .getState()
-      .openBox('starter')
-      .catch(() => null);
+    sending ??= usePlayer.getState().openBox('starter');
     const request = sending;
     const outcome = await request;
     if (sending === request) sending = null;
-    // The box belongs to the session that opened it, so once that session has ended its stale answer is dropped.
-    if (outcome?.ok === false && outcome.reason === 'stale') return;
-    // Once another tab or device has opened every starter box or met every cat, the reveal closes on the cats met there.
-    // The store reads the account again before it answers that no box can open, so its count follows the server's.
-    if (!outcome?.ok && usePlayer.getState().startersLeft <= 0) {
-      if (get().revealing) get().stop();
-      return;
-    }
-    if (!outcome?.ok) {
-      set({ stuck: true });
+    if (!outcome.ok) {
+      // The box belongs to the session that opened it, so once that session has ended its stale answer is dropped.
+      if (outcome.reason === 'stale') return;
+      // Once another tab or device has opened every starter box or met every cat, the reveal closes on the cats met
+      // there. The store reads the account again before it answers that no box can open, so its count follows the
+      // server's.
+      if (usePlayer.getState().startersLeft > 0) set({ stuck: true });
+      else if (get().revealing) get().stop();
       return;
     }
     // The answer says which box it was, since another device may have opened this one's slot meanwhile. What's left is the
@@ -157,7 +152,11 @@ export const useOnboarding = create<OnboardingState>((set, get) => {
 // anywhere else, as in a tab in the background, the boxes wait for Unlock your first cat as for any new account, so
 // none opens out of sight.
 usePlayer.subscribe((state, before) => {
-  if (state.sub === before.sub) return;
+  if (state.sub === before.sub) {
+    // A box opened in another tab no longer waits after the one on screen, which goes on to the pick once none is left.
+    if (state.startersLeft < useOnboarding.getState().left) useOnboarding.setState({ left: state.startersLeft });
+    return;
+  }
   sending = null;
   const { asking, reveal } = useOnboarding.getState();
   useUi.getState().setPreviewCat(null);

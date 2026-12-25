@@ -5,7 +5,7 @@ import { BOX_COST } from '../../constants/economy';
 import type { TestResult } from '../../hooks/useTestResult';
 import type { SavedTest } from '../../types/player';
 
-/** Why a signed in test didn't save: it didn't reach the account, the server refused it, or the session ended first. */
+/** Why a signed in test didn't save: it got no answer or an error, the server refused it, or the session ended first. */
 export type UnsavedReason = 'failed' | 'refused' | 'signedOut';
 
 /** What a result says where the kibble goes. */

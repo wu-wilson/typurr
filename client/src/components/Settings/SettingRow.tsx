@@ -33,7 +33,7 @@ export const SettingRow: React.FC<SettingRowProps> = ({ title, help, phoneHelp, 
   const refused = failed || (setting !== undefined && editor?.failed === setting);
   const saved = setting && !refused && editor?.saved?.key === setting ? editor.saved : null;
   const quiet = saved !== null || refused;
-  const line = 'mt-0.5 text-label text-ink-3';
+  const line = 'mt-0.5 text-balance text-label text-ink-3';
   // A picker open under its row can run longer than the window, so a pick that didn't save brings its line back into view.
   const nameRef = useIntoView(refused);
 

@@ -42,7 +42,7 @@ const Stuck: React.FC<StuckProps> = ({ box }) => {
   return (
     <>
       <h2 className="text-message">This box is stuck</h2>
-      <p className="mt-1 text-small text-ink-3">It wouldn't open this time. Your cat is safe inside.</p>
+      <p className="mt-1 text-pretty text-small text-ink-3">It wouldn't open this time. Your cat is safe inside.</p>
       <div className="mt-5 flex flex-col gap-2.5 md:flex-row md:flex-wrap md:justify-center">
         <Button size="lg" onClick={next}>
           Try again

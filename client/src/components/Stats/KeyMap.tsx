@@ -100,7 +100,7 @@ export const KeyMap: React.FC<KeyMapProps> = ({ kind, range, stats, empty = fals
         {rows.length > 0 && <ToughKeys keys={rows} active={picked} onActive={setPicked} />}
         {/* A full map with nothing missed twice stays plain, so it says why too. */}
         {(state === 'early' || (state === 'ready' && rows.length === 0)) && (
-          <p className="mt-2.5 text-label text-ink-3">Only keys missed more than once show up.</p>
+          <p className="mt-2.5 text-pretty text-label text-ink-3">Only keys missed more than once show up.</p>
         )}
       </section>
     </Card>

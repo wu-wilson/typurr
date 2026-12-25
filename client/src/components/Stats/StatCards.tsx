@@ -105,7 +105,7 @@ export const StatCards: React.FC<StatCardsProps> = ({ stats, range }) => {
                 </dd>
                 {/* The first two lines run longest, a best's date and cat and how the last 10 moved, so on a narrow card
                     they keep room to wrap, and their row keeps its height as the numbers come in. */}
-                <dd className={`text-label text-ink-3 ${index < 2 ? '[@container(max-width:230px)]:min-h-[2lh]' : ''}`}>
+                <dd className={`text-balance text-label text-ink-3 ${index < 2 ? '[@container(max-width:230px)]:min-h-[2lh]' : ''}`}>
                   {card ? card.detail : <span className={`${BAR} w-[120px]`} />}
                 </dd>
               </>

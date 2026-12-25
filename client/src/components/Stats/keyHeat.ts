@@ -37,7 +37,7 @@ export function trickyKeys(keys: KeyCounts): Map<string, KeyStat> {
   }
   const tricky = new Map<string, KeyStat>();
   for (const [key, [presses, misses]] of sums) {
-    if (misses > 1 && presses > 0) tricky.set(key, { key, presses, misses, rate: misses / presses });
+    if (misses > 1) tricky.set(key, { key, presses, misses, rate: misses / presses });
   }
   return tricky;
 }

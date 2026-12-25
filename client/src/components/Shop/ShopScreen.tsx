@@ -83,7 +83,7 @@ const ShopPage: React.FC = () => {
           <h1 className="mt-7 hidden text-title md:block">Shop</h1>
           <StarterCafe>
             <h2 className="text-message">Three cats are waiting for you</h2>
-            <p className="text-small text-ink-3">The first three are on the house (they insisted).</p>
+            <p className="text-pretty text-small text-ink-3">The first three are on the house (they insisted).</p>
           </StarterCafe>
         </>
       )}

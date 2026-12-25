@@ -21,13 +21,13 @@ const MENU_ID = 'account-menu';
 let shownAt: string | null = null;
 
 interface AccountDropdownProps {
-  /** What opens it, which a click on doesn't count as a click outside, and which focus goes back to as it closes. */
+  /** What opens it, which a press on doesn't count as a press outside, and which focus still in it goes back to as it closes. */
   buttonRef: React.RefObject<HTMLButtonElement | null>;
 }
 
 /**
  * Desktop's account menu, under its button and lined up with the column's right edge, closed by Esc or a press outside.
- * @param props - Its button, which focus goes back to however it closes
+ * @param props - Its button, which focus still in it goes back to as it closes
  * @returns The dropdown
  */
 const AccountDropdown: React.FC<AccountDropdownProps> = ({ buttonRef }) => {
@@ -102,7 +102,7 @@ export const AccountSlot: React.FC<AccountSlotProps> = ({ compact = false }) => 
   const profile = usePlayer((state) => state.profile);
   const opened = useUi((state) => state.menuOpen);
   const { pathname } = useLocation();
-  const { openMenu, closeMenu, openSignIn } = useUi.getState();
+  const { openMenu, closeMenu } = useUi.getState();
 
   // A menu still open from another page or the other layout stays shut in this bar until the shell closes it, so it
   // never opens again as the page or the layout changes.
@@ -117,8 +117,7 @@ export const AccountSlot: React.FC<AccountSlotProps> = ({ compact = false }) => 
   const handlePress = (): void => {
     buttonRef.current?.focus({ preventScroll: true });
     if (menuOpen) closeMenu();
-    else if (signedIn) openMenu();
-    else openSignIn();
+    else openMenu();
   };
 
   // The open dropdown it controls, which a phone's sheet isn't.
@@ -143,16 +142,7 @@ export const AccountSlot: React.FC<AccountSlotProps> = ({ compact = false }) => 
   } else {
     // The same menu, with Continue with Google in it.
     trigger = (
-      <Button
-        ref={buttonRef}
-        variant="secondary"
-        size="sm"
-        data-account
-        data-sign-in
-        aria-expanded={menuOpen}
-        aria-controls={controls}
-        onClick={handlePress}
-      >
+      <Button ref={buttonRef} variant="secondary" size="sm" data-account aria-expanded={menuOpen} aria-controls={controls} onClick={handlePress}>
         Sign in
       </Button>
     );

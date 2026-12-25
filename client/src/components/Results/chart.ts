@@ -21,6 +21,9 @@ interface Tick {
 
 /** A speed chart laid out at a size, as a result's and Stats' both draw it: two lines, the axes and a lone point's dot. */
 export interface ChartShape {
+  /** Its size (px). */
+  width: number;
+  height: number;
   /** SVG path data for the net speed line. */
   wpm: string;
   /** SVG path data for the raw speed line. */
@@ -62,6 +65,8 @@ export function chartShape(points: readonly ChartPoint[], width: number, height:
   const line = (pick: (point: ChartPoint) => number): string =>
     points.map((point, index) => `${index === 0 ? 'M' : 'L'}${xs[index].toFixed(1)} ${y(pick(point)).toFixed(1)}`).join(' ');
   return {
+    width,
+    height,
     wpm: line((point) => point.wpm),
     raw: line((point) => point.raw),
     speeds: speeds.map((value) => ({ value, at: Math.round(y(value)) + 0.5 })),
@@ -115,6 +120,6 @@ function secondTicks(last: number, phone: boolean): number[] {
  */
 export function chartGeometry(points: readonly ChartPoint[], width: number, height: number, phone: boolean): ChartShape {
   const speeds = points.flatMap((point) => [point.wpm, point.raw]);
-  const ticks = speedTicks(Math.min(...speeds), Math.max(10, ...speeds), phone ? 3 : 4);
+  const ticks = speedTicks(Math.min(...speeds), Math.max(...speeds), phone ? 3 : 4);
   return chartShape(points, width, height, ticks, secondTicks(points.length, phone));
 }

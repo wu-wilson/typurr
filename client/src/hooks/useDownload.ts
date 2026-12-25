@@ -21,13 +21,11 @@ export function useDownload(): UseDownloadResult {
 
   const start = (): void => {
     setState({ status: 'working' });
-    download()
-      .then((outcome) => {
-        if (outcome.ok) setState({ status: 'done', name: outcome.name });
-        // A stale answer, for an account no longer on screen, saved nothing and goes back to ready.
-        else setState({ status: outcome.reason === 'stale' ? 'idle' : 'failed' });
-      })
-      .catch(() => setState({ status: 'failed' }));
+    void download().then((outcome) => {
+      if (outcome.ok) setState({ status: 'done', name: outcome.name });
+      // A stale answer, for an account no longer on screen, saved nothing and goes back to ready.
+      else setState({ status: outcome.reason === 'stale' ? 'idle' : 'failed' });
+    });
   };
 
   return { state, start };

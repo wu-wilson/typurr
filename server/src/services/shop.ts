@@ -25,13 +25,12 @@ interface Shop {
 /**
  * Load the cats an account hasn't met.
  * @param userId - The account
- * @returns The unmet cats, by id
+ * @returns The unmet cats
  */
 export async function loadUnmetCats(userId: number): Promise<UnmetCat[]> {
   const { rows } = await query<UnmetCat>(
     `SELECT id, rarity, look FROM cats
-      WHERE NOT EXISTS (SELECT 1 FROM user_cats WHERE user_id = $1 AND cat_id = cats.id)
-      ORDER BY id`,
+      WHERE NOT EXISTS (SELECT 1 FROM user_cats WHERE user_id = $1 AND cat_id = cats.id)`,
     [userId],
   );
   return rows;

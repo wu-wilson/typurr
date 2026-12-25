@@ -57,15 +57,14 @@ function wordsDone({ words, typed }: Session): boolean {
  * @param kind - The mode, length, punctuation and numbers
  * @param words - The words to show, all of them for a words test
  * @param more - Gives the next word, for a time test that keeps adding words ahead of the caret
- * @returns The engine, whose clock starts with the first character and stops while paused, and which refuses keys while
- *   paused and once the test is over
+ * @returns The engine, whose clock starts with the first character and stops while paused, and which refuses keys once
+ *   the test is over
  */
 export function createEngine(kind: TestKind, words: string[], more?: () => string): Engine {
   const session = createSession(words);
   const limit = kind.mode === 'time' ? kind.length * 1000 : Number.POSITIVE_INFINITY;
   let banked = 0;
   let since: number | null = null;
-  let started = false;
   let lastKey = 0;
   let endedAt: number | null = null;
 
@@ -73,52 +72,44 @@ export function createEngine(kind: TestKind, words: string[], more?: () => strin
     while (more && session.words.length < session.typed.length + LOOKAHEAD) session.words.push(more());
   };
   const activeMs = (now: number): number => Math.min(limit, banked + (since === null ? 0 : now - since));
-  const stopped = (): boolean => endedAt !== null || (started && since === null);
+  const over = (now: number): boolean => endedAt !== null || activeMs(now) >= limit;
   topUp();
 
   return {
     session,
     type: (char, now) => {
-      if (stopped() || (!started && char === ' ')) return false;
-      if (!started) {
-        started = true;
-        since = now;
-      }
-      const at = activeMs(now);
-      if (at >= limit) return false;
-      const changed = typeChar(session, char, Math.floor(at / 1000));
-      lastKey = at;
+      if (over(now) || (since === null && char === ' ')) return false;
+      since ??= now;
+      lastKey = activeMs(now);
+      const changed = typeChar(session, char, Math.floor(lastKey / 1000));
       topUp();
-      if (kind.mode === 'words' && wordsDone(session)) endedAt = at;
+      if (kind.mode === 'words' && wordsDone(session)) endedAt = lastKey;
       return changed;
     },
     back: (whole, now) => {
-      if (stopped() || activeMs(now) >= limit) return false;
+      if (over(now)) return false;
       lastKey = activeMs(now);
       return deleteBack(session, whole, Math.floor(lastKey / 1000));
     },
     touch: (now) => {
-      if (since !== null) lastKey = activeMs(now);
+      lastKey = activeMs(now);
     },
     pause: (now) => {
-      if (since === null) return;
       banked = activeMs(now);
       since = null;
     },
     resume: (now) => {
-      if (started && since === null && endedAt === null) since = now;
+      since = now;
     },
     activeMs,
     idleMs: (now) => activeMs(now) - lastKey,
-    over: (now) => endedAt !== null || activeMs(now) >= limit,
+    over,
     liveWpm: (now) => {
       const minutes = Math.max(1000, activeMs(now)) / 60_000;
       return countChars(session.words, session.typed).correctChars / 5 / minutes;
     },
     finish: (now) => {
       const durationMs = Math.round(endedAt ?? activeMs(now));
-      since = null;
-      banked = durationMs;
       const points = speedPoints(session.seconds, durationMs);
       return {
         // A space after a words test's last word moves past it, so its untyped letters count as missed, and the empty

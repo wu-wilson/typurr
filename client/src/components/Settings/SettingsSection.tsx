@@ -72,7 +72,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ id, title, gro
       </h2>
       {children}
       {canReset && (
-        <button ref={resetRef} type="button" onClick={handleReset} className="lnk tap relative mt-3 text-small">
+        <button ref={resetRef} type="button" onClick={handleReset} className="lnk tap relative mt-3 text-left text-small">
           Reset {title.toLowerCase()} settings
         </button>
       )}

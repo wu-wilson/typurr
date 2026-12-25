@@ -32,7 +32,7 @@ interface RevealProps {
   cat: string | null;
   /** The stuck box's message, as when the connection dropped, which holds the box still in place of the slow line. */
   stuck?: React.ReactNode;
-  /** A starter box's place in the three, like 1 of 3, over the card. The shop's box has none. */
+  /** A starter box's place in the three, like 1 of 3, at the card's top. The shop's box has none. */
   step?: string;
   /** The line beside the coat's colors once the cat is out. */
   line: React.ReactNode;
@@ -99,7 +99,7 @@ export const Reveal: React.FC<RevealProps> = ({ cat, stuck: stuckLine, step, lin
     showBoxCat();
     if (!wasOut) playSound(info?.rarity === 'legendary' ? 'unlockLegendary' : 'unlock');
     const row = actionsRef.current;
-    row?.querySelector<HTMLElement>('button, a')?.focus({ preventScroll: true });
+    row?.querySelector('button')?.focus({ preventScroll: true });
     // A short window scrolls as far as the buttons need, then back up as far as the cat needs, but never so far the
     // buttons go. The repaint then starts from the cat where it sits.
     row?.scrollIntoView({ block: 'nearest' });
@@ -111,7 +111,7 @@ export const Reveal: React.FC<RevealProps> = ({ cat, stuck: stuckLine, step, lin
   // A stuck box's Try again takes focus, so Enter presses it, and a retry hands focus back to the dialog, where space
   // skips again.
   useEffect(() => {
-    if (stuck) openingRef.current?.querySelector<HTMLElement>('button, a')?.focus();
+    if (stuck) openingRef.current?.querySelector('button')?.focus();
     else if (!dialogRef.current?.contains(document.activeElement)) dialogRef.current?.focus({ preventScroll: true });
   }, [stuck]);
 
@@ -139,7 +139,7 @@ export const Reveal: React.FC<RevealProps> = ({ cat, stuck: stuckLine, step, lin
       ) : (
         <div ref={openingRef} className="flex flex-col gap-1">
           {/* Stays mounted while the box opens, so a slow line or a stuck box is announced as it appears. */}
-          <LiveRegion>{stuck ? stuckLine : slow && <p className="text-small text-ink-3">{SLOW_LINE}</p>}</LiveRegion>
+          <LiveRegion>{stuck ? stuckLine : slow && <p className="text-pretty text-small text-ink-3">{SLOW_LINE}</p>}</LiveRegion>
           {!stuck && <p className="text-label text-ink-3">{touch ? 'Tap to skip' : 'Click or press space to skip'}</p>}
         </div>
       )}

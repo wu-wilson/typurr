@@ -69,11 +69,10 @@ export function testNumbers(counts: CharCounts & { durationMs: number }): TestNu
 
 /**
  * Works out consistency from the raw speed in each second: 100 less the spread as a share of the mean, never below 0.
- * @param rawPerSecond - The raw wpm of each second of typing, paused time left out
+ * @param rawPerSecond - The raw wpm of each second of typing, at least one, paused time left out
  * @returns 0 to 100 to two decimals, and 0 when the mean is 0
  */
 export function consistency(rawPerSecond: readonly number[]): number {
-  if (rawPerSecond.length === 0) return 0;
   const mean = rawPerSecond.reduce((sum, value) => sum + value, 0) / rawPerSecond.length;
   if (mean <= 0) return 0;
   const variance = rawPerSecond.reduce((sum, value) => sum + (value - mean) ** 2, 0) / rawPerSecond.length;

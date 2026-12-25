@@ -10,7 +10,7 @@ import type { ScreenPoint } from '../lib/geometry';
 /** How long the wipe takes (ms), in whole steps. */
 const WIPE_MS = 400;
 
-/** The wipe's steps in time, so it moves a few pixels at a time and never eases. */
+/** The wipe's steps in time, so it grows in even jumps and never eases. */
 const WIPE_FRAMES = 10;
 
 /** Stairs on each quarter of the diamond, so its edge reads as pixel steps. */
@@ -28,7 +28,8 @@ const FADE_MS = 150;
 function diamond({ x, y }: ScreenPoint, radius: number): string {
   const step = radius / STAIRS;
   const points: string[] = [];
-  // Each quarter walks from one tip to the next in stairs: across, then down or up.
+  // Each quarter walks from one tip to the next in stairs that jut outward: across first from the top and the bottom, and
+  // down or up first from the sides.
   const quarters: [number, number, number, number][] = [
     [0, -1, 1, 1],
     [1, 0, -1, 1],

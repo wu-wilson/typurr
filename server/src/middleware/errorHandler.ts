@@ -22,8 +22,7 @@ export function errorHandler(thrown: unknown, _req: Request, res: Response, _nex
   // refused request logs only its type. A public 4xx is a refusal the request's own line already shows, and a public 5xx
   // logs its cause rather than a stack.
   if (isPublic && status >= 500) {
-    const cause = err.cause === undefined ? '' : ` (${describeError(err.cause)})`;
-    console.error(`${status} ${type}: ${err.message}${cause}`);
+    console.error(`${status} ${type}: ${err.message} (${describeError(err.cause)})`);
   } else if (status >= 500) {
     console.error(`${status} ${type}: ${err.stack ?? err.message}`);
   } else if (!isPublic) {
@@ -31,7 +30,7 @@ export function errorHandler(thrown: unknown, _req: Request, res: Response, _nex
   }
 
   let message: string;
-  if (isPublic && err.message) {
+  if (isPublic) {
     message = err.message;
   } else if (status === 413) {
     message = 'Request too large';

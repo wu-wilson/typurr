@@ -40,7 +40,7 @@ const Balance: React.FC<BalanceProps> = ({ cost }) => {
   const tests = Math.ceil(short / KIBBLE_PER_TEST);
 
   return (
-    <p className="mt-1.5 text-ui text-ink-2">
+    <p className="mt-1.5 text-pretty text-ui text-ink-2">
       {short <= 0 ? (
         `You have ${kibble}, so ${kibble - cost} left after.`
       ) : (

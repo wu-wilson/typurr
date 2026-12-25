@@ -38,7 +38,8 @@ export const ProfilePicker: React.FC = () => {
     linkRef.current?.focus();
   }, picking);
 
-  if (cats.length === 0) return <SettingRow title="No cat yet" help="Your first cat can be your picture." />;
+  // The picture is the worn cat until one is picked, so only an account with no cat yet has none.
+  if (!profile) return <SettingRow title="No cat yet" help="Your first cat can be your picture." />;
 
   // Picking shows at once, here, in the header and the menu, and if it doesn't save it goes back with a line under the
   // row's name, above the picker however many cats it holds.
@@ -65,7 +66,7 @@ export const ProfilePicker: React.FC = () => {
 
   const help = picking ? "Any cat you've unlocked. Picking one changes it at once." : "Any cat you've unlocked.";
   return (
-    <SettingRow title={profile ? catName(profile) : 'Profile picture'} help={help} failed={failed !== null}>
+    <SettingRow title={catName(profile)} help={help} failed={failed !== null}>
       <button ref={linkRef} type="button" aria-expanded={picking} onClick={() => setPicking(!picking)} className="lnk tap relative text-ui">
         {picking ? 'Done' : 'Change picture'}
       </button>

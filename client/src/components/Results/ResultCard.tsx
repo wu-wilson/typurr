@@ -31,16 +31,15 @@ export const ResultCard: React.FC<ResultCardProps> = ({ result, view, phone }) =
   const worn = usePlayer((state) => state.worn);
   const scale = usePerchScale();
   const { reaction } = view;
-  const cat = worn && reaction.label ? { id: worn, label: reaction.label } : null;
 
   // The cat reacts, a cheer, a stretch or a slow blink, then sits again. Before the first cat the starter boxes stand
   // there, by the empty bed's line from desktop up.
   return (
     <Card className="mt-[70px] px-4 pb-3 pt-4 md:mt-24 md:px-7 md:pb-[18px] md:pt-6">
       <CatPerch align="start">
-        {cat ? <CatSprite id={cat.id} move={reaction.move} scale={scale} label={cat.label} /> : <BoxRow count={STARTER_BOXES} />}
+        {worn ? <CatSprite id={worn} move={reaction.move} scale={scale} label={reaction.label} /> : <BoxRow count={STARTER_BOXES} />}
         {/* The line stands 16px over the edge, clear of how far the move reaches. A phone's boxes leave it no room. */}
-        {reaction.line && (cat || !phone) && (
+        {reaction.line && (worn || !phone) && (
           <span className="pb-4 text-balance text-small text-ink-2 md:text-ui" style={{ marginLeft: reaction.reach * scale }}>
             {reaction.line}
           </span>
