@@ -1,6 +1,7 @@
 ---
 paths:
   - "client/src/**/*.tsx"
+  - "client/src/**/*.ts"
   - "client/src/**/*.css"
 ---
 
