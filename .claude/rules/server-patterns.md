@@ -2,6 +2,7 @@
 paths:
   - "server/src/**/*.ts"
   - "cron/src/**/*.ts"
+  - "schema.sql"
 ---
 
 # Server Patterns

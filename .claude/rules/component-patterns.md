@@ -69,5 +69,5 @@ Components live in one folder per screen (`Test`, `Results`, `Onboarding`, `Cafe
 
 ## Limits
 
-- Components under 150 lines. Extract subcomponents or hooks beyond that.
+- A component stays under 150 lines, not counting the helpers and subcomponents in its file. Extract subcomponents or hooks beyond that.
 - Extract a hook when logic passes about 20 lines or is reused.

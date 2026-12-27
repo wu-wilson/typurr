@@ -52,7 +52,7 @@ The design system lives in this repo: `.claude/rules/styling.md` holds the visua
 - String-concatenate input into SQL. Use parameterized queries (`$1`, `$2`).
 - Log payloads, tokens or headers, or let a raw pg or Google error reach the client.
 
-## Rules (path scoped, loaded when editing matching files)
+## Rules (each loads when a file its `paths` match is read or edited)
 
 - `.claude/rules/code-style.md`: TypeScript, imports, naming and error handling. Loads for `{client,server,cron}/**/*.{ts,tsx}`.
 - `.claude/rules/component-patterns.md`: file structure, state and the account store, data loading, focus and Esc, and messages. Loads for `client/src/**/*.{ts,tsx}`.
