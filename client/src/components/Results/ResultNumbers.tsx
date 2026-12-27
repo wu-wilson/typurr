@@ -25,7 +25,7 @@ interface ResultNumbersProps {
 
 export const ResultNumbers: React.FC<ResultNumbersProps> = ({ result, best }) => {
   const { wpm, accuracy } = numbersOf(result);
-  const likely = result.save.status === 'saving' && result.save.likely.record.best;
+  const likelyBest = result.save.status === 'saving' && result.save.likely.record.best;
 
   return (
     <div className="flex flex-col md:flex-row md:items-end md:gap-6">
@@ -37,7 +37,7 @@ export const ResultNumbers: React.FC<ResultNumbersProps> = ({ result, best }) =>
           <Percent value={accuracy} large />
         </ResultStat>
       </dl>
-      {(best || likely) && (
+      {(best || likelyBest) && (
         <p className={`mt-2.5 text-balance text-ui font-medium text-acc-t md:mb-2.5 md:mt-0 md:flex-1 md:text-right ${best ? '' : 'invisible'}`}>
           New best at {modePhrase(result.input)}
         </p>

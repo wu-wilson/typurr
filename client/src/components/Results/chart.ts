@@ -1,8 +1,7 @@
 export const PAD = { left: 30, right: 12, top: 8, bottom: 20 };
-
 const SPEED_STEPS = [5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 150, 200, 250];
-
 const SECOND_STEPS = [5, 10, 15, 20, 30, 60, 120, 300];
+const MAX_SECOND_LABELS = 7;
 
 export interface ChartPoint {
   wpm: number;
@@ -17,16 +16,20 @@ interface Tick {
 export interface ChartShape {
   width: number;
   height: number;
-  wpm: string;
-  raw: string;
+  wpmPath: string;
+  rawPath: string;
   speeds: Tick[];
   labels: Tick[];
   dot: { x: number; y: number } | null;
   left: number;
   right: number;
-  base: number;
+  labelY: number;
   xs: number[];
   y: (speed: number) => number;
+}
+
+function sharpLineAt(y: number): number {
+  return Math.round(y) + 0.5;
 }
 
 export function chartShape(points: readonly ChartPoint[], width: number, height: number, speeds: readonly number[], numbered: readonly number[]): ChartShape {
@@ -42,14 +45,14 @@ export function chartShape(points: readonly ChartPoint[], width: number, height:
   return {
     width,
     height,
-    wpm: line((point) => point.wpm),
-    raw: line((point) => point.raw),
-    speeds: speeds.map((value) => ({ value, at: Math.round(y(value)) + 0.5 })),
+    wpmPath: line((point) => point.wpm),
+    rawPath: line((point) => point.raw),
+    speeds: speeds.map((value) => ({ value, at: sharpLineAt(y(value)) })),
     labels: numbered.map((value) => ({ value, at: xs[value - 1] })),
     dot: points.length === 1 ? { x: xs[0], y: y(points[0].wpm) } : null,
     left,
     right,
-    base: height - 4,
+    labelY: height - 4,
     xs,
     y,
   };
@@ -58,15 +61,17 @@ export function chartShape(points: readonly ChartPoint[], width: number, height:
 function speedTicks(low: number, high: number, count: number): number[] {
   const span = count - 1;
   const top = (step: number): number => Math.max(Math.ceil(high / step) * step, span * step);
-  const step = SPEED_STEPS.find((each) => top(each) - span * each <= low) ?? Math.ceil(high / span / 100) * 100;
+  const stepFromZero = Math.ceil(high / span / 100) * 100;
+  const step = SPEED_STEPS.find((each) => top(each) - span * each <= low) ?? stepFromZero;
   return Array.from({ length: count }, (_, index) => top(step) - (span - index) * step);
 }
 
 function secondTicks(last: number, phone: boolean): number[] {
   if (last < 3) return last === 1 ? [1] : [1, last];
   if (phone) return [1, Math.round((1 + last) / 2), last];
-  const step = SECOND_STEPS.find((each) => last / each <= 7) ?? SECOND_STEPS[SECOND_STEPS.length - 1];
-  const between = Array.from({ length: Math.floor(last / step) }, (_, index) => (index + 1) * step).filter((second) => last - second >= step / 2);
+  const step = SECOND_STEPS.find((each) => last / each <= MAX_SECOND_LABELS) ?? SECOND_STEPS[SECOND_STEPS.length - 1];
+  const crowdsLast = (second: number): boolean => last - second < step / 2;
+  const between = Array.from({ length: Math.floor(last / step) }, (_, index) => (index + 1) * step).filter((second) => !crowdsLast(second));
   return [1, ...between, last];
 }
 

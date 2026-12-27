@@ -22,8 +22,13 @@ import { CAST_BY_ID, catName } from '../../constants/cats';
 import type { ScreenPoint } from '../../lib/geometry';
 
 export const SLOW_MS = 2000;
-
 export const SLOW_LINE = "Still opening (this one's taking its time).";
+
+function scrollToCatKeepingButtons(cat: HTMLElement | null, buttons: HTMLElement | null): void {
+  buttons?.scrollIntoView({ block: 'nearest' });
+  cat?.scrollIntoView({ block: 'nearest' });
+  buttons?.scrollIntoView({ block: 'nearest' });
+}
 
 interface RevealProps {
   cat: string | null;
@@ -49,7 +54,7 @@ export const Reveal: React.FC<RevealProps> = ({ cat, stuck: stuckLine, step, lin
   const outCat = phase === 'out' ? cat : null;
   const out = outCat !== null;
   const info = cat ? CAST_BY_ID.get(cat) : undefined;
-  const [wasOut] = useState(cat !== null);
+  const [outFromStart] = useState(cat !== null);
 
   const onOutRef = useRef(onOut);
   useEffect(() => {
@@ -60,7 +65,8 @@ export const Reveal: React.FC<RevealProps> = ({ cat, stuck: stuckLine, step, lin
 
   useEffect(() => {
     if (nudge === 0 || slow) return;
-    return playSound('boxShake', { volume: Math.abs(nudge) === 2 ? 1.5 : 1, speed: nudge < 0 ? 0.95 : 1.05 });
+    const hardShake = Math.abs(nudge) === 2;
+    return playSound('boxShake', { volume: hardShake ? 1.5 : 1, speed: nudge < 0 ? 0.95 : 1.05 });
   }, [nudge]);
 
   useEffect(() => {
@@ -72,12 +78,10 @@ export const Reveal: React.FC<RevealProps> = ({ cat, stuck: stuckLine, step, lin
   useEffect(() => {
     if (!out) return;
     showBoxCat();
-    if (!wasOut) playSound(info?.rarity === 'legendary' ? 'unlockLegendary' : 'unlock');
+    if (!outFromStart) playSound(info?.rarity === 'legendary' ? 'unlockLegendary' : 'unlock');
     const row = actionsRef.current;
     row?.querySelector('button')?.focus({ preventScroll: true });
-    row?.scrollIntoView({ block: 'nearest' });
-    catRef.current?.scrollIntoView({ block: 'nearest' });
-    row?.scrollIntoView({ block: 'nearest' });
+    scrollToCatKeepingButtons(catRef.current, row);
     onOutRef.current(middleOf(catRef.current));
   }, [out]);
 

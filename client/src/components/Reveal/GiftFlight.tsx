@@ -17,7 +17,7 @@ interface GiftFlightProps {
 export const GiftFlight: React.FC<GiftFlightProps> = ({ from }) => {
   const acrossRef = useRef<HTMLSpanElement>(null);
   const upRef = useRef<HTMLSpanElement>(null);
-  const size = useBreakpoint() === 'phone' ? 18 : 20;
+  const headerSize = useBreakpoint() === 'phone' ? 18 : 20;
 
   useLayoutEffect(() => {
     const { land } = useGiftReveal.getState();
@@ -41,10 +41,10 @@ export const GiftFlight: React.FC<GiftFlightProps> = ({ from }) => {
       ref={acrossRef}
       aria-hidden="true"
       className="pointer-events-none fixed z-modal block"
-      style={{ left: from.x - size / 2, top: from.y - size / 2 }}
+      style={{ left: from.x - headerSize / 2, top: from.y - headerSize / 2 }}
     >
       <span ref={upRef} className="block">
-        <KibbleIcon size={size} />
+        <KibbleIcon size={headerSize} />
       </span>
     </span>,
     document.body,

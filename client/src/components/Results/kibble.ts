@@ -14,7 +14,7 @@ export type KibbleNews =
   | { kind: 'unsaved'; reason: UnsavedReason; retrying: boolean }
   | {
       kind: 'kibble';
-      kibble: number | null;
+      meter: number | null;
       lead: string;
       toNext: string | null;
       enough: boolean;
@@ -34,11 +34,11 @@ export function unsavedReason(status: UnsavedReason, signedIn: boolean): Unsaved
 
 function kibbleNews(saved: SavedTest, balance: number, catsLeft: boolean): KibbleNews {
   const enough = catsLeft && balance >= BOX_COST;
-  const kibble = catsLeft ? balance : null;
+  const meter = catsLeft ? balance : null;
   if (saved.earned === 0) {
     return {
       kind: 'kibble',
-      kibble,
+      meter,
       lead: 'No kibble this time.',
       toNext: null,
       enough,
@@ -49,7 +49,7 @@ function kibbleNews(saved: SavedTest, balance: number, catsLeft: boolean): Kibbl
   if (catsLeft) toNext = enough ? 'Enough for a new cat.' : `${BOX_COST - balance} more for a new cat.`;
   return {
     kind: 'kibble',
-    kibble,
+    meter,
     lead: `+${saved.earned} kibble.`,
     toNext,
     enough,

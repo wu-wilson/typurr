@@ -5,6 +5,10 @@ import { useEscape } from '../../hooks/useEscape';
 import { useModal } from '../../hooks/useModal';
 
 export const REVEAL_SCALE = 4;
+const CLEAR_OF_HOP = {
+  middle: 'pt-[max(calc(152px+env(safe-area-inset-top)),calc(50dvh-45px))]',
+  high: 'pt-[max(calc(152px+env(safe-area-inset-top)),calc(50dvh-150px))]',
+};
 
 interface RevealShellProps {
   dialogRef: React.RefObject<HTMLDivElement | null>;
@@ -40,7 +44,9 @@ export const RevealShell: React.FC<RevealShellProps> = ({
     const dialog = dialogRef.current;
     if (!dialog) return;
     const handleTouchMove = (event: TouchEvent): void => {
-      if (event.touches.length === 1 && dialog.scrollHeight <= dialog.clientHeight) event.preventDefault();
+      const oneFinger = event.touches.length === 1;
+      const cardFits = dialog.scrollHeight <= dialog.clientHeight;
+      if (oneFinger && cardFits) event.preventDefault();
     };
     dialog.addEventListener('touchmove', handleTouchMove, { passive: false });
     return () => dialog.removeEventListener('touchmove', handleTouchMove);
@@ -67,9 +73,7 @@ export const RevealShell: React.FC<RevealShellProps> = ({
       onKeyDown={handleKeyDown}
       className={`fixed inset-0 z-modal overflow-y-auto overscroll-contain [scrollbar-gutter:stable_both-edges] scroll-pb-[calc(8px+env(safe-area-inset-bottom))] bg-scrim px-5 pb-[calc(24px+env(safe-area-inset-bottom))] text-ink focus:no-ring ${className}`}
     >
-      <div
-        className={`mx-auto w-full max-w-[520px] ${tall ? 'pt-[max(calc(152px+env(safe-area-inset-top)),calc(50dvh-150px))]' : 'pt-[max(calc(152px+env(safe-area-inset-top)),calc(50dvh-45px))]'}`}
-      >
+      <div className={`mx-auto w-full max-w-[520px] ${tall ? CLEAR_OF_HOP.high : CLEAR_OF_HOP.middle}`}>
         <div className={`relative rounded bg-surface px-[30px] pb-6 pt-[26px] text-center shadow-modal max-md:px-5 ${cardClassName}`}>{children}</div>
       </div>
       <p aria-live="polite" className="sr-only">

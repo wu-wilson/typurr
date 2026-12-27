@@ -12,9 +12,10 @@ import type { TestKind } from '../../types/test';
 const WIDTH = 1200;
 const HEIGHT = 630;
 
-const ROOM = { rail: 332, panel: 344, skirting: 488, floor: 500 };
-
-const SHADE = { best: 0.9, date: 0.46 };
+const ROOM_TOP = { rail: 332, panel: 344, skirting: 488, floor: 500 };
+const TEXT_LEFT = 300;
+const BASELINE = { brand: 100, number: 251, unit: 313, line: 373, best: 408, extras: 432, date: 574 };
+const COLOR_KEPT = { best: 0.9, date: 0.46 };
 
 const SANS = 'Lexend, system-ui, sans-serif';
 const MONO = '"Chivo Mono", ui-monospace, monospace';
@@ -50,9 +51,17 @@ function roomColor(className: string): string {
   return color;
 }
 
-function fillDarker(context: CanvasRenderingContext2D, color: string, shade: number): void {
+function toHex(context: CanvasRenderingContext2D, color: string): string {
   context.fillStyle = color;
-  context.fillStyle = mix(String(context.fillStyle), '#000000', shade);
+  return String(context.fillStyle);
+}
+
+function fillDarker(context: CanvasRenderingContext2D, color: string, kept: number): void {
+  context.fillStyle = mix(toHex(context, color), '#000000', kept);
+}
+
+function loadFontOrFallBack(font: string): Promise<FontFace[]> {
+  return document.fonts.load(font).catch(() => []);
 }
 
 async function loadImage(src: string): Promise<HTMLImageElement> {
@@ -80,13 +89,13 @@ function drawRoom(context: CanvasRenderingContext2D, room: string, { monstera, b
   context.fillStyle = roomColor(`${room} bg-room-wall`);
   context.fillRect(0, 0, WIDTH, HEIGHT);
   context.fillStyle = roomColor(`${room} bg-room-wainscot`);
-  context.fillRect(0, ROOM.panel, WIDTH, ROOM.skirting - ROOM.panel);
+  context.fillRect(0, ROOM_TOP.panel, WIDTH, ROOM_TOP.skirting - ROOM_TOP.panel);
   context.fillStyle = roomColor(`${room} bg-room-rail`);
-  context.fillRect(0, ROOM.rail, WIDTH, ROOM.panel - ROOM.rail);
+  context.fillRect(0, ROOM_TOP.rail, WIDTH, ROOM_TOP.panel - ROOM_TOP.rail);
   context.fillStyle = roomColor(`${room} bg-room-skirting`);
-  context.fillRect(0, ROOM.skirting, WIDTH, ROOM.floor - ROOM.skirting);
+  context.fillRect(0, ROOM_TOP.skirting, WIDTH, ROOM_TOP.floor - ROOM_TOP.skirting);
   context.fillStyle = roomColor(`${room} bg-room-floor`);
-  context.fillRect(0, ROOM.floor, WIDTH, HEIGHT - ROOM.floor);
+  context.fillRect(0, ROOM_TOP.floor, WIDTH, HEIGHT - ROOM_TOP.floor);
   context.drawImage(monstera, 72, 296, 144, 204);
   context.drawImage(bookshelf, 1000, 224, 168, 276);
   context.drawImage(rug, 584, 496, 384, 72);
@@ -94,35 +103,35 @@ function drawRoom(context: CanvasRenderingContext2D, room: string, { monstera, b
 }
 
 function drawWords(context: CanvasRenderingContext2D, card: ShareCard, room: string, logo: HTMLImageElement): void {
-  context.drawImage(logo, 300, 76, 32, 32);
+  context.drawImage(logo, TEXT_LEFT, 76, 32, 32);
   context.fillStyle = token('ink');
   context.font = FONT.brand;
-  context.fillText('typurr', 342, 100);
+  context.fillText('typurr', TEXT_LEFT + 42, BASELINE.brand);
   context.font = FONT.number;
   context.letterSpacing = '-4px';
-  context.fillText(formatSpeed(card.wpm), 300, 251);
+  context.fillText(formatSpeed(card.wpm), TEXT_LEFT, BASELINE.number);
   context.letterSpacing = '0px';
   context.fillStyle = token('ink-3');
   context.font = FONT.unit;
-  context.fillText('wpm', 300, 313);
+  context.fillText('wpm', TEXT_LEFT, BASELINE.unit);
   context.fillStyle = token('ink');
   context.font = FONT.line;
-  context.fillText(`${formatPercent(card.accuracy)} accuracy, ${formatLength(card.kind)}`, 300, 373);
+  context.fillText(`${formatPercent(card.accuracy)} accuracy, ${formatLength(card.kind)}`, TEXT_LEFT, BASELINE.line);
   if (card.best) {
-    fillDarker(context, token('acc-t'), SHADE.best);
+    fillDarker(context, token('acc-t'), COLOR_KEPT.best);
     context.font = FONT.best;
-    context.fillText(`New best at ${formatLength(card.kind)}`, 300, 408);
-    context.fillText(withExtras(card.kind).trim(), 300, 432);
+    context.fillText(`New best at ${formatLength(card.kind)}`, TEXT_LEFT, BASELINE.best);
+    context.fillText(withExtras(card.kind).trim(), TEXT_LEFT, BASELINE.extras);
   }
-  fillDarker(context, roomColor(`${room} bg-room-skirting`), SHADE.date);
+  fillDarker(context, roomColor(`${room} bg-room-skirting`), COLOR_KEPT.date);
   context.font = FONT.date;
-  context.fillText(new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(new Date(card.finishedAt)), 300, 574);
+  context.fillText(new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(new Date(card.finishedAt)), TEXT_LEFT, BASELINE.date);
 }
 
 export async function drawShareCard(card: ShareCard): Promise<Blob> {
   const sources = [art('cafe/monstera.svg'), art('cafe/bookshelf.svg'), art('cafe/rug.svg'), art('brand/logo-mark.svg')];
   if (card.catId) sources.push(poseArt(card.catId, card.best ? 'happy' : 'sit'));
-  const fonts = Promise.all(Object.values(FONT).map((font) => document.fonts.load(font).catch(() => [])));
+  const fonts = Promise.all(Object.values(FONT).map(loadFontOrFallBack));
   const [, [monstera, bookshelf, rug, logo, cat]] = await inTime(Promise.all([fonts, Promise.all(sources.map(loadImage))]));
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;

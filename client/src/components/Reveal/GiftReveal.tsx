@@ -37,10 +37,10 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
   const press = useTouch() ? 'Tap' : 'Click';
   const { done, skipped, skip, more, failed, claiming, closing, next, collect } = useGiftCard(gift, glyphRef);
   const slow = useAfterDelay(claiming, SLOW_MS);
-  const [cheering, setCheering] = useState<number | null>(null);
+  const [cheeringFor, setCheeringFor] = useState<number | null>(null);
   useEffect(() => {
-    const timer = window.setTimeout(() => setCheering(gift.id));
-    return () => window.clearTimeout(timer);
+    const onceSitting = window.setTimeout(() => setCheeringFor(gift.id));
+    return () => window.clearTimeout(onceSitting);
   }, [gift.id]);
 
   useLayoutEffect(() => {
@@ -62,9 +62,9 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
 
   const lineRef = useIntoView(failed ? 'failed' : slow);
 
-  const [said, setSaid] = useState<number | null>(null);
+  const [announced, setAnnounced] = useState<number | null>(null);
   useEffect(() => {
-    if (done && !claiming && !failed) setSaid(gift.id);
+    if (done && !claiming && !failed) setAnnounced(gift.id);
   }, [done, claiming, failed, gift.id]);
 
   const handleContinue = more ? next : collect;
@@ -79,13 +79,13 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
       onPress={handlePress}
       tall
       onEscape={collect}
-      announce={said === gift.id ? `${gift.amount} kibble.${gift.message ? ` ${gift.message}` : ''}` : ''}
+      announce={announced === gift.id ? `${gift.amount} kibble.${gift.message ? ` ${gift.message}` : ''}` : ''}
       className={closing ? 'gift-out' : 'gift-scrim'}
       cardClassName="gift-rise"
     >
       {worn && (
         <CatPerch align="center" borderless>
-          <CatSprite id={worn} move={cheering === gift.id ? 'giftCheer' : undefined} scale={REVEAL_SCALE} />
+          <CatSprite id={worn} move={cheeringFor === gift.id ? 'giftCheer' : undefined} scale={REVEAL_SCALE} />
         </CatPerch>
       )}
       <div key={gift.id} className={skipped ? 'gift-skipped' : ''}>

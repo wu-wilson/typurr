@@ -47,7 +47,7 @@ export const KibbleNews: React.FC<KibbleNewsProps> = ({ news, onMeetFirstCat, on
   return (
     <div className="flex items-center gap-2.5 text-small text-ink-2">
       <KibbleIcon />
-      {news.kibble !== null && <KibbleBar value={news.kibble} />}
+      {news.meter !== null && <KibbleBar value={news.meter} />}
       <p className="min-w-0 flex-1">
         <span className="md:mr-1.5">
           <b className="font-medium text-ink">{news.lead}</b>

@@ -11,14 +11,12 @@ import type { ChartShape } from './chart';
 import type { SpeedPoint } from '../Test/speed';
 
 const TIP_GAP = 12;
-
 const TIP_RISE = 6;
+const HALF_ERROR_MARK = 3;
 
-const MARK = 3;
-
-function tipLeft(x: number, tip: number, width: number, above: boolean): number {
-  if (above) return Math.max(0, Math.min(x - tip / 2, width - tip));
-  return x + TIP_GAP + tip <= width ? x + TIP_GAP : Math.max(0, x - TIP_GAP - tip);
+function tipLeft(x: number, tipWidth: number, chartWidth: number, above: boolean): number {
+  if (above) return Math.max(0, Math.min(x - tipWidth / 2, chartWidth - tipWidth));
+  return x + TIP_GAP + tipWidth <= chartWidth ? x + TIP_GAP : Math.max(0, x - TIP_GAP - tipWidth);
 }
 
 interface ChartLegendProps {
@@ -65,13 +63,13 @@ export const ChartPlot: React.FC<ChartPlotProps> = ({ shape, label, children }) 
         </Fragment>
       ))}
       {shape.labels.map(({ value, at }) => (
-        <text key={value} x={at} y={shape.base} textAnchor="middle">
+        <text key={value} x={at} y={shape.labelY} textAnchor="middle">
           {value}
         </text>
       ))}
     </g>
-    <path d={shape.raw} fill="none" className="stroke-line-strong" strokeWidth="1.25" strokeLinejoin="round" />
-    <path d={shape.wpm} fill="none" className="stroke-acc" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+    <path d={shape.rawPath} fill="none" className="stroke-line-strong" strokeWidth="1.25" strokeLinejoin="round" />
+    <path d={shape.wpmPath} fill="none" className="stroke-acc" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
     {shape.dot && <circle cx={shape.dot.x} cy={shape.dot.y} r="3" className="fill-acc" />}
     {children}
   </svg>
@@ -90,8 +88,8 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
   const tipRef = useRef<HTMLParagraphElement>(null);
   const [tipWidth, setTipWidth] = useState(0);
   const [tipHeight, setTipHeight] = useState(0);
-  const [room, setRoom] = useState(0);
-  const above = phone && room >= tipHeight + TIP_RISE;
+  const [roomAbove, setRoomAbove] = useState(0);
+  const above = phone && roomAbove >= tipHeight + TIP_RISE;
   const geometry = useMemo(() => chartGeometry(points, width, height, phone), [points, width, height, phone]);
   const point = picked === null ? null : points[picked];
   const slowest = formatSpeed(Math.min(...points.map((item) => item.wpm)));
@@ -111,7 +109,7 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
     const x = event.clientX - box.getBoundingClientRect().left;
     const nearest = geometry.xs.reduce((best, at, index) => (Math.abs(at - x) < Math.abs(geometry.xs[best] - x) ? index : best), 0);
     setPicked(nearest);
-    setRoom(roomOver(box));
+    setRoomAbove(roomOver(box));
   };
 
   return (
@@ -119,7 +117,7 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
       <ChartPlot shape={geometry} label={`Speed each second, ${slowest} to ${fastest} wpm, with errors in ${errorSeconds} of ${counted(points.length, 'second')}`}>
         <path
           d={points
-            .map((item, index) => (item.errors > 0 ? `M${geometry.xs[index] - MARK} ${geometry.y(item.raw) - MARK}l6 6m0 -6l-6 6` : ''))
+            .map((item, index) => (item.errors > 0 ? `M${geometry.xs[index] - HALF_ERROR_MARK} ${geometry.y(item.raw) - HALF_ERROR_MARK}l6 6m0 -6l-6 6` : ''))
             .join('')}
           className="stroke-err"
           strokeWidth="1.6"

@@ -14,9 +14,9 @@ export const GuestNote: React.FC = () => {
   const cancelRef = useIntoView(line ? 'line' : Boolean(cancel));
 
   useEffect(() => {
-    const asked = useOnboarding.getState().asking;
+    const askedBefore = useOnboarding.getState().asking;
     ask(true);
-    return () => ask(asked && usePlayer.getState().auth !== 'signedIn');
+    return () => ask(askedBefore && usePlayer.getState().auth !== 'signedIn');
   }, [ask]);
 
   return (
