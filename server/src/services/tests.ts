@@ -1,5 +1,5 @@
 import { query, transaction } from './db';
-import { countKibble, lockUser } from './users';
+import { countKibble, DAY_ZONE, lockUser } from './users';
 
 import { firstFree } from '../lib/firstFree';
 import { computeResults, findImplausibility, round2 } from '../lib/typing';
@@ -52,11 +52,11 @@ async function findSavedTest(userId: number, clientId: string): Promise<TestResu
   };
 }
 
-async function freeEarning(userId: number, timeZone: string): Promise<Earning | null> {
+async function freeEarning(userId: number, dayZone: string): Promise<Earning | null> {
   const { rows } = await query<{ day: string; used: number[] }>(
     `SELECT local.day, ARRAY(SELECT earn_slot FROM tests WHERE user_id = $1 AND earn_date = local.day) AS used
        FROM (SELECT (now() AT TIME ZONE $2)::date AS day) AS local`,
-    [userId, timeZone],
+    [userId, dayZone],
   );
   const slot = firstFree(rows[0].used, EARNING_TESTS_PER_DAY);
   return slot === null ? null : { date: rows[0].day, slot };
@@ -110,7 +110,7 @@ async function saveNew(userId: number, input: TestInput, user: LockedUser): Prom
     console.warn(`Test refused for account ${userId}: ${implausibility}`);
     return REFUSED;
   }
-  const earning = user.wornCatId === null ? null : await freeEarning(userId, user.timeZone);
+  const earning = user.wornCatId === null ? null : await freeEarning(userId, user.dayZone);
   const best = await insertTest(userId, input, results, user.wornCatId, earning);
   return { status: 'saved', ...results, earnSlot: earning?.slot ?? null, best };
 }
@@ -118,7 +118,7 @@ async function saveNew(userId: number, input: TestInput, user: LockedUser): Prom
 export async function earnsLeftToday(userId: number): Promise<number> {
   const { rows } = await query<{ used: number }>(
     `SELECT count(*) AS used FROM tests
-      WHERE user_id = $1 AND earn_date = (SELECT (now() AT TIME ZONE time_zone)::date FROM users WHERE id = $1)`,
+      WHERE user_id = $1 AND earn_date = (SELECT (now() AT TIME ZONE ${DAY_ZONE})::date FROM users WHERE id = $1)`,
     [userId],
   );
   return EARNING_TESTS_PER_DAY - rows[0].used;
