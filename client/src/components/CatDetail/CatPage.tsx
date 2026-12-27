@@ -14,15 +14,9 @@ import { catName } from '../../constants/cats';
 
 interface CatPageProps {
   id: string;
-  /** Every met cat in the cafe grid's order. */
   order: string[];
 }
 
-/**
- * A cat's page on a phone, under a back bar with its name: the stage edge to edge, then the page's body.
- * @param props - The cat, and the grid's order, which a sideways swipe on the stage follows
- * @returns The page
- */
 export const CatPage: React.FC<CatPageProps> = ({ id, order }) => {
   const catRef = useRef<HTMLSpanElement>(null);
   const back = useBack('/cafe');

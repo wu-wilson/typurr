@@ -2,23 +2,14 @@ import React, { useId, useState } from 'react';
 
 import { Button } from '../common/Button';
 
-/** The word that arms the red button. */
 const WORD = 'delete';
 
 interface DeleteFormProps {
-  /** The delete is on its way, so the red button rests and says so. */
   working: boolean;
   onDelete: () => void;
-  /** Keep my account, the button that folds the box away. */
   keep: React.ReactNode;
 }
 
-/**
- * The typed word that arms deleting the account, then Delete everything and Keep my account.
- * @param props - Whether the delete is on its way, the delete, and the way out
- * @returns The field and the buttons, where Delete everything rests until delete is typed, then fills red and Enter in
- *   the field presses it
- */
 export const DeleteForm: React.FC<DeleteFormProps> = ({ working, onDelete, keep }) => {
   const id = useId();
   const [typed, setTyped] = useState('');
@@ -46,7 +37,6 @@ export const DeleteForm: React.FC<DeleteFormProps> = ({ working, onDelete, keep 
         className="field-ring mt-1.5 h-11 w-full rounded bg-surface px-3 font-mono text-body text-ink shadow-strong md:h-[38px] md:w-[280px] md:pointer-coarse:h-11"
       />
       <div className="mt-3.5 flex flex-wrap items-center gap-3.5">
-        {/* Once armed it rests through aria-disabled while the delete is on its way, so focus stays on it. */}
         <Button type="submit" variant="dangerFilled" disabled={!armed} aria-disabled={working}>
           {working ? 'Deleting' : 'Delete everything'}
         </Button>

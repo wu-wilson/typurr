@@ -9,21 +9,10 @@ import { usePlayer } from '../../store/player';
 
 import { catName } from '../../constants/cats';
 
-/**
- * Says how far an arrow key moves through the picker's grid.
- * @param key - The key pressed
- * @param columns - The grid's columns
- * @returns How many cats it moves, negative for left and up, or 0 for any other key
- */
 function step(key: string, columns: number): number {
   return { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns }[key] ?? 0;
 }
 
-/**
- * The profile picture's row, whose Change picture opens a picker of your cats in place under it, like a game's avatars.
- * @returns The row and, while it's open, the picker, your cats in the order you got them, or before the first cat a row
- *   saying there's nothing to pick yet
- */
 export const ProfilePicker: React.FC = () => {
   const cats = usePlayer((state) => state.cats);
   const profile = usePlayer((state) => state.profile);
@@ -38,26 +27,19 @@ export const ProfilePicker: React.FC = () => {
     linkRef.current?.focus();
   }, picking);
 
-  // The picture is the worn cat until one is picked, so only an account with no cat yet has none.
   if (!profile) return <SettingRow title="No cat yet" help="Your first cat can be your picture." />;
 
-  // Picking shows at once, here, in the header and the menu, and if it doesn't save it goes back with a line under the
-  // row's name, above the picker however many cats it holds.
   const pick = (catId: string): void => {
     if (catId !== profile) void send('profile', () => setProfile(catId));
   };
 
   const handleKeyDown = (event: React.KeyboardEvent, index: number): void => {
-    // With Alt, Ctrl or Cmd held an arrow is the browser's or the system's own, like Back.
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const columns = getComputedStyle(event.currentTarget.parentElement ?? event.currentTarget).gridTemplateColumns.split(' ').length;
     const next = index + step(event.key, columns);
     if (next === index || next < 0 || next >= cats.length) return;
     event.preventDefault();
-    // A held arrow moves one cat, since every cat it passed would save, and an hour's changes are limited.
     if (event.repeat) return;
-    // The page moves to the cat before the click that picks it, so a pick that didn't save still finds the page where it
-    // was pressed (`useIntoView`). Safari scrolls to focus only later.
     const radio = gridRef.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next];
     radio?.focus({ preventScroll: true });
     radio?.scrollIntoView({ block: 'nearest' });

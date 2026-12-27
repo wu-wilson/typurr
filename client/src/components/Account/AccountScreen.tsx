@@ -25,23 +25,16 @@ interface AccountPageProps {
   onReset: () => void;
 }
 
-/**
- * The signed in page: who you are, then the profile picture, your data, signing out and deleting.
- * @param props - The delete's phase, the delete and the way back from it
- * @returns The page
- */
 const AccountPage: React.FC<AccountPageProps> = ({ phase, onDelete, onReset }) => {
   const signOut = usePlayer((state) => state.signOut);
   const navigate = useNavigate();
 
-  // Signing out works at once and loses nothing, so it asks nothing first and lands back on the test.
   const handleSignOut = (): void => {
     void signOut();
     navigate('/', { replace: true });
   };
 
   return (
-    // The page places its own message, under its title.
     <PageLayout title="Account" notices={false} className="pb-16 md:pt-8">
       <h1 className="hidden text-title md:block">Account</h1>
       <Notices spacing="pt-4" />
@@ -72,19 +65,12 @@ const AccountPage: React.FC<AccountPageProps> = ({ phase, onDelete, onReset }) =
   );
 };
 
-/**
- * The account, signed in only: who you are, your picture, your data and how to leave, with Privacy and terms at the foot.
- * @returns The account page, or for a guest the sign in page, or the account deleted page after a delete here
- */
 export const AccountScreen: React.FC = () => {
   const auth = usePlayer((state) => state.auth);
   const sub = usePlayer((state) => state.sub);
   const { phase, start, reset } = useDeleteAccount();
 
   if (phase === 'gone') return <AccountGone />;
-  // A guest sees it even while a delete waits for its answer, as when another tab signs out meanwhile.
   if (auth !== 'signedIn') return <SignInPage title="Account" line="Sign in to see your account." />;
-  // Another account, signed in from another tab, gets the page fresh, so no picker, confirm, typed word or line from
-  // the last one carries over.
   return <AccountPage key={sub} phase={phase} onDelete={start} onReset={reset} />;
 };

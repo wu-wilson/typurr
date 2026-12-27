@@ -8,21 +8,13 @@ import { useElementWidth } from '../../hooks/useElementWidth';
 
 import type { ChartPoint } from '../Results/chart';
 
-/** The chart's height in px, and the most tests it numbers along the bottom after the first, on a phone and from desktop up. */
 const SIZE = { phone: { height: 120, numbers: 3 }, desktop: { height: 236, numbers: 6 } };
 
 interface SpeedChartProps {
-  /** The points, oldest first, one a test. */
   points: ChartPoint[];
-  /** What it shows, for its spoken name, like over the last 50 tests. */
   span: string;
 }
 
-/**
- * Speed over time: wpm as the accent line over raw, on four round gridlines fitted to them so a small gain still reads.
- * @param props - The points and what they span
- * @returns The chart, with the speeds at the left and the tests numbered along the bottom
- */
 export const SpeedChart: React.FC<SpeedChartProps> = ({ points, span }) => {
   const boxRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(boxRef);

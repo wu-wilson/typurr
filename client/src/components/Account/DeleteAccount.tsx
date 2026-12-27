@@ -16,10 +16,6 @@ import { counted, listed } from '../../lib/format';
 
 import type { DeletePhase } from '../../hooks/useDeleteAccount';
 
-/**
- * Says what deleting takes, in numbers, naming only what there is.
- * @returns The sentence, like This deletes Sam's 3 cats, 40 kibble, 12 tests and every best, for good
- */
 function useDeleteCopy(): string {
   const { name, cats, kibble, tests } = usePlayer(
     useShallow((state) => ({ name: state.name, cats: state.cats.length, kibble: state.kibble, tests: state.testCount })),
@@ -37,15 +33,8 @@ interface DeleteAccountProps {
   onReset: () => void;
 }
 
-/**
- * Delete my account, under Leaving: a row whose small red button opens the delete box in its place.
- * @param props - The delete's phase, the delete and the way back
- * @returns The row, or the box, which names what goes in numbers and asks for delete typed
- */
 export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, onReset }) => {
   const [open, setOpen] = useState(false);
-  // Once a delete has failed, the box says first that nothing changed, and keeps Try again in place of the field,
-  // resting while it tries, until it folds away.
   const [failedBefore, setFailedBefore] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -53,23 +42,17 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
   const copyId = useId();
   const failed = phase === 'failed';
   const working = phase === 'working';
-  // A delete still on its way when the page opens again shows in its box.
   const boxed = open || phase !== 'idle';
   if (failed && !failedBefore) setFailedBefore(true);
 
-  // The box takes focus as it opens, and what goes is its description, so a screen reader says it with the box's name.
   useEffect(() => {
     if (boxed) boxRef.current?.focus();
   }, [boxed]);
 
-  // The first failed delete takes the field away, so focus moves to the box, which now says nothing changed. A retry
-  // that fails again leaves focus on Try again, which stayed in its place.
   useEffect(() => {
     if (failed && isFocusLost()) boxRef.current?.focus();
   }, [failed]);
 
-  // Keep my account folds the box back into its row, and focus goes to the row's button. A delete already on its way
-  // can't be called back, so Keep rests and Esc waits for its answer rather than promise what may not hold.
   const handleKeep = (): void => {
     if (working) return;
     flushSync(() => {
@@ -106,8 +89,6 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
       className="mt-2 flex flex-col gap-2 rounded bg-err-box px-5 py-[18px] shadow-[inset_0_0_0_1px_var(--err-box-line)] focus:no-ring"
     >
       <p className="text-body font-medium text-err">Delete my account</p>
-      {/* What goes names the account, and a name can be one long word, which wraps anywhere rather than running past the
-          box. */}
       <div className="text-ui text-ink-2 wrap-anywhere">
         <LiveRegion>
           {failed && (
@@ -120,7 +101,6 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
       </div>
       {failedBefore ? (
         <div className="mt-1.5 flex flex-wrap items-center gap-3.5">
-          {/* It rests through aria-disabled, so focus stays on it while it tries. */}
           <Button variant="danger" size="sm" aria-disabled={working} onClick={working ? undefined : onDelete}>
             {working ? 'Deleting' : 'Try again'}
           </Button>

@@ -23,12 +23,6 @@ interface PickCardProps {
   onChoose: (id: string) => void;
 }
 
-/**
- * One starter as a radio card, the whole card its target: its sprite on a hairline, the name, the coat and its colors.
- * @param props - The cat, whether it's chosen, which rings it in the accent and ticks its box, and what choosing does
- * @returns The card: from desktop up a third of the column with the cat at 3x on a 120px stand, and on a phone a row
- *   with the cat at 2x beside its lines
- */
 const PickCard: React.FC<PickCardProps> = ({ id, checked, onChoose }) => {
   const phone = useBreakpoint() === 'phone';
   const scale = usePerchScale();
@@ -55,11 +49,6 @@ const PickCard: React.FC<PickCardProps> = ({ id, checked, onChoose }) => {
   );
 };
 
-/**
- * The pick of who sits with you after the last starter box, the whole page wearing whichever is chosen.
- * @returns The title and its lead, the starters as cards, three unless every cat was met first, and a button naming the
- *   one chosen
- */
 export const PickCat: React.FC = () => {
   const cats = usePlayer((state) => state.cats);
   const worn = usePlayer((state) => state.worn);
@@ -68,24 +57,18 @@ export const PickCat: React.FC = () => {
   const finish = useOnboarding((state) => state.finish);
   const groupRef = useRef<HTMLDivElement>(null);
   const starters = startersOf(cats);
-  // The cat worn starts chosen, or the first starter when a cat from the shop is worn, so Enter alone works.
   const [chosen, setChosen] = useState(() => (worn && starters.includes(worn) ? worn : starters[0]));
   const name = catName(chosen);
 
-  // The page wears the chosen cat's look from the first paint, whatever another tab puts on meanwhile. Leaving for
-  // another page takes the preview with it, and coming back starts again.
   useLayoutEffect(() => {
     setPreviewCat(chosen);
     return () => setPreviewCat(null);
   }, [chosen, setPreviewCat]);
 
-  // Focus starts on the chosen cat, so the arrow keys move between cats and Enter starts, once the closing reveal has
-  // let the page take focus again.
   useEffect(() => {
     groupRef.current?.querySelector<HTMLInputElement>('input:checked')?.focus({ preventScroll: true });
   }, []);
 
-  // The pick goes as it starts, so focus moves to the page first, and on to the words where there's a keyboard.
   const handleStart = (): void => {
     focusMain();
     if (chosen !== worn) void wear(chosen);
@@ -96,8 +79,6 @@ export const PickCat: React.FC = () => {
   };
 
   return (
-    // The test screen centers it over the space it keeps free below. The even padding holds it off the header in a short
-    // window without moving it off center.
     <section aria-labelledby="pick-heading" className="flex flex-col py-4">
       <h2 id="pick-heading" className="text-title max-md:text-headline">
         Who sits with you?

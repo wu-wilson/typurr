@@ -9,24 +9,15 @@ import { ChartLegend } from '../Results/SpeedChart';
 import type { Stats, StatsRange } from '../../types/api';
 import type { TestKind } from '../../types/test';
 
-/** Tests the chart shows. */
 const CHART_TESTS = 50;
 
 interface SpeedSectionProps {
   kind: TestKind;
   range: StatsRange;
-  /** The combination's stats over the range, or null while they load. */
   stats: Stats | null;
-  /** Whether a load has taken a second. */
   slow: boolean;
 }
 
-/**
- * The speed chart's card: the range's last 50 tests under their title and key, then a line on raw against wpm.
- * @param props - The combination, the range, its stats and whether a load has taken a second
- * @returns The card, titled for the range and its count when it holds fewer than 50, like Today, 3 tests, or with no
- *   tests in the range, the invitation to take one
- */
 export const SpeedSection: React.FC<SpeedSectionProps> = ({ kind, range, stats, slow }) => {
   const count = stats?.testCount ?? 0;
 

@@ -13,25 +13,14 @@ import { catName } from '../../constants/cats';
 
 import type { SettingsEditor } from '../../hooks/useSettingsEditor';
 
-/**
- * Builds a segmented control's choices.
- * @param labels - Each choice's value and label
- * @returns The choices
- */
 function choices<const T extends string>(...labels: [T, string][]): { value: T; label: string }[] {
   return labels.map(([value, label]) => ({ value, label }));
 }
 
 interface GroupProps {
-  /** Settings' editor, which every control saves through. */
   editor: SettingsEditor;
 }
 
-/**
- * Test: the default test and how a test looks and behaves while you type, each a dropdown or a segmented control.
- * @param props - Settings' editor
- * @returns The Test section
- */
 export const TestGroup: React.FC<GroupProps> = ({ editor }) => {
   const settings = usePlayer((state) => state.settings);
 
@@ -65,11 +54,6 @@ export const TestGroup: React.FC<GroupProps> = ({ editor }) => {
   );
 };
 
-/**
- * Look and sound: the cat whose look the site wears, with its six colors and a link to the cafe, Reduce motion and Sound.
- * @param props - Settings' editor
- * @returns The Look and sound section
- */
 export const LookGroup: React.FC<GroupProps> = ({ editor }) => {
   const worn = usePlayer((state) => state.worn);
   const reduceMotion = usePlayer((state) => state.reduceMotion);

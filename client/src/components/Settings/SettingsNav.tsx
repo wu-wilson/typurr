@@ -3,7 +3,6 @@ import React from 'react';
 import { useReducedMotion } from '../../hooks/useMotion';
 import { useScrollSpy } from '../../hooks/useScrollSpy';
 
-/** The three sections, with their anchors. */
 const SECTIONS = [
   { id: 'settings-test', label: 'Test' },
   { id: 'settings-look', label: 'Look and sound' },
@@ -12,10 +11,6 @@ const SECTIONS = [
 
 const IDS = SECTIONS.map((section) => section.id);
 
-/**
- * Desktop's side list of Settings' sections, pinned 24px under the header, marking the one being read on the wash.
- * @returns The side list, whose links scroll to a section and move focus there, so the page also reads as one long list
- */
 export const SettingsNav: React.FC = () => {
   const { current, pick } = useScrollSpy(IDS);
   const still = useReducedMotion();
@@ -25,7 +20,6 @@ export const SettingsNav: React.FC = () => {
     pick(id);
     const section = document.getElementById(id);
     section?.scrollIntoView({ behavior: still ? 'instant' : 'smooth', block: 'start' });
-    // Focus follows, so the next Tab lands in the section just shown.
     section?.focus({ preventScroll: true });
   };
 
