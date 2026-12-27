@@ -45,12 +45,17 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
   const boxed = open || phase !== 'idle';
   if (failed && !failedBefore) setFailedBefore(true);
 
+  const focusBox = (): void => {
+    boxRef.current?.focus();
+    requestAnimationFrame(() => boxRef.current?.scrollIntoView({ block: 'nearest' }));
+  };
+
   useEffect(() => {
-    if (boxed) boxRef.current?.focus();
+    if (boxed) focusBox();
   }, [boxed]);
 
   useEffect(() => {
-    if (failed && isFocusLost()) boxRef.current?.focus();
+    if (failed && isFocusLost()) focusBox();
   }, [failed]);
 
   const handleKeep = (): void => {
