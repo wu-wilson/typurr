@@ -4,14 +4,17 @@ import { useCafeNav } from './useCafeNav';
 
 import { appInert } from '../lib/focus';
 
-const SWIPE = { across: 50, stray: 40 };
+const SWIPE_PX = { across: 50, stray: 40 };
+
+const pansSideways = (element: HTMLElement): boolean => element.scrollWidth > element.clientWidth && ['auto', 'scroll'].includes(getComputedStyle(element).overflowX);
 
 function keepsArrows(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable || ['TEXTAREA', 'SELECT'].includes(target.tagName)) return true;
-  if (target instanceof HTMLInputElement && target.type !== 'checkbox') return true;
+  const isTextField = target instanceof HTMLInputElement && target.type !== 'checkbox';
+  if (isTextField) return true;
   for (let node: HTMLElement | null = target; node; node = node.parentElement) {
-    if (node.scrollWidth > node.clientWidth && ['auto', 'scroll'].includes(getComputedStyle(node).overflowX)) return true;
+    if (pansSideways(node)) return true;
   }
   return false;
 }
@@ -39,7 +42,8 @@ export function useCatNav(id: string, order: string[], panel: boolean): UseCatNa
     if (!panel) return;
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      if (event.repeat || event.defaultPrevented || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || keepsArrows(event.target)) return;
+      const modified = event.shiftKey || event.altKey || event.ctrlKey || event.metaKey;
+      if (event.repeat || event.defaultPrevented || modified || keepsArrows(event.target)) return;
       if (appInert()) return;
       latest.current(event.key === 'ArrowLeft' ? -1 : 1);
     };
@@ -49,14 +53,15 @@ export function useCatNav(id: string, order: string[], panel: boolean): UseCatNa
 
   return {
     onPointerDown: (event: React.PointerEvent) => {
-      start.current = event.pointerType === 'mouse' || !event.isPrimary ? null : { x: event.clientX, y: event.clientY };
+      const canSwipe = event.pointerType !== 'mouse' && event.isPrimary;
+      start.current = canSwipe ? { x: event.clientX, y: event.clientY } : null;
     },
     onPointerUp: (event: React.PointerEvent) => {
       const from = start.current;
       start.current = null;
       if (!from) return;
       const across = event.clientX - from.x;
-      if (Math.abs(across) < SWIPE.across || Math.abs(event.clientY - from.y) > SWIPE.stray) return;
+      if (Math.abs(across) < SWIPE_PX.across || Math.abs(event.clientY - from.y) > SWIPE_PX.stray) return;
       move(across > 0 ? -1 : 1);
     },
   };

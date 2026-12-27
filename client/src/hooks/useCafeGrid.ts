@@ -13,10 +13,18 @@ export interface CafeTile {
   id: string;
 }
 
-let kept: { key: string; order: string[] } | null = null;
-let screens = 0;
+let keptOrder: { metKey: string; order: string[] } | null = null;
+let cafesOpen = 0;
 
-function matches(id: string, search: string, met: boolean): boolean {
+function forgetOnceCafeIsLeft(): void {
+  window.setTimeout(() => {
+    if (cafesOpen > 0) return;
+    keptOrder = null;
+    useCafeView.getState().reset();
+  });
+}
+
+function matches(id: string, search: string, { met }: { met: boolean }): boolean {
   const cat = CAST_BY_ID.get(id);
   const query = search.trim().toLowerCase();
   const words = cat ? (met ? [cat.name, cat.coat, cat.trait] : [cat.name]) : [];
@@ -34,25 +42,21 @@ export function useCafeGrid(): UseCafeGridResult {
   const cats = usePlayer((state) => state.cats);
   const search = useCafeView((state) => state.search);
   const filter = useCafeView((state) => state.filter);
-  const outPicked = useCafeView((state) => state.outPicked);
+  const outFilterKeeps = useCafeView((state) => state.outFilterKeeps);
   const draft = useCafeView((state) => state.draft);
-  const key = `${sub} ${cats.map((cat) => cat.id).join(' ')}`;
-  const fresh = useMemo(() => outFirst(cats), [key]);
-  const order = kept?.key === key ? kept.order : fresh;
+  const metKey = `${sub} ${cats.map((cat) => cat.id).join(' ')}`;
+  const openingOrder = useMemo(() => outFirst(cats), [metKey]);
+  const order = keptOrder?.metKey === metKey ? keptOrder.order : openingOrder;
 
   useEffect(() => {
-    kept = { key, order };
-  }, [key, order]);
+    keptOrder = { metKey, order };
+  }, [metKey, order]);
 
   useEffect(() => {
-    screens += 1;
+    cafesOpen += 1;
     return () => {
-      screens -= 1;
-      window.setTimeout(() => {
-        if (screens > 0) return;
-        kept = null;
-        useCafeView.getState().reset();
-      });
+      cafesOpen -= 1;
+      forgetOnceCafeIsLeft();
     };
   }, []);
 
@@ -61,8 +65,8 @@ export function useCafeGrid(): UseCafeGridResult {
   const counts = { all: CAST.length, out: outIds.length, notMet: unmet.length };
   const shown = draft ? 'all' : filter;
   const query = draft ? '' : search;
-  const found = order.filter((id) => matches(id, query, true) && (shown !== 'out' || outIds.includes(id) || outPicked.includes(id)));
-  const unmetFound = shown === 'out' ? [] : unmet.filter((id) => matches(id, query, false));
+  const found = order.filter((id) => matches(id, query, { met: true }) && (shown !== 'out' || outIds.includes(id) || outFilterKeeps.includes(id)));
+  const unmetFound = shown === 'out' ? [] : unmet.filter((id) => matches(id, query, { met: false }));
   const tiles: CafeTile[] = [
     ...(shown === 'notMet' ? [] : found.map((id): CafeTile => ({ kind: 'cat', id }))),
     ...unmetFound.map((id): CafeTile => ({ kind: 'unmet', id })),
