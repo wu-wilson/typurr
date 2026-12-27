@@ -2,26 +2,15 @@ import { quietSecond } from './session';
 
 import type { SecondTally } from './session';
 
-/** A final second shorter than this joins the one before, so a sliver of a second can't swing the chart. */
 const MIN_LAST_SECOND_MS = 500;
 
-/** One second on the speed chart. */
 export interface SpeedPoint {
-  /** The second it ends, from 1. */
   second: number;
-  /** Net speed over the test so far. */
   wpm: number;
-  /** Raw speed within this second. */
   raw: number;
   errors: number;
 }
 
-/**
- * Works out each second's net and raw speed and its errors, for the chart and consistency.
- * @param seconds - The counts, one per second of typing time
- * @param durationMs - The test's typing time
- * @returns One point per second, from the first, with a short final second joined to the one before
- */
 export function speedPoints(seconds: readonly SecondTally[], durationMs: number): SpeedPoint[] {
   const count = Math.max(seconds.length, Math.ceil(durationMs / 1000));
   const spans = Array.from({ length: count }, (_, index) => ({

@@ -10,30 +10,21 @@ import { modePhrase } from '../../constants/typing';
 
 import type { TestResult } from '../../hooks/useTestResult';
 
-/** The wpm label's tip, the one place the pun shows, where it never gets in the way. */
 const WPM_TIP = (
   <>
     <b>Whiskers per minute</b> (words per minute, really). Every 5 characters you type correctly count as one word.
   </>
 );
 
-/** The result figures' size: 64px from desktop up and 52px on a phone, light, set tight. */
 const FIGURE = 'mt-1 text-result max-md:text-[52px]';
 
 interface ResultNumbersProps {
   result: TestResult;
-  /** A new best in its combination, unless another account has signed in since. */
   best: boolean;
 }
 
-/**
- * The results card's top row: wpm and accuracy, then New best when this test beat an earlier one in its combination.
- * @param props - The result and whether it's a best, which a first test in its combination sets quietly
- * @returns The figures, with New best at the row's end, or under them on a phone
- */
 export const ResultNumbers: React.FC<ResultNumbersProps> = ({ result, best }) => {
   const { wpm, accuracy } = numbersOf(result);
-  // While the test saves, one that should be a best keeps New best's room unseen, so on a phone nothing under it moves.
   const likely = result.save.status === 'saving' && result.save.likely.record.best;
 
   return (

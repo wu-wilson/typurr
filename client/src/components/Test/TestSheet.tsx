@@ -15,11 +15,6 @@ interface SheetRowProps {
   children: React.ReactNode;
 }
 
-/**
- * One option in the sheet: its name, and its control at the right.
- * @param props - The option's name and its control
- * @returns The row
- */
 const SheetRow: React.FC<SheetRowProps> = ({ label, children }) => (
   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 py-2">
     <span className="text-[15px]">{label}</span>
@@ -33,17 +28,10 @@ interface TestSheetProps {
   kind: TestKind;
 }
 
-/**
- * A phone's test options in a sheet: the mode, its lengths, then Punctuation and Numbers.
- * @param props - Whether it's open, the close handler (only closing it, since each change applies at once), and the
- *   current combination
- * @returns The sheet
- */
 export const TestSheet: React.FC<TestSheetProps> = ({ open, onClose, kind }) => {
   const pickLength = useTestOptions((state) => state.pickLength);
   const setPunctuation = useTestOptions((state) => state.setPunctuation);
   const setNumbers = useTestOptions((state) => state.setNumbers);
-  // A mode picked anew starts at its second length, 30 seconds or 25 words. The mode showing keeps its length.
   const handleMode = (mode: Mode): void => {
     if (mode !== kind.mode) pickLength(mode, LENGTHS[mode][1]);
   };

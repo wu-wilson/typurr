@@ -10,39 +10,22 @@ import { roomOver } from '../../lib/geometry';
 import type { ChartShape } from './chart';
 import type { SpeedPoint } from '../Test/speed';
 
-/** The tip's distance from the second it reads (px). */
 const TIP_GAP = 12;
 
-/** A phone's tip's distance above the chart (px). */
 const TIP_RISE = 6;
 
-/** Half an error mark's width (px). */
 const MARK = 3;
 
-/**
- * Places a second's tip clear of its line: above the chart, or beside it, after it where it fits, else before it.
- * @param x - The second's x (px)
- * @param tip - The tip's width (px), the chart's at most
- * @param width - The chart's width (px)
- * @param above - Whether the tip sits above the chart, centered on the second
- * @returns The tip's left (px), which keeps it inside the chart, over its line where neither side has room
- */
 function tipLeft(x: number, tip: number, width: number, above: boolean): number {
   if (above) return Math.max(0, Math.min(x - tip / 2, width - tip));
   return x + TIP_GAP + tip <= width ? x + TIP_GAP : Math.max(0, x - TIP_GAP - tip);
 }
 
 interface ChartLegendProps {
-  /** Keys the errors' mark too, as the results' chart has. */
   errors?: boolean;
   className?: string;
 }
 
-/**
- * A speed chart's key: wpm and raw as short lines, and errors as a mark on a chart that marks them.
- * @param props - Whether it keys errors, and classes for where it sits
- * @returns The key
- */
 export const ChartLegend: React.FC<ChartLegendProps> = ({ errors = false, className = '' }) => (
   <div aria-hidden="true" className={`flex items-center gap-3.5 text-caption text-ink-3 ${className}`}>
     <span className="flex items-center gap-1.5">
@@ -65,22 +48,12 @@ export const ChartLegend: React.FC<ChartLegendProps> = ({ errors = false, classN
 );
 
 interface ChartPlotProps {
-  /** The chart laid out at its size. */
   shape: ChartShape;
-  /** Its spoken name. */
   label: string;
-  /** What else it draws, over the lines, like a result's errors. */
   children?: React.ReactNode;
 }
 
-/**
- * A speed chart's plot, as a result's and Stats' both draw it: the axes, raw as a fine line and wpm in the accent over it.
- * @param props - The chart laid out at its size, its spoken name, and what else it draws
- * @returns The chart's SVG, with a lone point's dot where one point draws no line
- */
 export const ChartPlot: React.FC<ChartPlotProps> = ({ shape, label, children }) => (
-  // Its measured width trails the window as it narrows and never takes the paper's, so the drawing shrinks to fit. A phone
-  // turned upright would otherwise zoom out to fit the old width, and a printout would cut the chart off.
   <svg width={shape.width} height={shape.height} viewBox={`0 0 ${shape.width} ${shape.height}`} role="img" aria-label={label} className="block max-w-full overflow-visible">
     <g className="fill-ink-4 font-mono text-axis" aria-hidden="true">
       {shape.speeds.map(({ value, at }) => (
@@ -106,15 +79,9 @@ export const ChartPlot: React.FC<ChartPlotProps> = ({ shape, label, children }) 
 
 interface SpeedChartProps {
   points: SpeedPoint[];
-  /** A phone's: 96px tall with three speed ticks, no key and its tip above. Otherwise 150px with four and the key. */
   phone: boolean;
 }
 
-/**
- * Speed across the test: net speed in the accent, raw as a fine line behind it, and errors marked on the raw line.
- * @param props - The seconds and whether it's a phone's
- * @returns The chart, which snaps to the second under a hover or a dragged finger to read its numbers
- */
 export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
   const boxRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(boxRef);
@@ -123,10 +90,7 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
   const tipRef = useRef<HTMLParagraphElement>(null);
   const [tipWidth, setTipWidth] = useState(0);
   const [tipHeight, setTipHeight] = useState(0);
-  // How far the chart sits under the header (px), as of the last pointer move.
   const [room, setRoom] = useState(0);
-  // A phone's chart is too narrow to keep the tip beside every second, so it sits above, where a dragging finger
-  // doesn't cover it, unless a scroll has brought the chart up under the header.
   const above = phone && room >= tipHeight + TIP_RISE;
   const geometry = useMemo(() => chartGeometry(points, width, height, phone), [points, width, height, phone]);
   const point = picked === null ? null : points[picked];
@@ -134,8 +98,6 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
   const fastest = formatSpeed(Math.max(...points.map((item) => item.wpm)));
   const errorSeconds = points.filter((item) => item.errors > 0).length;
 
-  // The tip is as big as its numbers, so it's measured before paint to keep it inside the chart and clear of the
-  // header. Unrounded, so a tip that just fits after its second isn't sent before it.
   useLayoutEffect(() => {
     if (!tipRef.current) return;
     const tip = tipRef.current.getBoundingClientRect();
@@ -171,7 +133,6 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
           </g>
         )}
       </ChartPlot>
-      {/* Drawn over the chart, whose top gridline and tallest peaks can pass behind it. */}
       {!phone && <ChartLegend errors className="absolute -top-1 right-0" />}
       {point && picked !== null && (
         <p

@@ -15,30 +15,19 @@ import { catName } from '../../constants/cats';
 
 import type { CatMove } from '../common/catMoves';
 
-/** How far a nap's box reaches right of a sitting cat's, in art pixels. Lying down stretches the body out from the head. */
 const NAP_REACH = 16;
 
-/** What the worn cat does now and then before a test: half the time a tail flick, else a slow blink, a stretch or a stroll. */
 const STIRS: CatMove[] = ['tailFlick', 'tailFlick', 'tailFlick', 'slowBlink', 'stretch', 'strollLeft'];
 
-/** Its stirs while the starter boxes stand on the shelf, where a stroll would walk into them or their buttons. */
 const STIRS_BY_BOXES = STIRS.filter((move) => move !== 'strollLeft');
 
-/** The wait between stirs (ms). */
 const STIR_EVERY = { least: 6_000, most: 12_000 };
 
 interface WornCatProps {
-  /** Asleep, as while a test runs, waits paused or was left alone. */
   asleep: boolean;
-  /** Whether the starter boxes stand on the shelf beside it, where it stirs in place. */
   byBoxes: boolean;
 }
 
-/**
- * The worn cat on the words card, memoized so a keystroke doesn't redraw it.
- * @param props - Whether it's asleep, and whether boxes stand beside it
- * @returns The cat on its perch, or nothing
- */
 const WornCatView: React.FC<WornCatProps> = ({ asleep, byBoxes }) => {
   const worn = usePlayer((state) => state.worn);
   const scale = usePerchScale();
@@ -48,13 +37,9 @@ const WornCatView: React.FC<WornCatProps> = ({ asleep, byBoxes }) => {
   const { stir, settle } = useStirs(worn && !asleep ? [{ id: worn, moves: byBoxes ? STIRS_BY_BOXES : STIRS }] : [], reduced, STIR_EVERY);
   if (!worn) return null;
   const name = catName(worn);
-  // The nap's box stands at the card's inset, and a sitting cat keeps its head over the napping cat's, so lying down
-  // never moves the head. On a narrow phone it stands 8px in, clear of the boxes, and the nap's art still ends short
-  // of the card's rounded corner.
   let inset = 32;
   if (phone) inset = narrow ? 8 : 16;
 
-  // The nap is keyed apart from the sitting cat, so each test's first key lays a fresh one down.
   return (
     <CatPerch inset={asleep ? inset : inset + NAP_REACH * scale}>
       {asleep ? (
@@ -66,9 +51,4 @@ const WornCatView: React.FC<WornCatProps> = ({ asleep, byBoxes }) => {
   );
 };
 
-/**
- * The worn cat on the words card's top edge, sitting and stirring before a test and napping through it.
- * @param props - Whether it's asleep, and whether boxes stand beside it
- * @returns The cat on its perch, still under Reduce motion, or nothing before the first cat
- */
 export const WornCat = memo(WornCatView);

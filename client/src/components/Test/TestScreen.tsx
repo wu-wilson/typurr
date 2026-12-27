@@ -14,10 +14,6 @@ import { useTypingTest } from '../../hooks/useTypingTest';
 
 import { focusMain, isFocusLost } from '../../lib/focus';
 
-/**
- * The typing test, Type in the navigation, with its results in place after each test.
- * @returns The test screen, with the starter boxes' reveal over whatever is on it
- */
 export const TestScreen: React.FC = () => {
   const test = useTypingTest();
   const phone = useBreakpoint() === 'phone';
@@ -25,19 +21,14 @@ export const TestScreen: React.FC = () => {
   const meet = useOnboarding((state) => state.meet);
   const { phase, run, restart, replay, retrySave } = test;
   const firstRun = useRef(run.id);
-  // The starter boxes' reveal covers the test, and their pick takes its place until Start typing.
   const shown = stage === null || stage === 'welcome' || stage === 'halfway';
   useTestKeys(test, shown);
   useRequestedTest();
 
-  // A new test can take the pressed control with it, like Start again or Next test. With a keyboard the words have taken
-  // focus by now, and on a touch screen, whose keyboard comes up only for a tap on the words, focus rests on `main`. The
-  // first test leaves focus where the page's load put it.
   useEffect(() => {
     if (run.id !== firstRun.current && isFocusLost()) focusMain();
   }, [run.id]);
 
-  // The boxes can open over a result or a test under way, so a fresh test waits under them.
   useEffect(() => {
     if (stage === 'reveal' && phase !== 'ready') restart();
   }, [stage, phase, restart]);
@@ -47,9 +38,6 @@ export const TestScreen: React.FC = () => {
     content = <Results result={test.result} onNext={restart} onSameWords={replay} onMeetFirstCat={meet} onRetry={retrySave} />;
   }
 
-  // While a test runs, and on a phone while it's paused, the header and a phone's bars go quiet, and they come back for
-  // results. The test and results are centered in the space under the header with 40px kept free below (16 on a phone,
-  // where results start at the top), and with a touch screen's keyboard up on a phone the test sits high, clear of it.
   return (
     <PageLayout title={null} phoneBar="brand" notices={false} quiet={shown && (phase === 'running' || (phone && phase === 'paused'))}>
       <h1 className="sr-only">Type</h1>

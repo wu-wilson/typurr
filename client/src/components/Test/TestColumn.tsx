@@ -18,26 +18,17 @@ import { usePageMessage } from '../../hooks/usePageMessage';
 
 import type { TypingTest } from '../../hooks/useTypingTest';
 
-/** How the onboarding's shelf goes quiet while a test runs, and comes back under the pointer. */
 const QUIET = 'opacity-[0.24] hover:opacity-100';
 
 interface TestColumnProps {
   test: TypingTest;
   phone: boolean;
-  /** The onboarding's shelf, the welcome or the boxes left, or null once it's over or set aside, and while a phone's keyboard is up. */
   onboarding: React.ReactNode;
-  /** Whether the page's message may offer Sign in, which it doesn't while the welcome shows Continue with Google. */
   signInStep: boolean;
-  /** Whether a phone's test sheet is open. */
   sheetOpen: boolean;
   onSheetOpen: (open: boolean) => void;
 }
 
-/**
- * The test in the column: the page's message, the shelf, the words card with the worn cat on it, and the hints.
- * @param props - The test, whether it's a phone, the onboarding's shelf, whether a message may offer Sign in, and the sheet
- * @returns The column
- */
 export const TestColumn: React.FC<TestColumnProps> = ({ test, phone, onboarding, signInStep, sheetOpen, onSheetOpen }) => {
   const messageRef = useRef<HTMLDivElement>(null);
   const messageHeight = useHeldHeight(messageRef, test.run.id);
@@ -48,26 +39,17 @@ export const TestColumn: React.FC<TestColumnProps> = ({ test, phone, onboarding,
   const running = phase === 'running';
   const message = usePageMessage(signInStep, phase);
 
-  // The shelf keeps the height it had as the test started or resumed until it stops, since the onboarding can come or go
-  // meanwhile, as when the session ends or Start typing sets the boxes left aside. The hold is for the layout it was
-  // measured in alone, since at a switch this can run before the onboarding has redrawn for the other.
   useLayoutEffect(() => {
     const height = shelfRef.current?.getBoundingClientRect().height;
     setShelfHeld(running && height ? { phone, height } : null);
   }, [running]);
 
-  // The shelf says what the test has to: a test left alone or paused, else the caps lock note, mid test or with no
-  // onboarding, since before a test the welcome and the boxes left show their own. The onboarding keeps its place under
-  // them unseen, so the shelf never shrinks under the words.
   let said: React.ReactNode = null;
   if (phase === 'abandoned') said = <LeftAlone onStartAgain={restart} />;
   else if (phase === 'paused') said = <Paused run={run} onStartOver={restart} />;
   else if (capsLock && (running || !onboarding)) said = <Shelf note={<CapsLockNote />} />;
   let shelf = said ?? <Shelf />;
   if (onboarding) {
-    // While a test runs the onboarding goes quiet, for a screen reader too, which would read all of it over the typing as
-    // it comes back from under a line. A press on it keeps focus on the words, so its buttons work without pausing the
-    // test.
     shelf = (
       <div className="grid grid-cols-[minmax(0,1fr)]">
         <div
@@ -82,10 +64,6 @@ export const TestColumn: React.FC<TestColumnProps> = ({ test, phone, onboarding,
     );
   }
 
-  // Nothing that fades or goes ever moves the words: the message keeps its height until the next test, and the shelf its
-  // own while a test runs, with what it holds standing on the card. From desktop up the message stands 24px off the shelf,
-  // clear of the worn cat's 3x frame, which a slow blink's heart reaches into. The even padding holds the column off the
-  // header in a short window without moving it off center.
   return (
     <section aria-label="Typing test" className="w-full py-4">
       <div style={{ minHeight: messageHeight }}>

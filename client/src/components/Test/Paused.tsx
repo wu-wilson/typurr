@@ -11,15 +11,9 @@ import type { Run } from './run';
 
 interface PausedProps {
   run: Run;
-  /** Starts a fresh test. */
   onStartOver: () => void;
 }
 
-/**
- * What a paused test says on the shelf: where it stopped and how to carry on.
- * @param props - The test and what Start over does
- * @returns The message on the shelf, which comes into view as it appears
- */
 export const Paused: React.FC<PausedProps> = ({ run, onStartOver }) => {
   const phone = useBreakpoint() === 'phone';
   const touch = useTouch();
@@ -27,9 +21,6 @@ export const Paused: React.FC<PausedProps> = ({ run, onStartOver }) => {
   const { left } = useTestClock(run, false, false);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  // In a short window scrolled down to the words, as on a phone held sideways, the shelf can sit under the header, so the
-  // message comes into view. It waits for the tap that paused the test to land, as the words do, so the control the tap
-  // was on doesn't move from under it.
   useEffect(() => {
     const timer = window.setTimeout(() => headingRef.current?.scrollIntoView({ block: 'nearest' }));
     return () => window.clearTimeout(timer);
@@ -37,8 +28,6 @@ export const Paused: React.FC<PausedProps> = ({ run, onStartOver }) => {
 
   const { kind } = run;
   const at = kind.mode === 'time' ? String(left) : `word ${run.engine.session.typed.length} of ${kind.length}`;
-  // A touch screen has no keys to type with, so it says to tap. With keys and Quick restart on, Tab starts over, and
-  // otherwise desktop's layout offers Start over, as on a tablet. A phone's layout keeps restart right in the card.
   let step: React.ReactNode = null;
   if (!phone && !touch && quickRestart === 'tab') {
     step = (
