@@ -20,25 +20,25 @@ function accountOrIp(req: Request, res: Response): string {
   return session ? `user:${session.userId}` : visitorIp(req);
 }
 
-function bucket(limit: number, byIp = false): RateLimitRequestHandler {
+function hourlyBucket(limit: number, keyGenerator: (req: Request, res: Response) => string): RateLimitRequestHandler {
   return rateLimit({
     windowMs: HOUR_MS,
     limit,
-    keyGenerator: byIp ? visitorIp : accountOrIp,
+    keyGenerator,
     standardHeaders: true,
     legacyHeaders: false,
     handler: (_req, _res, next) => next(new HttpError(429, 'Too many requests. Try again later.')),
   });
 }
 
-export const testsLimiter = bucket(config.writeRateLimitPerHour);
+export const testsLimiter = hourlyBucket(config.writeRateLimitPerHour, accountOrIp);
 
-export const boxesLimiter = bucket(config.writeRateLimitPerHour);
+export const boxesLimiter = hourlyBucket(config.writeRateLimitPerHour, accountOrIp);
 
-export const settingsLimiter = bucket(config.writeRateLimitPerHour);
+export const settingsLimiter = hourlyBucket(config.writeRateLimitPerHour, accountOrIp);
 
-export const accountLimiter = bucket(config.writeRateLimitPerHour);
+export const accountLimiter = hourlyBucket(config.writeRateLimitPerHour, accountOrIp);
 
-export const signInLimiter = bucket(config.signInRateLimitPerHour, true);
+export const signInLimiter = hourlyBucket(config.signInRateLimitPerHour, visitorIp);
 
-export const readLimiter = bucket(config.readRateLimitPerHour);
+export const readLimiter = hourlyBucket(config.readRateLimitPerHour, accountOrIp);

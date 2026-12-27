@@ -24,9 +24,11 @@ pool.on('error', (err) => {
   console.error(`Unexpected database pool error: ${describeError(err)}`);
 });
 
-pool.on('connect', (client) => {
+function surviveLostConnection(client: PoolClient): void {
   client.on('error', () => undefined);
-});
+}
+
+pool.on('connect', surviveLostConnection);
 
 const current = new AsyncLocalStorage<PoolClient>();
 

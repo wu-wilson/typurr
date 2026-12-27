@@ -17,8 +17,8 @@ export function oddsFor(left: ByRarity): ByRarity {
     odds[rarity] = Math.floor(scaled[i] / total);
   });
   const leftover = 100 - open.reduce((sum, rarity) => sum + odds[rarity], 0);
-  const byRemainder = open.map((_, i) => i).sort((a, b) => (scaled[b] % total) - (scaled[a] % total));
-  byRemainder.slice(0, leftover).forEach((i) => {
+  const byLargestRemainder = open.map((_, i) => i).sort((a, b) => (scaled[b] % total) - (scaled[a] % total));
+  byLargestRemainder.slice(0, leftover).forEach((i) => {
     odds[open[i]] += 1;
   });
   return odds;

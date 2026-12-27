@@ -8,7 +8,7 @@ import { accountLimiter, signInLimiter } from '../middleware/rateLimiter';
 import { readSessionToken, setSessionCookie } from '../middleware/session';
 import { TimeZoneSchema } from '../schemas/fields';
 import { DatabaseUnavailableError } from '../services/db';
-import { finishGoogleSignIn, GOOGLE_ERROR, isGoogleSignInOn, startGoogleSignIn } from '../services/google';
+import { finishGoogleSignIn, GOOGLE_ERROR_CODE, isGoogleSignInOn, startGoogleSignIn } from '../services/google';
 import { createSession, endSession } from '../services/sessions';
 import { findOrCreateUser, updateTimeZone } from '../services/users';
 
@@ -89,7 +89,7 @@ signInRouter.get('/auth/google/callback', signInLimiter, async (req, res) => {
     return;
   }
   if (typeof code !== 'string') {
-    console.warn(`Sign in didn't finish: ${typeof error === 'string' && GOOGLE_ERROR.test(error) ? error : 'no code'}`);
+    console.warn(`Sign in didn't finish: ${typeof error === 'string' && GOOGLE_ERROR_CODE.test(error) ? error : 'no code'}`);
     landBack(res, null);
     return;
   }

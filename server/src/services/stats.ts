@@ -21,8 +21,10 @@ const COMBINATION = 'user_id = $1 AND mode = $2 AND length = $3 AND punctuation 
 
 const IN_RANGE = `${COMBINATION} AND finished_at >= $6`;
 
-function startOf(day: string): string {
-  return `least((${day}) AT TIME ZONE time_zone, (${day} - interval '1 hour') AT TIME ZONE time_zone + interval '1 hour')`;
+function firstMidnight(day: string): string {
+  const lastMidnight = `(${day}) AT TIME ZONE time_zone`;
+  const hourAfterElevenPm = `(${day} - interval '1 hour') AT TIME ZONE time_zone + interval '1 hour'`;
+  return `least(${lastMidnight}, ${hourAfterElevenPm})`;
 }
 
 function mean(values: number[]): number {
@@ -33,8 +35,8 @@ export async function getStats(userId: number, { range, ...combination }: StatsQ
   const params = [userId, combination.mode, combination.length, combination.punctuation, combination.numbers];
   return snapshot(async () => {
     const { rows: starts } = await query<Record<Exclude<StatsRange, 'all'>, Date>>(
-      `SELECT ${startOf('day')} AS today, ${startOf("day - interval '6 days'")} AS "7d",
-              ${startOf("day - interval '29 days'")} AS "30d"
+      `SELECT ${firstMidnight('day')} AS today, ${firstMidnight("day - interval '6 days'")} AS "7d",
+              ${firstMidnight("day - interval '29 days'")} AS "30d"
          FROM (SELECT time_zone, date_trunc('day', now() AT TIME ZONE time_zone) AS day FROM users WHERE id = $1) AS local`,
       [userId],
     );

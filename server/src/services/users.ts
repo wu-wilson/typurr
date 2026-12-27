@@ -27,11 +27,13 @@ export interface LockedUser {
 }
 
 const UNKNOWN_ZONE = '22023';
+const DATA_EXCEPTION_CLASS = '22';
+const CHECK_VIOLATION = '23514';
 
 function isUnusableZone(err: unknown): boolean {
   const code = sqlState(err);
-  if (code?.startsWith('22')) return true;
-  return code === '23514' && typeof err === 'object' && err !== null && 'constraint' in err && err.constraint === 'users_time_zone_check';
+  if (code?.startsWith(DATA_EXCEPTION_CLASS)) return true;
+  return code === CHECK_VIOLATION && typeof err === 'object' && err !== null && 'constraint' in err && err.constraint === 'users_time_zone_check';
 }
 
 export async function findOrCreateUser(profile: GoogleProfile): Promise<number> {
@@ -73,13 +75,17 @@ export async function loadAccount(userId: number): Promise<Account> {
   };
 }
 
-export async function updateTimeZone(userId: number, zone: string): Promise<void> {
+async function resetZonePostgresDropped(userId: number): Promise<void> {
   try {
     await query('SELECT now() AT TIME ZONE time_zone FROM users WHERE id = $1', [userId]);
   } catch (err) {
     if (sqlState(err) !== UNKNOWN_ZONE) throw err;
     await query(`UPDATE users SET time_zone = 'UTC' WHERE id = $1`, [userId]);
   }
+}
+
+export async function updateTimeZone(userId: number, zone: string): Promise<void> {
+  await resetZonePostgresDropped(userId);
   const name = canonicalZone(zone);
   if (name === null) return;
   try {

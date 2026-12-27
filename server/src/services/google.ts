@@ -17,7 +17,7 @@ interface GoogleSignIn {
   verifier: string;
 }
 
-export const GOOGLE_ERROR = /^[a-z_]{1,64}$/;
+export const GOOGLE_ERROR_CODE = /^[a-z_]{1,64}$/;
 
 const REDIRECT_URI = `${config.apiUrl}/api/auth/google/callback`;
 
@@ -47,26 +47,28 @@ export async function startGoogleSignIn(): Promise<GoogleSignIn> {
   return { url, state, verifier: codeVerifier };
 }
 
+async function readVerifiedToken(idToken: string): Promise<TokenPayload | undefined> {
+  try {
+    return (await client.verifyIdToken({ idToken, audience: config.googleClientId })).getPayload();
+  } catch (err) {
+    if (!(err instanceof gaxios.GaxiosError)) return undefined;
+    throw err.response ? new Error(`Google's certificates answered ${err.response.status}`) : err;
+  }
+}
+
 export async function finishGoogleSignIn(code: string, verifier: string): Promise<GoogleProfile | null> {
   let idToken: string | null | undefined;
   try {
     ({ id_token: idToken } = (await client.getToken({ code, codeVerifier: verifier })).tokens);
   } catch (err) {
     if (err instanceof gaxios.GaxiosError && err.response) {
-      const why = GOOGLE_ERROR.test(err.message) ? ` ${err.message}` : '';
+      const why = GOOGLE_ERROR_CODE.test(err.message) ? ` ${err.message}` : '';
       console.warn(`Google refused sign in's code (${err.response.status}${why})`);
       return null;
     }
     throw err;
   }
-  let payload: TokenPayload | undefined;
-  try {
-    payload = idToken ? (await client.verifyIdToken({ idToken, audience: config.googleClientId })).getPayload() : undefined;
-  } catch (err) {
-    if (err instanceof gaxios.GaxiosError) {
-      throw err.response ? new Error(`Google's certificates answered ${err.response.status}`) : err;
-    }
-  }
+  const payload = idToken ? await readVerifiedToken(idToken) : undefined;
   if (!payload?.sub || !payload.email) {
     console.warn('Google ID token refused');
     return null;
