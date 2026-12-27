@@ -2,28 +2,29 @@ import { useEffect, useRef } from 'react';
 
 import type { RefObject } from 'react';
 
-const SHIFT = 24;
+const UNSCROLLED_PX = 24;
 
 export function useIntoView<T extends HTMLElement = HTMLDivElement>(showing: string | boolean | null): RefObject<T | null> {
   const ref = useRef<T>(null);
-  const last = useRef(showing);
-  const stoodAt = useRef(window.scrollY);
+  const lastShowing = useRef(showing);
+  const scrollAtPress = useRef(window.scrollY);
 
   useEffect(() => {
     const handleClick = (event: MouseEvent): void => {
       const beside = ref.current?.parentElement;
-      if (!beside || (event.target instanceof Node && beside.contains(event.target))) stoodAt.current = window.scrollY;
+      if (!beside || (event.target instanceof Node && beside.contains(event.target))) scrollAtPress.current = window.scrollY;
     };
     document.addEventListener('click', handleClick, true);
     return () => document.removeEventListener('click', handleClick, true);
   }, []);
 
   useEffect(() => {
-    if (showing && showing !== last.current && Math.abs(window.scrollY - stoodAt.current) < SHIFT) {
+    const unscrolledSincePress = Math.abs(window.scrollY - scrollAtPress.current) < UNSCROLLED_PX;
+    if (showing && showing !== lastShowing.current && unscrolledSincePress) {
       ref.current?.scrollIntoView({ block: 'nearest' });
-      stoodAt.current = window.scrollY;
+      scrollAtPress.current = window.scrollY;
     }
-    last.current = showing;
+    lastShowing.current = showing;
   }, [showing]);
 
   return ref;

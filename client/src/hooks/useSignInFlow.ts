@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 
-import { signInLanded } from './useOnboarding';
+import { forgetMeetOnLanding } from './useOnboarding';
 import { usePlayer } from '../store/player';
 import { useUi } from '../store/ui';
 
@@ -29,16 +29,16 @@ export function useSignInFlow(): void {
   useEffect(() => {
     const before = lastStatus.current;
     lastStatus.current = status;
-    const swapped = lastSub.current !== sub;
+    const accountSwapped = lastSub.current !== sub;
     lastSub.current = sub;
     const landed = before === 'signingIn' && status === 'idle' && auth === 'signedIn';
-    if (landed) signInLanded();
-    if ((landed || swapped) && useUi.getState().menuOpen) {
+    if (landed) forgetMeetOnLanding();
+    if ((landed || accountSwapped) && useUi.getState().menuOpen) {
       closeMenu();
       return;
     }
-    const waited = before === 'waiting' && status !== 'waiting';
-    if ((landed || swapped || waited) && isFocusLost()) focusMain();
+    const stoppedWaiting = before === 'waiting' && status !== 'waiting';
+    if ((landed || accountSwapped || stoppedWaiting) && isFocusLost()) focusMain();
   }, [status, auth, sub, closeMenu]);
 
   useEffect(() => {
@@ -48,7 +48,7 @@ export function useSignInFlow(): void {
   }, [menuOpen, status, cancelSignIn]);
 
   useEffect(() => {
-    signInLanded();
+    forgetMeetOnLanding();
     if (usePlayer.getState().signInStatus === 'failed') cancelSignIn();
   }, [pathname, cancelSignIn]);
 }

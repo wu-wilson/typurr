@@ -13,7 +13,7 @@ function placeOf(control: Element): Place {
   return { href: control.getAttribute('href'), name: control.getAttribute('aria-label') ?? control.textContent };
 }
 
-let held: Place | null = null;
+let lostThisCommit: Place | null = null;
 
 let lastPhone: boolean | null = null;
 
@@ -21,21 +21,19 @@ export function useBarFocus(phone: boolean): RefCallback<HTMLElement> {
   const bars = useRef(new Set<HTMLElement>());
 
   useLayoutEffect(() => {
-    const place = held;
-    held = null;
+    const lost = lostThisCommit;
+    lostThisCommit = null;
     const switched = lastPhone !== null && lastPhone !== phone;
     lastPhone = phone;
-    if (!switched || place === null || !isFocusLost()) return;
+    if (!switched || lost === null || !isFocusLost()) return;
     const controls = [...bars.current].flatMap((bar) => [...bar.querySelectorAll<HTMLElement>('a[href], button')]);
-    const same = (control: HTMLElement): boolean => {
+    const isSameControl = (control: HTMLElement): boolean => {
       const { href, name } = placeOf(control);
-      return href === place.href && name === place.name;
+      return name !== '' && href === lost.href && name === lost.name;
     };
-    const target =
-      controls.find((control) => place.name !== '' && same(control)) ??
-      controls.find((control) => place.href !== null && control.getAttribute('href') === place.href) ??
-      controls.find((control) => control.matches('[data-account]')) ??
-      controls[0];
+    const leadsToSamePage = (control: HTMLElement): boolean => lost.href !== null && control.getAttribute('href') === lost.href;
+    const isAccountButton = (control: HTMLElement): boolean => control.matches('[data-account]');
+    const target = controls.find(isSameControl) ?? controls.find(leadsToSamePage) ?? controls.find(isAccountButton) ?? controls[0];
     target?.focus({ preventScroll: true });
   });
 
@@ -45,8 +43,9 @@ export function useBarFocus(phone: boolean): RefCallback<HTMLElement> {
     return () => {
       bars.current.delete(bar);
       const active = document.activeElement;
-      const control = active?.closest('[role="dialog"]') ? bar.querySelector('[data-account][aria-expanded="true"]') : active;
-      if (control && bar.contains(control)) held = placeOf(control);
+      const inAccountSheet = Boolean(active?.closest('[role="dialog"]'));
+      const control = inAccountSheet ? bar.querySelector('[data-account][aria-expanded="true"]') : active;
+      if (control && bar.contains(control)) lostThisCommit = placeOf(control);
     };
   }, []);
 }

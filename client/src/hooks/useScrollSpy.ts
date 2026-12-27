@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const READING_BAND = '-72px 0px -60% 0px';
 
-const MOVES_ON = ['wheel', 'keydown', 'pointerdown'] as const;
+const MOVING_ON_EVENTS = ['wheel', 'keydown', 'pointerdown'] as const;
 
-const REST_MS = 200;
+const PAGE_RESTED_MS = 200;
 
 interface UseScrollSpyResult {
   current: string;
@@ -18,10 +18,11 @@ export function useScrollSpy(ids: readonly string[]): UseScrollSpyResult {
 
   useEffect(() => {
     const reading = new Set<string>();
-    const mark = (): void => {
+    const markSection = (): void => {
       if (picked.current) return;
-      const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-      const id = window.scrollY <= 0 ? ids[0] : end ? ids[ids.length - 1] : ids.find((section) => reading.has(section));
+      const atTop = window.scrollY <= 0;
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const id = atTop ? ids[0] : atEnd ? ids[ids.length - 1] : ids.find((section) => reading.has(section));
       if (id) setCurrent(id);
     };
     const observer = new IntersectionObserver(
@@ -30,7 +31,7 @@ export function useScrollSpy(ids: readonly string[]): UseScrollSpyResult {
           if (entry.isIntersecting) reading.add(entry.target.id);
           else reading.delete(entry.target.id);
         }
-        mark();
+        markSection();
       },
       { rootMargin: READING_BAND },
     );
@@ -38,21 +39,22 @@ export function useScrollSpy(ids: readonly string[]): UseScrollSpyResult {
       const element = document.getElementById(id);
       if (element) observer.observe(element);
     }
-    const handleMove = (): void => {
+    const letGoOfPick = (): void => {
       picked.current = false;
     };
     const handleScroll = (): void => {
       const now = performance.now();
-      if (now - lastScroll.current > REST_MS) picked.current = false;
+      const startsNewScroll = now - lastScroll.current > PAGE_RESTED_MS;
+      if (startsNewScroll) picked.current = false;
       lastScroll.current = now;
-      mark();
+      markSection();
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
-    for (const type of MOVES_ON) window.addEventListener(type, handleMove, { capture: true, passive: true });
+    for (const type of MOVING_ON_EVENTS) window.addEventListener(type, letGoOfPick, { capture: true, passive: true });
     return () => {
       observer.disconnect();
       window.removeEventListener('scroll', handleScroll);
-      for (const type of MOVES_ON) window.removeEventListener(type, handleMove, { capture: true });
+      for (const type of MOVING_ON_EVENTS) window.removeEventListener(type, letGoOfPick, { capture: true });
     };
   }, [ids]);
 

@@ -5,7 +5,7 @@ import { useBack } from './useBack';
 
 import { isInputMethodKey } from '../lib/focus';
 
-const open: Array<{ close: () => void }> = [];
+const openStack: Array<{ close: () => void }> = [];
 
 export function useEscape(onEscape: () => void, active = true): void {
   const handler = useRef(onEscape);
@@ -17,28 +17,28 @@ export function useEscape(onEscape: () => void, active = true): void {
   useEffect(() => {
     if (!active) return;
     const entry = { close: () => handler.current() };
-    open.push(entry);
+    openStack.push(entry);
     return () => {
-      open.splice(open.indexOf(entry), 1);
+      openStack.splice(openStack.indexOf(entry), 1);
     };
   }, [active]);
 }
 
-export function useEscapeKey(shown: boolean): void {
+export function useEscapeKey(routesShown: boolean): void {
   const navigate = useNavigate();
   const onSettings = useMatch('/settings') !== null;
   const back = useBack();
 
   useEffect(() => {
-    if (!shown) return;
+    if (!routesShown) return;
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape' || event.repeat || event.defaultPrevented || isInputMethodKey(event)) return;
-      const last = open.at(-1);
-      if (last) last.close();
+      const lastOpened = openStack.at(-1);
+      if (lastOpened) lastOpened.close();
       else if (onSettings) back();
       else navigate('/settings');
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [shown, back, navigate, onSettings]);
+  }, [routesShown, back, navigate, onSettings]);
 }

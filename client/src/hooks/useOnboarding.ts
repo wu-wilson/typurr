@@ -117,7 +117,7 @@ usePlayer.subscribe((state, before) => {
   if (meet && screens > 0) reveal();
 });
 
-export function signInLanded(): void {
+export function forgetMeetOnLanding(): void {
   meetOnLanding = false;
 }
 
