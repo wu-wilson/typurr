@@ -13,7 +13,6 @@ export default defineRailway(() => {
   db.deploy = { multiRegionConfig: { sfo: { numReplicas: 1 } } };
   db.networking = { privateNetworkEndpoint: "postgres", tcpProxies: { "5432": null } };
 
-  // Each service is the folder of the repo it's named for.
   const app = (name: string, { deploy, ...config }: ServiceConfigInput) =>
     service(name, {
       source: github(repo, { branch: "master", checkSuites: false, rootDirectory: `/${name}` }),
@@ -35,7 +34,6 @@ export default defineRailway(() => {
         healthcheckTimeout: 100,
         restartPolicyType: "ON_FAILURE",
         restartPolicyMaxRetries: 10,
-        // Time for open requests to finish on SIGTERM. The app gives up on one after 20 seconds.
         drainingSeconds: 20,
       },
       domains: [domain],
@@ -50,7 +48,6 @@ export default defineRailway(() => {
         API_URL: "https://api.typurr.dev",
         ALLOWED_ORIGINS: "https://typurr.dev",
         GOOGLE_CLIENT_ID: googleClientId,
-        // Set in the server's Variables tab, never in this file.
         GOOGLE_CLIENT_SECRET: preserve(),
       }),
       web("client", "typurr.dev", {
