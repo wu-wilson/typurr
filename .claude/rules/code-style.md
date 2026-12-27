@@ -31,5 +31,5 @@ paths:
 - A service catches only what it turns into an answer, like a cat the account hasn't met (`chooseCat`'s foreign key violation) or a time zone whose name the table refuses (`updateTimeZone`'s check violation).
 - Client code catches every failed request. A store action answers with an outcome (`{ ok: false, reason }`) that its screen turns into a line, and a data hook turns a failure into one through `toUserMessage`.
 - No dead code, unused imports or exports, or speculative abstractions.
-- Docs change with the code they describe, like an endpoint with the `data-model` skill and a screen with `core-flows`. An env var and its default go in its `config.ts`, its `.env.example` and README's table, and in `.railway/railway.ts` if production sets it.
+- Docs change with the code they describe, like `data-model` with an endpoint and `core-flows` with a screen. An env var and its default go in `config.ts`, `.env.example` and README's table, plus `.railway/railway.ts` if production sets it.
 - No `console.*` in client code. The server and the cron use `console.log` for lifecycle and outcomes, `console.warn` for refused input and Postgres out of reach at start, and `console.error` for failures.
