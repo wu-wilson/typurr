@@ -22,7 +22,9 @@ const ENGLISH = [
   'interest', 'large', 'person', 'end', 'open', 'public', 'follow', 'during', 'present', 'without', 'again', 'hold',
   'govern', 'around', 'possible', 'head', 'consider', 'word', 'program', 'problem', 'however', 'lead', 'system', 'set',
   'order', 'eye', 'plan', 'run', 'keep', 'face', 'fact', 'group', 'play', 'stand', 'increase', 'early', 'course',
-  'change', 'help', 'line', 'water',
+  'change', 'help', 'line', 'water', 'next', 'quick', 'job', 'size', 'six', 'question', 'join', 'zero', 'box', 'quiet',
+  'enjoy', 'lazy', 'text', 'equal', 'jump', 'prize', 'fix', 'square', 'juice', 'pizza', 'mix', 'queen', 'jar', 'zoo',
+  'exit', 'quote', 'joy', 'quiz', 'fox',
 ];
 
 const NUMBER_SHARE = 0.1;
