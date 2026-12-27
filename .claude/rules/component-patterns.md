@@ -10,8 +10,8 @@ paths:
 
 1. Imports
 2. Types, constants, helpers and subcomponents (each subcomponent's Props interface right above it, or an inline type for a prop or two)
-3. Props interface (with JSDoc on props that need it)
-4. Component (with JSDoc above)
+3. Props interface
+4. Component
 
 Components live in one folder per screen (`Test`, `Results`, `Onboarding`, `Cafe`, `CatDetail`, `Shop`, `Stats`, `Settings`, `Account`, `SignIn` and the rest) plus `common/`. Logic a screen's components share, like chart geometry or copy (`Stats/chart.ts`, `Notices/copy.ts`), sits beside them as camelCase `.ts` files, and what every screen writes alike, like a speed or a count (`lib/format.ts`), in `lib`.
 
