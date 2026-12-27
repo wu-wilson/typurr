@@ -11,19 +11,22 @@ const BLINK: KeyframeAnimationOptions = { duration: 1000, iterations: Infinity, 
 export function useCaret(flowRef: RefObject<HTMLElement | null>, caretRef: RefObject<HTMLElement | null>, inputRef: RefObject<HTMLInputElement | null>, index: number, typedLength: number, blink: boolean): void {
   const reduced = useReducedMotion();
 
-  useLayoutEffect(() => {
+  const placeCaret = (): void => {
     const caret = caretRef.current;
     const word = flowRef.current?.querySelector<HTMLElement>(`[data-word="${index}"]`);
     if (!caret || !word) return;
-    const next = word.children[typedLength];
-    const x = next instanceof HTMLElement ? next.offsetLeft : word.offsetLeft + word.offsetWidth;
+    const nextLetter = word.children[typedLength];
+    const wordEnd = word.offsetLeft + word.offsetWidth;
+    const x = nextLetter instanceof HTMLElement ? nextLetter.offsetLeft : wordEnd;
     caret.style.transform = `translate(${x}px, ${word.offsetTop}px)`;
     const input = inputRef.current;
-    const corner = input?.offsetParent?.getBoundingClientRect();
+    const inputOrigin = input?.offsetParent?.getBoundingClientRect();
     const middle = middleOf(caret);
-    if (!input || !corner || !middle) return;
-    input.style.setProperty('--caret', `${middle.x - corner.left}px ${middle.y - corner.top}px`);
-  });
+    if (!input || !inputOrigin || !middle) return;
+    input.style.setProperty('--caret', `${middle.x - inputOrigin.left}px ${middle.y - inputOrigin.top}px`);
+  };
+
+  useLayoutEffect(placeCaret);
 
   useEffect(() => {
     const caret = caretRef.current;

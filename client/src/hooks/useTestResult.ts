@@ -62,7 +62,7 @@ function likelySave(input: TestInput, { bests, cats, earnsLeftToday, kibble }: P
   };
 }
 
-function settled(outcome: SaveOutcome): SaveState {
+function saveStateOf(outcome: SaveOutcome): SaveState {
   if (outcome.ok) return { status: 'saved', saved: outcome.saved };
   if (outcome.reason === 'refused') return { status: 'refused' };
   if (outcome.reason === 'stale') return { status: 'signedOut' };
@@ -85,7 +85,7 @@ export function useTestResult(): UseTestResult {
   const save = useCallback(
     (input: TestInput) => {
       void saveTest(input).then((outcome) => {
-        if (shownRef.current === input) setResult((shown) => shown && { ...shown, save: settled(outcome) });
+        if (shownRef.current === input) setResult((shown) => shown && { ...shown, save: saveStateOf(outcome) });
         else if (!outcome.ok && outcome.reason === 'failed') keepUnsaved(input);
       });
     },
@@ -95,7 +95,8 @@ export function useTestResult(): UseTestResult {
   const show = useCallback(
     (kind: TestKind, finished: FinishedTest, startedBy: string | null): boolean => {
       const { counts, durationMs, consistency, keyCounts, points } = finished;
-      if (counts.correctChars + counts.incorrectChars + counts.extraChars === 0) return false;
+      const nothingTyped = counts.correctChars + counts.incorrectChars + counts.extraChars === 0;
+      if (nothingTyped) return false;
       const input: TestInput = { clientId: crypto.randomUUID(), wordList: 'english', ...kind, durationMs, ...counts, consistency, keyCounts };
       const account = usePlayer.getState();
       const { sub } = account;

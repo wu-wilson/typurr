@@ -9,7 +9,7 @@ import type { TypingTest } from './useTypingTest';
 
 const LATE_TAP_MS = 500;
 
-const PRESSED = 'a[href], button, input[type="checkbox"]';
+const PRESSED_CONTROLS = 'a[href], button, input[type="checkbox"]';
 
 export function useTestKeys(test: TypingTest, shown: boolean): void {
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
@@ -19,16 +19,16 @@ export function useTestKeys(test: TypingTest, shown: boolean): void {
 
   useEffect(() => {
     if (!touch || !done) return;
-    const drop = (event: MouseEvent): void => {
+    const dropTap = (event: MouseEvent): void => {
       event.preventDefault();
       event.stopPropagation();
     };
-    const stop = (): void => window.removeEventListener('click', drop, true);
-    window.addEventListener('click', drop, true);
-    const timer = window.setTimeout(stop, LATE_TAP_MS);
+    const stopDropping = (): void => window.removeEventListener('click', dropTap, true);
+    window.addEventListener('click', dropTap, true);
+    const timer = window.setTimeout(stopDropping, LATE_TAP_MS);
     return () => {
       window.clearTimeout(timer);
-      stop();
+      stopDropping();
     };
   }, [touch, done]);
 
@@ -40,20 +40,21 @@ export function useTestKeys(test: TypingTest, shown: boolean): void {
     const handleKeyDown = (event: KeyboardEvent): void => {
       const { test: current, quickRestart: restartKey, shown: reachable } = latest.current;
       const focused = document.activeElement;
-      const plain = isCharacterKey(event);
-      const kept = plain && event.key !== ' ' && focused?.matches(PRESSED) ? appInert() : keepsKeys(focused);
-      if (!reachable || event.defaultPrevented || isInputMethodKey(event) || kept) return;
+      const isCharacter = isCharacterKey(event);
+      const isLetterOnControl = isCharacter && event.key !== ' ' && focused?.matches(PRESSED_CONTROLS);
+      const keptByFocus = isLetterOnControl ? appInert() : keepsKeys(focused);
+      if (!reachable || event.defaultPrevented || isInputMethodKey(event) || keptByFocus) return;
       const phase = current.phaseRef.current;
-      const tab = event.key === 'Tab' && !event.shiftKey && restartKey === 'tab';
+      const tabRestarts = event.key === 'Tab' && !event.shiftKey && restartKey === 'tab';
       if (phase === 'done' || phase === 'abandoned') {
-        if (plain) event.preventDefault();
-        if (!tab && event.key !== 'Enter') return;
+        if (isCharacter) event.preventDefault();
+        if (!tabRestarts && event.key !== 'Enter') return;
         event.preventDefault();
         current.restart();
-      } else if (tab && phase === 'paused') {
+      } else if (tabRestarts && phase === 'paused') {
         event.preventDefault();
         current.restart();
-      } else if (plain) {
+      } else if (isCharacter) {
         event.preventDefault();
         if (phase === 'paused') {
           current.resume();
@@ -66,7 +67,8 @@ export function useTestKeys(test: TypingTest, shown: boolean): void {
     const handleVisibility = (): void => {
       const { test: current } = latest.current;
       const phase = current.phaseRef.current;
-      if (document.visibilityState !== 'hidden' || (phase !== 'running' && phase !== 'paused')) return;
+      const underWay = phase === 'running' || phase === 'paused';
+      if (document.visibilityState !== 'hidden' || !underWay) return;
       current.pause();
       current.inputRef.current?.blur();
     };

@@ -14,11 +14,11 @@ import type { TestResult } from './useTestResult';
 import type { Run } from '../components/Test/run';
 import type { StoreApi } from 'zustand';
 
-const TICK_MS = 100;
+const LIMIT_CHECK_MS = 100;
 
-const UNTYPED = /[\p{Cc}\p{Cf}\p{M}]/u;
+const TYPES_NOTHING = /[\p{Cc}\p{Cf}\p{M}]/u;
 
-const SPACES = /\p{Zs}/gu;
+const ANY_SPACES = /\p{Zs}/gu;
 
 export type TestPhase = 'ready' | 'running' | 'paused' | 'done' | 'abandoned';
 
@@ -29,7 +29,7 @@ export interface TypingTest {
   result: TestResult | null;
   inputRef: React.RefObject<HTMLInputElement | null>;
   type: (text: string) => void;
-  back: (whole: boolean) => void;
+  back: (by: 'letter' | 'word') => void;
   touch: () => void;
   pause: () => void;
   resume: () => void;
@@ -84,7 +84,8 @@ export function useTypingTest(): TypingTest {
     (now: number) => {
       if (phaseRef.current !== 'running') return;
       const current = runRef.current;
-      if (!show(current.kind, current.engine.finish(now), startedByRef.current)) {
+      const typedAnything = show(current.kind, current.engine.finish(now), startedByRef.current);
+      if (!typedAnything) {
         restart();
         return;
       }
@@ -114,7 +115,7 @@ export function useTypingTest(): TypingTest {
 
   useEffect(() => {
     if (phase !== 'running') return;
-    const timer = window.setInterval(() => endAtLimit(performance.now()), TICK_MS);
+    const timer = window.setInterval(() => endAtLimit(performance.now()), LIMIT_CHECK_MS);
     return () => window.clearInterval(timer);
   }, [phase, endAtLimit]);
 
@@ -124,8 +125,9 @@ export function useTypingTest(): TypingTest {
       const now = performance.now();
       const { engine } = runRef.current;
       let changed = false;
-      for (const char of text.replace(SPACES, ' ')) {
-        if (char.length === 1 && !UNTYPED.test(char)) changed = engine.type(char, now) || changed;
+      for (const char of text.replace(ANY_SPACES, ' ')) {
+        const fitsOneLetter = char.length === 1 && !TYPES_NOTHING.test(char);
+        if (fitsOneLetter) changed = engine.type(char, now) || changed;
       }
       if (changed && phaseRef.current === 'ready') {
         startedByRef.current = usePlayer.getState().sub;
@@ -136,9 +138,9 @@ export function useTypingTest(): TypingTest {
     [endAtLimit, keystrokes, setPhase],
   );
 
-  const back = useCallback((whole: boolean) => {
+  const back = useCallback((by: 'letter' | 'word') => {
     if (phaseRef.current !== 'ready' && phaseRef.current !== 'running') return;
-    if (runRef.current.engine.back(whole, performance.now())) keystrokes.setState((count) => count + 1);
+    if (runRef.current.engine.back(by === 'word', performance.now())) keystrokes.setState((count) => count + 1);
   }, [keystrokes]);
 
   const touch = useCallback(() => {

@@ -22,11 +22,12 @@ export function useResultView(result: TestResult): ResultView {
   const name = usePlayer((state) => (state.worn ? catName(state.worn) : null));
   const sub = usePlayer((state) => state.sub);
   const kibble = usePlayer((state) => state.kibble);
-  const left = usePlayer((state) => state.cats.length < CAST.length);
+  const hasCatsLeft = usePlayer((state) => state.cats.length < CAST.length);
   const hasCat = usePlayer((state) => state.cats.length > 0);
-  const [typistLeft, setTypistLeft] = useState(left);
-  if (sub !== null && sub === result.sub && left !== typistLeft) setTypistLeft(left);
-  const catsLeft = sub === null ? typistLeft : left;
+  const [typistHasCatsLeft, setTypistHasCatsLeft] = useState(hasCatsLeft);
+  const typistSignedIn = sub !== null && sub === result.sub;
+  if (typistSignedIn && hasCatsLeft !== typistHasCatsLeft) setTypistHasCatsLeft(hasCatsLeft);
+  const catsLeft = sub === null ? typistHasCatsLeft : hasCatsLeft;
   const foreign = fromAnotherAccount(result, sub);
   const saved = foreign ? null : savedOf(result);
   const { wpm, accuracy } = numbersOf(result);
