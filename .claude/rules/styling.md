@@ -23,6 +23,7 @@ Clean, calm and professional, on a white page, with the cats as the pixel art (t
 - One filled button per screen: `Button` in `primary`, in ink. The rest are `secondary`, `ghost`, `danger`, or `dangerFilled`, the red fill a typed confirm's button takes once it's ready, which counts as the screen's filled one. Text links are `.lnk`.
 - Icons (`Icon`, a 16 grid with round ends) only where they help a control read: icon-only buttons (`IconButton`), the search field, chevrons, ticks and the tab bar. Text buttons, menu rows and messages carry none. The kibble glyph (`KibbleIcon`) is a drawing of its own.
 - Cards are `Card`. A cat always rests on a visible surface with its feet on the line: a card's top edge (`CatPerch`), a hairline (`CatStand`) or the room's floor.
+- Save image's card (`Results/shareCard.ts`) has no URL, and keeps the logo, the number and the cat in its middle 630px square, so a crop never cuts them.
 - Messages are `Message`, a line beside what it's about, with the title in `err` when something failed. A page's own message is a small white card (`NoticeCard`), at the top of the page, centered over the shelf on the typing screen.
 
 ## Components
@@ -44,7 +45,7 @@ The shared components in `components/common/` carry these sizes, so a screen use
 
 ## Typography
 
-- Lexend sets the interface and Chivo Mono the typing words and every figure: stats, the timer, kibble, prices, odds and lengths. Numbers inside sentences stay in Lexend, but for a locked cat's price. Large figures are light (300). Chivo Mono's characters are all one width, so figures line up on their own.
+- Lexend sets the interface and Chivo Mono the typing words and every figure: stats, the timer, kibble, prices, odds and lengths. Numbers inside sentences stay in Lexend, but for a locked cat's price. Large figures are light (300). Chivo Mono's characters are all one width, so figures line up on their own, and the typing words turn its ligatures off, or Chrome joins the f and i of find.
 - Sizes are in px, but a browser can still draw text larger, like Safari's Zoom Text Only. So a box whose words can wrap takes a least height (`min-h-9`) and a line height set by its size, never in px, and a row that can fill up wraps. A line that can wrap takes `text-pretty`, so it doesn't end on a lone word, or `text-balance` where Safari's `text-pretty` would add a line.
 - Both faces are self-hosted from `public/fonts` as one variable file each with `font-display: block`, and `index.html` preloads them and Google Sans Flex, cut down to the letters Google's button uses.
 

@@ -22,7 +22,7 @@ The page is white. These never change with the worn cat.
 | `--line` #ECE8E3 | `line` | Card borders |
 | `--line-soft` #F4F1ED | `line-soft` | Dividers inside cards |
 | `--wash` #F6F4F1, `--wash-2` #EFECE8 | `wash`, `wash-2` | Notes, unmet tiles, hovered rows and buttons, and disabled buttons (`wash`), and segmented tracks, pressed buttons and an avatar's initial (`wash-2`) |
-| `--err` #B8352B | `err` | Wrong letters, a failed save, danger text. `--err-line` outlines the danger button, and `err-box` with `--err-box-line` draws the delete box |
+| `--err` #B8352B | `err` | Wrong letters (underlined too, so they read without color), a failed save, danger text. `--err-line` outlines the danger button, and `err-box` with `--err-box-line` draws the delete box |
 | `--btn-bg` #1E1A17, `--btn-fg` #FFFFFF | `.btn-primary` | The one primary button, in every look |
 | `--rar-common`, `--rar-rare`, `--rar-legendary` | `rar-*` | The rarity stars: #857C75, #3D6FB6, #A86E0F |
 | `--kibble` #C8833F, `--kibble-light`, `--kibble-dark` | `kibble`, `kibble-*` | The kibble glyph's pieces. `--kibble-shine` lights them, `--kibble-edge` outlines them and `--kibble-deep` is the inside of the bowl |
