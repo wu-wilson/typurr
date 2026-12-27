@@ -34,7 +34,9 @@ paths:
 
 ## Time
 
-- A test's local day is its finish time in the account's zone, worked out by Postgres (`now() AT TIME ZONE`). Sign in and every test send the device's zone, and `updateTimeZone` keeps it outside any transaction: it resets a stored zone that a Postgres upgrade dropped to UTC, then maps legacy names through `lib/timeZone.ts` and ignores an incoming zone Node's `Intl` or Postgres doesn't know, or whose name the table's check refuses (like `CET`). `Intl` checks first, since Postgres reads an unknown name with an offset, like `Abc/Def+100`, as a POSIX rule. Where clocks fall back over midnight a day has two, and the stats start it at the first (`firstMidnight`).
+- A test's local day is its finish time in the account's zone, worked out by Postgres (`now() AT TIME ZONE`). Every query that works out a day takes the zone from `DAY_ZONE` in `services/users.ts`: the stored one, or UTC while Postgres doesn't know it, as after an upgrade that dropped it. The stored zone stays until a device sends another the server can use. Where clocks fall back over midnight a day has two, and the stats start it at the first (`firstMidnight`).
+- Sign in and every test send the device's zone, and `updateTimeZone` keeps it outside any transaction: it maps legacy names through `lib/timeZone.ts` and ignores a zone Node's `Intl` or Postgres doesn't know, or whose name the table's check refuses (like `CET`). `Intl` checks first, since Postgres reads an unknown name with an offset, like `Abc/Def+100`, as a POSIX rule.
+- `knownToPostgres` asks with `pg_input_is_valid`, which answers without an error, since one would end the transaction or snapshot it runs in, and without reading every zone's file, as `pg_timezone_names` does.
 - Times go out as ISO 8601 in UTC, and dates as `YYYY-MM-DD`.
 
 ## Security
