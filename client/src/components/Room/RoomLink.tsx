@@ -5,7 +5,7 @@ import { openInPlace } from '../../hooks/useCafeNav';
 
 import { focusMain, isFocusLost } from '../../lib/focus';
 
-let focusedTo: string | null = null;
+let unmountedWithFocus: string | null = null;
 
 export interface RoomLinkTarget {
   to: string;
@@ -22,7 +22,7 @@ interface RoomLinkProps extends RoomLinkTarget {
 
 export const RoomLink: React.FC<RoomLinkProps> = ({ to, label, tag, style, children, onOpen, ref }) => {
   const [named, setNamed] = useState(false);
-  const touch = useRef(false);
+  const tapped = useRef(false);
   const linkRef = useRef<HTMLAnchorElement | null>(null);
   const tagRef = useRef<HTMLSpanElement>(null);
   const setLink = useCallback(
@@ -35,16 +35,16 @@ export const RoomLink: React.FC<RoomLinkProps> = ({ to, label, tag, style, child
 
   useLayoutEffect(() => {
     const link = linkRef.current;
-    if (focusedTo === to) {
-      focusedTo = null;
+    if (unmountedWithFocus === to) {
+      unmountedWithFocus = null;
       if (isFocusLost()) link?.focus({ preventScroll: true });
     }
     return () => {
       if (document.activeElement !== link) return;
-      focusedTo = to;
+      unmountedWithFocus = to;
       window.setTimeout(() => {
-        if (focusedTo !== to) return;
-        focusedTo = null;
+        if (unmountedWithFocus !== to) return;
+        unmountedWithFocus = null;
         if (isFocusLost()) focusMain();
       });
     };
@@ -83,11 +83,12 @@ export const RoomLink: React.FC<RoomLinkProps> = ({ to, label, tag, style, child
   }, [named]);
 
   const handlePointerDown = (event: React.PointerEvent): void => {
-    touch.current = event.pointerType !== 'mouse';
+    tapped.current = event.pointerType !== 'mouse';
     if (named) event.stopPropagation();
   };
   const handleClick = (event: React.MouseEvent): void => {
-    if (touch.current && !named && event.detail !== 0) {
+    const byKeyOrScreenReader = event.detail === 0;
+    if (tapped.current && !named && !byKeyOrScreenReader) {
       event.preventDefault();
       setNamed(true);
       return;

@@ -16,7 +16,7 @@ import type { CatPose } from '../common/CatSprite';
 
 const ZZZ = { src: art('cats/sheets/fx.png'), sheet: [384, 160], frames: 3, ms: 700 } as const;
 
-const ZZZ_AT = { left: -13, bottom: 20 };
+const ZZZ_FROM_NAP = { left: -13, bottom: 20 };
 
 export const Zzz: React.FC<{ scale: number }> = ({ scale }) => {
   const ref = useRef<HTMLElement>(null);
@@ -37,8 +37,8 @@ export const Zzz: React.FC<{ scale: number }> = ({ scale }) => {
       className="cat-fx"
       style={{
         ...cell,
-        left: ZZZ_AT.left * scale,
-        bottom: ZZZ_AT.bottom * scale,
+        left: ZZZ_FROM_NAP.left * scale,
+        bottom: ZZZ_FROM_NAP.bottom * scale,
         opacity: 1,
         maskImage: `url(${ZZZ.src})`,
         maskSize: `${ZZZ.sheet[0] * scale}px ${ZZZ.sheet[1] * scale}px`,
@@ -61,7 +61,8 @@ interface RoomCatProps extends Place {
 export const RoomCat: React.FC<RoomCatProps> = ({ id, pose, move, onMoved, from, label, zzz = false, link, ...place }) => {
   const scale = useContext(RoomContext);
   const [carrier, setCarrier] = useState<HTMLElement | null>(null);
-  const layer = Math.max(0, -(place.bottom ?? 0) - Math.max(0, from?.y ?? 0));
+  const farthestBack = (place.bottom ?? 0) + Math.max(0, from?.y ?? 0);
+  const layer = Math.max(0, -farthestBack);
   const style = { ...placeStyle(place, scale, poseSize(pose).width), zIndex: layer, '--raised': layer + 100 } as React.CSSProperties;
   const sprite = <CatSprite id={id} pose={pose} move={move} onMoved={onMoved} from={from} carrier={carrier} scale={scale} label={link ? undefined : label} />;
   const zs = zzz && <Zzz scale={scale} />;

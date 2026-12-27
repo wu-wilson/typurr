@@ -13,8 +13,8 @@ const WIDE_ROOM = 700;
 interface CafeGroup {
   id: 'window' | 'shelf' | 'bed' | 'tower' | 'wallshelf' | 'lounge' | 'counter' | 'plant2';
   width: number;
-  extra?: number;
-  wide?: boolean;
+  extraOrder?: number;
+  wideOnly?: boolean;
   props: { art: PropArt; place: Place }[];
 }
 
@@ -31,7 +31,7 @@ const CAFE_GROUPS: CafeGroup[] = [
   {
     id: 'shelf',
     width: 57,
-    extra: 1,
+    extraOrder: 1,
     props: [
       { art: 'bookshelf', place: { left: 0, bottom: 0 } },
       { art: 'monstera', place: { left: 33, bottom: 0 } },
@@ -49,8 +49,8 @@ const CAFE_GROUPS: CafeGroup[] = [
   {
     id: 'wallshelf',
     width: 58,
-    extra: 3,
-    wide: true,
+    extraOrder: 3,
+    wideOnly: true,
     props: [
       { art: 'wallshelf', place: { left: 0, top: 24 } },
       { art: 'clock', place: { left: 44, top: 8 } },
@@ -59,8 +59,8 @@ const CAFE_GROUPS: CafeGroup[] = [
   {
     id: 'lounge',
     width: 100,
-    extra: 4,
-    wide: true,
+    extraOrder: 4,
+    wideOnly: true,
     props: [
       { art: 'lamp', place: { left: 0, bottom: -6 } },
       { art: 'armchair', place: { left: 20, bottom: -8 } },
@@ -68,7 +68,7 @@ const CAFE_GROUPS: CafeGroup[] = [
     ],
   },
   { id: 'counter', width: 62, props: [{ art: 'counter', place: { left: 0, bottom: -7 } }] },
-  { id: 'plant2', width: 24, extra: 2, props: [{ art: 'monstera', place: { left: 0, bottom: 0 } }] },
+  { id: 'plant2', width: 24, extraOrder: 2, props: [{ art: 'monstera', place: { left: 0, bottom: 0 } }] },
 ];
 
 export const BARE_CAFE: { art: PropArt; place: Place }[] = [
@@ -77,7 +77,7 @@ export const BARE_CAFE: { art: PropArt; place: Place }[] = [
   { art: 'bookshelf', place: { right: 17, bottom: 0 } },
 ];
 
-export const BARE_SHELF_ROOM = 218;
+export const LEAST_ROOM_FOR_SHELF_AND_BOXES = 218;
 
 export const BOX_SPOTS: Record<'full' | 'bare', Place[]> = {
   full: [6, 50, 94].map((left) => ({ left, bottom: -12 })),
@@ -124,9 +124,9 @@ const BED_SEAT = 2;
 
 export function seatCafe(cats: string[]): { pair: boolean; seated: { id: string; spot: CafeSpot }[] } {
   const inBed = cats.filter((id) => PAIR.includes(id));
-  const spare = CAFE_SPOTS[CAFE_SPOTS.length - 1];
+  const underWindow = CAFE_SPOTS[CAFE_SPOTS.length - 1];
   const others = cats.filter((id) => !PAIR.includes(id)).slice(0, CAFE_SPOTS.length);
-  const seated = others.map((id, index) => ({ id, spot: inBed.length > 0 && index === BED_SEAT ? spare : CAFE_SPOTS[index] }));
+  const seated = others.map((id, index) => ({ id, spot: inBed.length > 0 && index === BED_SEAT ? underWindow : CAFE_SPOTS[index] }));
   return { pair: inBed.length === PAIR.length, seated: [...seated, ...inBed.map((id) => ({ id, spot: PAIR_SPOTS[PAIR.indexOf(id)] }))] };
 }
 
@@ -135,9 +135,9 @@ export function seatsWithout(seats: string[], id: string): string[] {
   return seats.filter((seat) => seat !== last).map((seat) => (seat === id ? last : seat));
 }
 
-export function seatsSwapped(seats: string[], out: string, into: string): string[] {
-  if (PAIR.includes(out) || PAIR.includes(into)) return [...seatsWithout(seats, out), into];
-  return seats.map((id) => (id === out ? into : id));
+export function seatsSwapped(seats: string[], goingHome: string, comingOut: string): string[] {
+  if (PAIR.includes(goingHome) || PAIR.includes(comingOut)) return [...seatsWithout(seats, goingHome), comingOut];
+  return seats.map((id) => (id === goingHome ? comingOut : id));
 }
 
 export interface PlacedGroup extends CafeGroup {
@@ -147,9 +147,9 @@ export interface PlacedGroup extends CafeGroup {
 export function fitCafe(available: number): { groups: PlacedGroup[]; width: number } {
   const need = (groups: CafeGroup[]): number =>
     groups.reduce((sum, group) => sum + group.width, 0) + CAFE.gap * (groups.length - 1) + CAFE.margin * 2;
-  let shown = CAFE_GROUPS.filter((group) => group.extra === undefined);
-  const extras = CAFE_GROUPS.filter((group) => group.extra !== undefined && (!group.wide || available >= WIDE_ROOM)).sort(
-    (a, b) => (a.extra ?? 0) - (b.extra ?? 0),
+  let shown = CAFE_GROUPS.filter((group) => group.extraOrder === undefined);
+  const extras = CAFE_GROUPS.filter((group) => group.extraOrder !== undefined && (!group.wideOnly || available >= WIDE_ROOM)).sort(
+    (a, b) => (a.extraOrder ?? 0) - (b.extraOrder ?? 0),
   );
   for (const extra of extras) {
     const tried = CAFE_GROUPS.filter((group) => shown.includes(group) || group === extra);
@@ -167,25 +167,30 @@ export function fitCafe(available: number): { groups: PlacedGroup[]; width: numb
   return { groups, width };
 }
 
-const isUp = ({ top, bottom }: Place): boolean => top !== undefined || (bottom ?? 0) > 0;
+const isOffFloor = ({ top, bottom }: Place): boolean => top !== undefined || (bottom ?? 0) > 0;
+
+const IN_FRONT_OF_FURNITURE = -10;
 
 export function walkPlace({ pose, place }: CafeSpot): CatPlace {
-  return { left: place.left + (pose === 'nap' ? 8 : 0), bottom: isUp(place) ? -10 : place.bottom };
+  const centered = (poseSize(pose).width - poseSize('walk').width) / 2;
+  return { left: place.left + centered, bottom: isOffFloor(place) ? IN_FRONT_OF_FURNITURE : place.bottom };
 }
 
-export function stirsAt(spot: CafeSpot, seated: { spot: CafeSpot }[], group: PlacedGroup, room: number): CatMove[] {
-  if (spot.pose !== 'sit' || isUp(spot.place)) return [];
+export function stirsAt(spot: CafeSpot, seated: { spot: CafeSpot }[], group: PlacedGroup, roomWidth: number): CatMove[] {
+  if (spot.pose !== 'sit' || isOffFloor(spot.place)) return [];
   const span = ({ pose, place }: CafeSpot): { left: number; right: number } => ({ left: place.left, right: place.left + poseSize(pose).width });
   const { left, right } = span(spot);
-  const leftward = left + right > group.width;
-  const from = left - BODY_REACH - (leftward ? STROLL.most : 0);
-  const to = right + BODY_REACH + (leftward ? 0 : STROLL.most);
+  const strollsLeft = left + right > group.width;
+  const strolled = {
+    left: left - BODY_REACH - (strollsLeft ? STROLL.most : 0),
+    right: right + BODY_REACH + (strollsLeft ? 0 : STROLL.most),
+  };
   const blocked = seated.some(({ spot: other }) => {
-    const beside = other !== spot && other.group === spot.group && !isUp(other.place);
-    return beside && span(other).left < to && span(other).right > from;
+    const beside = other !== spot && other.group === spot.group && !isOffFloor(other.place);
+    return beside && span(other).left < strolled.right && span(other).right > strolled.left;
   });
   const moves: CatMove[] = [];
-  if (group.x + right + BODY_REACH <= room) moves.push('stretch');
-  if (!blocked) moves.push(leftward ? 'strollLeft' : 'strollRight');
+  if (group.x + right + BODY_REACH <= roomWidth) moves.push('stretch');
+  if (!blocked) moves.push(strollsLeft ? 'strollLeft' : 'strollRight');
   return moves;
 }

@@ -1,6 +1,6 @@
 import React, { useContext, useRef } from 'react';
 
-import { BARE_CAFE, BARE_SHELF_ROOM, BED, BOX_SPOTS, CUDDLE, fitCafe, PAIR, PAN_START, seatCafe, stirsAt, walkPlace } from './cafeLayout';
+import { BARE_CAFE, BED, BOX_SPOTS, CUDDLE, fitCafe, LEAST_ROOM_FOR_SHELF_AND_BOXES, PAIR, PAN_START, seatCafe, stirsAt, walkPlace } from './cafeLayout';
 import { placeStyle, RoomContext } from './place';
 import { Prop } from './Prop';
 import { Room } from './Room';
@@ -31,7 +31,7 @@ import type { StirCandidate } from '../../hooks/useStirs';
 
 const CUDDLE_SHEET = { src: art('cafe/naru-sasu-cuddle.png'), width: 84, height: 32 } as const;
 
-const STIR_EVERY = { least: 20_000, most: 45_000 };
+const STIR_EVERY_MS = { least: 20_000, most: 45_000 };
 
 const Bed: React.FC<{ cuddle: RoomLinkTarget | null }> = ({ cuddle }) => {
   const scale = useContext(RoomContext);
@@ -74,8 +74,10 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, boxes = 0 }) => {
   const out = cats ?? [];
   const { pair, seated } = seatCafe(out);
   const { open } = useCafeNav();
-  const bare = cats === undefined && (phone || (available > 0 && width > available));
-  const pans = !bare && available > 0 && width > available;
+  const measured = available > 0;
+  const overflows = measured && width > available;
+  const bare = cats === undefined && (phone || overflows);
+  const pans = !bare && overflows;
   const linkTo = (id: string, tag = catName(id)): RoomLinkTarget => ({ to: `/cafe/${id}`, tag, onOpen: () => open(id, { byRoom: true }) });
   const groupOf = (spot: CafeSpot): PlacedGroup => groups.find((group) => group.id === spot.group) ?? groups[0];
   const inRoom = (spot: CafeSpot, place: CatPlace): CatPlace => ({ ...place, left: groupOf(spot).x + place.left });
@@ -91,7 +93,7 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, boxes = 0 }) => {
     const moves = walks.some((walk) => walk.id === id) ? [] : stirsAt(spot, seated, groupOf(spot), Math.max(available, width));
     return moves.length > 0 ? [{ id, moves }] : [];
   });
-  const { stir, settle } = useStirs(candidates, still || walks.length > 0, STIR_EVERY);
+  const { stir, settle } = useStirs(candidates, still || walks.length > 0, STIR_EVERY_MS);
 
   const cat = ({ id, spot }: { id: string; spot: CafeSpot }): React.ReactNode => {
     const walk = walks.find((each) => each.id === id);
@@ -140,14 +142,14 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, boxes = 0 }) => {
       />
     );
   };
-  const everyone = [...seated, ...walks.filter((walk) => walk.way === 'home')].sort((a, b) => a.id.localeCompare(b.id));
+  const everyoneById = [...seated, ...walks.filter((walk) => walk.way === 'home')].sort((a, b) => a.id.localeCompare(b.id));
 
   return (
     <div className="max-md:-mt-px md:mt-[18px]">
       <div ref={bandRef} className="bleed border-y border-rail-line">
         {bare ? (
           <Room scale={scale} gray={gray}>
-            {BARE_CAFE.filter(({ art }) => boxes === 0 || art !== 'bookshelf' || available >= BARE_SHELF_ROOM).map(({ art, place }) => (
+            {BARE_CAFE.filter(({ art }) => boxes === 0 || art !== 'bookshelf' || available >= LEAST_ROOM_FOR_SHELF_AND_BOXES).map(({ art, place }) => (
               <Prop key={art} art={art} {...place} />
             ))}
             <Boxes spots={BOX_SPOTS.bare.slice(0, boxes)} />
@@ -164,7 +166,7 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, boxes = 0 }) => {
                   {group.id === 'bed' && <Boxes spots={BOX_SPOTS.full.slice(0, boxes)} />}
                 </div>
               ))}
-              {everyone.map(cat)}
+              {everyoneById.map(cat)}
             </Room>
           </div>
         )}
