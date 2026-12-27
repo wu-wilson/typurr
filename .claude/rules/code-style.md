@@ -1,6 +1,6 @@
 ---
 paths:
-  - "**/*.{ts,tsx,css,html,sql,sh}"
+  - "{client,server,cron}/**/*.{ts,tsx}"
 ---
 
 # Code Style
@@ -12,11 +12,6 @@ paths:
 - Components are `export const Name: React.FC<NameProps>` with `NameProps` right above. The generic `Segmented` and `Tabs` are arrows returning `React.ReactElement`, since `React.FC` takes no type parameter, and `ErrorBoundary` is the one class, since React only offers error boundaries as classes. A component memoized so a keystroke doesn't redraw it is a private `{Name}View` exported as `memo({Name}View)`.
 - Hooks are `export function useName()`, and a Zustand store is `export const useName = create(...)`. A hook that returns several values types them as an interface above it, `Use{Name}Result` unless other files pass the shape around by a name of its own (`TypingTest`, `SettingsEditor`).
 - Named exports only. The Vite and Railway configs are the only default exports, since their tools expect one.
-
-## Comments
-
-- Write no comments or docstrings, in any language, unless something outside the repo forces one, like a browser bug or a rule of Google's that the code can't show.
-- Rename or rewrite code that's unclear without one, and put a decision worth keeping in the matching file in `.claude/rules` or `.claude/skills`.
 
 ## Imports
 
