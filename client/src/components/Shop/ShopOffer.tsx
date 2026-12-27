@@ -72,9 +72,9 @@ interface ShopOfferProps {
 export const ShopOffer: React.FC<ShopOfferProps> = ({ shop, left, error, onRetry, box, onOpen }) => {
   const kibble = usePlayer((state) => state.kibble);
   const afford = shop !== null && kibble >= shop.cost;
-  const failed = useAfterDelay(shop !== null && box.status === 'failed', ANNOUNCE_DELAY_MS);
+  const openFailed = useAfterDelay(shop !== null && box.status === 'failed', ANNOUNCE_DELAY_MS);
   const loadFailed = shop === null && error !== null;
-  const failedRef = useIntoView(failed);
+  const openFailedRef = useIntoView(openFailed);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const loadAgainRef = useRef<HTMLButtonElement>(null);
   const offerId = useId();
@@ -109,8 +109,8 @@ export const ShopOffer: React.FC<ShopOfferProps> = ({ shop, left, error, onRetry
       ) : (
         !error && <Skeleton />
       )}
-      <LiveRegion ref={failedRef}>
-        {failed && (
+      <LiveRegion ref={openFailedRef}>
+        {openFailed && (
           <Message title="The box didn't open." action={<Button variant="secondary" size="sm" onClick={handleOpenAgain}>Try again</Button>} className="mt-3">
             Your kibble is safe. Try again won't charge you twice.
           </Message>

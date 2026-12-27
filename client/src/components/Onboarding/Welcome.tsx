@@ -19,7 +19,11 @@ import { STARTER_BOXES } from '../../constants/economy';
 
 const STEP = 'flex flex-wrap items-center gap-2 max-md:flex-col';
 
-loadImage(MYSTERY_BOX_ART).catch(() => undefined);
+function preloadBoxArt(): void {
+  loadImage(MYSTERY_BOX_ART).catch(() => undefined);
+}
+
+preloadBoxArt();
 
 export const Welcome: React.FC = () => {
   const meet = useOnboarding((state) => state.meet);
@@ -34,9 +38,9 @@ export const Welcome: React.FC = () => {
   const failed = status === 'failed' || retrying;
 
   useEffect(() => {
-    const asked = asking && !wasAsking.current;
+    const justAsked = asking && !wasAsking.current;
     wasAsking.current = asking;
-    if ((asked || (tries > 0 && status === 'loaded')) && isFocusLost()) headingRef.current?.focus({ preventScroll: true });
+    if ((justAsked || (tries > 0 && status === 'loaded')) && isFocusLost()) headingRef.current?.focus({ preventScroll: true });
   }, [asking, tries, status]);
 
   const handleRetry = (): void => {
@@ -47,7 +51,7 @@ export const Welcome: React.FC = () => {
   const boxes = <BoxRow key={tries} count={STARTER_BOXES} className={status === 'loaded' ? '' : 'invisible'} />;
   const step = (signIn: boolean): React.ReactNode => {
     const aside = signIn ? <>Or just start typing. <br className="max-md:hidden" />They'll wait.</> : "Or just start typing. They'll wait.";
-    const over = (signIn && cancel) || (status === 'loading' && <LoadingLine>Getting your boxes ready</LoadingLine>) || (capsLock && <CapsLockNote />);
+    const standIn = (signIn && cancel) || (status === 'loading' && <LoadingLine>Getting your boxes ready</LoadingLine>) || (capsLock && <CapsLockNote />);
     return (
       <>
         {signIn ? (
@@ -60,8 +64,8 @@ export const Welcome: React.FC = () => {
           </Button>
         )}
         <div className="grid min-h-[30px] items-center max-md:justify-items-center md:ml-2 md:min-h-11">
-          <div className={`col-start-1 row-start-1 ${over ? 'invisible' : ''}`}>{aside}</div>
-          {over && <div className="col-start-1 row-start-1">{over}</div>}
+          <div className={`col-start-1 row-start-1 ${standIn ? 'invisible' : ''}`}>{aside}</div>
+          {standIn && <div className="col-start-1 row-start-1">{standIn}</div>}
         </div>
       </>
     );
@@ -72,13 +76,14 @@ export const Welcome: React.FC = () => {
       They promise to stay off your keyboard (they're lying).
     </ShelfMessage>
   );
+  const restingStepRoom = asking && <div className={`invisible col-start-1 row-start-1 ${STEP}`}>{step(false)}</div>;
   const welcome = (
     <Shelf
       art={boxes}
       note={asking && line}
       actions={
         <div className="grid max-md:w-full">
-          {asking && <div className={`invisible col-start-1 row-start-1 ${STEP}`}>{step(false)}</div>}
+          {restingStepRoom}
           <div className={`col-start-1 row-start-1 ${STEP}`}>{step(asking)}</div>
         </div>
       }

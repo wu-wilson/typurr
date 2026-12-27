@@ -13,7 +13,7 @@ export interface KeyStat {
 
 const FULL_BAR_RATE = 0.11;
 
-const LISTED = 5;
+const MAX_LISTED = 5;
 
 export function trickyKeys(keys: KeyCounts): Map<string, KeyStat> {
   const onMap = new Set(KEY_ROWS.join(''));
@@ -37,7 +37,7 @@ export function heatStep(stat: KeyStat, worstRate: number): 1 | 2 | 3 {
 }
 
 export function worstKeys(tricky: ReadonlyMap<string, KeyStat>): KeyStat[] {
-  return [...tricky.values()].sort((a, b) => b.rate - a.rate || b.misses - a.misses).slice(0, LISTED);
+  return [...tricky.values()].sort((a, b) => b.rate - a.rate || b.misses - a.misses).slice(0, MAX_LISTED);
 }
 
 export function percent(rate: number): string {

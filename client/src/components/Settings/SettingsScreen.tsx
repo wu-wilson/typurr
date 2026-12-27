@@ -14,7 +14,7 @@ import { usePlayer } from '../../store/player';
 
 import { isFocusLost } from '../../lib/focus';
 
-const shows = (element: Element): boolean => element.getClientRects().length > 0;
+const isRendered = (element: Element): boolean => element.getClientRects().length > 0;
 
 const SettingsPage: React.FC = () => {
   const editor = useSettingsEditor();
@@ -23,7 +23,7 @@ const SettingsPage: React.FC = () => {
 
   useEffect(() => {
     const link = focusedLink.current;
-    if (!link || shows(link) || !(isFocusLost() || document.activeElement === link)) return;
+    if (!link || isRendered(link) || !(isFocusLost() || document.activeElement === link)) return;
     focusedLink.current = null;
     document.getElementById(link.hash.slice(1))?.focus({ preventScroll: true });
   }, [phone]);
@@ -32,7 +32,7 @@ const SettingsPage: React.FC = () => {
     focusedLink.current = event.target instanceof HTMLAnchorElement && event.target.hash ? event.target : null;
   };
   const handleBlur = (event: React.FocusEvent): void => {
-    if (shows(event.target)) focusedLink.current = null;
+    if (isRendered(event.target)) focusedLink.current = null;
   };
 
   return (

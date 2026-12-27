@@ -39,11 +39,14 @@ export const KeyMap: React.FC<KeyMapProps> = ({ kind, range, stats, empty = fals
   const [picked, setPicked] = useState<string | null>(null);
   const touch = useTouch();
   const state = mapState(stats, empty);
-  const titleRange = stats?.counts.all === 0 ? 'all' : range;
+  const neverTried = stats?.counts.all === 0;
+  const titleRange = neverTried ? 'all' : range;
   const tricky = trickyKeys(stats?.keys ?? {});
   const rows = state === 'ready' || state === 'early' ? worstKeys(tricky) : [];
-  if (hovered !== null && !(state === 'ready' && !touch && tricky.has(hovered))) setHovered(null);
-  if (picked !== null && !rows.some((stat) => stat.key === picked)) setPicked(null);
+  const opensOnHover = (key: string): boolean => state === 'ready' && !touch && tricky.has(key);
+  const isInList = (key: string): boolean => rows.some((stat) => stat.key === key);
+  if (hovered !== null && !opensOnHover(hovered)) setHovered(null);
+  if (picked !== null && !isInList(picked)) setPicked(null);
   useEscape(() => {
     setHovered(null);
     setPicked(null);

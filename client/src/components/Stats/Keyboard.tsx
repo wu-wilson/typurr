@@ -26,9 +26,9 @@ const INDENT = ['', 'pl-4', 'pl-8'];
 
 const KEY = 'relative flex h-[30px] w-(--key) flex-none items-center justify-center rounded-sm font-mono text-[12px] leading-none';
 
-const OPEN = 'shadow-[0_0_0_2px_var(--surface),0_0_0_3.5px_var(--ink)]';
+const OPEN_RING = 'shadow-[0_0_0_2px_var(--surface),0_0_0_3.5px_var(--ink)]';
 
-const FOCUSED = 'focus-visible:shadow-[0_0_0_2px_var(--surface),0_0_0_3.5px_var(--ink)] focus-visible:no-ring';
+const FOCUS_RING = 'focus-visible:shadow-[0_0_0_2px_var(--surface),0_0_0_3.5px_var(--ink)] focus-visible:no-ring';
 
 interface KeyboardProps {
   tricky: ReadonlyMap<string, KeyStat>;
@@ -65,7 +65,7 @@ export const Keyboard: React.FC<KeyboardProps> = ({ tricky, interactive, active,
                 onFocus={(event) => event.target.matches(':focus-visible') && onActive(key)}
                 onClick={() => onActive(key)}
                 onBlur={() => onActive(null)}
-                className={`${KEY} scroll-mb-16 ${HEAT[step]} ${open ? OPEN : LINE[step]} ${FOCUSED}`}
+                className={`${KEY} scroll-mb-16 ${HEAT[step]} ${open ? OPEN_RING : LINE[step]} ${FOCUS_RING}`}
               >
                 {key}
                 {open && <KeyTip stat={stat} side={tipSide(keyIndex, row.length)} />}

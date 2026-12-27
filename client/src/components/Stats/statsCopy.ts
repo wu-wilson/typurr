@@ -16,7 +16,7 @@ export const RANGE_SHORT: Record<StatsRange, string> = { today: 'Today', '7d': '
 
 const RANGE_ENDINGS: Record<StatsRange, string> = { today: ' today', '7d': ' in the last 7 days', '30d': ' in the last 30 days', all: '' };
 
-const WORDS_TAKE: Record<number, string> = { 10: 'about 10 seconds', 25: 'about 25 seconds', 50: 'under a minute', 100: 'about a minute and a half' };
+const WORDS_TEST_TIME: Record<number, string> = { 10: 'about 10 seconds', 25: 'about 25 seconds', 50: 'under a minute', 100: 'about a minute and a half' };
 
 const DAY_MS = 86_400_000;
 
@@ -54,7 +54,7 @@ export function earlyGuess(count: number, kind: TestKind, range: StatsRange): st
 
 export function firstTestCopy(kind: TestKind, range: StatsRange): { title: string; body: string; button: string } {
   const unit = kind.mode === 'time' ? 'second' : 'word';
-  const takes = kind.mode === 'time' ? (kind.length === 60 ? 'a minute' : formatLength(kind)) : WORDS_TAKE[kind.length];
+  const takes = kind.mode === 'time' ? (kind.length === 60 ? 'a minute' : formatLength(kind)) : WORDS_TEST_TIME[kind.length];
   const tried = range !== 'all';
   return {
     title: `No ${kind.length} ${unit} tests${withExtras(kind)}${tried ? RANGE_ENDINGS[range] : ' yet'}`,

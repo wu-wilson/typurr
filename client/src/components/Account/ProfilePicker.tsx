@@ -41,6 +41,7 @@ export const ProfilePicker: React.FC = () => {
     event.preventDefault();
     if (event.repeat) return;
     const radio = gridRef.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next];
+    // Safari scrolls to a focused element only after the click, too late for `useIntoView` to note the page's place.
     radio?.focus({ preventScroll: true });
     radio?.scrollIntoView({ block: 'nearest' });
     radio?.click();

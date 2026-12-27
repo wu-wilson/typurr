@@ -73,8 +73,9 @@ const StatsPage: React.FC = () => {
   const { loaded, loading, error, retry } = useStats(kind, range);
   const slow = useSlowLoad(loading);
   const counts = loaded && sameKind(loaded.kind, kind) ? loaded.stats.counts : null;
-  const known = loading ? knownEmpty(range, tried, counts) : null;
-  const shown = known ? { kind, range, stats: known } : loaded && !(loading && slow) ? loaded : { kind, range, stats: null };
+  const emptyStats = loading ? knownEmpty(range, tried, counts) : null;
+  const lastAnswer = loading && slow ? null : loaded;
+  const shown = emptyStats ? { kind, range, stats: emptyStats } : (lastAnswer ?? { kind, range, stats: null });
   const filtersRef = useRef<HTMLDivElement>(null);
   const failed = error !== null;
   const hadFailed = useRef(false);
@@ -90,7 +91,7 @@ const StatsPage: React.FC = () => {
     body = (
       <>
         <div ref={filtersRef} className="mt-3 md:mt-5">
-          <StatsFilters kind={kind} onKind={setKind} range={range} counts={known?.counts ?? counts} onRange={setRange} />
+          <StatsFilters kind={kind} onKind={setKind} range={range} counts={emptyStats?.counts ?? counts} onRange={setRange} />
         </div>
         <div className="mt-2.5 md:mt-4">
           <StatCards stats={shown.stats} range={shown.range} />

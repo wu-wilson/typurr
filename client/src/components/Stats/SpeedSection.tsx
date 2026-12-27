@@ -29,7 +29,7 @@ export const SpeedSection: React.FC<SpeedSectionProps> = ({ kind, range, stats, 
       </Card>
     );
   }
-  const full = count === 0 || count >= CHART_TESTS;
+  const full = !stats || count >= CHART_TESTS;
   return (
     <Card className="min-w-0">
       <section aria-label="Speed" className="flex flex-col p-3.5 md:px-5 md:py-[18px]">

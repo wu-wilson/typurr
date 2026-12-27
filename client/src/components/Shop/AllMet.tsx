@@ -8,12 +8,12 @@ import { usePlayer } from '../../store/player';
 import { CAST } from '../../constants/cats';
 import { BOX_COST } from '../../constants/economy';
 
-const WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const COUNT_WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 
 function savedLine(kibble: number): string {
   const cats = Math.floor(kibble / BOX_COST);
   if (cats === 0) return 'Saving up for the day new ones arrive.';
-  return `Enough for ${WORDS[cats - 1] ?? cats} ${cats === 1 ? 'cat' : 'cats'} the day new ones arrive.`;
+  return `Enough for ${COUNT_WORDS[cats - 1] ?? cats} ${cats === 1 ? 'cat' : 'cats'} the day new ones arrive.`;
 }
 
 export const AllMet: React.FC = () => {

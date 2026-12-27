@@ -15,15 +15,15 @@ function speedTicks(values: readonly number[]): number[] {
   return [0, 1, 2, 3].map((index) => bottom + index * step);
 }
 
-function testNumbers(count: number, most: number): number[] {
-  const step = TEST_STEPS.find((each) => count / each <= most) ?? TEST_STEPS[TEST_STEPS.length - 1];
+function testNumbers(count: number, maxNumbers: number): number[] {
+  const step = TEST_STEPS.find((each) => count / each <= maxNumbers) ?? TEST_STEPS[TEST_STEPS.length - 1];
   const multiples = Array.from({ length: Math.floor(count / step) }, (_, index) => (index + 1) * step).filter((value) => value > 1);
   const last = multiples.at(-1) ?? 1;
   return [1, ...multiples, ...(count - last >= step / 2 ? [count] : [])];
 }
 
-export function chartGeometry(points: readonly ChartPoint[], width: number, height: number, most: number): ChartShape {
-  return chartShape(points, width, height, speedTicks(points.flatMap((point) => [point.wpm, point.raw])), testNumbers(points.length, most));
+export function chartGeometry(points: readonly ChartPoint[], width: number, height: number, maxNumbers: number): ChartShape {
+  return chartShape(points, width, height, speedTicks(points.flatMap((point) => [point.wpm, point.raw])), testNumbers(points.length, maxNumbers));
 }
 
 export function trend(points: readonly ChartPoint[]): 'rising' | 'falling' | 'steady' {

@@ -21,9 +21,9 @@ interface ShopRevealProps {
 }
 
 export const ShopReveal: React.FC<ShopRevealProps> = ({ cat, onClose }) => {
-  const current = usePlayer((state) => state.worn);
-  const [worn, setWorn] = useState(current);
-  if (current && current !== worn && current !== cat) setWorn(current);
+  const worn = usePlayer((state) => state.worn);
+  const [wornBefore, setWornBefore] = useState(worn);
+  if (worn && worn !== wornBefore && worn !== cat) setWornBefore(worn);
   const setPreviewCat = useUi((state) => state.setPreviewCat);
   const wipe = useLookWipe();
   const wear = useWear();
@@ -32,20 +32,20 @@ export const ShopReveal: React.FC<ShopRevealProps> = ({ cat, onClose }) => {
   const refused = cat !== null && failed === cat;
   const noteRef = useIntoView(refused);
   const name = cat ? catName(cat) : '';
-  const wornName = worn ? catName(worn) : '';
+  const nameBefore = wornBefore ? catName(wornBefore) : '';
 
-  const open = useRef(true);
+  const mounted = useRef(true);
   useEffect(() => {
-    open.current = true;
+    mounted.current = true;
     return () => {
-      open.current = false;
+      mounted.current = false;
       useUi.getState().setPreviewCat(null);
     };
   }, []);
 
   const handleOut = (origin: ScreenPoint | null): void =>
     wipe(() => {
-      if (open.current) setPreviewCat(cat);
+      if (mounted.current) setPreviewCat(cat);
     }, origin);
   const handleWear = (): void => {
     if (!cat) return;
@@ -71,7 +71,7 @@ export const ShopReveal: React.FC<ShopRevealProps> = ({ cat, onClose }) => {
             {sending ? 'Saving' : 'Wear this look'}
           </Button>
           <Button size="lg" variant="secondary" aria-disabled={sending} onClick={handleKeep}>
-            Keep {wornName}'s look
+            Keep {nameBefore}'s look
           </Button>
         </>
       }

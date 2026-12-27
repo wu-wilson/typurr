@@ -2,7 +2,7 @@ import React, { useId, useState } from 'react';
 
 import { Button } from '../common/Button';
 
-const WORD = 'delete';
+const CONFIRM_WORD = 'delete';
 
 interface DeleteFormProps {
   working: boolean;
@@ -13,7 +13,7 @@ interface DeleteFormProps {
 export const DeleteForm: React.FC<DeleteFormProps> = ({ working, onDelete, keep }) => {
   const id = useId();
   const [typed, setTyped] = useState('');
-  const armed = typed.trim().toLowerCase() === WORD;
+  const armed = typed.trim().toLowerCase() === CONFIRM_WORD;
   const ready = armed && !working;
 
   const handleSubmit = (event: React.FormEvent): void => {
@@ -24,7 +24,7 @@ export const DeleteForm: React.FC<DeleteFormProps> = ({ working, onDelete, keep 
   return (
     <form onSubmit={handleSubmit} className="mt-1.5 flex flex-col">
       <label htmlFor={id} className="text-label font-medium text-ink-3">
-        Type {WORD} to confirm
+        Type {CONFIRM_WORD} to confirm
       </label>
       <input
         id={id}

@@ -18,6 +18,10 @@ export const PANEL = 'sticky top-[calc(var(--header-h)+17px+env(safe-area-inset-
 
 export const CLOSE = 'absolute right-2.5 top-2.5';
 
+function afterCafeReturn(show: () => void): void {
+  requestAnimationFrame(show);
+}
+
 export function useOpened(ref: React.RefObject<HTMLElement | null>, id: string): void {
   useEffect(() => {
     if (isFocusLost() || document.activeElement?.closest('main')) ref.current?.focus({ preventScroll: true });
@@ -25,7 +29,7 @@ export function useOpened(ref: React.RefObject<HTMLElement | null>, id: string):
 
   useLayoutEffect(() => {
     ref.current?.scrollTo(0, 0);
-    requestAnimationFrame(() => ref.current?.firstElementChild?.scrollIntoView({ block: 'nearest' }));
+    afterCafeReturn(() => ref.current?.firstElementChild?.scrollIntoView({ block: 'nearest' }));
   }, [ref, id]);
 }
 

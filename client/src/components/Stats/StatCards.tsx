@@ -58,6 +58,7 @@ export const StatCards: React.FC<StatCardsProps> = ({ stats, range }) => {
     <dl className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
       {LABELS.map((label, index) => {
         const card = values?.[index];
+        const longDetail = index < 2;
         return (
           <Card key={label} className="flex min-w-0 flex-col gap-1.5 px-[18px] py-4 @container">
             <dt className="text-label text-ink-3">{card?.label ?? label}</dt>
@@ -76,7 +77,7 @@ export const StatCards: React.FC<StatCardsProps> = ({ stats, range }) => {
                     <span className={`${BAR} w-[90px]`} />
                   )}
                 </dd>
-                <dd className={`text-balance text-label text-ink-3 ${index < 2 ? '[@container(max-width:230px)]:min-h-[2lh]' : ''}`}>
+                <dd className={`text-balance text-label text-ink-3 ${longDetail ? '[@container(max-width:230px)]:min-h-[2lh]' : ''}`}>
                   {card ? card.detail : <span className={`${BAR} w-[120px]`} />}
                 </dd>
               </>
