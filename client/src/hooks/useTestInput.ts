@@ -10,6 +10,8 @@ const BACKSPACE_SENTINEL = ' ';
 
 const NO_BEFOREINPUT = '';
 
+const FIREFOX = navigator.userAgent.includes('Firefox');
+
 const CARET_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']);
 
 interface UseTestInputResult {
@@ -102,11 +104,18 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
     touch();
   };
 
+  const handleSelect = (event: React.SyntheticEvent<HTMLInputElement>): void => {
+    const input = event.currentTarget;
+    // Firefox for Android selects the text a keyboard replaces or deletes, then sends a keydown before it does either.
+    const keyboardReplaces = FIREFOX && event.nativeEvent.type === 'keydown' && input.selectionStart !== input.selectionEnd;
+    if (!keyboardReplaces) caretToEnd(input);
+  };
+
   return {
     onInput: handleInput,
     onKeyDown: handleKeyDown,
     onBlur: pause,
-    onSelect: (event) => caretToEnd(event.currentTarget),
+    onSelect: handleSelect,
     onPaste: (event) => event.preventDefault(),
     onCompositionStart: () => {
       if (phaseRef.current !== 'paused') composing.current = run.id;
