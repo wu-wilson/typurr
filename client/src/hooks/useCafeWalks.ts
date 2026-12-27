@@ -33,6 +33,7 @@ export function useCafeWalks(cats: string[], seated: { id: string; spot: CafeSpo
     }
     for (const { id, spot } of last.seated) {
       if (!cats.includes(id)) changed.set(id, { id, way: 'home', spot, walking: walkOf(id) !== undefined });
+      else if (!seated.some((each) => each.id === id)) changed.set(id, null);
     }
     setWalks(still ? [] : [...walks.filter(({ id }) => !changed.has(id)), ...[...changed.values()].flatMap((walk) => (walk ? [walk] : []))]);
   } else if (still && walks.length > 0) {
