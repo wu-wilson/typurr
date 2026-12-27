@@ -17,7 +17,7 @@ The pixel art is the cats, the mystery box with its peeking cat and the logo (th
 
 ## Visual language
 
-- Nothing that reads as generated: no `·`, `•` or `∙` separators (use spacing, a comma, "with" or separate elements), no pills or `rounded-full`, no glass, `backdrop-filter` or blur, no gradients or glows, no sparkle icons or emoji, and no colored status dots or badges. A new best is said in words, and so is a figure with nothing behind it (none yet), never a zero.
+- Nothing that reads as generated: no `·`, `•` or `∙` separators (use spacing, a comma, "with" or separate elements), no pills or `rounded-full`, no glass, `backdrop-filter` or blur, no gradients or glows, no sparkle icons or emoji, and no colored status dots or badges. A new best is said in words, and a score or average with no tests says none yet, though a count can show 0.
 - The rarity stars (`RarityStars`) are the one deliberate colored mark: flat five point stars, one for common, two for rare and three for legendary, each rarity's color the same in every look. They sit 1px apart, 11px on cafe tiles and 12px elsewhere. The word follows 6px after wherever there's room (Siamese, two stars, Rare), as on the line under a cat's name (`RarityLine`), and tiles show stars alone with the word in their spoken name.
 - Corners stop at 8px, and a soft shadow is always one of the theme's tokens. Continue with Google keeps the look of Google's own button (`.gbtn`), as Google's branding asks.
 - One filled button per screen: `Button` in `primary`, in ink. The rest are `secondary`, `ghost`, `danger`, or `dangerFilled`, the red fill a typed confirm's button takes once it's ready, which counts as the screen's filled one. Text links are `.lnk`.
