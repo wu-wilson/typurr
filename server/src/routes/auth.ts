@@ -60,6 +60,10 @@ function sameState(answered: string, kept: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+function landBackKeepingPending(res: Response): void {
+  res.redirect(303, UNFINISHED);
+}
+
 function landBack(res: Response, sub: string | null): void {
   setPending(res, null);
   res.redirect(303, sub === null ? UNFINISHED : `${LANDING}#ok=${encodeURIComponent(sub)}`);
@@ -81,7 +85,7 @@ signInRouter.get('/auth/google/callback', signInLimiter, async (req, res) => {
   const { code, state, error } = req.query;
   if (!pending || typeof state !== 'string' || !sameState(state, pending.state)) {
     console.warn("Sign in didn't finish: no matching sign in");
-    res.redirect(303, UNFINISHED);
+    landBackKeepingPending(res);
     return;
   }
   if (typeof code !== 'string') {

@@ -9,9 +9,10 @@ import type { RateLimitRequestHandler } from 'express-rate-limit';
 
 const HOUR_MS = 60 * 60 * 1000;
 const IPV6_SUBNET = 56;
+const RAILWAY_VISITOR_IP_HEADER = 'x-real-ip';
 
 function visitorIp(req: Request): string {
-  return `ip:${ipKeyGenerator(req.get('x-real-ip') ?? req.ip ?? '', IPV6_SUBNET)}`;
+  return `ip:${ipKeyGenerator(req.get(RAILWAY_VISITOR_IP_HEADER) ?? req.ip ?? '', IPV6_SUBNET)}`;
 }
 
 function accountOrIp(req: Request, res: Response): string {

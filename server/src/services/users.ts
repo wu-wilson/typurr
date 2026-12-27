@@ -29,6 +29,7 @@ export interface LockedUser {
 const UNKNOWN_ZONE = '22023';
 const DATA_EXCEPTION_CLASS = '22';
 const CHECK_VIOLATION = '23514';
+const RAISES_IF_ZONE_UNKNOWN = '(now() AT TIME ZONE $2) IS NOT NULL';
 
 function isUnusableZone(err: unknown): boolean {
   const code = sqlState(err);
@@ -91,7 +92,7 @@ export async function updateTimeZone(userId: number, zone: string): Promise<void
   try {
     await query(
       `UPDATE users SET time_zone = $2
-        WHERE id = $1 AND time_zone <> $2 AND (now() AT TIME ZONE $2) IS NOT NULL`,
+        WHERE id = $1 AND time_zone <> $2 AND ${RAISES_IF_ZONE_UNKNOWN}`,
       [userId, name],
     );
   } catch (err) {

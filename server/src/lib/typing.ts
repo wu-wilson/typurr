@@ -47,8 +47,9 @@ export function findImplausibility(test: PlausibilityInput, results: TypingResul
 
   const keys = Object.values(test.keyCounts);
   const presses = keys.reduce((sum, [pressed]) => sum + pressed, 0);
-  const typed = test.correctChars + test.incorrectChars + test.extraChars;
-  if (typed === 0 || keys.some(([pressed, missed]) => missed > pressed) || presses < test.correctChars + test.incorrectChars) {
+  const charsWithAKey = test.correctChars + test.incorrectChars;
+  const typed = charsWithAKey + test.extraChars;
+  if (typed === 0 || keys.some(([pressed, missed]) => missed > pressed) || presses < charsWithAKey) {
     return 'counts';
   }
   return null;

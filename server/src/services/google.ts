@@ -46,11 +46,12 @@ export async function startGoogleSignIn(): Promise<GoogleSignIn> {
   return { url, state, verifier: codeVerifier };
 }
 
-async function readVerifiedToken(idToken: string): Promise<TokenPayload | undefined> {
+async function verifyIdToken(idToken: string): Promise<TokenPayload | undefined> {
   try {
     return (await client.verifyIdToken({ idToken, audience: config.googleClientId })).getPayload();
   } catch (err) {
-    if (!(err instanceof gaxios.GaxiosError)) return undefined;
+    const certificatesUnavailable = err instanceof gaxios.GaxiosError;
+    if (!certificatesUnavailable) return undefined;
     throw err.response ? new Error(`Google's certificates answered ${err.response.status}`) : err;
   }
 }
@@ -67,7 +68,7 @@ export async function finishGoogleSignIn(code: string, verifier: string): Promis
     }
     throw err;
   }
-  const payload = idToken ? await readVerifiedToken(idToken) : undefined;
+  const payload = idToken ? await verifyIdToken(idToken) : undefined;
   if (!payload?.sub || !payload.email) {
     console.warn('Google ID token refused');
     return null;
