@@ -21,10 +21,10 @@ export type KibbleNews =
       rule: string | null;
     };
 
-export const UNSAVED_LINES: Record<UnsavedReason, { title: string; body: string }> = {
+export const UNSAVED_LINES: Record<UnsavedReason, { title: string; body: string | null }> = {
   failed: { title: "This test didn't save.", body: 'Your other tests are safe.' },
   refused: { title: "That test didn't add up, so it wasn't saved.", body: 'Your other tests are safe.' },
-  signedOut: { title: "You were signed out, so this test wasn't saved.", body: '' },
+  signedOut: { title: "You were signed out, so this test wasn't saved.", body: null },
 };
 
 export function unsavedReason(status: UnsavedReason, signedIn: boolean): UnsavedReason {

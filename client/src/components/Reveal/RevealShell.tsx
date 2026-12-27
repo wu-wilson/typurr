@@ -5,10 +5,13 @@ import { useEscape } from '../../hooks/useEscape';
 import { useModal } from '../../hooks/useModal';
 
 export const REVEAL_SCALE = 4;
-const CLEAR_OF_HOP = {
-  middle: 'pt-[max(calc(152px+env(safe-area-inset-top)),calc(50dvh-45px))]',
-  high: 'pt-[max(calc(152px+env(safe-area-inset-top)),calc(50dvh-150px))]',
-};
+const HOP_HEIGHT = 38;
+const RISE_FROM_MIDDLE = { usual: 45, tall: 150 };
+
+function cardTop(tall: boolean): string {
+  const clearOfHop = `calc(${HOP_HEIGHT * REVEAL_SCALE}px + env(safe-area-inset-top))`;
+  return `max(${clearOfHop}, calc(50dvh - ${tall ? RISE_FROM_MIDDLE.tall : RISE_FROM_MIDDLE.usual}px))`;
+}
 
 interface RevealShellProps {
   dialogRef: React.RefObject<HTMLDivElement | null>;
@@ -73,7 +76,7 @@ export const RevealShell: React.FC<RevealShellProps> = ({
       onKeyDown={handleKeyDown}
       className={`fixed inset-0 z-modal overflow-y-auto overscroll-contain [scrollbar-gutter:stable_both-edges] scroll-pb-[calc(8px+env(safe-area-inset-bottom))] bg-scrim px-5 pb-[calc(24px+env(safe-area-inset-bottom))] text-ink focus:no-ring ${className}`}
     >
-      <div className={`mx-auto w-full max-w-[520px] ${tall ? CLEAR_OF_HOP.high : CLEAR_OF_HOP.middle}`}>
+      <div className="mx-auto w-full max-w-[520px]" style={{ paddingTop: cardTop(tall) }}>
         <div className={`relative rounded bg-surface px-[30px] pb-6 pt-[26px] text-center shadow-modal max-md:px-5 ${cardClassName}`}>{children}</div>
       </div>
       <p aria-live="polite" className="sr-only">

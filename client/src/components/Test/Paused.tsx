@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 
-import { onceTapLands } from './press';
 import { Shelf, ShelfMessage } from './Shelf';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
@@ -23,7 +22,7 @@ export const Paused: React.FC<PausedProps> = ({ run, onStartOver }) => {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    const timer = onceTapLands(() => headingRef.current?.scrollIntoView({ block: 'nearest' }));
+    const timer = window.setTimeout(() => headingRef.current?.scrollIntoView({ block: 'nearest' }));
     return () => window.clearTimeout(timer);
   }, []);
 

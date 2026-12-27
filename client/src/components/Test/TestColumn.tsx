@@ -4,7 +4,6 @@ import { CapsLockNote } from './CapsLockNote';
 import { KeyHints } from './KeyHints';
 import { LeftAlone } from './LeftAlone';
 import { Paused } from './Paused';
-import { keepFocus } from './press';
 import { Shelf } from './Shelf';
 import { TestHeader } from './TestHeader';
 import { TypingArea } from './TypingArea';
@@ -55,7 +54,7 @@ export const TestColumn: React.FC<TestColumnProps> = ({ test, phone, onboarding,
       <div className="grid grid-cols-[minmax(0,1fr)]">
         <div
           aria-live={running ? 'off' : undefined}
-          onMouseDown={running ? keepFocus : undefined}
+          onMouseDown={running ? (event) => event.preventDefault() : undefined}
           className={`fade col-start-1 row-start-1 ${running ? QUIET : ''} ${testShelf ? 'invisible' : ''}`}
         >
           {onboarding}

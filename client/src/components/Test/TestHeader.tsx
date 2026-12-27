@@ -2,7 +2,6 @@ import React, { memo } from 'react';
 
 import { Countdown } from './Countdown';
 import { LengthDropdown } from './LengthDropdown';
-import { keepFocus } from './press';
 import { TestSheet } from './TestSheet';
 import { Checkbox } from '../common/Checkbox';
 import { Icon } from '../common/Icon';
@@ -14,6 +13,10 @@ import { MODE_NAMES, modePhrase, withExtras } from '../../constants/typing';
 
 import type { Run } from './run';
 import type { TestPhase } from '../../hooks/useTypingTest';
+
+function keepFocus(event: React.MouseEvent): void {
+  event.preventDefault();
+}
 
 interface TestHeaderProps {
   run: Run;

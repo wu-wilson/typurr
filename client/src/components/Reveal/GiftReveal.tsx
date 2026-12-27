@@ -39,8 +39,8 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
   const slow = useAfterDelay(claiming, SLOW_MS);
   const [cheeringFor, setCheeringFor] = useState<number | null>(null);
   useEffect(() => {
-    const onceSitting = window.setTimeout(() => setCheeringFor(gift.id));
-    return () => window.clearTimeout(onceSitting);
+    const timer = window.setTimeout(() => setCheeringFor(gift.id));
+    return () => window.clearTimeout(timer);
   }, [gift.id]);
 
   useLayoutEffect(() => {

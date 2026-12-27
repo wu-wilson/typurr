@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 
-import { keepFocus } from './press';
 import { Words } from './Words';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
@@ -37,7 +36,7 @@ export const TypingArea: React.FC<TypingAreaProps> = ({ test, faded }) => {
   return (
     <div
       ref={areaRef}
-      onMouseDown={keepFocus}
+      onMouseDown={(event) => event.preventDefault()}
       onClick={test.focusWords}
       className={`fade cursor-text overflow-x-clip px-4 pb-[18px] pt-4 md:px-12 md:pb-[34px] md:pt-8 ${faded ? 'opacity-40' : ''}`}
     >
