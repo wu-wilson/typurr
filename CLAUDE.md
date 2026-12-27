@@ -14,6 +14,10 @@ Look and feel come first: clean, calm, dense and professional, on a white page, 
 - **schema.sql**: the Postgres 18 schema and the 50 seeded cats, which `launch.sh` applies on every start when the database is reachable.
 - **.railway/railway.ts**: the whole Railway project (Postgres, the client at `typurr.dev`, the server at `api.typurr.dev` and the cron), with a `package.json` for the SDK alone.
 
+## Commands
+
+- `railway redeploy --service <name> --from-source --yes` deploys `master` to production, where the name is `server`, `client` or `cron`. Deploys are manual, so only run this when asked.
+
 ## Key Decisions
 
 - **Only signed in players are kept.** A guest's test gets its result from the client's math, with the server's formulas, and nothing is sent or kept. Unlock your first cat asks a guest to sign in, then opens the boxes the account has left.
