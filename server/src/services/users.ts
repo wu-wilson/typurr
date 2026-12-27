@@ -27,14 +27,14 @@ export interface LockedUser {
 }
 
 const UNKNOWN_ZONE = '22023';
-const DATA_EXCEPTION_CLASS = '22';
 const CHECK_VIOLATION = '23514';
-const RAISES_IF_ZONE_UNKNOWN = '(now() AT TIME ZONE $2) IS NOT NULL';
 
-function isUnusableZone(err: unknown): boolean {
-  const code = sqlState(err);
-  if (code?.startsWith(DATA_EXCEPTION_CLASS)) return true;
-  return code === CHECK_VIOLATION && typeof err === 'object' && err !== null && 'constraint' in err && err.constraint === 'users_time_zone_check';
+function knownToPostgres(zone: string): string {
+  return `pg_input_is_valid('2000-01-01 ' || ${zone}, 'timestamptz')`;
+}
+
+function failsZoneCheck(err: unknown): boolean {
+  return sqlState(err) === CHECK_VIOLATION && typeof err === 'object' && err !== null && 'constraint' in err && err.constraint === 'users_time_zone_check';
 }
 
 export async function findOrCreateUser(profile: GoogleProfile): Promise<number> {
@@ -92,11 +92,11 @@ export async function updateTimeZone(userId: number, zone: string): Promise<void
   try {
     await query(
       `UPDATE users SET time_zone = $2
-        WHERE id = $1 AND time_zone <> $2 AND ${RAISES_IF_ZONE_UNKNOWN}`,
+        WHERE id = $1 AND time_zone <> $2 AND ${knownToPostgres('$2')}`,
       [userId, name],
     );
   } catch (err) {
-    if (!isUnusableZone(err)) throw err;
+    if (!failsZoneCheck(err)) throw err;
   }
 }
 
