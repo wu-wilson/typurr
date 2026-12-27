@@ -4,13 +4,13 @@ import { usePlayer } from '../store/player';
 
 import { caretToEnd, isCharacterKey, isInputMethodKey } from '../lib/focus';
 
+import { FIREFOX } from '../constants/config';
+
 import type { TypingTest } from './useTypingTest';
 
 const BACKSPACE_SENTINEL = ' ';
 
 const NO_BEFOREINPUT = '';
-
-const FIREFOX = navigator.userAgent.includes('Firefox');
 
 const CARET_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']);
 
