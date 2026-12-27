@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
+import { keepFocus } from './press';
 import { Words } from './Words';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
@@ -28,15 +29,15 @@ export const TypingArea: React.FC<TypingAreaProps> = ({ test, faded }) => {
 
   const running = test.phase === 'running';
   useEffect(() => {
-    const show = (): void => areaRef.current?.firstElementChild?.scrollIntoView({ block: 'nearest' });
-    if (running) show();
-    return faded ? show : undefined;
+    const scrollToWords = (): void => areaRef.current?.firstElementChild?.scrollIntoView({ block: 'nearest' });
+    if (running) scrollToWords();
+    return faded ? scrollToWords : undefined;
   }, [running, faded]);
 
   return (
     <div
       ref={areaRef}
-      onMouseDown={(event) => event.preventDefault()}
+      onMouseDown={keepFocus}
       onClick={test.focusWords}
       className={`fade cursor-text overflow-x-clip px-4 pb-[18px] pt-4 md:px-12 md:pb-[34px] md:pt-8 ${faded ? 'opacity-40' : ''}`}
     >

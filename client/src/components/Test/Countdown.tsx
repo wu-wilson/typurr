@@ -13,9 +13,11 @@ interface CountdownProps {
 export const Countdown: React.FC<CountdownProps> = ({ run, running }) => {
   const timeLeft = usePlayer((state) => state.settings.timeLeft);
   const liveSpeed = usePlayer((state) => state.settings.liveSpeed);
-  const { left, wpm } = useTestClock(run, running && (liveSpeed || timeLeft !== 'off'), liveSpeed);
+  const showing = liveSpeed || timeLeft !== 'off';
+  const { left, wpm } = useTestClock(run, running && showing, liveSpeed);
   const { length, mode } = run.kind;
-  const minWidth = mode === 'words' ? `${`${length - 1}/${length}`.length}ch` : undefined;
+  const widestCount = `${length - 1}/${length}`;
+  const minWidth = mode === 'words' ? `${widestCount.length}ch` : undefined;
 
   return (
     <>

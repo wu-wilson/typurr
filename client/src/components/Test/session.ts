@@ -2,12 +2,12 @@ import { countChars } from '../../lib/typing';
 
 import type { KeyCounts } from '../../types/test';
 
-const MAX_TYPED = 17;
+const MAX_LETTERS_PER_WORD = 17;
 
 export interface SecondTally {
   presses: number;
   errors: number;
-  correct: number;
+  correctSoFar: number;
 }
 
 export interface Session {
@@ -22,7 +22,7 @@ export function createSession(words: string[]): Session {
 }
 
 export function quietSecond(seconds: readonly SecondTally[]): SecondTally {
-  return { presses: 0, errors: 0, correct: seconds.at(-1)?.correct ?? 0 };
+  return { presses: 0, errors: 0, correctSoFar: seconds.at(-1)?.correctSoFar ?? 0 };
 }
 
 function countPress(keyCounts: KeyCounts, expected: string, missed: boolean): void {
@@ -36,7 +36,7 @@ function tally(session: Session, second: number, press: 'none' | 'ok' | 'error')
   const slot = seconds[second];
   if (press !== 'none') slot.presses++;
   if (press === 'error') slot.errors++;
-  slot.correct = countChars(session.words, session.typed).correctChars;
+  slot.correctSoFar = countChars(session.words, session.typed).correctChars;
 }
 
 export function typeChar(session: Session, char: string, second: number): boolean {
@@ -52,7 +52,7 @@ export function typeChar(session: Session, char: string, second: number): boolea
     tally(session, second, skipped ? 'error' : 'ok');
     return true;
   }
-  if (attempt.length >= MAX_TYPED) return false;
+  if (attempt.length >= MAX_LETTERS_PER_WORD) return false;
   const expected = attempt.length < word.length ? word[attempt.length] : null;
   if (expected !== null) countPress(keyCounts, expected, char !== expected);
   typed[index] = attempt + char;
@@ -60,14 +60,14 @@ export function typeChar(session: Session, char: string, second: number): boolea
   return true;
 }
 
-export function deleteBack(session: Session, whole: boolean, second: number): boolean {
+export function deleteBack(session: Session, wholeWord: boolean, second: number): boolean {
   const { words, typed } = session;
   const index = typed.length - 1;
   if (typed[index].length > 0) {
-    typed[index] = whole ? '' : typed[index].slice(0, -1);
+    typed[index] = wholeWord ? '' : typed[index].slice(0, -1);
   } else if (index > 0 && typed[index - 1] !== words[index - 1]) {
     typed.pop();
-    if (whole) typed[index - 1] = '';
+    if (wholeWord) typed[index - 1] = '';
   } else {
     return false;
   }

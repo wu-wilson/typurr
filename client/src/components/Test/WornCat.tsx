@@ -16,11 +16,8 @@ import { catName } from '../../constants/cats';
 import type { CatMove } from '../common/catMoves';
 
 const NAP_REACH = 16;
-
 const STIRS: CatMove[] = ['tailFlick', 'tailFlick', 'tailFlick', 'slowBlink', 'stretch', 'strollLeft'];
-
 const STIRS_BY_BOXES = STIRS.filter((move) => move !== 'strollLeft');
-
 const STIR_EVERY = { least: 6_000, most: 12_000 };
 
 interface WornCatProps {

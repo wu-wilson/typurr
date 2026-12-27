@@ -33,7 +33,8 @@ export const TestSheet: React.FC<TestSheetProps> = ({ open, onClose, kind }) => 
   const setPunctuation = useTestOptions((state) => state.setPunctuation);
   const setNumbers = useTestOptions((state) => state.setNumbers);
   const handleMode = (mode: Mode): void => {
-    if (mode !== kind.mode) pickLength(mode, LENGTHS[mode][1]);
+    const [, startingLength] = LENGTHS[mode];
+    if (mode !== kind.mode) pickLength(mode, startingLength);
   };
   const lengthLabel = kind.mode === 'time' ? 'Seconds' : 'Words';
 

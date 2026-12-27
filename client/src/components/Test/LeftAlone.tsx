@@ -29,6 +29,8 @@ export const LeftAlone: React.FC<LeftAloneProps> = ({ onStartAgain }) => {
     if (isFocusLost()) headingRef.current?.focus({ preventScroll: true });
   }, [phone]);
 
+  const titleReadOnFocus = <span aria-live="off">{`You wandered off (${name ? `${name} dozed off` : "the room didn't mind"})`}</span>;
+
   return (
     <Shelf
       actions={
@@ -44,10 +46,7 @@ export const LeftAlone: React.FC<LeftAloneProps> = ({ onStartAgain }) => {
         </>
       }
     >
-      <ShelfMessage
-        title={<span aria-live="off">{`You wandered off (${name ? `${name} dozed off` : "the room didn't mind"})`}</span>}
-        headingRef={headingRef}
-      >
+      <ShelfMessage title={titleReadOnFocus} headingRef={headingRef}>
         No keys for 10 seconds, so this one won't count.
       </ShelfMessage>
     </Shelf>

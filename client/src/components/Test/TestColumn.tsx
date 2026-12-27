@@ -4,6 +4,7 @@ import { CapsLockNote } from './CapsLockNote';
 import { KeyHints } from './KeyHints';
 import { LeftAlone } from './LeftAlone';
 import { Paused } from './Paused';
+import { keepFocus } from './press';
 import { Shelf } from './Shelf';
 import { TestHeader } from './TestHeader';
 import { TypingArea } from './TypingArea';
@@ -44,22 +45,22 @@ export const TestColumn: React.FC<TestColumnProps> = ({ test, phone, onboarding,
     setShelfHeld(running && height ? { phone, height } : null);
   }, [running]);
 
-  let said: React.ReactNode = null;
-  if (phase === 'abandoned') said = <LeftAlone onStartAgain={restart} />;
-  else if (phase === 'paused') said = <Paused run={run} onStartOver={restart} />;
-  else if (capsLock && (running || !onboarding)) said = <Shelf note={<CapsLockNote />} />;
-  let shelf = said ?? <Shelf />;
+  let testShelf: React.ReactNode = null;
+  if (phase === 'abandoned') testShelf = <LeftAlone onStartAgain={restart} />;
+  else if (phase === 'paused') testShelf = <Paused run={run} onStartOver={restart} />;
+  else if (capsLock && (running || !onboarding)) testShelf = <Shelf note={<CapsLockNote />} />;
+  let shelf = testShelf ?? <Shelf />;
   if (onboarding) {
     shelf = (
       <div className="grid grid-cols-[minmax(0,1fr)]">
         <div
           aria-live={running ? 'off' : undefined}
-          onMouseDown={running ? (event) => event.preventDefault() : undefined}
-          className={`fade col-start-1 row-start-1 ${running ? QUIET : ''} ${said ? 'invisible' : ''}`}
+          onMouseDown={running ? keepFocus : undefined}
+          className={`fade col-start-1 row-start-1 ${running ? QUIET : ''} ${testShelf ? 'invisible' : ''}`}
         >
           {onboarding}
         </div>
-        {said && <div className="col-start-1 row-start-1 self-end">{said}</div>}
+        {testShelf && <div className="col-start-1 row-start-1 self-end">{testShelf}</div>}
       </div>
     );
   }

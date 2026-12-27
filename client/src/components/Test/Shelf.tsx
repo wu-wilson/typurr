@@ -5,6 +5,7 @@ import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { usePlayer } from '../../store/player';
 
 export const NARROW_EDGE_QUERY = '(max-width: 335px)';
+const CLEAR_OF_CAT = 'pr-[208px]';
 
 interface ShelfMessageProps {
   title: React.ReactNode;
@@ -30,7 +31,7 @@ interface ShelfProps {
 
 export const Shelf: React.FC<ShelfProps> = ({ art, note, children, actions }) => {
   const phone = useBreakpoint() === 'phone';
-  const perched = usePlayer((state) => state.worn !== null);
+  const catPerched = usePlayer((state) => state.worn !== null);
   const narrow = useMediaQuery(NARROW_EDGE_QUERY);
   const message = children && (
     <div className="grid w-full grid-cols-[minmax(0,1fr)] max-md:place-items-center md:items-end">
@@ -48,7 +49,7 @@ export const Shelf: React.FC<ShelfProps> = ({ art, note, children, actions }) =>
             {actions && <div className="mt-4 flex w-full flex-col items-center gap-2 text-label text-ink-3">{actions}</div>}
           </div>
         )}
-        <div className={`flex min-h-[76px] items-end ${perched ? `justify-start ${narrow ? 'pl-2' : 'pl-4'}` : 'justify-center'}`}>
+        <div className={`flex min-h-[76px] items-end ${catPerched ? `justify-start ${narrow ? 'pl-2' : 'pl-4'}` : 'justify-center'}`}>
           {art}
           {note && !message && <div className="pb-3.5">{note}</div>}
         </div>
@@ -56,7 +57,7 @@ export const Shelf: React.FC<ShelfProps> = ({ art, note, children, actions }) =>
     );
   }
   return (
-    <div className={`mt-5 flex min-h-[76px] w-full items-end gap-4 pl-6 ${perched ? 'pr-[208px]' : 'pr-6'}`}>
+    <div className={`mt-5 flex min-h-[76px] w-full items-end gap-4 pl-6 ${catPerched ? CLEAR_OF_CAT : 'pr-6'}`}>
       {art}
       <div className="flex min-w-0 flex-1 flex-wrap items-end gap-4 pb-3.5">
         <div className="min-w-0 flex-[1_1_240px]">{message || note}</div>

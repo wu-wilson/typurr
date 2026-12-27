@@ -8,7 +8,7 @@ import { useWordLines } from '../../hooks/useWordLines';
 import type { Session } from './session';
 import type { Settings } from '../../types/settings';
 
-const DRAWN = 72;
+const WORDS_DRAWN = 72;
 
 function caretShape(caret: Settings['caret']): { className: string; style: React.CSSProperties } {
   if (caret === 'block') {
@@ -36,6 +36,7 @@ export const Words: React.FC<WordsProps> = ({ session, inputRef, fontSize, lineH
   const index = session.typed.length - 1;
   const typedLength = session.typed[index].length;
   const first = useWordLines(flowRef, index, typedLength, fontSize);
+  const throughCaret = index + 1;
   const shape = caretShape(caret);
   useCaret(flowRef, caretRef, inputRef, index, typedLength, blink);
 
@@ -47,7 +48,7 @@ export const Words: React.FC<WordsProps> = ({ session, inputRef, fontSize, lineH
       style={{ fontSize, lineHeight, height: `${lines}lh` }}
     >
       <div ref={flowRef} className="relative">
-        {session.words.slice(first, Math.max(first + DRAWN, index + 1)).map((word, offset) => {
+        {session.words.slice(first, Math.max(first + WORDS_DRAWN, throughCaret)).map((word, offset) => {
           const at = first + offset;
           return (
             <Fragment key={at}>

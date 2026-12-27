@@ -22,14 +22,14 @@ export function speedPoints(seconds: readonly SecondTally[], durationMs: number)
     spans.pop();
     const before = spans[spans.length - 1];
     before.ms += last.ms;
-    before.tally = { presses: before.tally.presses + last.tally.presses, errors: before.tally.errors + last.tally.errors, correct: last.tally.correct };
+    before.tally = { presses: before.tally.presses + last.tally.presses, errors: before.tally.errors + last.tally.errors, correctSoFar: last.tally.correctSoFar };
   }
   let elapsed = 0;
   return spans.map(({ tally, ms }, index) => {
     elapsed += ms;
     return {
       second: index + 1,
-      wpm: elapsed > 0 ? tally.correct / 5 / (elapsed / 60_000) : 0,
+      wpm: elapsed > 0 ? tally.correctSoFar / 5 / (elapsed / 60_000) : 0,
       raw: ms > 0 ? tally.presses / 5 / (ms / 60_000) : 0,
       errors: tally.errors,
     };

@@ -9,6 +9,7 @@ import type { CharCounts } from '../../lib/typing';
 import type { KeyCounts, TestKind } from '../../types/test';
 
 const LOOKAHEAD = 80;
+const MIN_LIVE_MS = 1000;
 
 export interface FinishedTest {
   counts: CharCounts;
@@ -21,7 +22,7 @@ export interface FinishedTest {
 export interface Engine {
   session: Session;
   type: (char: string, now: number) => boolean;
-  back: (whole: boolean, now: number) => boolean;
+  back: (wholeWord: boolean, now: number) => boolean;
   touch: (now: number) => void;
   pause: (now: number) => void;
   resume: (now: number) => void;
@@ -36,7 +37,7 @@ function wordsDone({ words, typed }: Session): boolean {
   return typed.length > words.length || (typed.length === words.length && typed[typed.length - 1] === words[words.length - 1]);
 }
 
-export function createEngine(kind: TestKind, words: string[], more?: () => string): Engine {
+export function createEngine(kind: TestKind, words: string[], nextWord?: () => string): Engine {
   const session = createSession(words);
   const limit = kind.mode === 'time' ? kind.length * 1000 : Number.POSITIVE_INFINITY;
   let banked = 0;
@@ -45,7 +46,7 @@ export function createEngine(kind: TestKind, words: string[], more?: () => strin
   let endedAt: number | null = null;
 
   const topUp = (): void => {
-    while (more && session.words.length < session.typed.length + LOOKAHEAD) session.words.push(more());
+    while (nextWord && session.words.length < session.typed.length + LOOKAHEAD) session.words.push(nextWord());
   };
   const activeMs = (now: number): number => Math.min(limit, banked + (since === null ? 0 : now - since));
   const over = (now: number): boolean => endedAt !== null || activeMs(now) >= limit;
@@ -62,10 +63,10 @@ export function createEngine(kind: TestKind, words: string[], more?: () => strin
       if (kind.mode === 'words' && wordsDone(session)) endedAt = lastKey;
       return changed;
     },
-    back: (whole, now) => {
+    back: (wholeWord, now) => {
       if (over(now)) return false;
       lastKey = activeMs(now);
-      return deleteBack(session, whole, Math.floor(lastKey / 1000));
+      return deleteBack(session, wholeWord, Math.floor(lastKey / 1000));
     },
     touch: (now) => {
       lastKey = activeMs(now);
@@ -81,7 +82,7 @@ export function createEngine(kind: TestKind, words: string[], more?: () => strin
     idleMs: (now) => activeMs(now) - lastKey,
     over,
     liveWpm: (now) => {
-      const minutes = Math.max(1000, activeMs(now)) / 60_000;
+      const minutes = Math.max(MIN_LIVE_MS, activeMs(now)) / 60_000;
       return countChars(session.words, session.typed).correctChars / 5 / minutes;
     },
     finish: (now) => {
