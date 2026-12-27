@@ -3,6 +3,7 @@ import { defineRailway, github, postgres, preserve, project, service } from "rai
 import type { ServiceConfigInput, VariableValue } from "railway/iac";
 
 const repo = "wu-wilson/typurr";
+const apiTimeoutSeconds = 20;
 const googleClientId = "330279561073-0efca9uqc3vu385qd1an595gmddf9aj0.apps.googleusercontent.com";
 
 export default defineRailway(() => {
@@ -34,7 +35,7 @@ export default defineRailway(() => {
         healthcheckTimeout: 100,
         restartPolicyType: "ON_FAILURE",
         restartPolicyMaxRetries: 10,
-        drainingSeconds: 20,
+        drainingSeconds: apiTimeoutSeconds,
       },
       domains: [domain],
       env,
