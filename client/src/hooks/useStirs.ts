@@ -33,11 +33,9 @@ export function useStirs(candidates: StirCandidate[], quiet: boolean, every: Sti
     if (stir) return;
     const timer = window.setTimeout(
       () => {
+        setTurn((count) => count + 1);
         const { candidates: now, quiet: still } = latest.current;
-        if (still || document.hidden || now.length === 0) {
-          setTurn((count) => count + 1);
-          return;
-        }
+        if (still || document.hidden || now.length === 0) return;
         const { id, moves } = now[Math.floor(Math.random() * now.length)];
         setStir({ id, move: moves[Math.floor(Math.random() * moves.length)] });
       },
