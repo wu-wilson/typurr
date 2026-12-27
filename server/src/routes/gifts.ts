@@ -7,7 +7,6 @@ import { claimGift } from '../services/gifts';
 
 import { formatIssues } from '../lib/formatIssues';
 
-/** Gifts route: `POST /api/gifts/:id/claim` claims a gift of kibble and answers it with the balance after. */
 export const giftsRouter = Router();
 
 giftsRouter.post('/gifts/:id/claim', accountLimiter, async (req, res) => {

@@ -7,7 +7,6 @@ import { getStats } from '../services/stats';
 
 import { formatIssues } from '../lib/formatIssues';
 
-/** Stats route: `GET /api/stats?mode&length&punctuation&numbers&range` answers one combination's stats over a range. */
 export const statsRouter = Router();
 
 statsRouter.get('/stats', readLimiter, async (req, res) => {
