@@ -1,20 +1,13 @@
--- Typurr's Postgres 18 schema and its 50 cats. A guest keeps nothing here, only a signed in Google account does.
--- It's idempotent, so launch.sh applies it on every start, and a later change is added here the same way.
-
 SET client_min_messages = warning;
 
 BEGIN;
 
--- The 50 cats and what a box needs to roll one. Their names, art and colors ship with the client.
 CREATE TABLE IF NOT EXISTS cats (
   id      text PRIMARY KEY CHECK (id ~ '^[a-z]+$'),
   rarity  text NOT NULL CHECK (rarity IN ('common', 'rare', 'legendary')),
   look    text NOT NULL CHECK (look IN ('light', 'dark'))
 );
 
--- One row per Google account. Its kibble day ends at midnight in time_zone, which has to be a name like
--- America/New_York, since Postgres reads offsets the opposite way to JavaScript. The worn and profile cats must be cats
--- the account has unlocked, and those keys are added further down, once user_cats exists.
 CREATE TABLE IF NOT EXISTS users (
   id              integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   google_sub      text NOT NULL UNIQUE,
@@ -28,8 +21,6 @@ CREATE TABLE IF NOT EXISTS users (
   created_at      timestamptz NOT NULL DEFAULT now()
 );
 
--- A signed in browser. Only its token's SHA-256 is stored, so a copy of the database can't sign anyone in, and the
--- session's expiry slides forward once a day while its player keeps visiting.
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash  bytea PRIMARY KEY CHECK (octet_length(token_hash) = 32),
   user_id     integer NOT NULL REFERENCES users (id) ON DELETE CASCADE,
@@ -38,8 +29,6 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE INDEX IF NOT EXISTS sessions_user_id_idx ON sessions (user_id);
 CREATE INDEX IF NOT EXISTS sessions_expires_at_idx ON sessions (expires_at);
 
--- The cats each account has unlocked, one row each, so a box never holds a cat you already have. A starter cat keeps
--- its box's slot, a cat in the cafe keeps its seat, and request_id lets a retried box hand back the same cat.
 CREATE TABLE IF NOT EXISTS user_cats (
   user_id       integer NOT NULL REFERENCES users (id) ON DELETE CASCADE,
   cat_id        text NOT NULL REFERENCES cats (id),
@@ -64,8 +53,6 @@ BEGIN
 END
 $$;
 
--- Every saved test, keyed by the id the browser gave it, so a save retried after a lost answer still lands once. A test
--- that earned kibble records its local day and which of that day's five it was, and that day stays within a day of UTC.
 CREATE TABLE IF NOT EXISTS tests (
   user_id          integer NOT NULL REFERENCES users (id) ON DELETE CASCADE,
   client_id        uuid NOT NULL,
@@ -103,8 +90,6 @@ CREATE INDEX IF NOT EXISTS tests_user_id_mode_length_punctuation_numbers_finishe
 CREATE INDEX IF NOT EXISTS tests_user_id_cat_id_idx
   ON tests (user_id, cat_id) INCLUDE (wpm);
 
--- Kibble given by hand, with an optional message. A gift with no user_id goes to every account that existed when it
--- was given.
 CREATE TABLE IF NOT EXISTS kibble_gifts (
   id        integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id   integer REFERENCES users (id) ON DELETE CASCADE,
@@ -115,8 +100,6 @@ CREATE TABLE IF NOT EXISTS kibble_gifts (
 CREATE INDEX IF NOT EXISTS kibble_gifts_user_id_given_at_idx
   ON kibble_gifts (user_id, given_at);
 
--- The gifts each account has claimed. Kibble is never stored but counted from earning tests, these claims and cats
--- from the shop. That's why a claimed gift can't be deleted, since its kibble may already be spent.
 CREATE TABLE IF NOT EXISTS kibble_gift_claims (
   user_id     integer NOT NULL REFERENCES users (id) ON DELETE CASCADE,
   gift_id     integer NOT NULL REFERENCES kibble_gifts (id),
