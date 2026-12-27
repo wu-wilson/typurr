@@ -2,10 +2,8 @@ import React from 'react';
 
 import { BOX_COST } from '../../constants/economy';
 
-/** The outline a round piece and a ring share. */
 const CIRCLE = 'M-5.9 0a5.9 5.9 0 1 1 11.8 0a5.9 5.9 0 1 1-11.8 0Z';
 
-/** The shapes kibble comes in, each drawn around its own middle: its outline, its shine and its dents. */
 const SHAPES = {
   round: {
     outline: CIRCLE,
@@ -41,19 +39,11 @@ const SHAPES = {
 
 interface PieceProps {
   shape: keyof typeof SHAPES;
-  /** Where it sits, as an SVG transform. */
   at: string;
-  /** Its fill, one of kibble's three browns. */
   tone: 'fill-kibble' | 'fill-kibble-light' | 'fill-kibble-dark';
-  /** Drawn to read small, with a heavier edge and no dents. */
   bold?: boolean;
 }
 
-/**
- * One piece of kibble.
- * @param props - Its shape, its place, its brown and whether it's drawn to read small
- * @returns The piece, for a bowl's heap
- */
 const Piece: React.FC<PieceProps> = ({ shape, at, tone, bold = false }) => {
   const { outline, shine, dents } = SHAPES[shape];
 
@@ -67,22 +57,15 @@ const Piece: React.FC<PieceProps> = ({ shape, at, tone, bold = false }) => {
   );
 };
 
-/** The paw on the bowl, its pad and four toes. */
 const PAW =
   'M0 .2c2.3 0 4.7 2 4.7 4.1C4.7 6 3.3 6.6 2 6.3 1.2 6.1.7 5.9 0 5.9s-1.2.2-2 .4C-3.3 6.6-4.7 6-4.7 4.3-4.7 2.2-2.3.2 0 .2Z' +
   'M-6.51-2.03a1.55 2-24 1 1 1.63 3.65a1.55 2-24 1 1-1.63-3.65ZM-2.48-5.18a1.55 2-8 1 1 .56 3.96a1.55 2-8 1 1-.56-3.96Z' +
   'M2.48-5.18a1.55 2 8 1 1-.56 3.96a1.55 2 8 1 1 .56-3.96ZM6.51-2.03a1.55 2 24 1 1-1.63 3.65a1.55 2 24 1 1 1.63-3.65Z';
 
 interface KibbleIconProps {
-  /** Its size in px: 18 in kibble lines and on a phone's bar, 20 in the desktop header, 24 or 26 beside a price. */
   size?: number;
 }
 
-/**
- * The kibble glyph: a white bowl of brown kibble, outlined in the current text color, its paw in the worn cat's accent.
- * @param props - Its size
- * @returns The glyph, decorative since the line or link it's in reads whole without it
- */
 export const KibbleIcon: React.FC<KibbleIconProps> = ({ size = 18 }) => (
   <svg width={size} height={size} viewBox="0 1.2 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="block flex-none">
     <Piece bold shape="round" at="translate(6.5 9) scale(.53)" tone="fill-kibble-dark" />
@@ -98,7 +81,6 @@ export const KibbleIcon: React.FC<KibbleIconProps> = ({ size = 18 }) => (
   </svg>
 );
 
-/** The detailed bowl's heap, from back to front. */
 const HEAP: PieceProps[] = [
   { shape: 'round', at: 'translate(22 23.5) scale(.94)', tone: 'fill-kibble-dark' },
   { shape: 'triangle', at: 'translate(43 23.5) rotate(12) scale(.96)', tone: 'fill-kibble-dark' },
@@ -112,10 +94,6 @@ const HEAP: PieceProps[] = [
   { shape: 'bean', at: 'translate(32 30) rotate(-6) scale(.92)', tone: 'fill-kibble' },
 ];
 
-/**
- * The kibble glyph drawn in full for a gift's tile, at 68px: the same bowl with ten pieces heaped in it.
- * @returns The bowl, decorative like the glyph
- */
 export const KibbleBowl: React.FC = () => (
   <svg width="68" height="68" viewBox="3 7.5 58 58" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="block flex-none">
     <ellipse cx="32" cy="58" rx="21" ry="2.4" fill="currentColor" opacity=".1" />
@@ -129,22 +107,15 @@ export const KibbleBowl: React.FC = () => (
       stroke="currentColor"
       strokeWidth="2.2"
     />
-    {/* The bowl's shaded side. */}
     <path d="M57.5 31c0 2.2-2.8 4.2-7.3 5.7l-3 13.7c-.7 3.1-3 5.3-6 6h4.2c4 0 7.4-2.8 8.2-6.7Z" fill="currentColor" opacity=".1" />
     <path d={PAW} className="fill-acc" transform="translate(32 47.5) scale(.78)" />
   </svg>
 );
 
 interface KibbleBarProps {
-  /** Kibble so far. */
   value: number;
 }
 
-/**
- * The meter toward the next box: 96 by 4 on the tint, filled in the accent.
- * @param props - The kibble so far
- * @returns The meter, decorative since the line beside it says how much more
- */
 export const KibbleBar: React.FC<KibbleBarProps> = ({ value }) => (
   <span aria-hidden="true" className="block h-1 w-24 flex-none overflow-hidden rounded-2xs bg-tint">
     <b className="block h-full rounded-2xs bg-acc" style={{ width: `${Math.min(100, (value / BOX_COST) * 100)}%` }} />

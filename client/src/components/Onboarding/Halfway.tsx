@@ -14,10 +14,6 @@ import { listed } from '../../lib/format';
 
 import { catName } from '../../constants/cats';
 
-/**
- * Halfway through the starter boxes, on the words card's shelf: the boxes left, Unlock the next cat and Start typing.
- * @returns The halfway shelf
- */
 export const Halfway: React.FC = () => {
   const cats = usePlayer((state) => state.cats);
   const met = startersOf(cats);
@@ -26,8 +22,6 @@ export const Halfway: React.FC = () => {
   const wait = useOnboarding((state) => state.wait);
   const capsLock = useCapsLock();
 
-  // The shelf goes with its buttons, so focus on this one, or none at all, moves to the page first, where typing
-  // reaches the test. A press mid test leaves focus on the words, so the test runs on.
   const handleStart = (event: React.MouseEvent<HTMLButtonElement>): void => {
     if (event.currentTarget === document.activeElement || isFocusLost()) focusMain();
     wait();

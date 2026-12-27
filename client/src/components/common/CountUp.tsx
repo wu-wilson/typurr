@@ -5,15 +5,9 @@ import { COUNT_MS } from '../../constants/animations';
 interface CountUpProps {
   from: number;
   to: number;
-  /** How long it shows `from` before counting (ms). */
   delayMs?: number;
 }
 
-/**
- * A whole number counting up once from where it mounts, frame by frame, easing out over `COUNT_MS`.
- * @param props - Where it starts and ends, and how long it waits first
- * @returns The number this frame, as text
- */
 export const CountUp: React.FC<CountUpProps> = ({ from, to, delayMs = 0 }) => {
   const [value, setValue] = useState(from);
 

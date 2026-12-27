@@ -16,48 +16,36 @@ import { catName } from '../../constants/cats';
 import type { ScreenPoint } from '../../lib/geometry';
 
 interface ShopRevealProps {
-  /** The cat in the box, or null while it's still opening. */
   cat: string | null;
-  /** Closes the reveal once a look is chosen. */
   onClose: () => void;
 }
 
-/**
- * A shop box's reveal, where the whole page tries on the new cat's look until you choose Wear this look or Keep.
- * @param props - The cat, and what closes the reveal once a wear saves, or Keep or Esc keeps the current look
- * @returns The reveal, with a line under the buttons if a wear didn't save, the new look still on
- */
 export const ShopReveal: React.FC<ShopRevealProps> = ({ cat, onClose }) => {
-  // The worn cat names Keep, even while a wear on its way already shows the new one worn. The box's answer can bring
-  // another, put on in another tab.
-  const current = usePlayer((state) => state.worn);
-  const [worn, setWorn] = useState(current);
-  if (current && current !== worn && current !== cat) setWorn(current);
+  const worn = usePlayer((state) => state.worn);
+  const [wornBefore, setWornBefore] = useState(worn);
+  if (worn && worn !== wornBefore && worn !== cat) setWornBefore(worn);
   const setPreviewCat = useUi((state) => state.setPreviewCat);
   const wipe = useLookWipe();
   const wear = useWear();
   const { failed, send } = useChangeLine(undefined, (state) => state.worn ?? '');
-  // While a wear is on its way the choices wait, so Keep can't close the reveal on a look that's about to be worn.
   const [sending, setSending] = useState(false);
   const refused = cat !== null && failed === cat;
-  // The line sits under the buttons, at the foot of a card a short window already scrolls, so it comes into view.
   const noteRef = useIntoView(refused);
   const name = cat ? catName(cat) : '';
-  const wornName = worn ? catName(worn) : '';
+  const nameBefore = wornBefore ? catName(wornBefore) : '';
 
-  // A reveal that closes some other way, like Back, takes its preview with it, even one whose wipe has yet to start.
-  const open = useRef(true);
+  const mounted = useRef(true);
   useEffect(() => {
-    open.current = true;
+    mounted.current = true;
     return () => {
-      open.current = false;
+      mounted.current = false;
       useUi.getState().setPreviewCat(null);
     };
   }, []);
 
   const handleOut = (origin: ScreenPoint | null): void =>
     wipe(() => {
-      if (open.current) setPreviewCat(cat);
+      if (mounted.current) setPreviewCat(cat);
     }, origin);
   const handleWear = (): void => {
     if (!cat) return;
@@ -79,12 +67,11 @@ export const ShopReveal: React.FC<ShopRevealProps> = ({ cat, onClose }) => {
       line={`Trying on ${name}'s look.`}
       actions={
         <>
-          {/* Both rest through aria-disabled, so focus stays on the one pressed and is there to press again. */}
           <Button size="lg" aria-disabled={sending} onClick={sending ? undefined : handleWear}>
             {sending ? 'Saving' : 'Wear this look'}
           </Button>
           <Button size="lg" variant="secondary" aria-disabled={sending} onClick={handleKeep}>
-            Keep {wornName}'s look
+            Keep {nameBefore}'s look
           </Button>
         </>
       }

@@ -14,10 +14,6 @@ import { MODE_NAMES, modePhrase, withExtras } from '../../constants/typing';
 import type { Run } from './run';
 import type { TestPhase } from '../../hooks/useTypingTest';
 
-/**
- * Keeps focus on the words as restart is pressed, so a phone's keyboard stays up.
- * @param event - The press
- */
 function keepFocus(event: React.MouseEvent): void {
   event.preventDefault();
 }
@@ -27,16 +23,10 @@ interface TestHeaderProps {
   phase: TestPhase;
   phone: boolean;
   restart: () => void;
-  /** Whether a phone's test sheet is open, which the test keeps so it can take focus back as the sheet closes. */
   sheetOpen: boolean;
   onSheetOpen: (open: boolean) => void;
 }
 
-/**
- * The words card's header row, memoized so only the countdown redraws as a test runs.
- * @param props - The test's run and phase, whether it's a phone, what restart does, and the test sheet's state
- * @returns The header row
- */
 const TestHeaderView: React.FC<TestHeaderProps> = ({ run, phase, phone, restart, sheetOpen, onSheetOpen }) => {
   const pickLength = useTestOptions((state) => state.pickLength);
   const setPunctuation = useTestOptions((state) => state.setPunctuation);
@@ -45,8 +35,6 @@ const TestHeaderView: React.FC<TestHeaderProps> = ({ run, phase, phone, restart,
   const underWay = phase === 'running' || phase === 'paused';
   const unit = MODE_NAMES[kind.mode].unit;
 
-  // A phone names the whole test on one button, which opens the test sheet. While a test is under way the options hide
-  // and keep their place, so nothing moves.
   const options = phone ? (
     <button
       type="button"
@@ -87,9 +75,4 @@ const TestHeaderView: React.FC<TestHeaderProps> = ({ run, phase, phone, restart,
   );
 };
 
-/**
- * The words card's header row: the test's options, or the countdown while a test is under way, then restart.
- * @param props - The test's run and phase, whether it's a phone, what restart does, and the test sheet's state
- * @returns The header row
- */
 export const TestHeader = memo(TestHeaderView);

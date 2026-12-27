@@ -13,11 +13,6 @@ import { useEscape } from '../../hooks/useEscape';
 import { CAST_BY_ID, catName } from '../../constants/cats';
 import { BOX_COST } from '../../constants/economy';
 
-/**
- * What the page says: who, that it's locked, where cats come from, what one costs, and the way to the shop.
- * @param props - The cat, and whether choosing who's out is beside it, which outlines the way to the shop
- * @returns The page's body
- */
 const NotMetBody: React.FC<{ id: string; choosing: boolean }> = ({ id, choosing }) => {
   const cat = CAST_BY_ID.get(id);
   if (!cat) return null;
@@ -40,21 +35,12 @@ const NotMetBody: React.FC<{ id: string; choosing: boolean }> = ({ id, choosing 
 };
 
 interface NotMetProps {
-  /** The cat not met yet. */
   id: string;
-  /** A phone's page, or desktop's panel. */
   phone: boolean;
-  /** Back to the cafe grid. The URL never changed, so this just closes it. */
   onClose: () => void;
-  /** Beside the bar while choosing who's out, whose Done is the one filled button, so Go to the shop takes an outline. */
   choosing?: boolean;
 }
 
-/**
- * A cat not met yet, opened in place from its tile so the URL stays the cafe's: a phone's page or desktop's panel.
- * @param props - The cat, the layout, what closes it, and whether choosing is beside it
- * @returns The page or panel
- */
 export const NotMet: React.FC<NotMetProps> = ({ id, phone, onClose, choosing = false }) => {
   const ref = useRef<HTMLElement>(null);
   const name = catName(id);
@@ -63,7 +49,6 @@ export const NotMet: React.FC<NotMetProps> = ({ id, phone, onClose, choosing = f
 
   if (phone) {
     return (
-      // The page's message sits under the stage, which meets the top bar, as on a cat's page.
       <PageLayout title={name} phoneBar="back" onBack={onClose} notices={false} className="pb-10">
         <section ref={ref} aria-label={`${name}, locked`} tabIndex={-1} className="focus:no-ring">
           <div className="bleed">

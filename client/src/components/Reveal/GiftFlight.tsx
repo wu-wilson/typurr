@@ -2,32 +2,24 @@ import React, { useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import { KibbleIcon } from '../common/Kibble';
+import { HEADER_KIBBLE_SIZE } from '../common/KibbleSlot';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { flightTarget, useGiftReveal } from '../../hooks/useGiftReveal';
 
 import type { ScreenPoint } from '../../lib/geometry';
 
-/** How long the glyph takes to reach the header (ms). */
 const FLIGHT_MS = 500;
 
 interface GiftFlightProps {
-  /** Where it sets off, the middle of the card's glyph, in CSS pixels. */
   from: ScreenPoint;
 }
 
-/**
- * The kibble glyph flying from a gift's card to the header's kibble on an arc, which counts the gifts in as it lands.
- * @param props - Where it sets off
- * @returns The glyph, in a portal over the closing card
- */
 export const GiftFlight: React.FC<GiftFlightProps> = ({ from }) => {
   const acrossRef = useRef<HTMLSpanElement>(null);
   const upRef = useRef<HTMLSpanElement>(null);
-  // The header's own size (KibbleSlot), which it lands at, shrinking from 1.5 times as it flies.
-  const size = useBreakpoint() === 'phone' ? 18 : 20;
+  const headerSize = useBreakpoint() === 'phone' ? HEADER_KIBBLE_SIZE.phone : HEADER_KIBBLE_SIZE.desktop;
 
-  // It rises fast and swings across late, which bends its path into an arc.
   useLayoutEffect(() => {
     const { land } = useGiftReveal.getState();
     const to = flightTarget();
@@ -38,7 +30,6 @@ export const GiftFlight: React.FC<GiftFlightProps> = ({ from }) => {
       land();
       return;
     }
-    // Cancelled, as when the account changes mid flight, it never lands.
     across.finished.then(land, () => undefined);
     return () => {
       across.cancel();
@@ -51,10 +42,10 @@ export const GiftFlight: React.FC<GiftFlightProps> = ({ from }) => {
       ref={acrossRef}
       aria-hidden="true"
       className="pointer-events-none fixed z-modal block"
-      style={{ left: from.x - size / 2, top: from.y - size / 2 }}
+      style={{ left: from.x - headerSize / 2, top: from.y - headerSize / 2 }}
     >
       <span ref={upRef} className="block">
-        <KibbleIcon size={size} />
+        <KibbleIcon size={headerSize} />
       </span>
     </span>,
     document.body,

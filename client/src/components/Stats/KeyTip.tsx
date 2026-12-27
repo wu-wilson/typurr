@@ -4,7 +4,6 @@ import { keyLines } from './keyHeat';
 
 import type { KeyStat } from './keyHeat';
 
-/** Where a tip opens: centered under its key, lined up with a key's edge near a row's end, or under a list row. */
 export type TipSide = 'below' | 'belowStart' | 'belowEnd' | 'rowStart';
 
 const SIDES: Record<TipSide, string> = {
@@ -19,13 +18,7 @@ interface KeyTipProps {
   side: TipSide;
 }
 
-/**
- * A tricky key's numbers in an ink tip: how often it's missed, then out of how many presses.
- * @param props - The key and where its tip opens
- * @returns The tip, hidden from screen readers, since the key itself is named with the same lines
- */
 export const KeyTip: React.FC<KeyTipProps> = ({ stat, side }) => {
-  // The presses come too, since a percent alone would make a rare key look worse than it is.
   const [missed, presses] = keyLines(stat);
 
   return (

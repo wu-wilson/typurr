@@ -1,6 +1,5 @@
 import React from 'react';
 
-/** One text tab, with its count. */
 interface TabOption<T extends string> {
   value: T;
   label: string;
@@ -11,15 +10,9 @@ interface TabsProps<T extends string> {
   options: TabOption<T>[];
   value: T;
   onChange: (value: T) => void;
-  /** Names the group for screen readers, like Show. */
   label: string;
 }
 
-/**
- * Quiet text tabs that filter what's below, like All 50, Out 3 and Locked 43, with only the current one in ink.
- * @param props - The tabs, the current one, the change handler and the group's name
- * @returns The tabs
- */
 export const Tabs = <T extends string>({ options, value, onChange, label }: TabsProps<T>): React.ReactElement => (
   <div role="group" aria-label={label} className="flex flex-none flex-wrap items-center gap-x-[22px]">
     {options.map((option) => {

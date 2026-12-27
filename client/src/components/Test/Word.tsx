@@ -1,9 +1,7 @@
 import React, { memo } from 'react';
 
-/** How a letter reads: typed right, typed wrong, typed past the word's end, skipped, or not reached yet. */
 type LetterState = 'ok' | 'wrong' | 'extra' | 'missed' | 'ahead';
 
-/** Wrong, extra and skipped letters are underlined, so they read without color. */
 const UNDERLINE = 'underline decoration-2 underline-offset-[0.25em]';
 
 const LETTER_CLASS: Record<LetterState, string> = {
@@ -17,17 +15,10 @@ const LETTER_CLASS: Record<LetterState, string> = {
 interface WordProps {
   index: number;
   word: string;
-  /** What was typed for it, empty before the caret reaches it. */
   attempt: string;
-  /** Whether the caret moved on past it. */
   past: boolean;
 }
 
-/**
- * One word, letter by letter, memoized so only a word whose typing changes redraws.
- * @param props - Its place in the test, the word, what was typed for it and whether the caret moved past it
- * @returns The word, with wrong and extra letters showing what was typed
- */
 const WordView: React.FC<WordProps> = ({ index, word, attempt, past }) => {
   const length = Math.max(word.length, attempt.length);
 
@@ -49,9 +40,4 @@ const WordView: React.FC<WordProps> = ({ index, word, attempt, past }) => {
   );
 };
 
-/**
- * One word of the test, redrawn only when what was typed for it changes.
- * @param props - Its place in the test, the word, what was typed for it and whether the caret moved past it
- * @returns The word
- */
 export const Word = memo(WordView);
