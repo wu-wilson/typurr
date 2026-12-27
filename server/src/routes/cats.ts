@@ -5,7 +5,6 @@ import { sessionOf } from '../middleware/session';
 import { CatParamsSchema } from '../schemas/catParams';
 import { getCatPage } from '../services/cats';
 
-/** Cats route: `GET /api/cats/:id` answers the tests worn with one met cat, and 404 for any other id. */
 export const catsRouter = Router();
 
 catsRouter.get('/cats/:id', readLimiter, async (req, res) => {

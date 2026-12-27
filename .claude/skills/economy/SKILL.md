@@ -5,7 +5,7 @@ description: Earning, gifts, the balance, the starter boxes, and the shop's odds
 
 # Economy
 
-The economy runs only on the server, for signed in players. A guest's tests earn nothing and aren't kept. The numbers live in `server/src/constants.ts`, and the client mirrors the few it shows in `client/src/constants/economy.ts`. Keep them in step.
+The economy runs only on the server, for signed in players. A guest's tests earn nothing and aren't kept. The numbers live in `server/src/constants.ts`, the client mirrors the few it shows in `client/src/constants/economy.ts`, and `schema.sql` checks the slots, seats, lengths and top speeds. Keep them in step.
 
 | Constant | Value |
 |---|---|

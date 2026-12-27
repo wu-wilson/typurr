@@ -14,7 +14,6 @@ import { formatIssues } from '../lib/formatIssues';
 import type { CatChoice } from '../services/cats';
 import type { RequestHandler } from 'express';
 
-/** Me routes: `GET /api/me`, and `PUT` for the worn cat, the profile cat, the seats and the settings. */
 export const meRouter = Router();
 
 meRouter.get('/me', readLimiter, async (_req, res) => {
@@ -22,11 +21,6 @@ meRouter.get('/me', readLimiter, async (_req, res) => {
   res.json(await getMe(userId));
 });
 
-/**
- * Handle `PUT /api/me/worn` or `PUT /api/me/profile`, which answer 404 for a cat the account hasn't met.
- * @param choice - Which of the two the route changes
- * @returns The route's handler
- */
 function chooseRoute(choice: CatChoice): RequestHandler {
   return async (req, res) => {
     const { userId } = sessionOf(res);

@@ -7,7 +7,6 @@ import { openBox } from '../services/boxes';
 
 import { formatIssues } from '../lib/formatIssues';
 
-/** Boxes route: `POST /api/boxes` opens a starter or shop box under an idempotency key. */
 export const boxesRouter = Router();
 
 boxesRouter.post('/boxes', boxesLimiter, async (req, res) => {

@@ -2,9 +2,7 @@ import { z } from 'zod';
 
 import { MODE_LENGTHS } from '../constants';
 
-/** Body of `PUT /api/me/settings`: each key sets a choice, a null removes it, and unknown keys are dropped. */
 export const SettingsPatchBodySchema = z.object({
-  // Reduce motion and Sound stay on the device, so they aren't here.
   settings: z.object({
     defaultTest: z
       .discriminatedUnion('mode', [
@@ -21,5 +19,4 @@ export const SettingsPatchBodySchema = z.object({
   }),
 });
 
-/** A patch of settings, null removing a key. */
 export type SettingsPatch = z.infer<typeof SettingsPatchBodySchema>['settings'];
