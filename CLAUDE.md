@@ -53,7 +53,7 @@ The design system lives in this repo: `.claude/rules/styling.md` holds the visua
 
 ## Rules (path scoped, loaded when editing matching files)
 
-- `.claude/rules/code-style.md`: TypeScript, docstrings, imports, naming and error handling. Loads for `client/src/**/*.{ts,tsx}`, `server/**/*.ts` and `cron/**/*.ts`.
+- `.claude/rules/code-style.md`: TypeScript, comments, imports, naming and error handling. Loads for `**/*.{ts,tsx,css,html,sql,sh}`.
 - `.claude/rules/component-patterns.md`: file structure, state and the account store, data loading, focus and Esc, and messages. Loads for `client/src/**/*.{ts,tsx}`.
 - `.claude/rules/styling.md`: the visual language, tokens and the look, the shared components and their sizes, corners and shadows, type, interactive states and motion. Loads for `client/src/**/*.{tsx,css}`.
 - `.claude/rules/responsive.md`: breakpoints, the column, the header and a phone's bars, the room, tap targets and safe areas. Loads for `client/src/**/*.{tsx,css}`.

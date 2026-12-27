@@ -45,7 +45,7 @@ Before releases, after major changes, or periodically during development.
 - No player data kept in the browser beyond Reduce motion and Sound in `localStorage`
 - No dead code, unused imports
 - No `console.*` in client code
-- JSDoc on every export
+- No comments or docstrings beyond what `.claude/rules/code-style.md` allows
 
 ### Security
 - JSON bodies capped at 100 KB
