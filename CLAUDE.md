@@ -2,7 +2,7 @@
 
 ## What This Is
 
-Typurr is a typing test in the spirit of monkeytype, with cats to collect. Anyone can type and see a result. Everything else needs Google sign in: the first tests each local day earn kibble, a box in the shop costs some and holds a cat you haven't met, and the cat you wear tints the whole site in its colors. The routed screens are Type (`/`, with results in place after each test and the starter boxes until all three are open), Cafe (`/cafe`, where the cats you choose are out, and each met cat's page at `/cafe/:cat`), Shop, Stats, Settings, Account, About and not found. A phone with cats opens on the Cafe, and a guest sees a sign in page on every route but Type, About and not found.
+Typurr is a typing test in the spirit of monkeytype, with cats to collect. Anyone can type and see a result. Everything else needs Google sign in: the first few tests each local day earn kibble, which buys boxes in the shop, each with a cat you haven't met, and the cat you wear tints the whole site in its colors. The routed screens are Type (`/`, with results in place after each test and the starter boxes until all three are open), Cafe (`/cafe`, where the cats you choose are out, and each met cat's page at `/cafe/:cat`), Shop, Stats, Settings, Account, About and not found. A phone with cats opens on the Cafe, and a guest sees a sign in page on every route but Type, About and not found.
 
 Look and feel come first: clean, calm, dense and professional, on a white page, with the cats as the pixel art.
 
