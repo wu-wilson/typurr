@@ -35,7 +35,7 @@ accuracy    = 100 × correctChars / (correctChars + incorrectChars + extraChars 
 consistency = max(0, 100 × (1 − stddev / mean)) over the per second raw speed, 0 when the mean is 0
 ```
 
-Each rounds to two decimals, and accuracy is 0 when nothing counts. A guest's result comes from the client's math and is kept nowhere. Signed in, the result shows at once from the client's math, then the server computes wpm, raw and accuracy as the test saves, and its numbers win. Screens show wpm and raw as whole numbers. Live speed counts a test's first second whole, so its first letters never read as thousands. Results show accuracy and consistency to one decimal, and the stats cards show accuracy to one decimal and consistency whole. `durationMs` counts typing time only, so a pause adds nothing.
+Each rounds to two decimals, and accuracy is 0 when nothing counts. Signed in, the result shows at once from the client's math, then the server computes wpm, raw and accuracy as the test saves, and its numbers win. Screens show wpm and raw as whole numbers. Live speed counts a test's first second whole, so its first letters never read as thousands. Results show accuracy and consistency to one decimal, and the stats cards show accuracy to one decimal and consistency whole. `durationMs` counts typing time only, so a pause adds nothing.
 
 ## Plausibility (the server refuses a test that fails one)
 
