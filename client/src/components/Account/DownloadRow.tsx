@@ -8,11 +8,6 @@ import { SettingRow } from '../Settings/SettingRow';
 import { useDownload } from '../../hooks/useDownload';
 import { useIntoView } from '../../hooks/useIntoView';
 
-/**
- * Download my data's row, in Settings and on the Account page.
- * @returns The row, saying Getting it ready while it works, then a line naming the file, where it went and what's in
- *   it, or that it didn't work and nothing was lost
- */
 export const DownloadRow: React.FC = () => {
   const { state, start } = useDownload();
   const working = state.status === 'working';
@@ -21,7 +16,6 @@ export const DownloadRow: React.FC = () => {
   return (
     <>
       <SettingRow title="Download my data" help="Your cats, tests and kibble, as one file to keep.">
-        {/* It rests through aria-disabled, so focus stays on it while it works and is there to press again. */}
         <Button size="sm" variant="secondary" aria-disabled={working} onClick={working ? undefined : start}>
           {working ? 'Getting it ready' : 'Download'}
         </Button>

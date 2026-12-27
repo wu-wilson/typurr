@@ -2,7 +2,6 @@ import React from 'react';
 
 import { BOX_COST, KIBBLE_PER_TEST } from '../../constants/economy';
 
-/** About's four sections, each a head and a few short paragraphs. A bold lead names a step, and a quiet line closes. */
 const SECTIONS: { head: string; lines: { lead?: string; text: string; quiet?: boolean }[] }[] = [
   {
     head: 'How it works',
@@ -43,11 +42,6 @@ const SECTIONS: { head: string; lines: { lead?: string; text: string; quiet?: bo
   },
 ];
 
-/**
- * About's four sections in plain sentences: how it works, your data, the terms and the credits.
- * @returns The sections, two by two from desktop up, and the version line. Google sign in points to them as the
- *   privacy policy
- */
 export const AboutSections: React.FC = () => (
   <div className="mt-2 grid gap-x-16 gap-y-2 md:grid-cols-2">
     {SECTIONS.map((section) => (

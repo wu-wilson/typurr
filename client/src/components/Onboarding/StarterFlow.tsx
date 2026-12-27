@@ -15,15 +15,9 @@ import { STARTER_BOXES } from '../../constants/economy';
 import type { ScreenPoint } from '../../lib/geometry';
 
 interface StuckProps {
-  /** Which starter box is stuck, 1 to 3. */
   box: number;
 }
 
-/**
- * The stuck box, in the reveal's card: what happened, that the cat is safe, Try again, and typing one tap away.
- * @param props - Which box is stuck
- * @returns The message and its buttons
- */
 const Stuck: React.FC<StuckProps> = ({ box }) => {
   const next = useOnboarding((state) => state.next);
   const stop = useOnboarding((state) => state.stop);
@@ -31,8 +25,6 @@ const Stuck: React.FC<StuckProps> = ({ box }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  // Past the first box the boxes left wait, so the halfway lines don't stand between it and the test, and from the cafe
-  // or the shop it goes to Type.
   const handleStartTyping = (): void => {
     stop();
     if (box > 1) wait();
@@ -55,10 +47,6 @@ const Stuck: React.FC<StuckProps> = ({ box }) => {
   );
 };
 
-/**
- * The starter boxes' reveal, like the shop's: each cat repaints the page, then Unlock the next cat or the pick.
- * @returns The starter reveal, or nothing
- */
 export const StarterFlow: React.FC = () => {
   const { revealing, turn, box, left, cat, stuck, next, stop, pick } = useOnboarding(
     useShallow(({ revealing, turn, box, left, cat, stuck, next, stop, pick }) => ({ revealing, turn, box, left, cat, stuck, next, stop, pick })),
@@ -69,10 +57,8 @@ export const StarterFlow: React.FC = () => {
   const { pathname } = useLocation();
   useStarterScreen();
   if (!revealing) return null;
-  // The boxes run out before the third once every cat is met.
   const last = left === 0;
 
-  // A wipe starts a moment later, so one whose reveal has closed meanwhile, as Back closes it, changes nothing.
   const handleOut = (origin: ScreenPoint | null): void =>
     wipe(() => {
       if (useOnboarding.getState().revealing) setPreviewCat(cat);

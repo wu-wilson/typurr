@@ -17,7 +17,7 @@ The pixel art is the cats, the mystery box with its peeking cat and the logo (th
 
 ## Visual language
 
-- Nothing that reads as generated: no `·`, `•` or `∙` separators (use spacing, a comma, "with" or separate elements), no pills or `rounded-full`, no glass, `backdrop-filter` or blur, no gradients or glows, no sparkle icons or emoji, and no colored status dots or badges. A new best is said in words.
+- Nothing that reads as generated: no `·`, `•` or `∙` separators (use spacing, a comma, "with" or separate elements), no pills or `rounded-full`, no glass, `backdrop-filter` or blur, no gradients or glows, no sparkle icons or emoji, and no colored status dots or badges. A new best is said in words, and a score or average with no tests says none yet, though a count can show 0.
 - The rarity stars (`RarityStars`) are the one deliberate colored mark: flat five point stars, one for common, two for rare and three for legendary, each rarity's color the same in every look. They sit 1px apart, 11px on cafe tiles and 12px elsewhere. The word follows 6px after wherever there's room (Siamese, two stars, Rare), as on the line under a cat's name (`RarityLine`), and tiles show stars alone with the word in their spoken name.
 - Corners stop at 8px, and a soft shadow is always one of the theme's tokens. Continue with Google keeps the look of Google's own button (`.gbtn`), as Google's branding asks.
 - One filled button per screen: `Button` in `primary`, in ink. The rest are `secondary`, `ghost`, `danger`, or `dangerFilled`, the red fill a typed confirm's button takes once it's ready, which counts as the screen's filled one. Text links are `.lnk`.
@@ -37,7 +37,7 @@ The shared components in `components/common/` carry these sizes, so a screen use
 - **Segmented** (`Segmented`): a `wash-2` track with 2px padding and 28px segments (40 in a phone's sheet). The chosen one is the tint with `acc-t` text in test and filter controls, and raised white in Settings.
 - **Tabs and search** (`Tabs`, `SearchField`): text tabs 22px apart with counts in Chivo Mono, the current one in ink, with no underline, pill or fill. The search field is a 240 by 30 underline (full width on a phone, and 44px tall there and on any touch screen).
 - **Card** (`Card`): white, a 1px `line` border and `shadow-card`, positioned so a cat can perch on it.
-- **Tip** (`.tip`): a few words in white `text-caption` on ink, like `Tooltip`'s, a cat's name in the cafe and the numbers on a result's chart and the key map.
+- **Tip** (`.tip`): a few words in white `text-caption` on ink, like `Tooltip`'s, a cat's name in the cafe and the numbers on a result's chart and the key map. A key's opens on focus only from the keyboard, since a window coming forward hands old focus back.
 - **Cat tile** (`CatTile`): the 2x sprite on a 52px hairline, the name in 12.5/500 and a 15px footer, with a 1px `line` inset. Out is the tint with Out in `acc-t`, and a tile whose page is open, or whose cat waits for a seat, has a 2px `acc` ring. An unmet tile is the wash with the silhouette.
 - **Account menu** (`AccountMenu`): 248px with 34px rows (44 on a touch screen, 48 in a phone's sheet), the avatar, name and email at its head, then Account, Settings and Sign out. It scrolls itself in a window too short for it, since it hangs from the sticky header.
 - **Sheet** (`Sheet`): white, a 36 by 4 grab bar, the title and a 44px Done, over a 0.30 scrim that fades as the sheet is dragged down.

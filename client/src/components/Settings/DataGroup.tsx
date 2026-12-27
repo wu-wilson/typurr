@@ -5,10 +5,6 @@ import { SettingRow } from './SettingRow';
 import { SettingsSection } from './SettingsSection';
 import { DownloadRow } from '../Account/DownloadRow';
 
-/**
- * Data: Download my data, the account as one file to keep, and a link to the Account page, where deleting lives.
- * @returns The Data section
- */
 export const DataGroup: React.FC = () => (
   <SettingsSection id="settings-data" title="Data">
     <DownloadRow />
