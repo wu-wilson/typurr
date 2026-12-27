@@ -10,28 +10,17 @@ import { formatSpeed } from '../lib/format';
 
 import type { ShareCard } from '../components/Results/shareCard';
 
-/** How long (ms) the button says Saved. */
 const SAVED_MS = 2000;
 
-/** Where Save image stands: waiting, making the card, making it again after a failure, just saved it, or failed. */
 type ShareState = 'idle' | 'saving' | 'retrying' | 'saved' | 'failed';
 
-/** Save image's state and its action, from {@link useShareImage}. */
 export interface ShareImage {
   state: ShareState;
-  /** The file it saved last, named for its number, until another try. */
   file: string | null;
   save: () => void;
-  /** The region its line shows in, which comes into view with each line. */
   lineRef: React.RefObject<HTMLDivElement | null>;
 }
 
-/**
- * Save image: draws the result's share card, then opens a touch screen's share sheet or downloads it elsewhere.
- * @param card - What the card shows
- * @returns Where saving stands, the file saved, the ref for its line, and a way to save, whose failure only ever touches
- *   the picture, never the result
- */
 export function useShareImage(card: ShareCard): ShareImage {
   const touch = useTouch();
   const [state, setState] = useState<ShareState>('idle');
@@ -55,7 +44,6 @@ export function useShareImage(card: ShareCard): ShareImage {
             setState('idle');
             return;
           } catch (err) {
-            // Closing the share sheet isn't a failure. A sheet the browser wouldn't open falls back to a download.
             if (err instanceof DOMException && err.name === 'AbortError') {
               setState('idle');
               return;

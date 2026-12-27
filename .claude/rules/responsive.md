@@ -11,7 +11,7 @@ paths:
 Mobile first. The theme in `index.css` has one breakpoint, `md` 768px, where desktop begins, and it carries every width class but two: Stats sets its chart and key map side by side from 1000px (`min-[1000px]:`), where both fit, and a test left alone adds tab's hint beside Start again from 1024px (`[@media(max-width:1023px)]:hidden`). The steps in the room's scale are media queries in `useRoomScale` and `useBreakpoint`. A few classes follow the pointer rather than the width, a finger (`pointer-coarse:`), like the key hints a touch screen hides, or a mouse (`pointer-fine:`), like the typing input that goes along with the caret, a line tall, since a browser scrolls to it with each key.
 
 - Where the markup differs and not just the spacing, `useBreakpoint()` decides: `phone` below 768px (`DESKTOP_QUERY` in `constants/layout.ts`, which the store's device defaults follow too), `wide` past 1920px, `desktop` between. Phone and desktop get their own components where their layouts part ways (`PhoneBar` and `DesktopBar`, a `Sheet` on a phone and a dropdown on desktop). Everything else is Tailwind's `md:`.
-- `useMediaQuery` is for the few other questions CSS can't answer in markup, like whether there's a keyboard to focus the test for. `useTouch` asks the one several screens share: whether the pointer is a finger.
+- `useMediaQuery` is for the few other questions CSS can't answer in markup, like whether there's a keyboard to focus the test for. Components that ask the same query share one list, so a change redraws them in one render. `useTouch` asks the one several screens share: whether the pointer is a finger.
 
 ## Layout
 
