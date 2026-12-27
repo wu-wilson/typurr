@@ -28,8 +28,8 @@ export interface LockedUser {
 
 const CHECK_VIOLATION = '23514';
 
-function knownToPostgres(zone: string): string {
-  return `pg_input_is_valid('2000-01-01 ' || ${zone}, 'timestamptz')`;
+function knownToPostgres(zoneSql: string): string {
+  return `pg_input_is_valid('2000-01-01 ' || ${zoneSql}, 'timestamptz')`;
 }
 
 export const DAY_ZONE = `CASE WHEN ${knownToPostgres('time_zone')} THEN time_zone ELSE 'UTC' END`;
