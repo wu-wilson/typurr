@@ -6,6 +6,8 @@ import { usePlayer } from '../../store/player';
 
 import { hideBroken } from '../../lib/art';
 
+const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
+
 interface ProfileCatProps {
   id: string | null;
   size?: 'md' | 'lg';
@@ -13,7 +15,7 @@ interface ProfileCatProps {
 }
 
 export const ProfileCat: React.FC<ProfileCatProps> = ({ id, size = 'md', className = '' }) => {
-  const initial = usePlayer((state) => (`${state.name ?? ''} ${state.email ?? ''}`.match(/[\p{L}\p{N}]/u)?.[0] ?? '').toUpperCase());
+  const initial = usePlayer((state) => (`${state.name ?? ''} ${state.email ?? ''}`.match(LETTER_OR_DIGIT)?.[0] ?? '').toUpperCase());
   const large = size === 'lg';
   const box = large ? 'h-16 w-16' : 'h-[34px] w-[34px]';
 

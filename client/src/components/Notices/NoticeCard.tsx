@@ -45,9 +45,9 @@ interface NoticeCardProps {
 }
 
 export const NoticeCard: React.FC<NoticeCardProps> = ({ message, test, className }) => {
-  const opened = useRef<number | null | undefined>(null);
+  const openedWith = useRef<number | null | undefined>(null);
   useEffect(() => {
-    opened.current = test;
+    openedWith.current = test;
   }, [test]);
 
   const waiting = message?.step?.waiting ?? false;
@@ -57,5 +57,5 @@ export const NoticeCard: React.FC<NoticeCardProps> = ({ message, test, className
     wasWaiting.current = waiting;
   }, [waiting]);
 
-  return <LiveRegion>{message && <Card message={message} late={opened.current === test} className={className} />}</LiveRegion>;
+  return <LiveRegion>{message && <Card message={message} late={openedWith.current === test} className={className} />}</LiveRegion>;
 };

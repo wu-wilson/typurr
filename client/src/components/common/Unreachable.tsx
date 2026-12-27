@@ -13,12 +13,12 @@ export const Unreachable: React.FC = () => {
   const typeAsGuest = usePlayer((state) => state.typeAsGuest);
   const navigate = useNavigate();
   const scale = usePerchScale();
-  const [tries, setTries] = useState(0);
-  const trying = tries > 0;
+  const [pendingTries, setPendingTries] = useState(0);
+  const trying = pendingTries > 0;
 
   const tryAgain = useCallback((): void => {
-    setTries((count) => count + 1);
-    void connect().then(() => setTries((count) => count - 1));
+    setPendingTries((count) => count + 1);
+    void connect().then(() => setPendingTries((count) => count - 1));
   }, [connect]);
 
   useEffect(() => {

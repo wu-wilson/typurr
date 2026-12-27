@@ -2,6 +2,8 @@ import React from 'react';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 
+const CORNER_PX = 8;
+
 interface CatPerchProps {
   align?: 'start' | 'end' | 'center';
   inset?: number;
@@ -14,7 +16,7 @@ export const CatPerch: React.FC<CatPerchProps> = ({ align = 'end', inset, border
   const phone = useBreakpoint() === 'phone';
   const side = inset ?? (phone ? 16 : 32);
   const place: React.CSSProperties =
-    align === 'center' ? { left: 8, right: 8 } : align === 'start' ? { left: side } : { right: side };
+    align === 'center' ? { left: CORNER_PX, right: CORNER_PX } : align === 'start' ? { left: side } : { right: side };
 
   return (
     <div
