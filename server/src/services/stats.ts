@@ -1,4 +1,5 @@
 import { query, snapshot } from './db';
+import { DAY_ZONE } from './users';
 
 import { HttpError } from '../lib/httpError';
 import { round2 } from '../lib/typing';
@@ -21,8 +22,8 @@ const COMBINATION = 'user_id = $1 AND mode = $2 AND length = $3 AND punctuation 
 const IN_RANGE = `${COMBINATION} AND finished_at >= $6`;
 
 function firstMidnight(day: string): string {
-  const lastMidnight = `(${day}) AT TIME ZONE time_zone`;
-  const hourAfterElevenPm = `(${day} - interval '1 hour') AT TIME ZONE time_zone + interval '1 hour'`;
+  const lastMidnight = `(${day}) AT TIME ZONE day_zone`;
+  const hourAfterElevenPm = `(${day} - interval '1 hour') AT TIME ZONE day_zone + interval '1 hour'`;
   return `least(${lastMidnight}, ${hourAfterElevenPm})`;
 }
 
@@ -36,7 +37,8 @@ export async function getStats(userId: number, { range, ...combination }: StatsQ
     const { rows: starts } = await query<Record<Exclude<StatsRange, 'all'>, Date>>(
       `SELECT ${firstMidnight('day')} AS today, ${firstMidnight("day - interval '6 days'")} AS "7d",
               ${firstMidnight("day - interval '29 days'")} AS "30d"
-         FROM (SELECT time_zone, date_trunc('day', now() AT TIME ZONE time_zone) AS day FROM users WHERE id = $1) AS local`,
+         FROM (SELECT ${DAY_ZONE} AS day_zone, date_trunc('day', now() AT TIME ZONE ${DAY_ZONE}) AS day
+                 FROM users WHERE id = $1) AS local`,
       [userId],
     );
     if (starts.length === 0) throw new HttpError(401, 'Not signed in');
