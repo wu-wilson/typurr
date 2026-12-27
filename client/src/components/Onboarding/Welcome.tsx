@@ -19,11 +19,7 @@ import { STARTER_BOXES } from '../../constants/economy';
 
 const STEP = 'flex flex-wrap items-center gap-2 max-md:flex-col';
 
-function preloadBoxArt(): void {
-  loadImage(MYSTERY_BOX_ART).catch(() => undefined);
-}
-
-preloadBoxArt();
+loadImage(MYSTERY_BOX_ART).catch(() => undefined);
 
 export const Welcome: React.FC = () => {
   const meet = useOnboarding((state) => state.meet);
@@ -76,14 +72,13 @@ export const Welcome: React.FC = () => {
       They promise to stay off your keyboard (they're lying).
     </ShelfMessage>
   );
-  const restingStepRoom = asking && <div className={`invisible col-start-1 row-start-1 ${STEP}`}>{step(false)}</div>;
   const welcome = (
     <Shelf
       art={boxes}
       note={asking && line}
       actions={
         <div className="grid max-md:w-full">
-          {restingStepRoom}
+          {asking && <div className={`invisible col-start-1 row-start-1 ${STEP}`}>{step(false)}</div>}
           <div className={`col-start-1 row-start-1 ${STEP}`}>{step(asking)}</div>
         </div>
       }

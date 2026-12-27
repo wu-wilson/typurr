@@ -8,7 +8,7 @@ import type { ByRarity } from '../../types/api';
 
 const RARITIES: Rarity[] = ['common', 'rare', 'legendary'];
 
-function addUp(odds: ByRarity, rarities: Rarity[]): boolean {
+function areCurrent(odds: ByRarity, rarities: Rarity[]): boolean {
   return rarities.reduce((sum, rarity) => sum + odds[rarity], 0) === 100;
 }
 
@@ -19,7 +19,7 @@ interface OddsProps {
 
 export const Odds: React.FC<OddsProps> = ({ odds, left }) => {
   const rarities = RARITIES.filter((rarity) => left[rarity] > 0);
-  const ready = odds !== null && addUp(odds, rarities);
+  const ready = odds !== null && areCurrent(odds, rarities);
   const note = <p className="mt-3 text-pretty text-label text-ink-3">Never a cat you already have. {left.common + left.rare + left.legendary} still out there.</p>;
 
   return (
