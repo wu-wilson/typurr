@@ -13,20 +13,12 @@ import { isFocusLost } from '../../lib/focus';
 import type { SettingGroup } from '../../hooks/useSettingsEditor';
 
 interface SettingsSectionProps {
-  /** The section's anchor, which the side list scrolls to. */
   id: string;
-  /** Its label, which names it in its Reset link and its Undo line too. */
   title: string;
-  /** The group whose Reset link it ends with, once something in it changes. */
   group?: SettingGroup;
   children: React.ReactNode;
 }
 
-/**
- * A group of settings under its section label, ending with a Reset link once something in it changes.
- * @param props - The anchor, the label, the group and the rows
- * @returns The section, with Undo after a reset, or in its place the line for a reset or an undo that didn't save
- */
 export const SettingsSection: React.FC<SettingsSectionProps> = ({ id, title, group, children }) => {
   const editor = useEditor();
   const sectionRef = useRef<HTMLElement>(null);
@@ -38,7 +30,6 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ id, title, gro
   const canReset = Boolean(group && editor && !reset && editor.changed(group));
   const lineRef = useIntoView(failed);
 
-  // Reset offers Undo, which takes focus, and Undo hands it back to Reset.
   const handleReset = (): void => {
     if (!group || !editor) return;
     flushSync(() => editor.resetGroup(group));
@@ -51,9 +42,6 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ id, title, gro
     resetRef.current?.focus();
   };
 
-  // A reset that didn't save takes Undo away, and an undo that didn't save can take Reset away with what it put back,
-  // once the last of it comes back, so the focus either had goes to Reset, or to the section when Reset went too. The
-  // page stays where the player has scrolled it since.
   useEffect(() => {
     if (isFocusLost() && ((undoShown.current && !reset) || failed)) (resetRef.current ?? sectionRef.current)?.focus({ preventScroll: true });
     undoShown.current = reset !== null;

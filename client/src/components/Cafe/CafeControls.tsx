@@ -12,11 +12,6 @@ interface CafeControlsProps {
   counts: Record<CafeFilter, number>;
 }
 
-/**
- * The cafe's filter tabs with their counts, and the search: after the tabs from desktop up, above them on a phone.
- * @param props - Each filter's count: everyone, who's out and who's locked
- * @returns The controls
- */
 export const CafeControls: React.FC<CafeControlsProps> = ({ counts }) => {
   const phone = useBreakpoint() === 'phone';
   const search = useCafeView((state) => state.search);
@@ -43,7 +38,6 @@ export const CafeControls: React.FC<CafeControlsProps> = ({ counts }) => {
       {tabs}
     </div>
   ) : (
-    // Beside a cat's page in a narrow window the search takes a row of its own under the tabs.
     <div className="flex flex-wrap items-center gap-x-[34px] gap-y-2">
       {tabs}
       {field}

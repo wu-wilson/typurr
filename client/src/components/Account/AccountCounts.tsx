@@ -3,10 +3,6 @@ import { useShallow } from 'zustand/react/shallow';
 
 import { usePlayer } from '../../store/player';
 
-/**
- * What the account holds, as reassurance that it's saved: cats, kibble and tests.
- * @returns The counts, each a label over its figure
- */
 export const AccountCounts: React.FC = () => {
   const { cats, kibble, tests } = usePlayer(useShallow((state) => ({ cats: state.cats.length, kibble: state.kibble, tests: state.testCount })));
   const counts = [

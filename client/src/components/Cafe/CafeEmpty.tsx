@@ -7,10 +7,6 @@ import { StarterCafe } from '../Onboarding/StarterCafe';
 
 import { CAST } from '../../constants/cats';
 
-/**
- * No cats yet: the gray room with the starter boxes, Unlock your first cat, then every cat named under its silhouette.
- * @returns The empty cafe
- */
 export const CafeEmpty: React.FC = () => (
   <>
     <CafeHeader met={0} out={null} />

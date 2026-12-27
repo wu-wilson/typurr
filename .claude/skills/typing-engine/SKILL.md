@@ -20,7 +20,7 @@ Characters are compared word by word when the test ends.
 
 - **correct**: typed and right, plus the space after each word typed fully right.
 - **incorrect**: typed and wrong.
-- **extra**: typed past the end of a word.
+- **extra**: typed past the end of a word, up to 17 letters in all so a stuck key fits a 320px phone's line.
 - **missed**: never typed in a word the player moved past.
 
 `keyCounts` record each press under the character the test expected there, as `[presses, misses]`, so the stats keyboard can shade each key by its error rate. A space that skips the rest of a word is a miss on the first letter it skipped, and neither an extra letter nor a backspace counts.
@@ -35,7 +35,7 @@ accuracy    = 100 × correctChars / (correctChars + incorrectChars + extraChars 
 consistency = max(0, 100 × (1 − stddev / mean)) over the per second raw speed, 0 when the mean is 0
 ```
 
-Each rounds to two decimals, and accuracy is 0 when nothing counts. A guest's result comes from the client's math and is kept nowhere. Signed in, the result shows at once from the client's math, then the server computes wpm, raw and accuracy as the test saves, and its numbers win. Screens show wpm and raw as whole numbers. Live speed counts a test's first second whole, so its first letters never read as thousands. Results show accuracy and consistency to one decimal, and the stats cards show accuracy to one decimal and consistency whole. `durationMs` counts typing time only, so a pause adds nothing.
+Each rounds to two decimals, and accuracy is 0 when nothing counts. Signed in, the result shows at once from the client's math, then the server computes wpm, raw and accuracy as the test saves, and its numbers win. Screens show wpm and raw as whole numbers. Live speed counts a test's first second whole, so its first letters never read as thousands. Results show accuracy and consistency to one decimal, and the stats cards show accuracy to one decimal and consistency whole. `durationMs` counts typing time only, so a pause adds nothing.
 
 ## Plausibility (the server refuses a test that fails one)
 
@@ -51,7 +51,7 @@ Zod caps every number the server receives, and these checks cap what it computes
 
 - **Reaching the test.** Typing always reaches the test unless an open list has focus or a reveal or a sheet is open. A button, a link or a checkbox with focus keeps Space and Enter, and a letter typed there is still the test's. The first character other than a space starts it. A character no word can hold as one letter (an emoji, a variation selector, a zero width joiner, a combining mark or a control) types nothing, and so does a paste. Every kind of space types a plain one, like the no-break space of Option and Space on a Mac. A browser that translates the page leaves the words as written.
 - **Backspace** steps back into the word before only when that word holds a mistake, and Ctrl or Alt with it deletes the whole word.
-- **Pausing.** A test pauses when the input loses focus or the page goes to the background, which lets go of the input too, so a phone's keyboard stays down until a tap. A character key with no Ctrl, Alt or Meta held resumes it, untyped, and so does any other text that reaches the input, as from an input method or a phone's keyboard, or a click on the words.
+- **Pausing.** A test pauses when the input loses focus or the page goes to the background, which lets go of the input too, so a phone's keyboard stays down until a tap. A character key with no Ctrl, Alt or Meta held resumes it, untyped, and so does any other text that reaches the input, as from an input method or a phone's keyboard, or a click on the words. What moves as focus goes waits on a timer, so the tap that took it lands first.
 - **Left alone.** 10 seconds of a running test without a key ends it unsaved, even when its time has run out too.
 - **Tab.** With Quick restart on, Tab restarts from the input, a paused test, results and a test left alone. Otherwise Tab out of a running test pauses it before focus moves, so focus goes on to what the pause shows, like Start over.
 - **Enter** starts the next test from results or a test left alone whatever Quick restart says, unless another control has focus.

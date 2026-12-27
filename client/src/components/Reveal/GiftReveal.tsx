@@ -24,17 +24,9 @@ import { GIFT_BEATS } from '../../constants/animations';
 import type { Gift } from '../../types/api';
 
 interface GiftCardProps {
-  /** The gift on the card, playing from the moment it comes on while its claim goes out. */
   gift: Gift;
 }
 
-/**
- * The gift's card, open from the message's Open, which plays each gift at once while its claim goes out.
- * @param props - The gift on the card
- * @returns The card: the worn cat cheering on its edge, the tint's band with the title, the rays and the tile, then the
- *   message, and the hint once the gift is whole, reading Opening until its claim is in, or Try again for a claim that
- *   didn't go through
- */
 const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   const glyphRef = useRef<HTMLSpanElement>(null);
@@ -42,26 +34,19 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
   const retryRef = useRef<HTMLButtonElement>(null);
   const headingId = useId();
   const worn = usePlayer((state) => state.worn);
-  // The hint names what the screen offers: a tap on touch, a click with a mouse.
   const press = useTouch() ? 'Tap' : 'Click';
   const { done, skipped, skip, more, failed, claiming, closing, next, collect } = useGiftCard(gift, glyphRef);
   const slow = useAfterDelay(claiming, SLOW_MS);
-  // The gift the cat cheers for, from a task after it comes on, once the cheer for the gift before has let go of the cat
-  // (`MovingCat`), so each gift gets a cheer of its own. The cat sits in between.
-  const [cheering, setCheering] = useState<number | null>(null);
+  const [cheeringFor, setCheeringFor] = useState<number | null>(null);
   useEffect(() => {
-    const timer = window.setTimeout(() => setCheering(gift.id));
+    const timer = window.setTimeout(() => setCheeringFor(gift.id));
     return () => window.clearTimeout(timer);
   }, [gift.id]);
 
-  // Each gift plays from the card's top, where a short window scrolled down to the last one's hint.
   useLayoutEffect(() => {
     dialogRef.current?.scrollTo(0, 0);
   }, [gift.id]);
 
-  // A gift that didn't open puts focus on Try again, so Enter presses it. Otherwise the hint takes focus as it comes, as
-  // after a retry, and again as the claim lands, since a press while it read Opening gave focus to the dialog. It's
-  // scrolled into a short window's view. Each gift's beats give focus to the dialog, where space skips them.
   useEffect(() => {
     if (failed) {
       retryRef.current?.focus({ preventScroll: true });
@@ -75,20 +60,13 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
     hintRef.current?.scrollIntoView({ block: 'nearest' });
   }, [done, failed, claiming, gift.id]);
 
-  // A slow claim's line, or one that didn't go through with its Try again, sits at the card's foot, past the end of a
-  // short window, so it comes into view.
   const lineRef = useIntoView(failed ? 'failed' : slow);
 
-  // The live line speaks once the card is whole and its claim is in, so a gift that didn't open is never said as one
-  // that came, and a render after the region is in place, so the next gift is said even when it reads the same as the
-  // last.
-  const [said, setSaid] = useState<number | null>(null);
+  const [announced, setAnnounced] = useState<number | null>(null);
   useEffect(() => {
-    if (done && !claiming && !failed) setSaid(gift.id);
+    if (done && !claiming && !failed) setAnnounced(gift.id);
   }, [done, claiming, failed, gift.id]);
 
-  // A press skips the beats, then goes on once the claim is in. On a card whose claim didn't go through it closes at
-  // once, as Esc does, since a touch screen has no Esc.
   const handleContinue = more ? next : collect;
   let handlePress: (() => void) | undefined;
   if (!done && !failed) handlePress = skip;
@@ -101,20 +79,16 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
       onPress={handlePress}
       tall
       onEscape={collect}
-      announce={said === gift.id ? `${gift.amount} kibble.${gift.message ? ` ${gift.message}` : ''}` : ''}
+      announce={announced === gift.id ? `${gift.amount} kibble.${gift.message ? ` ${gift.message}` : ''}` : ''}
       className={closing ? 'gift-out' : 'gift-scrim'}
       cardClassName="gift-rise"
     >
-      {/* The cat stays from gift to gift, sitting between its cheers, since a cat drawn anew in the same moment carries on
-          the move it had rather than playing it again. */}
       {worn && (
         <CatPerch align="center" borderless>
-          <CatSprite id={worn} move={cheering === gift.id ? 'giftCheer' : undefined} scale={REVEAL_SCALE} />
+          <CatSprite id={worn} move={cheeringFor === gift.id ? 'giftCheer' : undefined} scale={REVEAL_SCALE} />
         </CatPerch>
       )}
-      {/* Each gift plays afresh from its tile's pop. */}
       <div key={gift.id} className={skipped ? 'gift-skipped' : ''}>
-        {/* The stage runs to the card's edges, and the rays behind the tile stay inside it. */}
         <div className="relative isolate mx-[-30px] mt-[-26px] overflow-hidden rounded-t border-b border-tint-line bg-tint px-[30px] pb-9 pt-[26px] max-md:-mx-5 max-md:px-5 max-md:pb-4 max-md:pt-5">
           <h2 id={headingId} className="text-headline">
             A gift for you
@@ -130,7 +104,6 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
           </p>
         )}
         {!failed && (
-          // No filled button: once the gift is whole and claimed, a press anywhere goes on, as the hint says.
           <div className={`mt-[18px] max-md:mt-3 ${done ? 'gift-in' : 'invisible'}`}>
             <button
               ref={hintRef}
@@ -144,7 +117,6 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
           </div>
         )}
       </div>
-      {/* Stays mounted, so a slow claim or one that didn't go through is announced as it appears. */}
       <LiveRegion ref={lineRef}>
         {failed ? (
           <Message
@@ -166,10 +138,6 @@ const GiftCard: React.FC<GiftCardProps> = ({ gift }) => {
   );
 };
 
-/**
- * The gift reveal, the other modal beside a box's: a gift's card while it's open, then its kibble's flight to the header.
- * @returns The card while it's open, and the glyph while it flies, or nothing
- */
 export const GiftReveal: React.FC = () => {
   const gift = useGiftReveal((state) => state.gift);
   const flight = useGiftReveal((state) => state.flight);

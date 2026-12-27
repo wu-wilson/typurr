@@ -9,21 +9,14 @@ import { counted } from '../../lib/format';
 
 import type { Stats, StatsRange } from '../../types/api';
 
-/** Names the picker, its sheet and its list. */
 const LABEL = 'Show tests from';
 
 interface RangePickerProps {
   range: StatsRange;
-  /** Tests in each range of the combination picked, or null until they're known. */
   counts: Stats['counts'] | null;
   onChange: (range: StatsRange) => void;
 }
 
-/**
- * The stats' range picker, at the filter row's end, naming the range by its short name on a phone.
- * @param props - The range, the tests in each, so an empty range never surprises, and the change handler
- * @returns The control and its list while open, a sheet on a phone and a dropdown from desktop up
- */
 export const RangePicker: React.FC<RangePickerProps> = ({ range, counts, onChange }) => {
   const phone = useBreakpoint() === 'phone';
   const options = RANGES.map((value) => ({
@@ -44,7 +37,6 @@ export const RangePicker: React.FC<RangePickerProps> = ({ range, counts, onChang
       groups={[{ options }]}
       value={range}
       onPick={handlePick}
-      // A mode with no tests at all has no range to pick.
       disabled={counts?.all === 0}
       align="end"
     >

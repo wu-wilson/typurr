@@ -10,21 +10,12 @@ import { useOnboarding } from '../../hooks/useOnboarding';
 import { STARTER_BOXES } from '../../constants/economy';
 
 interface StarterCafeProps {
-  /** The line beside the button: a heading and what's waiting, like The cafe's empty. */
   children: React.ReactNode;
 }
 
-/**
- * The cafe's and shop's gray room with the starter boxes before the first cat, a line, and Unlock your first cat.
- * @param props - The line
- * @returns The room with the page's message over it from desktop up and under it on a phone, where it meets the top bar,
- *   then the line and the button
- */
 export const StarterCafe: React.FC<StarterCafeProps> = ({ children }) => {
   const phone = useBreakpoint() === 'phone';
-  // The screen renders `StarterFlow` itself, so the reveal stays open as the first cat arrives and this gives way.
   const reveal = useOnboarding((state) => state.reveal);
-  // The box opening goes into the reveal, and the rest wait where they stood, as on the words card's shelf.
   const boxes = useOnboarding((state) => (state.revealing ? state.left : STARTER_BOXES));
   const notices = <Notices spacing="pt-4" />;
 

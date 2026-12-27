@@ -7,10 +7,6 @@ import { BoxRow } from '../Onboarding/BoxRow';
 
 import { STARTER_BOXES } from '../../constants/economy';
 
-/**
- * The account deleted page, laid out like Not found: three boxes waiting on a hairline, a warm last line and one way back.
- * @returns The page
- */
 export const AccountGone: React.FC = () => (
   <PageLayout title="Account deleted" phoneBar="brand">
     <PageState
