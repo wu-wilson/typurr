@@ -6,7 +6,7 @@ paths:
 
 # Styling
 
-The pixel art is the cats, the mystery box with its peeking cat and the logo. Everything else is flat: furniture, icons and the kibble glyph. Less is more: small, dense type, with interface text at 12 to 15px. Build with the shared components in `components/common/`.
+The pixel art is the cats, the mystery box with its peeking cat and the logo (the cast's head over a keyboard). Everything else is flat: furniture, icons and the kibble glyph. Less is more: small, dense type, with interface text at 12 to 15px. Build with the shared components in `components/common/`.
 
 ## Tokens and theming
 
