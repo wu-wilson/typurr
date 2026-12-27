@@ -1,7 +1,4 @@
-export type NoticeKind =
-  | 'sessionEnded'
-  | 'signOutFailed'
-  | 'changeFailed';
+export type NoticeKind = 'sessionEnded' | 'signOutFailed' | 'changeFailed';
 
 export interface Notice {
   kind: NoticeKind;
