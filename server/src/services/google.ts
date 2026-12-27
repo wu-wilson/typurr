@@ -20,7 +20,6 @@ interface GoogleSignIn {
 export const GOOGLE_ERROR_CODE = /^[a-z_]{1,64}$/;
 
 const REDIRECT_URI = `${config.apiUrl}/api/auth/google/callback`;
-
 const GOOGLE_TIMEOUT_MS = 10_000;
 
 const client = new OAuth2Client({

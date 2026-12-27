@@ -18,19 +18,15 @@ import { HttpError } from '../lib/httpError';
 import type { NextFunction, Request, Response } from 'express';
 
 export const signInRouter = Router();
-
 export const authRouter = Router();
 
 const PENDING_COOKIE = config.production ? '__Host-sign-in' : 'sign-in';
-
 const PENDING_SECONDS = 10 * 60;
 
 const LANDING = `${config.allowedOrigins[0]}/signed-in.html`;
-
 const UNFINISHED = `${LANDING}#error`;
 
 const PendingSchema = z.object({ state: z.string(), verifier: z.string(), zone: TimeZoneSchema.nullable() });
-
 type Pending = z.infer<typeof PendingSchema>;
 
 function setPending(res: Response, pending: Pending | null): void {

@@ -1,7 +1,6 @@
 import { BASE_ODDS } from '../constants';
 
 export type Rarity = keyof typeof BASE_ODDS;
-
 export type ByRarity = Record<Rarity, number>;
 
 const RARITIES: Rarity[] = ['common', 'rare', 'legendary'];

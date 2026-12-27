@@ -8,7 +8,6 @@ import type { Request, Response } from 'express';
 import type { RateLimitRequestHandler } from 'express-rate-limit';
 
 const HOUR_MS = 60 * 60 * 1000;
-
 const IPV6_SUBNET = 56;
 
 function visitorIp(req: Request): string {
@@ -32,13 +31,8 @@ function hourlyBucket(limit: number, keyGenerator: (req: Request, res: Response)
 }
 
 export const testsLimiter = hourlyBucket(config.writeRateLimitPerHour, accountOrIp);
-
 export const boxesLimiter = hourlyBucket(config.writeRateLimitPerHour, accountOrIp);
-
 export const settingsLimiter = hourlyBucket(config.writeRateLimitPerHour, accountOrIp);
-
 export const accountLimiter = hourlyBucket(config.writeRateLimitPerHour, accountOrIp);
-
 export const signInLimiter = hourlyBucket(config.signInRateLimitPerHour, visitorIp);
-
 export const readLimiter = hourlyBucket(config.readRateLimitPerHour, accountOrIp);

@@ -15,5 +15,4 @@ export const StatsQuerySchema = z
   .refine((combo) => MODE_LENGTHS[combo.mode].some((length) => length === combo.length));
 
 export type StatsQuery = z.infer<typeof StatsQuerySchema>;
-
 export type StatsRange = StatsQuery['range'];

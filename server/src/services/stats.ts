@@ -18,7 +18,6 @@ interface Stats {
 const RECENT_TESTS = 50;
 
 const COMBINATION = 'user_id = $1 AND mode = $2 AND length = $3 AND punctuation = $4 AND numbers = $5';
-
 const IN_RANGE = `${COMBINATION} AND finished_at >= $6`;
 
 function firstMidnight(day: string): string {

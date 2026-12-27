@@ -20,7 +20,6 @@ declare global {
 }
 
 const COOKIE_NAME = config.production ? '__Host-session' : 'session';
-
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
 export function readSessionToken(req: Request): string | null {

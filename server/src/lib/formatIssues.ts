@@ -1,7 +1,6 @@
 import type { ZodError } from 'zod';
 
 const MAX_LISTED_ISSUES = 10;
-
 const LOGGABLE_SEGMENT = /^(?:\d+|[a-z][A-Za-z]{0,31})$/;
 
 export function formatIssues(issues: ZodError['issues']): string {
