@@ -22,16 +22,17 @@ export interface Account {
 }
 
 export interface LockedUser {
-  timeZone: string;
+  dayZone: string;
   wornCatId: string | null;
 }
 
-const UNKNOWN_ZONE = '22023';
 const CHECK_VIOLATION = '23514';
 
 function knownToPostgres(zone: string): string {
   return `pg_input_is_valid('2000-01-01 ' || ${zone}, 'timestamptz')`;
 }
+
+export const DAY_ZONE = `CASE WHEN ${knownToPostgres('time_zone')} THEN time_zone ELSE 'UTC' END`;
 
 function failsZoneCheck(err: unknown): boolean {
   return sqlState(err) === CHECK_VIOLATION && typeof err === 'object' && err !== null && 'constraint' in err && err.constraint === 'users_time_zone_check';
@@ -76,17 +77,7 @@ export async function loadAccount(userId: number): Promise<Account> {
   };
 }
 
-async function resetZonePostgresDropped(userId: number): Promise<void> {
-  try {
-    await query('SELECT now() AT TIME ZONE time_zone FROM users WHERE id = $1', [userId]);
-  } catch (err) {
-    if (sqlState(err) !== UNKNOWN_ZONE) throw err;
-    await query(`UPDATE users SET time_zone = 'UTC' WHERE id = $1`, [userId]);
-  }
-}
-
 export async function updateTimeZone(userId: number, zone: string): Promise<void> {
-  await resetZonePostgresDropped(userId);
   const name = canonicalZone(zone);
   if (name === null) return;
   try {
@@ -101,12 +92,12 @@ export async function updateTimeZone(userId: number, zone: string): Promise<void
 }
 
 export async function lockUser(userId: number): Promise<LockedUser> {
-  const { rows } = await query<{ time_zone: string; worn_cat_id: string | null }>(
-    'SELECT time_zone, worn_cat_id FROM users WHERE id = $1 FOR NO KEY UPDATE',
+  const { rows } = await query<{ day_zone: string; worn_cat_id: string | null }>(
+    `SELECT ${DAY_ZONE} AS day_zone, worn_cat_id FROM users WHERE id = $1 FOR NO KEY UPDATE`,
     [userId],
   );
   if (rows.length === 0) throw new HttpError(401, 'Not signed in');
-  return { timeZone: rows[0].time_zone, wornCatId: rows[0].worn_cat_id };
+  return { dayZone: rows[0].day_zone, wornCatId: rows[0].worn_cat_id };
 }
 
 export async function countKibble(userId: number): Promise<number> {
