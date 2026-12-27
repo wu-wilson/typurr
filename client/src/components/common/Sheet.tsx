@@ -5,6 +5,9 @@ import { useEscape } from '../../hooks/useEscape';
 import { holdAppUnder } from '../../hooks/useModal';
 import { useSheetDrag } from '../../hooks/useSheetDrag';
 
+const STRETCH_FILL = 'after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-surface';
+const ROOM_FOR_LAST_TAP = '-mb-1 pb-1';
+
 interface SheetProps {
   open: boolean;
   onClose: () => void;
@@ -32,7 +35,7 @@ export const Sheet: React.FC<SheetProps> = ({ open, onClose, title, bare = false
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="fixed inset-x-0 bottom-0 z-sheet flex max-h-[90dvh] touch-none select-none flex-col rounded-t bg-surface pb-[calc(24px+env(safe-area-inset-bottom))] pl-[calc(12px+env(safe-area-inset-left))] pr-[calc(12px+env(safe-area-inset-right))] pt-2 shadow-modal after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-surface focus:no-ring"
+        className={`fixed inset-x-0 bottom-0 z-sheet flex max-h-[90dvh] touch-none select-none flex-col rounded-t bg-surface pb-[calc(24px+env(safe-area-inset-bottom))] pl-[calc(12px+env(safe-area-inset-left))] pr-[calc(12px+env(safe-area-inset-right))] pt-2 shadow-modal ${STRETCH_FILL} focus:no-ring`}
       >
         <span className="mx-auto mb-3 mt-1 block h-1 w-9 flex-none rounded-2xs bg-line-strong" aria-hidden="true" />
         {!bare && (
@@ -43,7 +46,7 @@ export const Sheet: React.FC<SheetProps> = ({ open, onClose, title, bare = false
             </button>
           </div>
         )}
-        <div ref={listRef} className="-mb-1 overflow-y-auto overscroll-contain pb-1">
+        <div ref={listRef} className={`overflow-y-auto overscroll-contain ${ROOM_FOR_LAST_TAP}`}>
           {children}
         </div>
       </div>

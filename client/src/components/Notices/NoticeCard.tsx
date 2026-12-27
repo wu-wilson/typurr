@@ -14,11 +14,11 @@ interface CardProps {
 }
 
 const Card: React.FC<CardProps> = ({ message, late, className }) => {
-  const [makesRoom] = useState(late);
+  const [lateAsMounted] = useState(late);
   const { key, title, body, step } = message;
 
   return (
-    <div className={`grid ${makesRoom ? 'notice-room' : ''}`}>
+    <div className={`grid ${lateAsMounted ? 'notice-room' : ''}`}>
       <div className="min-h-0">
         <div className={className}>
           <div key={key} className={`notice-in flex min-h-11 w-fit flex-wrap items-center gap-x-[18px] gap-y-2 rounded border border-line-strong bg-surface py-2.5 pl-4 text-ui text-ink-2 shadow-card ${step ? 'pr-3 md:py-1.5 md:pr-2' : 'pr-4'}`}>
@@ -45,9 +45,9 @@ interface NoticeCardProps {
 }
 
 export const NoticeCard: React.FC<NoticeCardProps> = ({ message, test, className }) => {
-  const openedWith = useRef<number | null | undefined>(null);
+  const opened = useRef<{ test?: number } | null>(null);
   useEffect(() => {
-    openedWith.current = test;
+    opened.current = { test };
   }, [test]);
 
   const waiting = message?.step?.waiting ?? false;
@@ -57,5 +57,7 @@ export const NoticeCard: React.FC<NoticeCardProps> = ({ message, test, className
     wasWaiting.current = waiting;
   }, [waiting]);
 
-  return <LiveRegion>{message && <Card message={message} late={openedWith.current === test} className={className} />}</LiveRegion>;
+  const wasOpen = opened.current !== null;
+  const sameTest = opened.current?.test === test;
+  return <LiveRegion>{message && <Card message={message} late={wasOpen && sameTest} className={className} />}</LiveRegion>;
 };

@@ -4,6 +4,8 @@ import { useEscape } from '../../hooks/useEscape';
 
 import { roomOver } from '../../lib/geometry';
 
+const HOVER_BRIDGE = 'before:absolute before:inset-x-0 before:h-2';
+
 interface TooltipProps {
   tip: React.ReactNode;
   children: React.ReactElement<React.HTMLAttributes<HTMLElement>>;
@@ -51,7 +53,7 @@ export const Tooltip: React.FC<TooltipProps> = ({ tip, children }) => {
         id={id}
         role="tooltip"
         hidden={!open}
-        className={`tip left-0 w-max max-w-[min(280px,calc(100vw-40px))] before:absolute before:inset-x-0 before:h-2 [&_b]:font-medium ${below ? 'top-[calc(100%+8px)] before:bottom-full' : 'bottom-[calc(100%+8px)] before:top-full'}`}
+        className={`tip left-0 w-max max-w-[min(280px,calc(100vw-40px))] ${HOVER_BRIDGE} [&_b]:font-medium ${below ? 'top-[calc(100%+8px)] before:bottom-full' : 'bottom-[calc(100%+8px)] before:top-full'}`}
       >
         {tip}
       </span>

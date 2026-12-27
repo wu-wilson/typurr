@@ -100,10 +100,6 @@ function loadMask(src: string, signal: AbortSignal): Promise<void> {
   });
 }
 
-function preload(src: string): void {
-  loadImage(src).catch(() => undefined);
-}
-
 function loadSheet(name: string): Promise<void> {
   let load = LOADS.get(name);
   if (!load) {
@@ -114,7 +110,7 @@ function loadSheet(name: string): Promise<void> {
       .then(async (data: unknown) => {
         const sheet = readSheet(name, data, name === 'fx' ? FX_ROWS : CAT_ROWS);
         if (sheet && name === 'fx') await loadMask(sheet.src, controller.signal);
-        else if (sheet) preload(sheet.src);
+        else if (sheet) loadImage(sheet.src).catch(() => undefined);
         SHEETS.set(name, sheet);
       })
       .catch(() => SHEETS.set(name, null))
@@ -146,7 +142,7 @@ export function useCatSheet(name: string): CatSheet | null | undefined {
 }
 
 export function warmSheet(id: string): void {
-  preload(loopsOf(id).src);
+  loadImage(loopsOf(id).src).catch(() => undefined);
   void loadSheet(id);
   void loadSheet('fx');
 }

@@ -124,9 +124,10 @@ const BED_SEAT = 2;
 
 export function seatCafe(cats: string[]): { pair: boolean; seated: { id: string; spot: CafeSpot }[] } {
   const inBed = cats.filter((id) => PAIR.includes(id));
-  const underWindow = CAFE_SPOTS[CAFE_SPOTS.length - 1];
-  const others = cats.filter((id) => !PAIR.includes(id)).slice(0, CAFE_SPOTS.length);
-  const seated = others.map((id, index) => ({ id, spot: inBed.length > 0 && index === BED_SEAT ? underWindow : CAFE_SPOTS[index] }));
+  const spareSpot = CAFE_SPOTS[CAFE_SPOTS.length - 1];
+  const others = cats.filter((id) => !PAIR.includes(id));
+  const withSpots = others.slice(0, CAFE_SPOTS.length);
+  const seated = withSpots.map((id, index) => ({ id, spot: inBed.length > 0 && index === BED_SEAT ? spareSpot : CAFE_SPOTS[index] }));
   return { pair: inBed.length === PAIR.length, seated: [...seated, ...inBed.map((id) => ({ id, spot: PAIR_SPOTS[PAIR.indexOf(id)] }))] };
 }
 

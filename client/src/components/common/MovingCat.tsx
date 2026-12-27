@@ -122,7 +122,8 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
   });
 
   useLayoutEffect(() => {
-    const walker = carrier?.isConnected ? carrier : boxRef.current;
+    const carrierOnPage = carrier?.isConnected;
+    const walker = carrierOnPage ? carrier : boxRef.current;
     if (rests) {
       setOffRef.current = null;
       return () => {
@@ -149,6 +150,7 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
     const waitingForArt = !reduced && (run === undefined || (run !== null && status === 'loading'));
     setOffRef.current = carriedOn ?? (run && ready ? { id, move, fromKey, here, startedAt: performance.now(), random } : null);
     const setOff = setOffRef.current;
+    const napShowsMeanwhile = move === 'doze';
     const animations: (Animation | undefined)[] = [];
     let ended = false;
     if (run && ready && setOff) {
@@ -168,7 +170,7 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
           finish();
         };
       }
-    } else if (waitingForArt && move !== 'doze') {
+    } else if (waitingForArt && !napShowsMeanwhile) {
       const start = moveStart(move, here);
       if (start.x || start.y) animations.push(walker?.animate({ transform: shift(start, scale) }, { fill: 'forwards' }));
     } else {
@@ -177,8 +179,9 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
     return () => {
       const away = here !== null && (here.x !== 0 || here.y !== 0);
       const neverSetOff = here === null && waitingForArt;
-      const poofed = move === 'poof' && (ended || !away);
-      const gone = !walker || neverSetOff || poofed;
+      const poofEnded = move === 'poof' && ended;
+      const poofsInItsSpot = move === 'poof' && !away;
+      const gone = !walker || neverSetOff || poofEnded || poofsInItsSpot;
       letGo(id, { stand: gone ? null : standOf(walker, scale), point: gone ? null : pointOf(walker, scale), move, fromKey, setOff: ended ? null : setOff, played: ended });
       animations.forEach((animation) => animation?.cancel());
     };
