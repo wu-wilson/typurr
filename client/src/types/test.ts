@@ -1,6 +1,6 @@
 export type Mode = 'time' | 'words';
 
-export type KeyCounts = Record<string, [number, number]>;
+export type KeyCounts = Record<string, [presses: number, misses: number]>;
 
 export interface TestKind {
   mode: Mode;

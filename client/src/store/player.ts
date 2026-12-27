@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { api, ApiError, isNetworkDrop } from '../lib/api';
 import { bestFor, withBest } from '../lib/bests';
 import { saveFile } from '../lib/file';
-import { closeSignInWindow, openSignInWindow, sendSignInWindow, watchSignInWindow } from '../lib/signInWindow';
+import { closeSignInWindow, openSignInWindow, sendSignInWindow, watchFocusDuringSignIn } from '../lib/signInWindow';
 import { deviceTimeZone, localDay } from '../lib/time';
 import { isPlausible, testNumbers } from '../lib/typing';
 
@@ -34,6 +34,8 @@ type TabEvent = { kind: 'signInStarted' } | { kind: 'signInDone'; sub: string | 
 
 const DEVICE_PREFIX = 'typurr:';
 const COOKIE_LOCK = 'typurr:cookie';
+const AFTER_ANY_SIGN_IN: LockOptions = { mode: 'shared' };
+const NEVER_DURING_SIGN_IN: LockOptions = { mode: 'shared', ifAvailable: true };
 const REFRESH_AFTER_MS = 10 * 60_000;
 const GUEST = null;
 const UNREAD = 0;
@@ -99,7 +101,7 @@ function guestView(): AccountView {
   };
 }
 
-function rememberIfStorageAllows(key: keyof DeviceSettings, value: DeviceSettings[keyof DeviceSettings]): void {
+function writeDeviceSetting(key: keyof DeviceSettings, value: DeviceSettings[keyof DeviceSettings]): void {
   try {
     if (value === DEVICE_SETTING_DEFAULTS[key]) localStorage.removeItem(DEVICE_PREFIX + key);
     else localStorage.setItem(DEVICE_PREFIX + key, String(value));
@@ -319,7 +321,8 @@ function cookieCleared(): void {
     land(GUEST);
     return;
   }
-  endSession();
+  const dropAccountBeingRead = endSession;
+  dropAccountBeingRead();
   usePlayer.setState((state) => (state.notice?.kind === 'signOutFailed' ? { notice: null } : state));
 }
 
@@ -466,13 +469,14 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       if (askedIn !== session) return { ok: false, reason: 'stale' };
       if (!(err instanceof ApiError && err.status === 409)) return { ok: false, reason: 'failed' };
       const balance: unknown = err.body && typeof err.body === 'object' ? Reflect.get(err.body, 'kibble') : null;
-      if (typeof balance === 'number') {
-        updateMe((me) => ({ ...me, kibble: balance }));
-        void refresh();
-        return { ok: false, reason: 'short' };
+      const noBoxLeft = typeof balance !== 'number';
+      if (noBoxLeft) {
+        await refresh();
+        return { ok: false, reason: askedIn === session ? 'failed' : 'stale' };
       }
-      await refresh();
-      return { ok: false, reason: askedIn === session ? 'failed' : 'stale' };
+      updateMe((me) => ({ ...me, kibble: balance }));
+      void refresh();
+      return { ok: false, reason: 'short' };
     }
     if (askedIn !== session || !confirmed) return { ok: false, reason: 'stale' };
     if (boxRequestIds[kind] === requestId) delete boxRequestIds[kind];
@@ -525,7 +529,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
 
   setDeviceSetting: (key, value) => {
     set((state) => ({ ...state, [key]: value }));
-    rememberIfStorageAllows(key, value);
+    writeDeviceSetting(key, value);
   },
 
   signIn: () => {
@@ -536,7 +540,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       return;
     }
     set({ signInStatus: 'waiting' });
-    watchSignInWindow(
+    watchFocusDuringSignIn(
       () => get().signInStatus === 'waiting',
       () => set({ signInStatus: 'failed' }),
     );
@@ -560,12 +564,12 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     if (get().auth !== 'signedIn') return;
     land(GUEST);
     tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
-    await sendSignOut({ mode: 'shared' });
+    await sendSignOut(AFTER_ANY_SIGN_IN);
   },
 
   retrySignOut: async () => {
     set(({ notice }) => ({ notice: notice && { ...notice, retrying: true } }));
-    await sendSignOut({ mode: 'shared', ifAvailable: true });
+    await sendSignOut(NEVER_DURING_SIGN_IN);
   },
 
   deleteAccount: async () => {
@@ -573,7 +577,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     if (!confirmed) return { ok: false, reason: 'stale' };
     try {
       await inTurn(askedIn, () =>
-        withCookieLock({ mode: 'shared', ifAvailable: true }, async (cookieFree) => {
+        withCookieLock(NEVER_DURING_SIGN_IN, async (cookieFree) => {
           if (!cookieFree || askedIn !== session) throw new Error('The cookie is changing');
           await call('/api/account', { method: 'DELETE', body: {} }).catch((err: unknown) => rethrowUnlessGone(askedIn, err));
           if (askedIn === session) tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);

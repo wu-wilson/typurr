@@ -31,15 +31,15 @@ export function focusMain(): void {
     main.focus({ preventScroll: true });
     return;
   }
-  const letGoOnceLeft = (): void => {
+  const release = (): void => {
     main.removeAttribute('tabindex');
-    main.removeEventListener('blur', letGoOnceLeft);
-    main.removeEventListener('pointerdown', letGoOnceLeft);
+    main.removeEventListener('blur', release);
+    main.removeEventListener('pointerdown', release);
   };
   main.setAttribute('tabindex', '-1');
   main.focus({ preventScroll: true });
-  main.addEventListener('blur', letGoOnceLeft);
-  main.addEventListener('pointerdown', letGoOnceLeft);
+  main.addEventListener('blur', release);
+  main.addEventListener('pointerdown', release);
 }
 
 export function caretToEnd(input: HTMLInputElement): void {

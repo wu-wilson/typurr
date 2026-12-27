@@ -12,10 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-export interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
-  body?: unknown;
-}
+export type RequestOptions = { method?: 'GET'; body?: undefined } | { method: 'POST' | 'PUT' | 'DELETE'; body: unknown };
 
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const hasBody = options.body !== undefined;
