@@ -2,47 +2,30 @@ import { BODY_REACH } from '../common/catMoves';
 
 import type { CatMove } from '../common/catMoves';
 
-/** A test under this share of its combination's best reads as rough. */
-const ROUGH_SHARE = 0.75;
-
-/** Accuracy under this reads as rough. */
+const ROUGH_SHARE_OF_BEST = 0.75;
 const ROUGH_ACCURACY = 90;
 
-/** How the worn cat takes a result: what it does before it sits again, how it's named, and the line beside it. */
 export interface Reaction {
-  /** What the cat does as the result shows, before it sits again. */
   move?: CatMove;
-  /** How far the move reaches right of the cat's box, in art pixels, which the line beside it keeps clear of. */
   reach: number;
-  /** Names the cat, or nothing with no cat. */
   label?: string;
-  /** A few words on how the cat feels, or on the empty bed. Null when there's nothing to say. */
   line: string | null;
 }
 
-/** What the reaction depends on. */
 interface ReactionInput {
-  /** The worn cat's name, or null for a guest and before the first cat. */
   name: string | null;
-  /** The test is a new best. Null while it saves and for another account's test. */
   best: boolean | null;
   wpm: number;
   accuracy: number;
-  /** The best it was compared with, or null with none, as for the first in its combination or a test that didn't save. */
   previousBest: number | null;
 }
 
-/**
- * Picks the cat's reaction: a cheer for a new best, a stretch for a rough test (never a frown), else a slow blink.
- * @param input - The cat and the result
- * @returns The reaction
- */
 export function reactionFor({ name, best, wpm, accuracy, previousBest }: ReactionInput): Reaction {
   if (!name) return { reach: 0, line: 'The bed is empty (for now).' };
   const sitting: Reaction = { reach: 0, label: `${name}, sitting`, line: null };
   if (best === null) return sitting;
   if (best) return { move: 'cheer', reach: 0, label: `${name}, cheering`, line: `${name} is very impressed.` };
-  if (accuracy < ROUGH_ACCURACY || (previousBest !== null && wpm < previousBest * ROUGH_SHARE)) {
+  if (accuracy < ROUGH_ACCURACY || (previousBest !== null && wpm < previousBest * ROUGH_SHARE_OF_BEST)) {
     return { move: 'stretch', reach: BODY_REACH, label: `${name}, mid stretch`, line: `${name} stretches. Shake it off.` };
   }
   return { ...sitting, move: 'slowBlink', line: `${name} gives you a slow blink.` };
