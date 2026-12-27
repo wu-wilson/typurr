@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
   email           text NOT NULL,
   name            text,
   time_zone       text NOT NULL DEFAULT 'UTC'
+                    -- Postgres reads offsets the opposite way to JavaScript, so a zone has to be a name.
                     CHECK (time_zone ~ '^(UTC|GMT|EST5EDT|CST6CDT|MST7MDT|PST8PDT|[A-Z][A-Za-z_]*(/[A-Za-z0-9_+-]+)+)$'),
   settings        jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(settings) = 'object'),
   worn_cat_id     text,
