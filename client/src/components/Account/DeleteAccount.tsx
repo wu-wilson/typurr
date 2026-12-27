@@ -14,6 +14,8 @@ import { usePlayer } from '../../store/player';
 import { isFocusLost } from '../../lib/focus';
 import { counted, listed } from '../../lib/format';
 
+import { FIREFOX } from '../../constants/config';
+
 import type { DeletePhase } from '../../hooks/useDeleteAccount';
 
 function useDeleteCopy(): string {
@@ -45,12 +47,17 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
   const boxed = open || phase !== 'idle';
   if (failed && !failedBefore) setFailedBefore(true);
 
+  const focusBox = (): void => {
+    boxRef.current?.focus();
+    if (FIREFOX) boxRef.current?.scrollIntoView({ block: 'nearest' });
+  };
+
   useEffect(() => {
-    if (boxed) boxRef.current?.focus();
+    if (boxed) focusBox();
   }, [boxed]);
 
   useEffect(() => {
-    if (failed && isFocusLost()) boxRef.current?.focus();
+    if (failed && isFocusLost()) focusBox();
   }, [failed]);
 
   const handleKeep = (): void => {
