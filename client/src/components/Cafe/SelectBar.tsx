@@ -32,10 +32,6 @@ const BarLine: React.FC<{ onUndo: () => void }> = ({ onUndo }) => {
   return <>{`Tick anyone to bring them out. The cafe fits ${SEATS}.`}</>;
 };
 
-function afterCafeReturn(show: () => void): void {
-  queueMicrotask(show);
-}
-
 interface SelectBarProps {
   draft: string[];
   out: string[];
@@ -55,9 +51,7 @@ export const SelectBar: React.FC<SelectBarProps> = ({ draft, out, onSeat }) => {
     });
     document.querySelector<HTMLElement>('[data-choose-out]')?.focus();
   };
-  const handleDone = (): void => end(true);
-  const handleCancel = (): void => end(false);
-  useEscape(handleCancel);
+  useEscape(() => end(false));
 
   const handleUndo = (): void => {
     barRef.current?.focus({ preventScroll: true });
@@ -65,7 +59,7 @@ export const SelectBar: React.FC<SelectBarProps> = ({ draft, out, onSeat }) => {
   };
 
   useEffect(() => {
-    afterCafeReturn(() => {
+    queueMicrotask(() => {
       const bar = barRef.current;
       if (!bar || (document.activeElement !== bar && !isFocusLost())) return;
       bar.scrollIntoView({ block: 'nearest' });
@@ -89,7 +83,7 @@ export const SelectBar: React.FC<SelectBarProps> = ({ draft, out, onSeat }) => {
         <LiveRegion className="col-span-2 row-start-2 min-w-0 text-small text-ink-3 md:flex-1">
           <BarLine onUndo={handleUndo} />
         </LiveRegion>
-        <Button className="ml-auto" onClick={handleDone}>
+        <Button className="ml-auto" onClick={() => end(true)}>
           Done
         </Button>
       </div>
