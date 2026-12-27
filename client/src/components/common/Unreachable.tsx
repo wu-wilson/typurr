@@ -8,16 +8,11 @@ import { PageState } from './PageState';
 import { usePerchScale } from '../../hooks/usePerchScale';
 import { usePlayer } from '../../store/player';
 
-/**
- * What the app opens on when the server can't say who's here, rather than a guest's page that looks like a lost account.
- * @returns The page, with no header since nothing in it would work, which tries again on a press or once back online
- */
 export const Unreachable: React.FC = () => {
   const connect = usePlayer((state) => state.connect);
   const typeAsGuest = usePlayer((state) => state.typeAsGuest);
   const navigate = useNavigate();
   const scale = usePerchScale();
-  // Tries on their way, since coming back online starts one even while a press still waits on its own.
   const [tries, setTries] = useState(0);
   const trying = tries > 0;
 
@@ -31,7 +26,6 @@ export const Unreachable: React.FC = () => {
     return () => window.removeEventListener('online', tryAgain);
   }, [tryAgain]);
 
-  // On to the test, since most other pages would only ask a guest to sign in, which needs the server too.
   const handleGuest = (): void => {
     typeAsGuest();
     navigate('/', { replace: true });
@@ -45,7 +39,6 @@ export const Unreachable: React.FC = () => {
         swapsIn
         actions={
           <>
-            {/* It rests through aria-disabled, so focus stays on it while it tries. */}
             <Button size="lg" aria-disabled={trying} onClick={trying ? undefined : tryAgain}>
               {trying ? 'Trying again' : 'Try again'}
             </Button>
