@@ -50,7 +50,7 @@ paths:
 ## Environment and Logging
 
 - Env vars are read once at startup into a typed `config`, each with a working local default. A production start (`NODE_ENV=production`, which Railpack sets) stops when a required one is missing (`DATABASE_URL`, `API_URL`, `ALLOWED_ORIGINS`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the server, `DATABASE_URL` in the cron), and a malformed number falls back to its default.
-- On `SIGTERM`, as a new deploy takes over, the server stops listening, finishes its open requests and exits. Each connection closes after one more answer, since the edge's never fall idle. `drainingSeconds` in `.railway/railway.ts` gives it 20 seconds.
+- On `SIGTERM`, as a new deploy takes over, the server stops listening, closes each connection after one more answer (the edge's never fall idle) and exits once its open requests finish, for which `drainingSeconds` in `.railway/railway.ts` gives it 20 seconds, as long as the app waits for an answer (`API_TIMEOUT_MS`).
 - `requestLogger` logs one line per request as its response closes (method, path, status, duration and the account's id when signed in), with `closed early` in place of the status when the client leaves before the answer. Routes and services log an outcome by account id (`Signed in: account 12`, `Test refused for account 12: speed`), never a name, email, token, body or header.
 
 ## The Cleanup Cron
