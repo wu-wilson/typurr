@@ -13,7 +13,7 @@ interface DeleteState {
 
 const useDeleteState = create<DeleteState>(() => ({ sub: null, phase: 'idle' }));
 
-let pages = 0;
+let openPages = 0;
 
 usePlayer.subscribe((state, before) => {
   if (state.sub !== before.sub) useDeleteState.setState({ sub: state.sub, phase: 'idle' });
@@ -29,21 +29,22 @@ export function useDeleteAccount(): UseDeleteAccountResult {
   const phase = useDeleteState((state) => state.phase);
 
   useEffect(() => {
-    pages++;
+    openPages++;
     return () => {
-      pages--;
+      openPages--;
       useDeleteState.setState((current) => (current.phase === 'failed' ? { phase: 'idle' } : current));
     };
   }, []);
 
   const start = (): void => {
     const { sub, deleteAccount } = usePlayer.getState();
-    const settle = (failed: boolean): void =>
-      useDeleteState.setState((current) => (current.sub === sub ? { phase: failed && pages > 0 ? 'failed' : 'idle' } : current));
+    const showGoneBeforePaint = (): void => flushSync(() => useDeleteState.setState({ sub: null, phase: 'gone' }));
+    const settle = ({ failed }: { failed: boolean }): void =>
+      useDeleteState.setState((current) => (current.sub === sub ? { phase: failed && openPages > 0 ? 'failed' : 'idle' } : current));
     useDeleteState.setState({ sub, phase: 'working' });
     void deleteAccount().then((outcome) => {
-      if (outcome.ok) flushSync(() => useDeleteState.setState({ sub: null, phase: 'gone' }));
-      else settle(outcome.reason !== 'stale');
+      if (outcome.ok) showGoneBeforePaint();
+      else settle({ failed: outcome.reason !== 'stale' });
     });
   };
 

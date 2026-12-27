@@ -15,7 +15,8 @@ export function useWear(): (catId: string, origin?: ScreenPoint | null) => Promi
       const { worn, wear } = usePlayer.getState();
       const { previewCat, setPreviewCat } = useUi.getState();
       const send = (): Promise<ChangeOutcome> => (worn === catId ? Promise.resolve({ ok: true }) : wear(catId));
-      if (previewCat === catId) {
+      const alreadyShown = previewCat === catId;
+      if (alreadyShown) {
         const outcome = await send();
         if (outcome.ok && useUi.getState().previewCat === catId) setPreviewCat(null);
         return outcome;

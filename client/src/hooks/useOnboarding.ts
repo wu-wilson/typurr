@@ -36,7 +36,7 @@ const FRESH = { revealing: false, cat: null, stuck: false, picking: false, later
 
 let sending: Promise<BoxOutcome> | null = null;
 
-let screens = 0;
+let starterScreens = 0;
 
 let meetOnLanding = false;
 
@@ -47,10 +47,12 @@ export function startersOf(cats: readonly OwnedCat[]): string[] {
 export const useOnboarding = create<OnboardingState>((set, get) => {
   const open = async (): Promise<void> => {
     wakeSounds();
-    if (get().revealing && get().cat === null && !get().stuck) return;
+    const alreadyOpening = get().revealing && get().cat === null && !get().stuck;
+    if (alreadyOpening) return;
     const { turn, stuck } = get();
     const { cats, startersLeft } = usePlayer.getState();
-    const place = stuck || sending ? {} : { turn: turn + 1, box: startersOf(cats).length + 1, left: startersLeft - 1 };
+    const isSameBox = stuck || sending !== null;
+    const place = isSameBox ? {} : { turn: turn + 1, box: startersOf(cats).length + 1, left: startersLeft - 1 };
     set({ revealing: true, ...place, cat: null, stuck: false });
     sending ??= usePlayer.getState().openBox('starter');
     const request = sending;
@@ -65,7 +67,8 @@ export const useOnboarding = create<OnboardingState>((set, get) => {
     const { id, starterSlot } = outcome.cat;
     const box = starterSlot ?? get().box;
     const { cats: met, startersLeft: after } = usePlayer.getState();
-    set({ cat: id, box, left: Math.min(STARTER_BOXES - box, met.some((cat) => cat.id === id) ? after : after - 1) });
+    const isCounted = met.some((cat) => cat.id === id);
+    set({ cat: id, box, left: Math.min(STARTER_BOXES - box, isCounted ? after : after - 1) });
   };
 
   const reveal = (): void => {
@@ -111,28 +114,32 @@ usePlayer.subscribe((state, before) => {
   const { asking, reveal } = useOnboarding.getState();
   useUi.getState().setPreviewCat(null);
   useOnboarding.setState(FRESH);
-  const own = before.signInStatus === 'signingIn';
-  const meet = asking && (own || document.visibilityState === 'visible') && state.auth === 'signedIn' && state.startersLeft > 0;
-  meetOnLanding = meet && own && screens === 0;
-  if (meet && screens > 0) reveal();
+  const signedInHere = before.signInStatus === 'signingIn';
+  const opensBoxes = asking && (signedInHere || document.visibilityState === 'visible') && state.auth === 'signedIn' && state.startersLeft > 0;
+  meetOnLanding = opensBoxes && signedInHere && starterScreens === 0;
+  if (opensBoxes && starterScreens > 0) reveal();
 });
 
 export function forgetMeetOnLanding(): void {
   meetOnLanding = false;
 }
 
+function stopOnceScreensAreGone(): void {
+  queueMicrotask(() => {
+    if (starterScreens === 0 && useOnboarding.getState().revealing) useOnboarding.getState().stop();
+  });
+}
+
 export function useStarterScreen(): void {
   useEffect(() => {
-    screens++;
+    starterScreens++;
     if (meetOnLanding) {
       meetOnLanding = false;
       useOnboarding.getState().reveal();
     }
     return () => {
-      screens--;
-      queueMicrotask(() => {
-        if (screens === 0 && useOnboarding.getState().revealing) useOnboarding.getState().stop();
-      });
+      starterScreens--;
+      stopOnceScreensAreGone();
     };
   }, []);
 }

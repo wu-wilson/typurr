@@ -26,36 +26,38 @@ interface GiftRevealState {
 
 const CLOSED = { gift: null, claiming: false, failed: null, held: null, flight: null, landing: null };
 
-let target: HTMLElement | null = null;
+let headerGlyph: HTMLElement | null = null;
 
-let landed = 0;
+let landings = 0;
 
-let opened = 0;
+let cardsOpened = 0;
 
 export const useGiftReveal = create<GiftRevealState>((set, get) => ({
   ...CLOSED,
   start: () => {
     const oldest = usePlayer.getState().gifts[0];
     if (get().gift || !oldest) return;
-    opened++;
+    cardsOpened++;
     set((state) => ({ gift: oldest, failed: null, held: state.held ?? usePlayer.getState().kibble }));
     void get().claim();
   },
   claim: async () => {
     const oldest = usePlayer.getState().gifts[0];
     if (get().claiming || !oldest) return;
-    const card = opened;
+    const card = cardsOpened;
     wakeSounds();
     set({ gift: oldest, claiming: true, failed: null });
     const outcome = await usePlayer.getState().claimGift(oldest.id);
-    if (card !== opened || !get().gift) return;
+    const cardClosed = card !== cardsOpened || !get().gift;
+    if (cardClosed) return;
     if (outcome.ok) {
       set({ claiming: false, gift: outcome.gift });
       return;
     }
     set({ claiming: false });
     const { gifts } = usePlayer.getState();
-    if (gifts.some((gift) => gift.id === oldest.id)) set({ failed: oldest.id });
+    const stillWaits = gifts.some((gift) => gift.id === oldest.id);
+    if (stillWaits) set({ failed: oldest.id });
     else if (gifts.length > 0) void get().claim();
     else get().close();
   },
@@ -68,9 +70,9 @@ export const useGiftReveal = create<GiftRevealState>((set, get) => ({
     }
     playSound('giftCollect');
     set({ flight: null, held: null, landing: get().held });
-    const run = ++landed;
+    const run = ++landings;
     window.setTimeout(() => {
-      if (run === landed) set({ landing: null });
+      if (run === landings) set({ landing: null });
     }, COUNT_MS);
   },
 }));
@@ -80,13 +82,13 @@ usePlayer.subscribe((state, before) => {
 });
 
 export function flightTarget(): ScreenPoint | null {
-  return middleOf(target);
+  return middleOf(headerGlyph);
 }
 
 export function flightTargetRef(element: HTMLElement | null): (() => void) | undefined {
   if (!element) return undefined;
-  target = element;
+  headerGlyph = element;
   return () => {
-    target = null;
+    headerGlyph = null;
   };
 }

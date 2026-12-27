@@ -5,7 +5,7 @@ import { usePlayer } from '../store/player';
 
 import type { Notice } from '../types/notice';
 
-let seen: { id: number; page: string } | null = null;
+let firstShown: { id: number; page: string } | null = null;
 
 export function useShownNotice(held: boolean): Notice | null {
   const notice = usePlayer((state) => state.notice);
@@ -14,11 +14,11 @@ export function useShownNotice(held: boolean): Notice | null {
 
   useEffect(() => {
     if (!notice) return;
-    if (seen?.id !== notice.id) {
-      if (!held) seen = { id: notice.id, page: pathname };
-    } else if (held || seen.page !== pathname) dismissNotice(notice.id);
+    if (firstShown?.id !== notice.id) {
+      if (!held) firstShown = { id: notice.id, page: pathname };
+    } else if (held || firstShown.page !== pathname) dismissNotice(notice.id);
   }, [held, notice, pathname, dismissNotice]);
 
-  const left = notice !== null && seen?.id === notice.id && seen.page !== pathname;
-  return held || left ? null : notice;
+  const leftItsPage = notice !== null && firstShown?.id === notice.id && firstShown.page !== pathname;
+  return held || leftItsPage ? null : notice;
 }

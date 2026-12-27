@@ -34,12 +34,12 @@ export function usePageMessage(signInStep: boolean, phase?: TestPhase): PageMess
   const gifts = usePlayer((state) => (state.auth === 'signedIn' && state.cats.length > 0 ? state.gifts.length : 0));
   const failed = usePlayer((state) => (state.notice?.kind === 'changeFailed' ? state.notice.id : null));
   const claimable = failed !== null && changesInPlace > 0;
-  const [failedBefore, setFailedBefore] = useState(failed);
-  if (!claimable && failedBefore !== failed) setFailedBefore(failed);
-  const notice = useShownNotice(phase === 'running' || (claimable && failedBefore === null));
+  const [lineBeforeChange, setLineBeforeChange] = useState(failed);
+  if (!claimable && lineBeforeChange !== failed) setLineBeforeChange(failed);
+  const notice = useShownNotice(phase === 'running' || (claimable && lineBeforeChange === null));
 
   if (notice) {
-    const key = claimable ? failedBefore : notice.id;
+    const key = claimable ? lineBeforeChange : notice.id;
     let step: MessageStep | null = null;
     if (notice.kind === 'sessionEnded' && signInStep) step = { label: 'Sign in', press: openSignIn, signIn: true };
     if (notice.kind === 'signOutFailed') step = { label: notice.retrying ? 'Signing out' : 'Try again', press: () => void retrySignOut(), waiting: notice.retrying };

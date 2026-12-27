@@ -16,48 +16,59 @@ const FILES = { boxShake, giftCollect, giftOpen, unlock, unlockLegendary };
 
 const LATE_MS = 150;
 
-const REST_MS = 5000;
+const REST_AFTER_MS = 5000;
 
-const FALL_S = 0.02;
+const FADE_OUT_S = 0.02;
 
 const clips = new Map<string, AudioBuffer>();
-let loaded = false;
+let loadStarted = false;
 let audio: AudioContext | null = null;
 let restTimer = 0;
 
 async function load(): Promise<void> {
-  if (loaded) return;
-  loaded = true;
+  if (loadStarted) return;
+  loadStarted = true;
   try {
     const decoder = new OfflineAudioContext(1, 1, 44_100);
     const missing = Object.values(FILES).filter((file) => !clips.has(file));
     await Promise.all(missing.map(async (file) => clips.set(file, await decoder.decodeAudioData(await (await fetch(file)).arrayBuffer()))));
   } catch {
-    loaded = false;
+    loadStarted = false;
   }
 }
 
 function keepAwake(context: AudioContext): Promise<void> {
   window.clearTimeout(restTimer);
-  restTimer = window.setTimeout(() => void context.suspend(), REST_MS);
+  restTimer = window.setTimeout(() => void context.suspend(), REST_AFTER_MS);
   return context.resume();
+}
+
+const staySilent = (): void => undefined;
+
+function followSilentSwitch(): void {
+  if (navigator.audioSession) navigator.audioSession.type = 'ambient';
+}
+
+function audioIfAllowed(): AudioContext | null {
+  try {
+    return new AudioContext();
+  } catch {
+    return null;
+  }
 }
 
 export function wakeSounds(): void {
   if (!usePlayer.getState().sound) return;
   void load();
-  if (navigator.audioSession) navigator.audioSession.type = 'ambient';
-  try {
-    audio ??= new AudioContext();
-  } catch {
-    return;
-  }
-  keepAwake(audio).catch(() => undefined);
+  followSilentSwitch();
+  audio ??= audioIfAllowed();
+  if (!audio) return;
+  keepAwake(audio).catch(staySilent);
 }
 
 export function playSound(sound: keyof typeof FILES, { volume = 1, speed = 1 } = {}): () => void {
   const clip = clips.get(FILES[sound]);
-  if (!audio || !clip || !usePlayer.getState().sound) return () => undefined;
+  if (!audio || !clip || !usePlayer.getState().sound) return staySilent;
   const context = audio;
   const source = new AudioBufferSourceNode(context, { buffer: clip, playbackRate: speed });
   const gain = new GainNode(context, { gain: volume });
@@ -65,11 +76,12 @@ export function playSound(sound: keyof typeof FILES, { volume = 1, speed = 1 } =
   const asked = performance.now();
   keepAwake(context).then(
     () => {
-      if (performance.now() - asked < LATE_MS) source.start();
+      const onTime = performance.now() - asked < LATE_MS;
+      if (onTime) source.start();
     },
-    () => undefined,
+    staySilent,
   );
-  return () => gain.gain.setTargetAtTime(0, context.currentTime, FALL_S);
+  return () => gain.gain.setTargetAtTime(0, context.currentTime, FADE_OUT_S);
 }
 
 export function useSounds(): void {

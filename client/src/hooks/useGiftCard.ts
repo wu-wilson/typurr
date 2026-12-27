@@ -12,7 +12,7 @@ import { GIFT_BEATS } from '../constants/animations';
 import type { Gift } from '../types/api';
 import type { RefObject } from 'react';
 
-const CLOSE_MS = 200;
+const GIFT_OUT_MS = 200;
 
 interface UseGiftCardResult {
   done: boolean;
@@ -31,38 +31,40 @@ export function useGiftCard(gift: Gift, glyphRef: RefObject<HTMLElement | null>)
   const gifts = usePlayer((state) => state.gifts);
   const claiming = useGiftReveal((state) => state.claiming);
   const failed = useGiftReveal((state) => state.failed);
-  const [skipped, setSkipped] = useState<number | null>(null);
-  const [played, setPlayed] = useState<number | null>(null);
+  const [skippedGift, setSkippedGift] = useState<number | null>(null);
+  const [playedGift, setPlayedGift] = useState<number | null>(null);
   const [closing, setClosing] = useState(false);
   const failedShown = failed !== null && gifts.some((waiting) => waiting.id === failed);
   const id = gift.id;
-  const worded = !!gift.message;
+  const hasMessage = !!gift.message;
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setPlayed(id), worded ? GIFT_BEATS.done : GIFT_BEATS.message);
+    const wholeAt = hasMessage ? GIFT_BEATS.done : GIFT_BEATS.message;
+    const timer = window.setTimeout(() => setPlayedGift(id), wholeAt);
     return () => window.clearTimeout(timer);
-  }, [id, worded]);
+  }, [id, hasMessage]);
 
-  const hushed = skipped === id;
+  const skipped = skippedGift === id;
   useEffect(() => {
-    if (hushed || closing) return;
-    let stop: (() => void) | undefined;
+    if (skipped || closing) return;
+    let fadeOut: (() => void) | undefined;
     const timer = window.setTimeout(() => {
-      stop = playSound('giftOpen');
+      fadeOut = playSound('giftOpen');
     }, GIFT_BEATS.count);
     return () => {
       window.clearTimeout(timer);
-      stop?.();
+      fadeOut?.();
     };
-  }, [id, hushed, closing]);
+  }, [id, skipped, closing]);
 
   useEffect(() => {
-    if (failed !== null && !failedShown) useGiftReveal.getState().close();
+    const failedGiftGone = failed !== null && !failedShown;
+    if (failedGiftGone) useGiftReveal.getState().close();
   }, [failed, failedShown]);
 
   useEffect(() => {
     if (!closing) return;
-    const timer = window.setTimeout(useGiftReveal.getState().close, CLOSE_MS);
+    const timer = window.setTimeout(useGiftReveal.getState().close, GIFT_OUT_MS);
     return () => window.clearTimeout(timer);
   }, [closing]);
 
@@ -80,9 +82,9 @@ export function useGiftCard(gift: Gift, glyphRef: RefObject<HTMLElement | null>)
   };
 
   return {
-    done: reduced || hushed || played === id,
-    skipped: hushed,
-    skip: () => setSkipped(id),
+    done: reduced || skipped || playedGift === id,
+    skipped,
+    skip: () => setSkippedGift(id),
     more: gifts.length > 0 && !failedShown,
     failed: failedShown,
     claiming,

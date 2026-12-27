@@ -10,7 +10,10 @@ export function useHeldHeight(ref: RefObject<HTMLElement | null>, key: number): 
     if (!element) return;
     const observer = new ResizeObserver(() => {
       const { height } = element.getBoundingClientRect();
-      setHeld((shown) => (height > (shown.key === key ? shown.height : 0) ? { key, height } : shown));
+      setHeld((shown) => {
+        const tallest = shown.key === key ? shown.height : 0;
+        return height > tallest ? { key, height } : shown;
+      });
     });
     observer.observe(element);
     return () => observer.disconnect();
