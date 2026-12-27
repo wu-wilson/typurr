@@ -3,15 +3,9 @@ import React, { memo } from 'react';
 import { usePlayer } from '../../store/player';
 
 interface KeyHintsProps {
-  /** Faded to 0.3, as while a test runs. */
   faded: boolean;
 }
 
-/**
- * The shortcut hints, memoized so a keystroke redraws only what typing changes.
- * @param props - Whether they're faded
- * @returns The hints
- */
 const KeyHintsView: React.FC<KeyHintsProps> = ({ faded }) => {
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
 
@@ -29,9 +23,4 @@ const KeyHintsView: React.FC<KeyHintsProps> = ({ faded }) => {
   );
 };
 
-/**
- * The row under the words card: tab restart, while Quick restart is on, and esc settings, at its right end.
- * @param props - Whether it's faded, as while a test runs
- * @returns The hints, hidden on a phone or a touch screen, which has no keys to press
- */
 export const KeyHints = memo(KeyHintsView);

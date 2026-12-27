@@ -8,17 +8,10 @@ import { useWordLines } from '../../hooks/useWordLines';
 import type { Session } from './session';
 import type { Settings } from '../../types/settings';
 
-/** Words drawn from the first line on, plenty to fill the lines shown at every width and text size. */
-const DRAWN = 72;
+const WORDS_DRAWN = 72;
 
-/**
- * A caret's shape in the accent, sized in em so it follows the text size.
- * @param caret - Settings' caret
- * @returns Its classes and style, whose top margin centers it on its line, or sets an underscore under the letters
- */
 function caretShape(caret: Settings['caret']): { className: string; style: React.CSSProperties } {
   if (caret === 'block') {
-    // Forced colors would paint a mixed color out, so the block opts out.
     return { className: 'forced-color-adjust-none bg-[color-mix(in_srgb,var(--acc)_30%,transparent)]', style: { width: '1ch', height: '1.2em', marginTop: 'calc((1lh - 1.2em) / 2)' } };
   }
   if (caret === 'under') {
@@ -29,38 +22,24 @@ function caretShape(caret: Settings['caret']): { className: string; style: React
 
 interface WordsProps {
   session: Session;
-  /** The typing input, which goes along with the caret. */
   inputRef: React.RefObject<HTMLInputElement | null>;
-  /** The text size in px. */
   fontSize: number;
   lineHeight: number;
-  /** How many lines show. */
   lines: number;
   caret: Settings['caret'];
-  /** Blinks the caret, as while the test waits for its first key. */
   blink: boolean;
 }
 
-/**
- * The test's words in lines, with the line being typed second once it's past the first, and the caret.
- * @param props - The session, the typing input, the text size and line height, how many lines show, the caret's shape
- *   and whether it blinks
- * @returns The words
- */
 export const Words: React.FC<WordsProps> = ({ session, inputRef, fontSize, lineHeight, lines, caret, blink }) => {
   const flowRef = useRef<HTMLDivElement>(null);
   const caretRef = useRef<HTMLSpanElement>(null);
   const index = session.typed.length - 1;
   const typedLength = session.typed[index].length;
   const first = useWordLines(flowRef, index, typedLength, fontSize);
+  const throughCaret = index + 1;
   const shape = caretShape(caret);
   useCaret(flowRef, caretRef, inputRef, index, typedLength, blink);
 
-  // Screen readers read the input's description instead. The words up to the caret's are always drawn, so lines that
-  // wrap anew from the first word partway through a test, at a new width or text size, find the caret's line again.
-  // Only the lines past the last are cut off, since the caret reaches past a line's ends: half a bar before its first
-  // letter, and a whole block after its last. Ligatures are off, or Chivo Mono draws the f and i of find as one letter.
-  // A browser that translates the page leaves the words alone, since what's typed is compared with them as written.
   return (
     <div
       aria-hidden="true"
@@ -69,7 +48,7 @@ export const Words: React.FC<WordsProps> = ({ session, inputRef, fontSize, lineH
       style={{ fontSize, lineHeight, height: `${lines}lh` }}
     >
       <div ref={flowRef} className="relative">
-        {session.words.slice(first, Math.max(first + DRAWN, index + 1)).map((word, offset) => {
+        {session.words.slice(first, Math.max(first + WORDS_DRAWN, throughCaret)).map((word, offset) => {
           const at = first + offset;
           return (
             <Fragment key={at}>

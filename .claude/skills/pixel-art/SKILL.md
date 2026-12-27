@@ -39,7 +39,7 @@ The art the app ships lives in `client/public/art/`: pixel art for the cats, the
 | `tailFlick` | The worn cat on the words card before a test, most often (`WornCat`) | The sheet's tail flick, resting sitting |
 | `doze` | The worn cat on the words card as a test starts (`WornCat`) | Doze, then the nap |
 | `cheer` | A new best, on the results card | A breath, then the hop with sparkles, then sitting again |
-| `giftCheer` | Each gift landing on its card (`GiftReveal`) | The same hop with sparkles as the gift's tile pops, 200ms in, then sitting again |
+| `giftCheer` | Each gift landing on its card (`GiftReveal`) | The same hop with sparkles as the gift's tile pops, 200ms in, then sitting again. A timer starts it, since a second cheer plays only once the cat has sat between |
 | `stretch` | A rough test, on the results card | A breath, stand, turn, the stretch, turn, stand, then sitting again |
 | `slowBlink` | Any other result, on the results card, and now and then on the words card | A breath, then the blink held 300, 900 and 300ms with a heart |
 | `hop` | Out of a box, onto the reveal's card (`Reveal`) | The hop, resting in the cheering pose |
