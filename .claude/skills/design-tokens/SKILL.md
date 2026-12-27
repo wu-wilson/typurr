@@ -1,11 +1,11 @@
 ---
 name: design-tokens
-description: The fixed tokens, the worn cat's ten look tokens and the rule that derives them for every cat, the type scale, corners, shadows, layers, the column and the room's palette. Read before styling anything.
+description: The fixed tokens, the worn cat's ten look tokens and the rule that derives them for every cat, the type scale, corners, shadows, layers and the room's palette. Read before styling anything.
 ---
 
 # Design tokens
 
-Every value lives once: the look's ten in `client/src/constants/themes.ts`, and the rest as custom properties in `client/src/index.css`, whose `@theme` maps the ones classes use (`bg-wash`, `text-ink-3`, `shadow-card`). No hex in components: seed colors shown as swatches are data, set through `style`.
+Every value lives once: the look's ten in `client/src/constants/themes.ts`, and the rest in `client/src/index.css`.
 
 ## Fixed colors
 
@@ -28,7 +28,7 @@ The page is white. These never change with the worn cat.
 | `--kibble` #C8833F, `--kibble-light`, `--kibble-dark` | `kibble`, `kibble-*` | The kibble glyph's pieces. `--kibble-shine` lights them, `--kibble-edge` outlines them and `--kibble-deep` is the inside of the bowl |
 | `--unmet`, `--unmet-floor` | `unmet`, `unmet-floor` | An unmet cat's silhouette and its floor |
 | `--heat-2`, `--heat-2-ink` | `heat-2`, `heat-2-ink` | The key map's middle heat step (the first is the tint, the third the accent's text color) |
-| `--scrim`, `--scrim-phone` | `scrim`, `scrim-phone` | Behind the reveals, and behind a phone's sheet. Never blurred |
+| `--scrim`, `--scrim-phone` | `scrim`, `scrim-phone` | Behind the reveals, and behind a phone's sheet |
 
 ## The worn cat's look
 
@@ -60,7 +60,7 @@ A tuned value wins where it differs from the rule. Every look's `acc-t` and `err
 
 ## Type
 
-**Lexend** sets the interface (`font-sans`, the default) and **Chivo Mono** the typing words and every figure (`font-mono`, light at large sizes, with a plain zero). Both are one variable woff2 each in `client/public/fonts`, Latin only, `font-display: block`. Google Sans Flex sets only Continue with Google.
+`font-sans`, the default, is Lexend, and `font-mono` is Chivo Mono, with a plain zero.
 
 The scale is the theme's `--text-*` tokens (each role sets size, line height and tracking, and a weight where the table has one):
 
@@ -85,12 +85,10 @@ The scale is the theme's `--text-*` tokens (each role sets size, line height and
 
 ## Shapes, shadows and layers
 
-- Corners stop at 8px: `rounded` (8) for buttons, fields, cards, tiles, menus and a sheet's top, `rounded-sm` (6) for segments, menu and dropdown rows and keys, `rounded-xs` (4) for checkboxes, swatches and `kbd`, `rounded-2xs` (2) for thin bars like the meter, the grab bar and the nav underline, and `rounded-px` (1) for the caret and the charts' legends. No pills.
-- Shadows: `shadow-card` (always with a 1px `border-line`, `line-strong` on a page's message, or `tint-line` on a gift's tile and the choosing bar), `shadow-pop` (menus and tips, with `shadow-menu` adding its hairline ring), `shadow-modal` (the reveals and sheets) and `shadow-raised` (the chosen segment in Settings). 1px outlines that take no room are inset shadows: `shadow-line`, `shadow-strong`, `shadow-tint`. They share names with colors and win over them, so `shadow-tint` is always the outline, never a shadow's color. `shadow-picked` is a selected tile's 2px accent ring and `shadow-ring` the chosen avatar's. No gradients, glows or blur.
+- Corners: `rounded` (8) for buttons, fields, cards, tiles, menus and a sheet's top, `rounded-sm` (6) for segments, menu and dropdown rows and keys, `rounded-xs` (4) for checkboxes, swatches and `kbd`, `rounded-2xs` (2) for thin bars like the meter, the grab bar and the nav underline, and `rounded-px` (1) for the caret and the charts' legends.
+- Shadows: `shadow-card` (always with a 1px `border-line`, `line-strong` on a page's message, or `tint-line` on a gift's tile and the choosing bar), `shadow-pop` (menus and tips, with `shadow-menu` adding its hairline ring), `shadow-modal` (the reveals and sheets) and `shadow-raised` (the chosen segment in Settings). 1px outlines that take no room are inset shadows: `shadow-line`, `shadow-strong`, `shadow-tint`. They share names with colors and win over them, so `shadow-tint` is always the outline, never a shadow's color. `shadow-picked` is a selected tile's 2px accent ring and `shadow-ring` the chosen avatar's.
 - Layers (`z-*`): `perch` 2, `tip` 5, `dropdown` 10, `header` 20, `modal` 40, `scrim` 45, `sheet` 50. The cafe's room is isolated, so its cats' own layers (`RoomCat`) never meet these.
 
-## The column and the room
+## The room
 
-- Every page aligns to one column, `--col` = `min(1200px, 100% - 2 × --gutter)`. `w-col` uses it, `PageLayout` puts `main` on it, and `.bleed` lets something run to the window's edges, as the Cafe's room band does.
-- One breakpoint, `md` 768px: the header on top and no tab bar from there up.
 - The room's wall takes the look's tint, its floor stays warm (`.room`), and before the first cat it's all gray (`.room-gray`).
