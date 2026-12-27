@@ -234,8 +234,7 @@ function write<T>(askedIn: number, path: string, options: RequestOptions): Promi
 }
 
 async function withCookieLock<T>(options: LockOptions, send: (cookieFree: boolean) => Promise<T>): Promise<T> {
-  const sendWithoutLock = (): Promise<T> => send(true);
-  if (!('locks' in navigator)) return sendWithoutLock();
+  if (!('locks' in navigator)) return send(true);
   let sent = false;
   try {
     return await navigator.locks.request(COOKIE_LOCK, options, (lock) => {
@@ -244,7 +243,7 @@ async function withCookieLock<T>(options: LockOptions, send: (cookieFree: boolea
     });
   } catch (err) {
     const lockRefused = !sent;
-    if (lockRefused) return sendWithoutLock();
+    if (lockRefused) return send(true);
     throw err;
   }
 }
@@ -321,8 +320,7 @@ function cookieCleared(): void {
     land(GUEST);
     return;
   }
-  const dropAccountBeingRead = endSession;
-  dropAccountBeingRead();
+  endSession();
   usePlayer.setState((state) => (state.notice?.kind === 'signOutFailed' ? { notice: null } : state));
 }
 
@@ -632,10 +630,6 @@ export function readNewDay(): void {
   if (confirmed && readAt !== UNREAD && localDay(new Date(readAt)) !== localDay(new Date())) void refresh();
 }
 
-function neverSettle<T>(): Promise<T> {
-  return new Promise(() => {});
-}
-
 export async function readAccount<T>(path: string): Promise<T> {
   const { sub } = usePlayer.getState();
   for (;;) {
@@ -649,7 +643,7 @@ export async function readAccount<T>(path: string): Promise<T> {
       }
     }
     if (askedIn === session) await new Promise<void>((resume) => readsAwaitingSession.push(resume));
-    if (usePlayer.getState().sub !== sub) return neverSettle<T>();
+    if (usePlayer.getState().sub !== sub) return new Promise<T>(() => {});
   }
 }
 
