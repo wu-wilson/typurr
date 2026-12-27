@@ -67,7 +67,7 @@ interface TestResult {
   status: 'saved' | 'refused' | 'duplicate';   // refused saves nothing and zeroes the rest. duplicate returns the first result
   wpm: number; raw: number; accuracy: number;
   earnSlot: number | null;                // which of its local day's five slots it earned in
-  best: boolean;
+  best: boolean;                          // never for a combination's first test
 }
 ```
 
