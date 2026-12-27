@@ -6,7 +6,6 @@ import { countKibble, loadAccount } from './users';
 import type { OwnedCat } from './cats';
 import type { GiftRecord } from './gifts';
 
-/** A saved test as the file holds it: what the browser sent, with the cat worn, the server's finish time and its results. */
 interface TestRecord {
   clientId: string;
   mode: 'time' | 'words';
@@ -31,29 +30,20 @@ interface TestRecord {
   best: boolean;
 }
 
-/** "Download my data": the account as a copy to keep, which nothing reads back in. */
 interface AccountFile {
   format: 'typurr';
   version: 1;
   account: { sub: string; name: string | null; email: string; timeZone: string; createdAt: string };
-  /** Oldest finished first. */
   tests: TestRecord[];
   cats: OwnedCat[];
   kibble: number;
   worn: string | null;
   profile: string | null;
-  /** Cat ids in seat order. */
   seats: string[];
   settings: Record<string, unknown>;
-  /** Its own gifts and those to everyone since it was made, oldest given first. */
   gifts: GiftRecord[];
 }
 
-/**
- * Build the account's file, read from one snapshot.
- * @param userId - The account
- * @returns Everything the account holds, or a thrown public 401 when it was deleted meanwhile
- */
 export async function exportAccount(userId: number): Promise<AccountFile> {
   return snapshot(async () => {
     const account = await loadAccount(userId);
@@ -136,11 +126,6 @@ export async function exportAccount(userId: number): Promise<AccountFile> {
   });
 }
 
-/**
- * Delete an account and everything under it: its sessions, cats, tests, own gifts and claims go with the row.
- * @param userId - The account
- * @returns Resolves once the account is gone, or was already
- */
 export async function deleteAccount(userId: number): Promise<void> {
   await query('DELETE FROM users WHERE id = $1', [userId]);
 }

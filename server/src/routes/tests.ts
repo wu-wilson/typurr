@@ -8,7 +8,6 @@ import { updateTimeZone } from '../services/users';
 
 import { formatIssues } from '../lib/formatIssues';
 
-/** Tests route: `POST /api/tests` saves the test that just ended and answers its result, the balance and today's slots left. */
 export const testsRouter = Router();
 
 testsRouter.post('/tests', testsLimiter, async (req, res) => {
