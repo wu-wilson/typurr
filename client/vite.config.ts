@@ -8,8 +8,8 @@ import { defineConfig, loadEnv } from 'vite';
 import type { Plugin } from 'vite';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
-
 const ART = `${ROOT}public/art`;
+const RARELY_CHANGING_PACKAGES = /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/;
 
 function artVersion(): string {
   const hash = createHash('sha256');
@@ -34,7 +34,7 @@ export default defineConfig(({ command, mode }) => {
     build: {
       rolldownOptions: {
         output: {
-          codeSplitting: { groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ }] },
+          codeSplitting: { groups: [{ name: 'react', test: RARELY_CHANGING_PACKAGES }] },
         },
       },
     },

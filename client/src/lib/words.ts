@@ -26,11 +26,8 @@ const ENGLISH = [
 ];
 
 const NUMBER_SHARE = 0.1;
-
 const COMMA_SHARE = 0.12;
-
 const SENTENCE_ENDS = ['.', '.', '.', '.', '.', '.', '.', '.', '?', '!'];
-
 const SENTENCE_WORDS = { min: 4, max: 11 };
 
 function pickInt(min: number, max: number): number {

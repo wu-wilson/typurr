@@ -40,12 +40,16 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   }
 }
 
-function isUnreachable(err: unknown): boolean {
-  return err instanceof TypeError || (err instanceof DOMException && err.name === 'AbortError');
+export function isNetworkDrop(err: unknown): boolean {
+  return err instanceof TypeError;
+}
+
+function isTimeout(err: unknown): boolean {
+  return err instanceof DOMException && err.name === 'AbortError';
 }
 
 export function toUserMessage(err: unknown, fallback: string): string {
   if (err instanceof ApiError && err.status === 429) return 'Too many requests. Give it a moment.';
   if (err instanceof ApiError && err.status === 503) return 'Typurr is busy right now. Try again shortly.';
-  return isUnreachable(err) ? "Couldn't reach Typurr. Check your connection." : fallback;
+  return isNetworkDrop(err) || isTimeout(err) ? "Couldn't reach Typurr. Check your connection." : fallback;
 }

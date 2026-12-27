@@ -29,15 +29,11 @@ export function modePhrase(kind: TestKind): string {
 }
 
 export const PHONE_DEFAULT_TEST = { mode: 'time', length: 15 } as const;
-
 export const DESKTOP_DEFAULT_TEST = { mode: 'time', length: 30 } as const;
 
 export const IDLE_END_MS = 10_000;
 
 export const MAX_WPM = 300;
-
 export const MAX_RAW = 500;
-
 export const TIME_TEST_SLACK_MS = 1000;
-
 export const WORDS_TEST_MS = { min: 1000, max: 60 * 60 * 1000 };

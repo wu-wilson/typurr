@@ -78,5 +78,6 @@ export function isPlausible(input: TestInput): boolean {
     if (!isCount(pressed) || !isCount(missed) || missed > pressed) return false;
     presses += pressed;
   }
-  return presses >= input.correctChars + input.incorrectChars;
+  const leastPresses = input.correctChars + input.incorrectChars;
+  return presses >= leastPresses;
 }

@@ -26,19 +26,20 @@ export function isFocusLost(): boolean {
 export function focusMain(): void {
   const main = document.querySelector('main');
   if (!main) return;
-  if (main.hasAttribute('tabindex')) {
+  const stillFocusable = main.hasAttribute('tabindex');
+  if (stillFocusable) {
     main.focus({ preventScroll: true });
     return;
   }
-  const release = (): void => {
+  const letGoOnceLeft = (): void => {
     main.removeAttribute('tabindex');
-    main.removeEventListener('blur', release);
-    main.removeEventListener('pointerdown', release);
+    main.removeEventListener('blur', letGoOnceLeft);
+    main.removeEventListener('pointerdown', letGoOnceLeft);
   };
   main.setAttribute('tabindex', '-1');
   main.focus({ preventScroll: true });
-  main.addEventListener('blur', release);
-  main.addEventListener('pointerdown', release);
+  main.addEventListener('blur', letGoOnceLeft);
+  main.addEventListener('pointerdown', letGoOnceLeft);
 }
 
 export function caretToEnd(input: HTMLInputElement): void {

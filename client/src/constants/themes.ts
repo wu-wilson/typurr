@@ -8,7 +8,6 @@ type Seeds = readonly [bg: string, panel: string, ink: string, sub: string, acc:
 
 const WHITE = '#FFFFFF';
 const INK = '#1E1A17';
-
 const READABLE = 4.5;
 
 export const SEEDS: Record<string, Seeds> = {
@@ -93,11 +92,12 @@ function readableOn(color: string, backgrounds: string[], from = 0, toward = INK
 }
 
 function deriveLook([bg, , , , acc]: Seeds): Look {
-  const strong = luminance(acc) >= 0.2;
+  const lightAccent = luminance(acc) >= 0.2;
   const tinted = (share: number): string => mix(acc, WHITE, share);
-  const tint = tinted(strong ? 0.1 : 0.06);
-  const accent = { 'tint': tint, 'tint-line': tinted(strong ? 0.3 : 0.2), 'acc': acc, 'acc-t': readableOn(acc, [WHITE, tint]), 'untyped': '#AAA19A' };
-  if (luminance(bg) < 0.05) {
+  const tint = tinted(lightAccent ? 0.1 : 0.06);
+  const accent = { 'tint': tint, 'tint-line': tinted(lightAccent ? 0.3 : 0.2), 'acc': acc, 'acc-t': readableOn(acc, [WHITE, tint]), 'untyped': '#AAA19A' };
+  const darkCat = luminance(bg) < 0.05;
+  if (darkCat) {
     const rail = mix(WHITE, bg, 0.06);
     const railInk = '#F4EEE6';
     return {
@@ -109,14 +109,14 @@ function deriveLook([bg, , , , acc]: Seeds): Look {
       'cat-bg': mix(WHITE, rail, 0.06),
     };
   }
-  const rail = tinted(strong ? 0.14 : 0.08);
+  const rail = tinted(lightAccent ? 0.14 : 0.08);
   return {
     ...accent,
     'rail': rail,
-    'rail-line': mix(INK, tinted(strong ? 0.24 : 0.16), 0.03),
+    'rail-line': mix(INK, tinted(lightAccent ? 0.24 : 0.16), 0.03),
     'rail-ink': INK,
     'rail-ink-2': readableOn(rail, [rail], 0.7),
-    'cat-bg': tinted(strong ? 0.2 : 0.12),
+    'cat-bg': tinted(lightAccent ? 0.2 : 0.12),
   };
 }
 

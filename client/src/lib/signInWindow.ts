@@ -1,13 +1,10 @@
 import { API_URL } from '../constants/config';
 
 const START_URL = `${API_URL}/api/auth/google/start`;
-
 const SIZE = { width: 500, height: 640 };
 
-const FOCUS_GRACE_MS = 1500;
-
-const WAIT_LIMIT_MS = 3 * 60_000;
-
+const ANSWER_GRACE_MS = 1500;
+const NEVER_FOCUSED_LIMIT_MS = 3 * 60_000;
 const POLL_MS = 500;
 
 let opened: Window | null = null;
@@ -37,7 +34,7 @@ export function watchSignInWindow(waiting: () => boolean, giveUp: () => void): v
   // in for it.
   window.clearInterval(watcher);
   const started = performance.now();
-  let away = false;
+  let windowTookFocus = false;
   let backAt = 0;
   watcher = window.setInterval(() => {
     if (!waiting()) {
@@ -45,13 +42,14 @@ export function watchSignInWindow(waiting: () => boolean, giveUp: () => void): v
       return;
     }
     if (!document.hasFocus()) {
-      away = true;
+      windowTookFocus = true;
       backAt = 0;
       return;
     }
     const now = performance.now();
-    if (away && backAt === 0) backAt = now;
-    if (away ? now - backAt >= FOCUS_GRACE_MS : now - started >= WAIT_LIMIT_MS) {
+    if (windowTookFocus && backAt === 0) backAt = now;
+    const unanswered = windowTookFocus ? now - backAt >= ANSWER_GRACE_MS : now - started >= NEVER_FOCUSED_LIMIT_MS;
+    if (unanswered) {
       window.clearInterval(watcher);
       giveUp();
     }

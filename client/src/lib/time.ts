@@ -1,5 +1,8 @@
+const YYYY_MM_DD_LOCALE = 'en-CA';
+
 export function localDay(time: string | Date): string {
-  return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(time));
+  const inCurrentZone = new Intl.DateTimeFormat(YYYY_MM_DD_LOCALE, { year: 'numeric', month: '2-digit', day: '2-digit' });
+  return inCurrentZone.format(new Date(time));
 }
 
 export function spokenDate(time: string): string {

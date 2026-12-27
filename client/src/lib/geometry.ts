@@ -10,5 +10,6 @@ export function middleOf(element: Element | null): ScreenPoint | null {
 }
 
 export function roomOver(element: Element): number {
-  return element.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+  const clearOfHeader = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+  return element.getBoundingClientRect().top - clearOfHeader;
 }
