@@ -22,7 +22,7 @@ Clean, calm and professional, on a white page, with the cats as the pixel art (t
 - Corners stop at 8px (`rounded`), with 6px rows and segments and 4px checkboxes and swatches. Shadows are `shadow-card`, `shadow-pop` and `shadow-modal`, with `shadow-raised` for a chosen Settings segment, and 1px outlines are inset shadows (`shadow-line`, `shadow-strong`, `shadow-tint`). Continue with Google keeps the look of Google's own button (`.gbtn`), as Google's branding asks.
 - One filled button per screen: `Button` in `primary`, in ink. The rest are `secondary`, `ghost`, `danger`, or `dangerFilled`, the red fill a typed confirm's button takes once it's ready, which counts as the screen's filled one. Text links are `.lnk`.
 - Icons (`Icon`, a 16 grid with round ends) only where they help a control read: icon-only buttons (`IconButton`), the search field, chevrons, ticks and the tab bar. Text buttons, menu rows and messages carry none. The kibble glyph (`KibbleIcon`) is a drawing of its own.
-- Cards are `Card`. A cat always rests on a visible surface with its feet on the line: a card's top edge (`CatPerch`), a hairline (`CatStand`) or the room's floor.
+- Cards are `Card`. A cat always rests on a visible surface with its feet on the line: a card's top edge (`CatPerch`, whose clear border lies over the card's, since a 1px offset leaves a gap at 125% scaling), a hairline (`CatStand`) or the room's floor.
 - Messages are `Message`, a line beside what it's about, with the title in `err` when something failed. A page's own message is a small white card (`NoticeCard`), at the top of the page, centered over the shelf on the typing screen.
 
 ## Components
@@ -38,23 +38,24 @@ The shared components in `components/common/` carry these sizes, so a screen use
 - **Card** (`Card`): white, a 1px `line` border, 8px corners and `shadow-card`, positioned so a cat can perch on it.
 - **Tip** (`.tip`): a few words in white `text-caption` on ink, like `Tooltip`'s, a cat's name in the cafe and the numbers on a result's chart and the key map.
 - **Cat tile** (`CatTile`): the 2x sprite on a 52px hairline, the name in 12.5/500 and a 15px footer, 8px corners with a 1px `line` inset. Out is the tint with Out in `acc-t`, and a tile whose page is open, or whose cat waits for a seat, has a 2px `acc` ring. An unmet tile is the wash with the silhouette.
-- **Account menu** (`AccountMenu`): 248px with 34px rows (44 on a touch screen, 48 in a phone's sheet), the avatar, name and email at its head. It scrolls itself in a window too short for it, since it hangs from the sticky header.
+- **Account menu** (`AccountMenu`): 248px with 34px rows (44 on a touch screen, 48 in a phone's sheet), the avatar, name and email at its head, wrapped and never cut. It scrolls itself in a window too short for it, since it hangs from the sticky header.
 - **Sheet** (`Sheet`): white with 8px top corners, a 36 by 4 grab bar, the title and a 44px Done, over a 0.30 scrim that fades as the sheet is dragged down.
 - **The reveals** (`RevealShell`): the only modals, a 520px card over a 0.34 scrim that covers the whole window, with a cat at 4x on its top edge: a box's new cat, or the worn cat on a gift's. A gift's card sits higher (`tall`), its `tint` stage holding the gift's 120px tile (`GiftTile`, 112 on a phone) over flat `acc` rays (`GiftRays`), then the message in quotes and a quiet `text-label` button in place of a filled one.
 
 ## Typography
 
 - Lexend sets the interface and Chivo Mono the typing words and every figure: stats, the timer, kibble, prices, odds and lengths. Numbers inside sentences stay in Lexend, but for a locked cat's price. Large figures are light (300). Chivo Mono's characters are all one width, so figures line up on their own.
-- Sizes are in px, but a browser can still draw text larger, like Safari's Zoom Text Only. So a box whose words can wrap takes a least height (`min-h-9`) and a line height set by its size, never in px, and a row that can fill up wraps. A line that can wrap takes `text-pretty`, so it doesn't end on a lone word, or `text-balance` where Safari's `text-pretty` would add a line.
+- Sizes and spacing steps (`--spacing`) are in px, so a larger browser font size stretches neither, but a browser can still draw text larger, like Safari's Zoom Text Only. So a box whose words can wrap takes a least height (`min-h-9`) and a line height set by its size, never in px, and a row that can fill up wraps. A line that can wrap takes `text-pretty`, so it doesn't end on a lone word, or `text-balance` where Safari's `text-pretty` would add a line.
 - Both faces are self-hosted from `public/fonts` as one variable file each with `font-display: block`, and `index.html` preloads them and Google Sans Flex, cut down to the letters Google's button uses.
 
 ## Interactive states
 
-- Focus shows only from `:focus-visible`: a 2px accent outline 2px out, on buttons, tiles, tabs, links and avatars, drawn inside one that runs to an edge, like the header's places. Boxed fields and dropdown triggers take `.field-ring` instead: an ink line and a tint halo while focused or open. What focus only moves to, like a page's heading, `main`, a panel or a sheet, takes `focus:no-ring`. The search field's underline turns ink.
+- Focus shows only from `:focus-visible`: a 2px accent outline 2px out, on buttons, tiles, tabs, links and avatars, drawn inside one that runs to an edge, like the header's places. Boxed fields and dropdown triggers take `.field-ring` instead: an ink line and a tint halo while focused or open. What focus only moves to, like a page's heading, `main`, a panel or a sheet, takes `focus:no-ring`, an outline only forced colors show. The search field's underline turns ink.
 - Hover applies only where a fine pointer can hover, like a mouse (the `hover` variant in `index.css`, which its component classes take too): secondary, ghost and danger buttons and rows fill the wash, tabs go to ink and the header's places to its own ink, and a text link's underline darkens. Pressed darkens, with no movement or scale.
 - Disabled is the wash with `ink-4` text and no outline, through `aria-disabled` where it must keep focus, and its label still says why.
 - Selected is the tint with `acc-t` text, with its inset line on a chosen segment or a tile that's out and a check on a dropdown row, or a 2px accent ring (`shadow-picked`, `shadow-ring`). State lives in attributes: `aria-pressed`, `aria-expanded`, `aria-selected`, `checked`.
-- Forced colors, like a Windows contrast theme, drop shadows and fills, so the `forced-colors` block in `index.css` gives what only those draw a system color or an outline. A new control drawn that way joins it. What has to keep its own colors, like a look's swatches, opts out with `forced-color-adjust-none`.
+- Forced colors, like a Windows contrast theme, drop shadows and fills, so the `forced-colors` block in `index.css` gives what only those draw a system color or an outline, with its tokens on `body`, since Save image reads the look from `:root`. A new control drawn that way joins it. What has to keep its own colors, like a look's swatches, opts out with `forced-color-adjust-none`.
+- Print leaves out shadows, which a PDF from macOS shows as gray boxes, and the tab bar, which would cover every sheet's foot.
 
 ## Motion
 
