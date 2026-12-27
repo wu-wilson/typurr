@@ -36,24 +36,23 @@ export function useGiftCard(gift: Gift, glyphRef: RefObject<HTMLElement | null>)
   const [closing, setClosing] = useState(false);
   const failedShown = failed !== null && gifts.some((waiting) => waiting.id === failed);
   const id = gift.id;
-  const hasMessage = !!gift.message;
+  const worded = !!gift.message;
 
   useEffect(() => {
-    const wholeAt = hasMessage ? GIFT_BEATS.done : GIFT_BEATS.message;
-    const timer = window.setTimeout(() => setPlayedGift(id), wholeAt);
+    const timer = window.setTimeout(() => setPlayedGift(id), worded ? GIFT_BEATS.done : GIFT_BEATS.message);
     return () => window.clearTimeout(timer);
-  }, [id, hasMessage]);
+  }, [id, worded]);
 
   const skipped = skippedGift === id;
   useEffect(() => {
     if (skipped || closing) return;
-    let fadeOut: (() => void) | undefined;
+    let stop: (() => void) | undefined;
     const timer = window.setTimeout(() => {
-      fadeOut = playSound('giftOpen');
+      stop = playSound('giftOpen');
     }, GIFT_BEATS.count);
     return () => {
       window.clearTimeout(timer);
-      fadeOut?.();
+      stop?.();
     };
   }, [id, skipped, closing]);
 

@@ -50,21 +50,20 @@ export function useSettingsEditor(): SettingsEditor {
   const differs = (key: SettingKey): boolean => {
     if (isOnDevice(key)) return device[key] !== DEVICE_SETTING_DEFAULTS[key];
     if (chosen[key] === undefined) return false;
-    const dependsOnDevice = key === 'defaultTest';
-    return dependsOnDevice || chosen[key] !== SETTING_DEFAULTS[key];
+    return key === 'defaultTest' || chosen[key] !== SETTING_DEFAULTS[key];
   };
   const changed = (group: SettingGroup): boolean => GROUP_KEYS[group].some(differs);
   if (reset && (changed(reset.group) || failed === reset.group)) setReset(null);
 
   useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
 
-  const hideSaved = (): void => {
+  const unmark = (): void => {
     timers.current.forEach((timer) => window.clearTimeout(timer));
     setSaved(null);
   };
 
-  const showSaved = (key: SettingKey): void => {
-    hideSaved();
+  const mark = (key: SettingKey): void => {
+    unmark();
     setSaved({ key, fading: false });
     timers.current = [
       window.setTimeout(() => setSaved({ key, fading: true }), SAVED_MS - FADE_MS),
@@ -73,12 +72,10 @@ export function useSettingsEditor(): SettingsEditor {
   };
 
   const set = <K extends keyof Settings>(key: K, value: Settings[K]): void => {
-    const alreadyShowing = usePlayer.getState().settings[key] === value;
-    if (alreadyShowing) return;
+    if (usePlayer.getState().settings[key] === value) return;
     setReset(null);
     void send(key, () => setSetting(key, value)).then((ok) => {
-      const stillChosen = usePlayer.getState().chosenSettings[key] === value;
-      if (ok && stillChosen) showSaved(key);
+      if (ok && usePlayer.getState().chosenSettings[key] === value) mark(key);
     });
   };
 
@@ -86,7 +83,7 @@ export function useSettingsEditor(): SettingsEditor {
     if (value === device[key]) return;
     setReset(null);
     setDeviceSetting(key, value);
-    showSaved(key);
+    mark(key);
   };
 
   const resetGroup = (group: SettingGroup): void => {
@@ -100,7 +97,7 @@ export function useSettingsEditor(): SettingsEditor {
       restores.push(() => void send(group, () => setSetting(key, chosen[key] ?? null)));
       void send(group, () => setSetting(key, null));
     }
-    hideSaved();
+    unmark();
     setReset({ group, restore: () => restores.forEach((restore) => restore()) });
   };
 

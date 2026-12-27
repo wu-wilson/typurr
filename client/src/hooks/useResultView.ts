@@ -25,8 +25,7 @@ export function useResultView(result: TestResult): ResultView {
   const hasCatsLeft = usePlayer((state) => state.cats.length < CAST.length);
   const hasCat = usePlayer((state) => state.cats.length > 0);
   const [typistHasCatsLeft, setTypistHasCatsLeft] = useState(hasCatsLeft);
-  const typistSignedIn = sub !== null && sub === result.sub;
-  if (typistSignedIn && hasCatsLeft !== typistHasCatsLeft) setTypistHasCatsLeft(hasCatsLeft);
+  if (sub !== null && sub === result.sub && hasCatsLeft !== typistHasCatsLeft) setTypistHasCatsLeft(hasCatsLeft);
   const catsLeft = sub === null ? typistHasCatsLeft : hasCatsLeft;
   const foreign = fromAnotherAccount(result, sub);
   const saved = foreign ? null : savedOf(result);

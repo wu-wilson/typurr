@@ -62,7 +62,7 @@ function likelySave(input: TestInput, { bests, cats, earnsLeftToday, kibble }: P
   };
 }
 
-function saveStateOf(outcome: SaveOutcome): SaveState {
+function settled(outcome: SaveOutcome): SaveState {
   if (outcome.ok) return { status: 'saved', saved: outcome.saved };
   if (outcome.reason === 'refused') return { status: 'refused' };
   if (outcome.reason === 'stale') return { status: 'signedOut' };
@@ -85,7 +85,7 @@ export function useTestResult(): UseTestResult {
   const save = useCallback(
     (input: TestInput) => {
       void saveTest(input).then((outcome) => {
-        if (shownRef.current === input) setResult((shown) => shown && { ...shown, save: saveStateOf(outcome) });
+        if (shownRef.current === input) setResult((shown) => shown && { ...shown, save: settled(outcome) });
         else if (!outcome.ok && outcome.reason === 'failed') keepUnsaved(input);
       });
     },

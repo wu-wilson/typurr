@@ -44,8 +44,7 @@ export function useShareImage(card: ShareCard): ShareImage {
             setState('idle');
             return;
           } catch (err) {
-            const closedByPlayer = err instanceof DOMException && err.name === 'AbortError';
-            if (closedByPlayer) {
+            if (err instanceof DOMException && err.name === 'AbortError') {
               setState('idle');
               return;
             }

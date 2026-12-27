@@ -8,48 +8,42 @@ import { focusMain, isFocusLost } from '../lib/focus';
 interface CafePlace {
   scrollY: number;
   pan: number;
-  focusSelector: string | null;
+  focus: string | null;
 }
 
-let pendingPlace: CafePlace | null = null;
+let pending: CafePlace | null = null;
 
-let placeUnderNotMet: CafePlace | null = null;
+let unmetPlace: CafePlace | null = null;
 
-let openerSelector: string | null = null;
+let openedBy: string | null = null;
 
 const roomFrame = (): Element | null => document.querySelector('[data-room]')?.parentElement ?? null;
 
-const placeNow = (focusSelector: string | null): CafePlace => ({ scrollY: window.scrollY, pan: roomFrame()?.scrollLeft ?? 0, focusSelector });
+const placeNow = (focus: string | null): CafePlace => ({ scrollY: window.scrollY, pan: roomFrame()?.scrollLeft ?? 0, focus });
 
-function tileSelector(catId: string): string {
+function tile(catId: string): string {
   return `[data-cat="${catId}"]`;
 }
 
-function roomLinkSelector(catId: string): string {
+function roomLink(catId: string): string {
   return `a[href="/cafe/${catId}"]:not([data-cat])`;
 }
 
-function openerFor(catId: string, byRoom: boolean): string {
-  return byRoom ? `${roomLinkSelector(catId)}, ${tileSelector(catId)}` : tileSelector(catId);
+function opener(catId: string, byRoom: boolean): string {
+  return byRoom ? `${roomLink(catId)}, ${tile(catId)}` : tile(catId);
 }
 
-const afterLayoutEffects = (run: () => void): void => queueMicrotask(run);
-
-const afterScrollRestoration = (run: () => void): void => {
-  requestAnimationFrame(run);
-};
-
 function restore(place: CafePlace): void {
-  afterLayoutEffects(() => {
+  queueMicrotask(() => {
     window.scrollTo({ top: place.scrollY, behavior: 'instant' });
     roomFrame()?.scrollTo({ left: place.pan, behavior: 'instant' });
-    const target = place.focusSelector ? document.querySelector<HTMLElement>(place.focusSelector) : null;
+    const target = place.focus ? document.querySelector<HTMLElement>(place.focus) : null;
     if (!target) {
-      if (place.focusSelector && isFocusLost()) focusMain();
+      if (place.focus && isFocusLost()) focusMain();
       return;
     }
     target.focus({ preventScroll: true });
-    afterScrollRestoration(() => target.scrollIntoView({ block: 'nearest' }));
+    requestAnimationFrame(() => target.scrollIntoView({ block: 'nearest' }));
   });
 }
 
@@ -60,7 +54,7 @@ export function openInPlace(event: React.MouseEvent, open: () => void): void {
 }
 
 export function dismissNotMet(): void {
-  placeUnderNotMet = null;
+  unmetPlace = null;
   useCafeView.getState().setNotMet(null);
 }
 
@@ -77,13 +71,13 @@ export function useCafeNav(): UseCafeNavResult {
     () => ({
       open: (catId, { fromCafe = true, replace = false, byRoom = false } = {}) => {
         const path = `/cafe/${catId}`;
-        openerSelector = openerFor(catId, byRoom);
-        if (fromCafe) pendingPlace = placeNow(openerSelector);
-        else if (pendingPlace) pendingPlace = { ...pendingPlace, focusSelector: openerSelector };
+        openedBy = opener(catId, byRoom);
+        if (fromCafe) pending = placeNow(openedBy);
+        else if (pending) pending = { ...pending, focus: openedBy };
         navigate(path, { replace: replace || path === pathname });
       },
       close: () => {
-        pendingPlace = placeNow(openerSelector);
+        pending = placeNow(openedBy);
         navigate('/cafe');
       },
     }),
@@ -91,24 +85,23 @@ export function useCafeNav(): UseCafeNavResult {
   );
 }
 
-export function useCafeReturn(openCat: string | null): void {
+export function useCafeReturn(open: string | null): void {
   const { key } = useLocation();
-  const viaHistory = useNavigationType() === 'POP';
+  const back = useNavigationType() === 'POP';
   const drawn = useRef(false);
 
   useLayoutEffect(() => {
-    const firstDraw = !drawn.current;
+    const fresh = !drawn.current;
     drawn.current = true;
-    const closedThroughHistory = viaHistory && !firstDraw && !openCat && isFocusLost();
-    const place = pendingPlace ?? (closedThroughHistory && openerSelector ? placeNow(openerSelector) : null);
-    pendingPlace = null;
-    if (!openCat) openerSelector = null;
-    else if (viaHistory) openerSelector = tileSelector(openCat);
+    const closedThroughHistory = back && !fresh && !open;
+    const place = pending ?? (closedThroughHistory && openedBy && isFocusLost() ? placeNow(openedBy) : null);
+    pending = null;
+    if (!open) openedBy = null;
+    else if (back) openedBy = tile(open);
     const choosing = useCafeView.getState().draft !== null;
-    const opensAtItsTop = firstDraw && !viaHistory && !choosing;
+    const opensAtItsTop = fresh && !back && !choosing;
     if (!place || opensAtItsTop) return;
-    const focusIsPlaced = openCat || choosing;
-    restore(focusIsPlaced ? { ...place, focusSelector: null } : place);
+    restore(open || choosing ? { ...place, focus: null } : place);
   }, [key]);
 }
 
@@ -122,22 +115,22 @@ export function useNotMet(catOpen: string | null): UseNotMetResult {
   const open = useCafeView((state) => state.notMet);
   const navigate = useNavigate();
   const { key } = useLocation();
-  const lastOpen = useRef(open);
-  const lastRoute = useRef({ key, catOpen });
+  const was = useRef(open);
+  const route = useRef({ key, catOpen });
 
   useLayoutEffect(() => {
-    const before = lastRoute.current;
-    lastRoute.current = { key, catOpen };
+    const before = route.current;
+    route.current = { key, catOpen };
     const followedCafeLink = before.key !== key && before.catOpen === null && catOpen === null;
     if (followedCafeLink) dismissNotMet();
   }, [key, catOpen]);
 
   useLayoutEffect(() => {
-    const closed = lastOpen.current !== null && open === null;
-    lastOpen.current = open;
-    const place = placeUnderNotMet;
+    const closed = was.current !== null && open === null;
+    was.current = open;
+    const place = unmetPlace;
     if (!closed) return;
-    placeUnderNotMet = null;
+    unmetPlace = null;
     if (place) restore(place);
     else if (isFocusLost()) focusMain();
   }, [open]);
@@ -145,10 +138,10 @@ export function useNotMet(catOpen: string | null): UseNotMetResult {
   return {
     open,
     show: (catId) => {
-      placeUnderNotMet = placeNow(`[data-unmet="${catId}"], ${tileSelector(catId)}`);
+      unmetPlace = placeNow(`[data-unmet="${catId}"], ${tile(catId)}`);
       useCafeView.getState().setNotMet(catId);
       if (!catOpen) return;
-      pendingPlace = placeNow(null);
+      pending = placeNow(null);
       navigate('/cafe');
     },
     close: () => useCafeView.getState().setNotMet(null),

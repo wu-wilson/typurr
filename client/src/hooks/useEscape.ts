@@ -5,7 +5,7 @@ import { useBack } from './useBack';
 
 import { isInputMethodKey } from '../lib/focus';
 
-const openStack: Array<{ close: () => void }> = [];
+const open: Array<{ close: () => void }> = [];
 
 export function useEscape(onEscape: () => void, active = true): void {
   const handler = useRef(onEscape);
@@ -17,9 +17,9 @@ export function useEscape(onEscape: () => void, active = true): void {
   useEffect(() => {
     if (!active) return;
     const entry = { close: () => handler.current() };
-    openStack.push(entry);
+    open.push(entry);
     return () => {
-      openStack.splice(openStack.indexOf(entry), 1);
+      open.splice(open.indexOf(entry), 1);
     };
   }, [active]);
 }
@@ -33,8 +33,8 @@ export function useEscapeKey(routesShown: boolean): void {
     if (!routesShown) return;
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape' || event.repeat || event.defaultPrevented || isInputMethodKey(event)) return;
-      const lastOpened = openStack.at(-1);
-      if (lastOpened) lastOpened.close();
+      const last = open.at(-1);
+      if (last) last.close();
       else if (onSettings) back();
       else navigate('/settings');
     };

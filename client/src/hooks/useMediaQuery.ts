@@ -1,19 +1,19 @@
 import { useSyncExternalStore } from 'react';
 
-interface SharedQuery {
+interface FollowedQuery {
   subscribe: (onChange: () => void) => () => void;
   matches: () => boolean;
 }
 
-const SHARED = new Map<string, SharedQuery>();
+const FOLLOWED = new Map<string, FollowedQuery>();
 
-function sharedQuery(query: string): SharedQuery {
-  let shared = SHARED.get(query);
-  if (!shared) {
+function follow(query: string): FollowedQuery {
+  let followed = FOLLOWED.get(query);
+  if (!followed) {
     const list = window.matchMedia(query);
     const listeners = new Set<() => void>();
     list.addEventListener('change', () => listeners.forEach((listener) => listener()));
-    shared = {
+    followed = {
       subscribe: (onChange) => {
         listeners.add(onChange);
         return () => {
@@ -22,12 +22,12 @@ function sharedQuery(query: string): SharedQuery {
       },
       matches: () => list.matches,
     };
-    SHARED.set(query, shared);
+    FOLLOWED.set(query, followed);
   }
-  return shared;
+  return followed;
 }
 
 export function useMediaQuery(query: string): boolean {
-  const { subscribe, matches } = sharedQuery(query);
+  const { subscribe, matches } = follow(query);
   return useSyncExternalStore(subscribe, matches);
 }

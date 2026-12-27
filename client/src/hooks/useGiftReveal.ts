@@ -26,9 +26,9 @@ interface GiftRevealState {
 
 const CLOSED = { gift: null, claiming: false, failed: null, held: null, flight: null, landing: null };
 
-let headerGlyph: HTMLElement | null = null;
+let target: HTMLElement | null = null;
 
-let landings = 0;
+let landed = 0;
 
 let cardsOpened = 0;
 
@@ -56,8 +56,7 @@ export const useGiftReveal = create<GiftRevealState>((set, get) => ({
     }
     set({ claiming: false });
     const { gifts } = usePlayer.getState();
-    const stillWaits = gifts.some((gift) => gift.id === oldest.id);
-    if (stillWaits) set({ failed: oldest.id });
+    if (gifts.some((gift) => gift.id === oldest.id)) set({ failed: oldest.id });
     else if (gifts.length > 0) void get().claim();
     else get().close();
   },
@@ -70,9 +69,9 @@ export const useGiftReveal = create<GiftRevealState>((set, get) => ({
     }
     playSound('giftCollect');
     set({ flight: null, held: null, landing: get().held });
-    const run = ++landings;
+    const run = ++landed;
     window.setTimeout(() => {
-      if (run === landings) set({ landing: null });
+      if (run === landed) set({ landing: null });
     }, COUNT_MS);
   },
 }));
@@ -82,13 +81,13 @@ usePlayer.subscribe((state, before) => {
 });
 
 export function flightTarget(): ScreenPoint | null {
-  return middleOf(headerGlyph);
+  return middleOf(target);
 }
 
 export function flightTargetRef(element: HTMLElement | null): (() => void) | undefined {
   if (!element) return undefined;
-  headerGlyph = element;
+  target = element;
   return () => {
-    headerGlyph = null;
+    target = null;
   };
 }

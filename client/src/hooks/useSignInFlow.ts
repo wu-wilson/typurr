@@ -29,16 +29,16 @@ export function useSignInFlow(): void {
   useEffect(() => {
     const before = lastStatus.current;
     lastStatus.current = status;
-    const accountSwapped = lastSub.current !== sub;
+    const swapped = lastSub.current !== sub;
     lastSub.current = sub;
     const landed = before === 'signingIn' && status === 'idle' && auth === 'signedIn';
     if (landed) forgetMeetOnLanding();
-    if ((landed || accountSwapped) && useUi.getState().menuOpen) {
+    if ((landed || swapped) && useUi.getState().menuOpen) {
       closeMenu();
       return;
     }
-    const stoppedWaiting = before === 'waiting' && status !== 'waiting';
-    if ((landed || accountSwapped || stoppedWaiting) && isFocusLost()) focusMain();
+    const waited = before === 'waiting' && status !== 'waiting';
+    if ((landed || swapped || waited) && isFocusLost()) focusMain();
   }, [status, auth, sub, closeMenu]);
 
   useEffect(() => {

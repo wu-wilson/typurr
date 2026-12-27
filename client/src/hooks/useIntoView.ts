@@ -6,7 +6,7 @@ const UNSCROLLED_PX = 24;
 
 export function useIntoView<T extends HTMLElement = HTMLDivElement>(showing: string | boolean | null): RefObject<T | null> {
   const ref = useRef<T>(null);
-  const lastShowing = useRef(showing);
+  const last = useRef(showing);
   const scrollAtPress = useRef(window.scrollY);
 
   useEffect(() => {
@@ -19,12 +19,11 @@ export function useIntoView<T extends HTMLElement = HTMLDivElement>(showing: str
   }, []);
 
   useEffect(() => {
-    const unscrolledSincePress = Math.abs(window.scrollY - scrollAtPress.current) < UNSCROLLED_PX;
-    if (showing && showing !== lastShowing.current && unscrolledSincePress) {
+    if (showing && showing !== last.current && Math.abs(window.scrollY - scrollAtPress.current) < UNSCROLLED_PX) {
       ref.current?.scrollIntoView({ block: 'nearest' });
       scrollAtPress.current = window.scrollY;
     }
-    lastShowing.current = showing;
+    last.current = showing;
   }, [showing]);
 
   return ref;

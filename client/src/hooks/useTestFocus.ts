@@ -21,8 +21,7 @@ export function useTestFocus(test: TypingTest, shown: boolean, phone: boolean, s
   }, [ready, inputRef]);
 
   useEffect(() => {
-    const focusOutsideBars = isFocusLost() || document.activeElement?.closest('main');
-    if (ready && focusOutsideBars) inputRef.current?.focus({ preventScroll: true });
+    if (ready && (isFocusLost() || document.activeElement?.closest('main'))) inputRef.current?.focus({ preventScroll: true });
   }, [ready, run.id, inputRef]);
 
   useEffect(() => {

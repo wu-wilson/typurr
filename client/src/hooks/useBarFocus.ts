@@ -27,13 +27,15 @@ export function useBarFocus(phone: boolean): RefCallback<HTMLElement> {
     lastPhone = phone;
     if (!switched || lost === null || !isFocusLost()) return;
     const controls = [...bars.current].flatMap((bar) => [...bar.querySelectorAll<HTMLElement>('a[href], button')]);
-    const isSameControl = (control: HTMLElement): boolean => {
+    const same = (control: HTMLElement): boolean => {
       const { href, name } = placeOf(control);
-      return name !== '' && href === lost.href && name === lost.name;
+      return href === lost.href && name === lost.name;
     };
-    const leadsToSamePage = (control: HTMLElement): boolean => lost.href !== null && control.getAttribute('href') === lost.href;
-    const isAccountButton = (control: HTMLElement): boolean => control.matches('[data-account]');
-    const target = controls.find(isSameControl) ?? controls.find(leadsToSamePage) ?? controls.find(isAccountButton) ?? controls[0];
+    const target =
+      controls.find((control) => lost.name !== '' && same(control)) ??
+      controls.find((control) => lost.href !== null && control.getAttribute('href') === lost.href) ??
+      controls.find((control) => control.matches('[data-account]')) ??
+      controls[0];
     target?.focus({ preventScroll: true });
   });
 
@@ -43,8 +45,7 @@ export function useBarFocus(phone: boolean): RefCallback<HTMLElement> {
     return () => {
       bars.current.delete(bar);
       const active = document.activeElement;
-      const inAccountSheet = Boolean(active?.closest('[role="dialog"]'));
-      const control = inAccountSheet ? bar.querySelector('[data-account][aria-expanded="true"]') : active;
+      const control = active?.closest('[role="dialog"]') ? bar.querySelector('[data-account][aria-expanded="true"]') : active;
       if (control && bar.contains(control)) lostThisCommit = placeOf(control);
     };
   }, []);

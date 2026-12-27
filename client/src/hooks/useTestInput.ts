@@ -8,7 +8,7 @@ import type { TypingTest } from './useTypingTest';
 
 const BACKSPACE_SENTINEL = ' ';
 
-const ANY_SPACE = /\p{Zs}/u;
+const NO_BEFOREINPUT = '';
 
 const CARET_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown']);
 
@@ -24,16 +24,16 @@ interface UseTestInputResult {
 
 export function useTestInput(test: TypingTest): UseTestInputResult {
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
-  const composingIn = useRef<number | null>(null);
-  const changeType = useRef('');
+  const composing = useRef<number | null>(null);
+  const change = useRef(NO_BEFOREINPUT);
   const { inputRef, phaseRef, run, type, back, touch, pause, resume, restart } = test;
-  const typedWord = (): string => run.engine.session.typed.at(-1) ?? '';
+  const attempt = (): string => run.engine.session.typed.at(-1) ?? '';
 
   const sync = (): void => {
     const input = inputRef.current;
-    if (!input || composingIn.current === run.id) return;
-    composingIn.current = null;
-    const expected = BACKSPACE_SENTINEL + typedWord();
+    if (!input || composing.current === run.id) return;
+    composing.current = null;
+    const expected = BACKSPACE_SENTINEL + attempt();
     if (input.value !== expected) input.value = expected;
     caretToEnd(input);
   };
@@ -43,7 +43,7 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
   // Chrome's `input` event calls a plain Backspace right after a word delete another word delete. Its `beforeinput` doesn't.
   useEffect(() => {
     const handleBeforeInput = (event: InputEvent): void => {
-      changeType.current = event.inputType;
+      change.current = event.inputType;
     };
     window.addEventListener('beforeinput', handleBeforeInput);
     return () => window.removeEventListener('beforeinput', handleBeforeInput);
@@ -52,25 +52,23 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
   const handleInput = (event: React.FormEvent<HTMLInputElement>): void => {
     const input = event.currentTarget;
     const { value } = input;
-    const word = typedWord();
-    const inputType = changeType.current;
-    changeType.current = '';
-    const safariClearsComposition = inputType === 'deleteCompositionText' && composingIn.current !== null;
+    const word = attempt();
+    const inputType = change.current;
+    change.current = NO_BEFOREINPUT;
+    const safariClearsComposition = inputType === 'deleteCompositionText' && composing.current !== null;
     if (safariClearsComposition) return;
-    const wholeWord = inputType === 'deleteWordBackward';
+    const whole = inputType === 'deleteWordBackward';
     if (phaseRef.current === 'paused') {
-      const gainedText = value.length > BACKSPACE_SENTINEL.length + word.length;
-      const stillFocused = document.hasFocus() && document.activeElement === input;
-      if (gainedText && stillFocused) resume();
-    } else if (wholeWord || !value.startsWith(BACKSPACE_SENTINEL)) {
-      const clearsWord = wholeWord || word.length > 0;
-      back(clearsWord ? 'word' : 'letter');
+      if (value.length > BACKSPACE_SENTINEL.length + word.length && document.hasFocus() && document.activeElement === input) resume();
+    } else if (whole || !value.startsWith(BACKSPACE_SENTINEL)) {
+      const clearsWord = whole || word.length > 0;
+      back(clearsWord);
     } else {
       let next = value.slice(BACKSPACE_SENTINEL.length);
-      if (composingIn.current !== null) [next] = next.split(ANY_SPACE);
+      if (composing.current !== null) [next] = next.split(/\p{Zs}/u);
       let same = 0;
       while (same < next.length && same < word.length && next[same] === word[same]) same++;
-      for (let count = word.length - same; count > 0; count--) back('letter');
+      for (let count = word.length - same; count > 0; count--) back(false);
       if (next.length > same) type(next.slice(same));
     }
     sync();
@@ -100,8 +98,7 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
       restart();
       return;
     }
-    const movesCaret = CARET_KEYS.has(event.key) && !event.altKey;
-    if (movesCaret || event.key === 'Enter') event.preventDefault();
+    if ((CARET_KEYS.has(event.key) && !event.altKey) || event.key === 'Enter') event.preventDefault();
     touch();
   };
 
@@ -112,10 +109,10 @@ export function useTestInput(test: TypingTest): UseTestInputResult {
     onSelect: (event) => caretToEnd(event.currentTarget),
     onPaste: (event) => event.preventDefault(),
     onCompositionStart: () => {
-      if (phaseRef.current !== 'paused') composingIn.current = run.id;
+      if (phaseRef.current !== 'paused') composing.current = run.id;
     },
     onCompositionEnd: (event) => {
-      composingIn.current = null;
+      composing.current = null;
       handleInput(event);
     },
   };

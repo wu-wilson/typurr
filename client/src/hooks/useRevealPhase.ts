@@ -10,17 +10,11 @@ const RANK: Record<RevealPhase, number> = { opening: 0, buildup: 1, out: 2 };
 
 const REVEAL_FRAME_MS = 110;
 
-const WAITING_NUDGES = [-1, 1, -1, 1, 0, 0, 0, 0];
+const WAITING = [-1, 1, -1, 1, 0, 0, 0, 0];
 
-const FRAMES_PER_SHAKE = 2;
+const HARD_FRAMES = 6;
 
-const WIGGLES = { common: 2, rare: 3, legendary: 2 };
-
-const HARD_SHAKES = 3;
-const REDUCED_HARD_SHAKES = 1;
-const HARD_NUDGE = 2;
-
-const BREATH_FRAMES = 4;
+const BUILDUP_FRAMES = HARD_FRAMES + 4;
 
 const KNOWN_FROM_START = -Infinity;
 
@@ -35,22 +29,20 @@ export function useRevealPhase(cat: string | null, stuck: boolean): UseRevealPha
   const [tick, setTick] = useState(0);
   const [knownAt, setKnownAt] = useState<number | null>(cat === null ? null : KNOWN_FROM_START);
   const [skipped, setSkipped] = useState(false);
-  const [furthest, setFurthest] = useState<RevealPhase>('opening');
-  const nextFrame = tick + 1;
-  if (cat !== null && knownAt === null) setKnownAt(nextFrame);
+  const [reached, setReached] = useState<RevealPhase>('opening');
+  if (cat !== null && knownAt === null) setKnownAt(tick + 1);
   const rarity = cat ? CAST_BY_ID.get(cat)?.rarity : undefined;
-  const wiggleFrames = reduced ? 0 : WIGGLES[rarity ?? 'common'] * FRAMES_PER_SHAKE;
-  const hardFrames = HARD_SHAKES * FRAMES_PER_SHAKE;
-  const buildupFrames = rarity === 'legendary' ? hardFrames + (reduced ? 0 : BREATH_FRAMES) : 0;
+  const wiggleFrames = reduced ? 0 : rarity === 'rare' ? 6 : 4;
+  const buildupFrames = rarity === 'legendary' ? (reduced ? HARD_FRAMES : BUILDUP_FRAMES) : 0;
   const since = knownAt === null ? -1 : tick - knownAt;
   let phase: RevealPhase = 'opening';
   if ((skipped && cat !== null) || since >= wiggleFrames + buildupFrames) phase = 'out';
   else if (since >= wiggleFrames) phase = 'buildup';
-  if (RANK[furthest] > RANK[phase]) phase = furthest;
+  if (RANK[reached] > RANK[phase]) phase = reached;
   const out = phase === 'out';
 
   useEffect(() => {
-    setFurthest(phase);
+    setReached(phase);
   }, [phase]);
 
   useEffect(() => {
@@ -62,9 +54,9 @@ export function useRevealPhase(cat: string | null, stuck: boolean): UseRevealPha
   const side = tick % 2 === 0 ? -1 : 1;
   let nudge = 0;
   if (stuck || phase === 'out') nudge = 0;
-  else if (phase === 'buildup') nudge = since - wiggleFrames < (reduced ? REDUCED_HARD_SHAKES : HARD_SHAKES) * FRAMES_PER_SHAKE ? HARD_NUDGE * side : 0;
+  else if (phase === 'buildup') nudge = since - wiggleFrames < (reduced ? 2 : HARD_FRAMES) ? 2 * side : 0;
   else if (since >= 0) nudge = side;
-  else if (!reduced) nudge = WAITING_NUDGES[tick % WAITING_NUDGES.length];
+  else if (!reduced) nudge = WAITING[tick % WAITING.length];
 
   return { phase, nudge, skip: () => setSkipped(true) };
 }

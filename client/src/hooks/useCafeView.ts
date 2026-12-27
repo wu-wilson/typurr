@@ -52,10 +52,10 @@ export const useCafeView = create<CafeViewState>((set, get) => ({
   toggle: (catId) => {
     const { draft, waiting } = get();
     if (!draft) return;
-    const seated = draft.includes(catId);
-    if (seated && waiting) {
+    const index = draft.indexOf(catId);
+    if (index >= 0 && waiting) {
       set({ draft: seatsSwapped(draft, catId, waiting), waiting: null, swap: { cameOut: waiting, wentHome: catId, before: draft } });
-    } else if (seated) set({ draft: seatsWithout(draft, catId), swap: null });
+    } else if (index >= 0) set({ draft: seatsWithout(draft, catId), swap: null });
     else if (catId === waiting) set({ waiting: null, swap: null });
     else if (draft.length < SEATS) set({ draft: [...draft, catId], swap: null });
     else set({ waiting: catId, swap: null });

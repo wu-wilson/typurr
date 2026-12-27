@@ -22,14 +22,14 @@ function changeFailedLine(): number | undefined {
   return notice?.kind === 'changeFailed' ? notice.id : undefined;
 }
 
-async function sendChange(change: () => Promise<ChangeOutcome>, stillShowing: () => boolean): Promise<ChangeResult> {
+async function sendChange(change: () => Promise<ChangeOutcome>, present: () => boolean): Promise<ChangeResult> {
   const { countChangeInPlace } = useUi.getState();
   countChangeInPlace(1);
   try {
     const outcome = await change();
     if (outcome.ok) return 'saved';
     const line = changeFailedLine();
-    if (outcome.reason !== 'failed' || line === undefined || !stillShowing()) return 'leftToPage';
+    if (outcome.reason !== 'failed' || line === undefined || !present()) return 'leftToPage';
     usePlayer.getState().claimNotice(line);
     return 'shownHere';
   } finally {
@@ -41,15 +41,15 @@ export function useChangeLine(showing: string | undefined, about: (state: Player
   const [failed, setFailed] = useState<FailedChange | null>(null);
   const [sending, setSending] = useState(0);
   const now = usePlayer(about);
-  const failedHere = failed !== null && (showing === undefined || failed.at === showing);
-  const holds = failedHere && (sending > 0 || failed.about === now);
+  const here = failed !== null && (showing === undefined || failed.at === showing);
+  const holds = here && (sending > 0 || failed.about === now);
   const mounted = useRef(true);
-  const latestShowing = useRef(showing);
-  const latestAbout = useRef(about);
+  const shown = useRef(showing);
+  const reads = useRef(about);
 
   useEffect(() => {
-    latestShowing.current = showing;
-    latestAbout.current = about;
+    shown.current = showing;
+    reads.current = about;
   });
 
   useEffect(() => {
@@ -67,8 +67,8 @@ export function useChangeLine(showing: string | undefined, about: (state: Player
     setFailed(null);
     setSending((count) => count + 1);
     try {
-      const result = await sendChange(change, () => mounted.current && (latestShowing.current === undefined || latestShowing.current === at));
-      if (result === 'shownHere') setFailed({ at, about: latestAbout.current(usePlayer.getState()) });
+      const result = await sendChange(change, () => mounted.current && (shown.current === undefined || shown.current === at));
+      if (result === 'shownHere') setFailed({ at, about: reads.current(usePlayer.getState()) });
       return result === 'saved';
     } finally {
       setSending((count) => count - 1);

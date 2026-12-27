@@ -24,12 +24,12 @@ export function useCafeWalks(cats: string[], seated: { id: string; spot: CafeSpo
     const changed = new Map<string, CafeWalk | null>();
     for (const { id, spot } of seated) {
       const walk = walkOf(id);
-      const lastSpot = spotOf(id);
+      const was = spotOf(id);
       if (walk?.way === 'home') {
         const poofingInSpot = walk.spot === spot && !walk.walking;
         changed.set(id, poofingInSpot ? null : { id, way: 'in' });
-      } else if (!lastSpot) changed.set(id, { id, way: 'in' });
-      else if (lastSpot !== spot) changed.set(id, { id, way: 'over', from: between(lastSpot, spot) });
+      } else if (!was) changed.set(id, { id, way: 'in' });
+      else if (was !== spot) changed.set(id, { id, way: 'over', from: between(was, spot) });
     }
     for (const { id, spot } of last.seated) {
       if (!cats.includes(id)) changed.set(id, { id, way: 'home', spot, walking: walkOf(id) !== undefined });

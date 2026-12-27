@@ -47,8 +47,7 @@ export function startersOf(cats: readonly OwnedCat[]): string[] {
 export const useOnboarding = create<OnboardingState>((set, get) => {
   const open = async (): Promise<void> => {
     wakeSounds();
-    const alreadyOpening = get().revealing && get().cat === null && !get().stuck;
-    if (alreadyOpening) return;
+    if (get().revealing && get().cat === null && !get().stuck) return;
     const { turn, stuck } = get();
     const { cats, startersLeft } = usePlayer.getState();
     const isSameBox = stuck || sending !== null;
@@ -67,8 +66,7 @@ export const useOnboarding = create<OnboardingState>((set, get) => {
     const { id, starterSlot } = outcome.cat;
     const box = starterSlot ?? get().box;
     const { cats: met, startersLeft: after } = usePlayer.getState();
-    const isCounted = met.some((cat) => cat.id === id);
-    set({ cat: id, box, left: Math.min(STARTER_BOXES - box, isCounted ? after : after - 1) });
+    set({ cat: id, box, left: Math.min(STARTER_BOXES - box, met.some((cat) => cat.id === id) ? after : after - 1) });
   };
 
   const reveal = (): void => {
@@ -115,19 +113,13 @@ usePlayer.subscribe((state, before) => {
   useUi.getState().setPreviewCat(null);
   useOnboarding.setState(FRESH);
   const signedInHere = before.signInStatus === 'signingIn';
-  const opensBoxes = asking && (signedInHere || document.visibilityState === 'visible') && state.auth === 'signedIn' && state.startersLeft > 0;
-  meetOnLanding = opensBoxes && signedInHere && starterScreens === 0;
-  if (opensBoxes && starterScreens > 0) reveal();
+  const meet = asking && (signedInHere || document.visibilityState === 'visible') && state.auth === 'signedIn' && state.startersLeft > 0;
+  meetOnLanding = meet && signedInHere && starterScreens === 0;
+  if (meet && starterScreens > 0) reveal();
 });
 
 export function forgetMeetOnLanding(): void {
   meetOnLanding = false;
-}
-
-function stopOnceScreensAreGone(): void {
-  queueMicrotask(() => {
-    if (starterScreens === 0 && useOnboarding.getState().revealing) useOnboarding.getState().stop();
-  });
 }
 
 export function useStarterScreen(): void {
@@ -139,7 +131,9 @@ export function useStarterScreen(): void {
     }
     return () => {
       starterScreens--;
-      stopOnceScreensAreGone();
+      queueMicrotask(() => {
+        if (starterScreens === 0 && useOnboarding.getState().revealing) useOnboarding.getState().stop();
+      });
     };
   }, []);
 }

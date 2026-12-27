@@ -16,9 +16,9 @@ const FILES = { boxShake, giftCollect, giftOpen, unlock, unlockLegendary };
 
 const LATE_MS = 150;
 
-const REST_AFTER_MS = 5000;
+const REST_MS = 5000;
 
-const FADE_OUT_S = 0.02;
+const FALL_S = 0.02;
 
 const clips = new Map<string, AudioBuffer>();
 let loadStarted = false;
@@ -39,36 +39,25 @@ async function load(): Promise<void> {
 
 function keepAwake(context: AudioContext): Promise<void> {
   window.clearTimeout(restTimer);
-  restTimer = window.setTimeout(() => void context.suspend(), REST_AFTER_MS);
+  restTimer = window.setTimeout(() => void context.suspend(), REST_MS);
   return context.resume();
-}
-
-const staySilent = (): void => undefined;
-
-function followSilentSwitch(): void {
-  if (navigator.audioSession) navigator.audioSession.type = 'ambient';
-}
-
-function audioIfAllowed(): AudioContext | null {
-  try {
-    return new AudioContext();
-  } catch {
-    return null;
-  }
 }
 
 export function wakeSounds(): void {
   if (!usePlayer.getState().sound) return;
   void load();
-  followSilentSwitch();
-  audio ??= audioIfAllowed();
-  if (!audio) return;
-  keepAwake(audio).catch(staySilent);
+  if (navigator.audioSession) navigator.audioSession.type = 'ambient';
+  try {
+    audio ??= new AudioContext();
+  } catch {
+    return;
+  }
+  keepAwake(audio).catch(() => undefined);
 }
 
 export function playSound(sound: keyof typeof FILES, { volume = 1, speed = 1 } = {}): () => void {
   const clip = clips.get(FILES[sound]);
-  if (!audio || !clip || !usePlayer.getState().sound) return staySilent;
+  if (!audio || !clip || !usePlayer.getState().sound) return () => undefined;
   const context = audio;
   const source = new AudioBufferSourceNode(context, { buffer: clip, playbackRate: speed });
   const gain = new GainNode(context, { gain: volume });
@@ -76,12 +65,11 @@ export function playSound(sound: keyof typeof FILES, { volume = 1, speed = 1 } =
   const asked = performance.now();
   keepAwake(context).then(
     () => {
-      const onTime = performance.now() - asked < LATE_MS;
-      if (onTime) source.start();
+      if (performance.now() - asked < LATE_MS) source.start();
     },
-    staySilent,
+    () => undefined,
   );
-  return () => gain.gain.setTargetAtTime(0, context.currentTime, FADE_OUT_S);
+  return () => gain.gain.setTargetAtTime(0, context.currentTime, FALL_S);
 }
 
 export function useSounds(): void {
