@@ -30,29 +30,14 @@ Before releases, after major changes, or periodically during development.
 - Stats split by the 28 combinations and four ranges, and the key map shades keys by error rate in three heat steps, with the five toughest keys listed
 
 ### UI/UX
-- Every screen follows `.claude/rules/styling.md` and `.claude/rules/responsive.md` at phone, desktop and wide widths: one column, one ink primary button, the type scale, 8px corners at most, no dot separators, pills, glass, gradients, glows or status dots, and cats standing on a visible surface
-- The room keeps one whole pixel scale per width (2x below 1280px, 3x, 4x past 1920px), the cats breathe, blink and nap, and the moves play where the `pixel-art` skill says (walks in the cafe, a doze as a test starts, a reaction to a result, a hop out of a box)
-- Every tap target on a phone is at least 44px, and each screen has one filled button
-- No horizontal overflow on any screen
-- All states have designed UI (loading, empty, a failed load or save, a guest's sign in page, a screen that broke, not found, a server out of reach as the app opens)
-- Reduced motion holds every cat on its first frame and plays no move, and shows a gift's card whole with no flight
+- Every screen follows `.claude/rules/styling.md` and `.claude/rules/responsive.md` at phone, desktop and wide widths, and with Reduce motion on
+- The cats breathe, blink, nap and move where the `pixel-art` skill says, at the scales it gives
 
 ### Conventions
-- No `any`, and no `as` casts unless unavoidable
-- No hardcoded hex in component files
-- No default exports beyond the Vite and Railway configs
-- No business logic in route handlers (belongs in services)
-- No player data kept in the browser beyond Reduce motion and Sound in `localStorage`
-- No dead code, unused imports
-- No `console.*` in client code
-- No comments or docstrings beyond what `.claude/rules/code-style.md` allows
+- The code follows CLAUDE.md, its Do NOT list first, `.claude/rules/code-style.md` and `.claude/rules/component-patterns.md`
 
 ### Security
-- JSON bodies capped at 100 KB
-- Parameterized SQL queries (no string concatenation)
-- The origin check and CORS allowlist on every state changing request
-- Session tokens stored only as SHA-256, cookies `HttpOnly`, `Secure` and `SameSite=Lax` in production
-- Rate limits on every `/api` endpoint
+- The server follows `.claude/rules/server-patterns.md`, its Security section line by line
 
 ## Output format
 Markdown report with pass/fail for each check. Details only on failures.

@@ -9,11 +9,11 @@ description: The seven tables and the JSON contract for every endpoint. Read bef
 
 - **cats** `(id PK, rarity, look)`: the 50 seeded cats. Names, art and colors ship with the client.
 - **users** `(id PK, google_sub UNIQUE, email, name, time_zone, settings, worn_cat_id, profile_cat_id, created_at)`. `settings` holds only the keys a player chose, and `created_at` says which gifts to everyone reach the account. `(id, worn_cat_id)` and `(id, profile_cat_id)` are foreign keys to `user_cats`, so both are cats the account has. A NULL `profile_cat_id` means the worn cat.
-- **sessions** `(token_hash PK, user_id FK, expires_at)`. Only the SHA-256 of the cookie's token is stored.
-- **user_cats** `(user_id, cat_id) PK`, `starter_slot` (1 to 3, NULL for a shop cat), `request_id` (the box's idempotency key), `out_slot` (1 to 8, NULL when home), `met_at`. Each account's starter slots, request ids and seats are unique, and none of those keys is deferrable.
-- **kibble_gifts** `(id PK, user_id FK, amount, message, given_at)`: kibble given by hand, 1 to 10000, with a message of 200 characters at most or none. `user_id` is one account, or NULL for every account made by then (`given_at >= users.created_at`). `(user_id, given_at)` finds both kinds.
-- **kibble_gift_claims** `(user_id, gift_id) PK`, `claimed_at`: the gifts an account claimed, which are all its balance counts. Its key on `gift_id` has no cascade, so a claimed gift can't be deleted, and an index on it serves that check. An account delete takes its own gifts and their claims in the one statement.
-- **tests** `(user_id, client_id) PK`, the mode, length, punctuation, numbers, word list, the cat worn, `finished_at` (the server's clock), `duration_ms`, the four character counts, `wpm`, `raw_wpm`, `accuracy`, `consistency`, `key_counts`, `earn_date` and `earn_slot` (both NULL when it earned nothing), `was_best`. `(user_id, cat_id)` is a foreign key to `user_cats`, and an earning day must sit within a day of the finish's UTC date.
+- **sessions** `(token_hash PK, user_id FK, expires_at)`.
+- **user_cats** `(user_id, cat_id) PK`, `starter_slot` (1 to 3, NULL for a shop cat), `request_id` (the box's idempotency key), `out_slot` (1 to 8, NULL when home), `met_at`. Each account's starter slots, request ids and seats are unique.
+- **kibble_gifts** `(id PK, user_id FK, amount, message, given_at)`: kibble given by hand. `user_id` is one account, or NULL for every account made by then (`given_at >= users.created_at`). `(user_id, given_at)` finds both kinds.
+- **kibble_gift_claims** `(user_id, gift_id) PK`, `claimed_at`: the gifts an account claimed. Its key on `gift_id` has no cascade, with an index for the check a gift's delete makes. An account delete takes its own gifts and their claims in the one statement.
+- **tests** `(user_id, client_id) PK`, the mode, length, punctuation, numbers, word list, the cat worn, `finished_at`, `duration_ms`, the four character counts, `wpm`, `raw_wpm`, `accuracy`, `consistency`, `key_counts`, `earn_date` and `earn_slot` (both NULL when it earned nothing), `was_best`. `(user_id, cat_id)` is a foreign key to `user_cats`.
 
 The `economy` skill has how a test takes its earning slot and how the balance is counted, and `.claude/rules/server-patterns.md` how writes take turns and a retry saves once.
 
@@ -67,21 +67,19 @@ interface TestResult {
   status: 'saved' | 'refused' | 'duplicate';   // refused saves nothing and zeroes the rest. duplicate returns the first result
   wpm: number; raw: number; accuracy: number;
   earnSlot: number | null;                // which of its local day's five slots it earned in
-  best: boolean;
+  best: boolean;                          // never for a combination's first test
 }
 ```
 
-`wpm`, `raw` and `accuracy` are the server's own, to two decimals, by the formulas in the `typing-engine` skill.
-
 ## Endpoints
 
-Every state changing request has a JSON body and an `Origin` on the allowlist, or it answers 403. Every error body has an `error` string. `/api` is `no-store`. Every `/api` route but sign in and sign out answers 401 without a session. Input that fails its schema answers 400, a body over 100 KB 413, a rate limit 429, and Postgres out of reach 503.
+Every error body has an `error` string. Every `/api` route but sign in and sign out answers 401 without a session. Input that fails its schema answers 400, a body over the cap 413, a rate limit 429, and Postgres out of reach 503.
 
 | Method and path | Body | Answers |
 |---|---|---|
-| `GET /` | | `{ status: 'ok' }`, no database |
-| `GET /api/auth/google/start?tz=` | | A 302 to Google's sign in, keeping its state, PKCE verifier and the device's zone in a 10 minute cookie. With sign in off or over the rate limit, a 303 straight back to `signed-in.html#error` |
-| `GET /api/auth/google/callback?code&state` | | Google's answer. Signs in and sets the session cookie, then a 303 to the app's `signed-in.html#ok=` and the account's `sub`, or `#error` when the state doesn't match, Google or the rate limit refuses, or Google or the database can't be reached |
+| `GET /` | | `{ status: 'ok' }` |
+| `GET /api/auth/google/start?tz=` | | A 302 to Google's sign in. With sign in off or over the rate limit, a 303 straight back to `signed-in.html#error` |
+| `GET /api/auth/google/callback?code&state` | | Google's answer. Signs in and sets the session cookie, then a 303 to the app's `signed-in.html#ok=` and the account's `sub`, or `#error` on any failure |
 | `POST /api/auth/sign-out` | `{}` | 204 and clears the cookie, even with no session |
 | `GET /api/me` | | `Me`, or 401 |
 | `POST /api/tests` | `{ test: TestInput, timeZone }` | `{ result: TestResult, kibble, earnsLeftToday }`. A refused test answers 200 with `status: 'refused'` |
