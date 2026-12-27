@@ -60,10 +60,6 @@ function fillDarker(context: CanvasRenderingContext2D, color: string, kept: numb
   context.fillStyle = mix(toHex(context, color), '#000000', kept);
 }
 
-function loadFontOrFallBack(font: string): Promise<FontFace[]> {
-  return document.fonts.load(font).catch(() => []);
-}
-
 async function loadImage(src: string): Promise<HTMLImageElement> {
   const image = new Image();
   image.src = src;
@@ -131,7 +127,7 @@ function drawWords(context: CanvasRenderingContext2D, card: ShareCard, room: str
 export async function drawShareCard(card: ShareCard): Promise<Blob> {
   const sources = [art('cafe/monstera.svg'), art('cafe/bookshelf.svg'), art('cafe/rug.svg'), art('brand/logo-mark.svg')];
   if (card.catId) sources.push(poseArt(card.catId, card.best ? 'happy' : 'sit'));
-  const fonts = Promise.all(Object.values(FONT).map(loadFontOrFallBack));
+  const fonts = Promise.all(Object.values(FONT).map((font) => document.fonts.load(font).catch(() => [])));
   const [, [monstera, bookshelf, rug, logo, cat]] = await inTime(Promise.all([fonts, Promise.all(sources.map(loadImage))]));
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;

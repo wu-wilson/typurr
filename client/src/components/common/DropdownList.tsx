@@ -2,19 +2,14 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 
 import { Icon } from './Icon';
 
-/** One choice in a dropdown. */
 interface DropdownOption {
   value: string;
-  /** Its words. A figure that leads them, like the 30 in 30 seconds, is set in Chivo Mono like every figure. */
   label: string;
-  /** A quiet note after the choice, like how many tests a range holds. */
   detail?: string;
 }
 
-/** A label's leading figure and the words after it. */
 const LEADING_FIGURE = /^(\d+)(.*)$/;
 
-/** A group of choices, named like Time or Words, or a plain list with no name. */
 export interface DropdownGroup {
   label?: string;
   options: DropdownOption[];
@@ -24,28 +19,17 @@ interface DropdownListProps {
   groups: DropdownGroup[];
   value: string;
   onPick: (value: string) => void;
-  /** Names the list for screen readers. */
   label: string;
 }
 
-/**
- * A dropdown's list, worked by the arrow keys, Enter or space, a click or a tap.
- * @param props - The groups of choices, the current one, the pick handler and the list's name
- * @returns The list, which takes focus as it opens, with the chosen row on the tint and the active one on the wash
- */
 export const DropdownList: React.FC<DropdownListProps> = ({ groups, value, onPick, label }) => {
   const id = useId();
   const listRef = useRef<HTMLDivElement>(null);
   const options = groups.flatMap((group) => group.options);
   const [active, setActive] = useState(() => Math.max(0, options.findIndex((option) => option.value === value)));
 
-  /**
-   * Brings an option into view, in the page or the sheet, since the list keeps focus while the keys move through it.
-   * @param index - The option's place in the whole list
-   */
   const reveal = (index: number): void => listRef.current?.querySelectorAll('[role="option"]')[index]?.scrollIntoView({ block: 'nearest' });
 
-  // Focus moves the page no further than the option the keys start on.
   useEffect(() => {
     listRef.current?.focus({ preventScroll: true });
     reveal(active);

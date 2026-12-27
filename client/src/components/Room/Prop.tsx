@@ -6,7 +6,6 @@ import { art, hideBroken } from '../../lib/art';
 
 import type { Place } from './place';
 
-/** The room's flat furniture, with each piece's size in art pixels. */
 const ART = {
   window: { src: art('cafe/window.svg'), width: 40, height: 38 },
   hanging: { src: art('cafe/hanging.svg'), width: 16, height: 30 },
@@ -25,18 +24,12 @@ const ART = {
   sidetable: { src: art('cafe/sidetable.svg'), width: 22, height: 24 },
 } as const;
 
-/** A piece of furniture. */
 export type PropArt = keyof typeof ART;
 
 interface PropProps extends Place {
   art: PropArt;
 }
 
-/**
- * A piece of furniture in a room, drawn at its footprint times the room's scale, so it lands on whole pixels.
- * @param props - The prop and where it sits, in art pixels
- * @returns The prop, which is decorative, so it has no name
- */
 export const Prop: React.FC<PropProps> = ({ art, ...place }) => {
   const scale = useContext(RoomContext);
   const { src, width, height } = ART[art];

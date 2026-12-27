@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import { KibbleIcon } from '../common/Kibble';
+import { HEADER_KIBBLE_SIZE } from '../common/KibbleSlot';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { flightTarget, useGiftReveal } from '../../hooks/useGiftReveal';
@@ -17,7 +18,7 @@ interface GiftFlightProps {
 export const GiftFlight: React.FC<GiftFlightProps> = ({ from }) => {
   const acrossRef = useRef<HTMLSpanElement>(null);
   const upRef = useRef<HTMLSpanElement>(null);
-  const headerSize = useBreakpoint() === 'phone' ? 18 : 20;
+  const headerSize = useBreakpoint() === 'phone' ? HEADER_KIBBLE_SIZE.phone : HEADER_KIBBLE_SIZE.desktop;
 
   useLayoutEffect(() => {
     const { land } = useGiftReveal.getState();
