@@ -1,9 +1,6 @@
-/** A cat's rarity, which sets the box odds. */
 export type Rarity = 'common' | 'rare' | 'legendary';
 
-/** One cat in the cast, its art in `/art/cats/` as `poses/<id>-<pose>.svg`, `loops/<id>.png` and `sheets/<id>.png`. */
 interface CastCat {
-  /** The lowercase name, as the art files and the server name it. */
   id: string;
   name: string;
   coat: string;
@@ -12,7 +9,6 @@ interface CastCat {
   bio: string;
 }
 
-/** The 50 cats, 26 common, 15 rare and 9 legendary, in the cast's order. */
 export const CAST: readonly CastCat[] = [
   { id: 'miso', name: 'Miso', coat: 'Calico', rarity: 'common', trait: 'Daisy', bio: 'Naps wherever the sun is.' },
   { id: 'soot', name: 'Soot', coat: 'Black', rarity: 'common', trait: 'Witch hat', bio: 'Knows a few spells. Mostly naps.' },
@@ -66,14 +62,8 @@ export const CAST: readonly CastCat[] = [
   { id: 'paprika', name: 'Paprika', coat: 'Cream tabby', rarity: 'common', trait: 'Fire helmet', bio: 'Rescues treats from high shelves.' },
 ];
 
-/** The cast by id. */
 export const CAST_BY_ID: ReadonlyMap<string, CastCat> = new Map(CAST.map((cat) => [cat.id, cat]));
 
-/**
- * A cat's name.
- * @param id - The cat's id in the cast
- * @returns Its name, or the id itself for one not in the cast
- */
 export function catName(id: string): string {
   return CAST_BY_ID.get(id)?.name ?? id;
 }

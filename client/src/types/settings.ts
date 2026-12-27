@@ -1,6 +1,5 @@
 import type { Mode } from './test';
 
-/** Every setting a player can choose. Only the choices actually made are stored. */
 export interface Settings {
   defaultTest: { mode: Mode; length: number };
   quickRestart: 'tab' | 'off';
@@ -10,9 +9,7 @@ export interface Settings {
   textSize: 's' | 'm' | 'l';
 }
 
-/** The settings that stay on the device and never follow an account. */
 export interface DeviceSettings {
-  /** On, off, or as the device asks. */
   reduceMotion: 'device' | 'on' | 'off';
   sound: boolean;
 }

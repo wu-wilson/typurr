@@ -1,15 +1,12 @@
-/** Switches that change the words a test shows. */
 interface WordOptions {
   punctuation: boolean;
   numbers: boolean;
 }
 
-/** An endless run of test words, for a time test that keeps adding words ahead of the caret. */
 interface WordStream {
   next: () => string;
 }
 
-/** The `english` list: 200 common English words. */
 const ENGLISH = [
   'the', 'be', 'of', 'and', 'a', 'to', 'in', 'he', 'have', 'it', 'that', 'for', 'they', 'with', 'as', 'not', 'on',
   'she', 'at', 'by', 'this', 'we', 'you', 'do', 'but', 'from', 'or', 'which', 'one', 'would', 'all', 'will', 'there',
@@ -28,44 +25,24 @@ const ENGLISH = [
   'change', 'help', 'line', 'water',
 ];
 
-/** About one word in ten is a number with numbers on. */
 const NUMBER_SHARE = 0.1;
 
-/** About one word in eight inside a sentence takes a comma with punctuation on. */
 const COMMA_SHARE = 0.12;
 
-/** How a sentence ends, with the full stop most often. */
 const SENTENCE_ENDS = ['.', '.', '.', '.', '.', '.', '.', '.', '?', '!'];
 
-/** The shortest and longest sentence, in words. */
 const SENTENCE_WORDS = { min: 4, max: 11 };
 
-/**
- * Picks a whole number at random.
- * @param min - The lowest it can be
- * @param max - The highest it can be
- * @returns A number from `min` to `max`, both included
- */
 function pickInt(min: number, max: number): number {
   return min + Math.floor(Math.random() * (max - min + 1));
 }
 
-/**
- * Makes a number of one to four digits, never led by a zero.
- * @returns The number as a word
- */
 function makeNumber(): string {
   const digits = pickInt(1, 4);
   const low = digits === 1 ? 0 : 10 ** (digits - 1);
   return String(pickInt(low, 10 ** digits - 1));
 }
 
-/**
- * Starts an endless run of words from the `english` list, never the same word twice in a row.
- * @param options - Whether punctuation and numbers are on. Punctuation capitalizes each sentence's first word, ends
- *   sentences with `.`, `?` or `!` and adds the odd comma, and numbers swaps about one word in ten for a number
- * @returns A stream whose `next` gives the following word
- */
 export function createWordStream(options: WordOptions): WordStream {
   let previous = '';
   let sentenceLeft = 0;
@@ -96,12 +73,6 @@ export function createWordStream(options: WordOptions): WordStream {
   };
 }
 
-/**
- * Makes a words test's words. With punctuation on, the last word ends its sentence.
- * @param count - How many words
- * @param options - Whether punctuation and numbers are on
- * @returns The words in order
- */
 export function generateWords(count: number, options: WordOptions): string[] {
   const stream = createWordStream(options);
   const words = Array.from({ length: count }, () => stream.next());

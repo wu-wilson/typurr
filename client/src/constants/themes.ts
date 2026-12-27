@@ -1,21 +1,16 @@
 import { contrast, luminance, mix } from '../lib/color';
 
-/** The ten custom properties a look sets: the header's tint and its text, selection, the accent and the words. */
 type LookToken = 'rail' | 'rail-line' | 'rail-ink' | 'rail-ink-2' | 'tint' | 'tint-line' | 'acc' | 'acc-t' | 'cat-bg' | 'untyped';
 
-/** A look: each token as a `#RRGGBB` color. */
 type Look = Record<LookToken, string>;
 
-/** A cat's six seed colors, in the order its swatches show them. */
 type Seeds = readonly [bg: string, panel: string, ink: string, sub: string, acc: string, blush: string];
 
 const WHITE = '#FFFFFF';
 const INK = '#1E1A17';
 
-/** Text a person reads reaches this contrast on its background. */
 const READABLE = 4.5;
 
-/** Every cat's seed colors, by cast id. */
 export const SEEDS: Record<string, Seeds> = {
   miso: ['#FEFCF9', '#FDF9F2', '#3B2A22', '#857A74', '#E98A3E', '#F2A0A0'],
   soot: ['#151318', '#1E1C22', '#F4EEE6', '#9F9B98', '#F2C14E', '#C98A8E'],
@@ -69,7 +64,6 @@ export const SEEDS: Record<string, Seeds> = {
   paprika: ['#FCF8F1', '#FAF1E3', '#6B4E3A', '#A28F80', '#B22222', '#F2A0A0'],
 };
 
-/** Before the first cat, and for a guest: warm gray with the lights off, and the accent in ink. */
 const GUEST_LOOK: Look = {
   'rail': '#F4F2EF',
   'rail-line': '#E6E2DC',
@@ -83,7 +77,6 @@ const GUEST_LOOK: Look = {
   'untyped': '#A69F98',
 };
 
-/** The looks tuned by eye, which win over the rule where they differ from it. */
 const TUNED: Record<string, Look> = {
   miso: { 'rail': '#FCF0E4', 'rail-line': '#F1DDC8', 'rail-ink': INK, 'rail-ink-2': '#5E554D', 'tint': '#FDF3E9', 'tint-line': '#F2DCC4', 'acc': '#E98A3E', 'acc-t': '#A85424', 'cat-bg': '#FBE8D5', 'untyped': '#AAA19A' },
   soot: { 'rail': '#221F26', 'rail-line': '#36323C', 'rail-ink': '#F4EEE6', 'rail-ink-2': '#B9B2AA', 'tint': '#FBF4E0', 'tint-line': '#EBD9A6', 'acc': '#E9B53F', 'acc-t': '#86620F', 'cat-bg': '#2E2A33', 'untyped': '#AAA19A' },
@@ -91,14 +84,6 @@ const TUNED: Record<string, Look> = {
   pepper: { 'rail': '#F0F1EC', 'rail-line': '#DEE1D7', 'rail-ink': INK, 'rail-ink-2': '#555A50', 'tint': '#EEF2EA', 'tint-line': '#D3DDCB', 'acc': '#5E7A4A', 'acc-t': '#4B623B', 'cat-bg': '#E4E9DF', 'untyped': '#A39F9A' },
 };
 
-/**
- * Moves a color toward ink, or toward a light ink on a dark header, in 1% steps until it reads on every background given.
- * @param color - The color to start from
- * @param backgrounds - What it must read on
- * @param from - How far to start along the way, 0 to 1
- * @param toward - Where the steps lead, ink unless given
- * @returns The first step that reaches 4.5 to 1 on all of them, or `toward` itself when none does
- */
 function readableOn(color: string, backgrounds: string[], from = 0, toward = INK): string {
   for (let step = Math.round(from * 100); step < 100; step++) {
     const candidate = mix(toward, color, step / 100);
@@ -107,12 +92,6 @@ function readableOn(color: string, backgrounds: string[], from = 0, toward = INK
   return toward;
 }
 
-/**
- * A cat's look by one rule, from its accent and its background.
- * @param seeds - The cat's six seed colors
- * @returns Its look: tints of the accent over white, stronger for a light accent, accent text darkened until it reads on
- *   white and the tint, and for a dark cat a dark header over the same light page
- */
 function deriveLook([bg, , , , acc]: Seeds): Look {
   const strong = luminance(acc) >= 0.2;
   const tinted = (share: number): string => mix(acc, WHITE, share);
@@ -141,15 +120,8 @@ function deriveLook([bg, , , , acc]: Seeds): Look {
   };
 }
 
-/** Every cat's look, by cast id: the tuned four, and the rule for the rest. */
 const LOOKS: Record<string, Look> = Object.fromEntries(Object.entries(SEEDS).map(([id, seeds]) => [id, TUNED[id] ?? deriveLook(seeds)]));
 
-/**
- * A cat's look, or the gray one before the first cat.
- * @param catId - A cast id, or null before the first cat. An id that isn't a cat's, as the starter reveal previews, gets
- *   the gray look too
- * @returns The look
- */
 export function lookFor(catId: string | null): Look {
   return (catId && LOOKS[catId]) || GUEST_LOOK;
 }
