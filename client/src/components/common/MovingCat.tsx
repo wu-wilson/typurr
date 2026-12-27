@@ -7,11 +7,11 @@ import { useReducedMotion } from '../../hooks/useMotion';
 
 import type { CatMove, MoveFrame, MovePlan, Offset } from './catMoves';
 
-function artStyle({ src, size, at }: MoveFrame, scale: number): { backgroundImage: string; backgroundSize: string; backgroundPosition: string } {
+function artStyle({ src, artSize, artPosition }: MoveFrame, scale: number): { backgroundImage: string; backgroundSize: string; backgroundPosition: string } {
   return {
     backgroundImage: src ? `url(${src})` : 'none',
-    backgroundSize: `${size[0] * scale}px ${size[1] * scale}px`,
-    backgroundPosition: `${at[0] * scale}px ${at[1] * scale}px`,
+    backgroundSize: `${artSize[0] * scale}px ${artSize[1] * scale}px`,
+    backgroundPosition: `${artPosition[0] * scale}px ${artPosition[1] * scale}px`,
   };
 }
 
@@ -21,15 +21,15 @@ function fxFrames({ frames, fx }: MovePlan, scale: number): Keyframe[] {
   if (!fx) return [];
   const hidden = { opacity: 0 };
   const shown = fx.ms.map((ms, column) => ({ style: { opacity: 1, maskPosition: `${-column * CELL.width * scale}px ${-fx.row * CELL.height * scale}px` }, ms }));
-  return stepped([{ style: hidden, ms: fx.from }, ...shown, { style: hidden, ms: timeOf(frames) - fx.from - timeOf(shown) }]);
+  return stepped([{ style: hidden, ms: fx.startMs }, ...shown, { style: hidden, ms: timeOf(frames) - fx.startMs - timeOf(shown) }]);
 }
 
 interface SetOff {
   id: string;
   move: CatMove;
-  from: string;
+  fromKey: string;
   here: Offset | null;
-  at: number;
+  startedAt: number;
   random: number;
 }
 
@@ -43,7 +43,7 @@ interface LetGo {
   stand: Offset | null;
   point: RoomPoint | null;
   move: CatMove;
-  from: string;
+  fromKey: string;
   setOff: SetOff | null;
   played: boolean;
 }
@@ -70,6 +70,12 @@ function pointOf(element: HTMLElement, scale: number): RoomPoint | null {
   const box = element.getBoundingClientRect();
   const frame = room.getBoundingClientRect();
   return { room, x: Math.round((box.left - frame.left) / scale), y: Math.round((frame.bottom - box.bottom) / scale) };
+}
+
+function standAfter(last: LetGo | undefined, point: RoomPoint | null): Offset | null {
+  if (!last?.stand) return null;
+  if (last.point && point && last.point.room === point.room) return { x: last.point.x - point.x, y: last.point.y - point.y };
+  return last.stand;
 }
 
 interface MovingCatProps {
@@ -121,7 +127,7 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
       setOffRef.current = null;
       return () => {
         const gone = move === 'poof' || !walker;
-        letGo(id, { stand: gone ? null : { x: 0, y: 0 }, point: gone ? null : pointOf(walker, scale), move, from: fromKey, setOff: null, played: true });
+        letGo(id, { stand: gone ? null : { x: 0, y: 0 }, point: gone ? null : pointOf(walker, scale), move, fromKey, setOff: null, played: true });
       };
     }
     const finish = (): void => {
@@ -130,18 +136,18 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
     };
     const last = LET_GO.get(id);
     const point = walker ? pointOf(walker, scale) : null;
-    const stand = last?.stand && last.point && point && last.point.room === point.room ? { x: last.point.x - point.x, y: last.point.y - point.y } : (last?.stand ?? null);
-    if (last?.move === move && last.from === fromKey && last.played) {
+    const stand = standAfter(last, point);
+    if (last?.move === move && last.fromKey === fromKey && last.played) {
       finish();
       return;
     }
     const ready = !reduced && status === 'loaded';
-    const same = (setOff: SetOff | null | undefined): setOff is SetOff => setOff?.id === id && setOff.move === move && setOff.from === fromKey;
-    const kept = reduced ? null : same(setOffRef.current) ? setOffRef.current : same(last?.setOff) ? last.setOff : null;
-    const here = kept ? kept.here : (stand ?? asked);
-    const run = sheet === undefined || fx === undefined ? undefined : planMove(move, id, sheet, fx, here, kept ? kept.random : random, napping);
-    const waiting = !reduced && (run === undefined || (run !== null && status === 'loading'));
-    setOffRef.current = kept ?? (run && ready ? { id, move, from: fromKey, here, at: performance.now(), random } : null);
+    const isThisMove = (setOff: SetOff | null | undefined): setOff is SetOff => setOff?.id === id && setOff.move === move && setOff.fromKey === fromKey;
+    const carriedOn = reduced ? null : isThisMove(setOffRef.current) ? setOffRef.current : isThisMove(last?.setOff) ? last.setOff : null;
+    const here = carriedOn ? carriedOn.here : (stand ?? asked);
+    const run = sheet === undefined || fx === undefined ? undefined : planMove(move, id, sheet, fx, here, carriedOn ? carriedOn.random : random, napping);
+    const waitingForArt = !reduced && (run === undefined || (run !== null && status === 'loading'));
+    setOffRef.current = carriedOn ?? (run && ready ? { id, move, fromKey, here, startedAt: performance.now(), random } : null);
     const setOff = setOffRef.current;
     const animations: (Animation | undefined)[] = [];
     let ended = false;
@@ -152,7 +158,7 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
         animations.push(walker?.animate(stepped(run.frames.map((frame) => ({ style: { transform: shift(frame, scale) }, ms: frame.ms }))), options));
       }
       if (run.fx) animations.push(fxRef.current?.animate(fxFrames(run, scale), options));
-      const elapsed = performance.now() - setOff.at;
+      const elapsed = performance.now() - setOff.startedAt;
       animations.forEach((animation) => {
         if (animation) animation.currentTime = elapsed;
       });
@@ -162,7 +168,7 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
           finish();
         };
       }
-    } else if (waiting && move !== 'doze') {
+    } else if (waitingForArt && move !== 'doze') {
       const start = moveStart(move, here);
       if (start.x || start.y) animations.push(walker?.animate({ transform: shift(start, scale) }, { fill: 'forwards' }));
     } else {
@@ -170,8 +176,10 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
     }
     return () => {
       const away = here !== null && (here.x !== 0 || here.y !== 0);
-      const gone = !walker || (here === null && waiting) || (move === 'poof' && (ended || !away));
-      letGo(id, { stand: gone ? null : standOf(walker, scale), point: gone ? null : pointOf(walker, scale), move, from: fromKey, setOff: ended ? null : setOff, played: ended });
+      const neverSetOff = here === null && waitingForArt;
+      const poofed = move === 'poof' && (ended || !away);
+      const gone = !walker || neverSetOff || poofed;
+      letGo(id, { stand: gone ? null : standOf(walker, scale), point: gone ? null : pointOf(walker, scale), move, fromKey, setOff: ended ? null : setOff, played: ended });
       animations.forEach((animation) => animation?.cancel());
     };
   }, [id, move, asked, fromKey, sheet, fx, reduced, status, scale, random, napping, carrier, rests]);
@@ -183,8 +191,9 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
       </span>
     );
   }
-  const cellBox = { left: -CELL.left * scale, top: -CELL.top * scale, width: CELL.width * scale, height: CELL.height * scale };
-  const fxLeft = cellBox.left + ((width - (CELL.width - 2 * CELL.left)) / 2) * scale;
+  const cellBox = { left: -CELL.poseLeft * scale, top: -CELL.poseTop * scale, width: CELL.width * scale, height: CELL.height * scale };
+  const sittingWidth = CELL.width - 2 * CELL.poseLeft;
+  const fxLeft = cellBox.left + ((width - sittingWidth) / 2) * scale;
   return (
     <span
       ref={boxRef}
