@@ -32,7 +32,7 @@ const NUMBER_SHARE = 0.1;
 const COMMA_SHARE = 0.12;
 const SENTENCE_ENDS = ['.', '.', '.', '.', '.', '.', '.', '.', '?', '!'];
 const SENTENCE_WORDS = { min: 4, max: 11 };
-const ORDINARY_SHARE = 0.5;
+const KEEP_ORDINARY_CHANCE = 0.5;
 const TURN_SPREAD = 8;
 const RECENT_WORDS = 5;
 
@@ -57,7 +57,7 @@ function timesIn(word: string, letter: string): number {
 function pickPracticeWord(seen: ReadonlyMap<string, number>, recent: readonly string[]): string {
   const isOrdinary = (word: string): boolean => ![...seen.keys()].some((letter) => word.includes(letter));
   const ordinary = pickFrom(ENGLISH);
-  if (isOrdinary(ordinary) && Math.random() < ORDINARY_SHARE) return ordinary;
+  if (isOrdinary(ordinary) && Math.random() < KEEP_ORDINARY_CHANCE) return ordinary;
   const average = [...seen.values()].reduce((sum, count) => sum + count, 0) / seen.size;
   const lead = (word: string): number => [...seen].reduce((sum, [letter, count]) => sum + timesIn(word, letter) * (count - average), 0);
   const turns = ENGLISH.filter((word) => !isOrdinary(word) && !recent.includes(word)).map((word) => ({ word, at: lead(word) + Math.random() * TURN_SPREAD }));
