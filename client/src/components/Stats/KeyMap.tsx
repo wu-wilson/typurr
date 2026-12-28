@@ -4,6 +4,7 @@ import { Keyboard } from './Keyboard';
 import { KEY_MAP_TESTS, trickyKeys, worstKeys } from './keyHeat';
 import { earlyGuess, fillsIn } from './statsCopy';
 import { ToughKeys } from './ToughKeys';
+import { ButtonLink } from '../common/Button';
 import { Card } from '../common/Card';
 import { Message } from '../common/Message';
 
@@ -75,6 +76,11 @@ export const KeyMap: React.FC<KeyMapProps> = ({ kind, range, stats, empty = fals
         {rows.length > 0 && <ToughKeys keys={rows} active={picked} onActive={setPicked} />}
         {(state === 'early' || (state === 'ready' && rows.length === 0)) && (
           <p className="mt-2.5 text-pretty text-label text-ink-3">Only keys missed more than once show up.</p>
+        )}
+        {rows.length > 0 && (
+          <ButtonLink to="/" state={{ test: kind, practiceLetters: rows.map(({ key }) => key) }} variant="secondary" full className="mt-3.5 max-md:min-h-11">
+            Practice these keys
+          </ButtonLink>
         )}
       </section>
     </Card>
