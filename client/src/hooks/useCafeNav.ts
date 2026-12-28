@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router';
 
+import { routerEntryIndex } from './useBack';
 import { useCafeView } from './useCafeView';
 
 import { focusMain, isFocusLost } from '../lib/focus';
@@ -20,6 +21,8 @@ let pending: CafePlace | null = null;
 const leftAt = new Map<string, CafeScroll>();
 
 let lastLeft = '';
+
+let phoneCatIndex = 0;
 
 let unmetPlace: CafePlace | null = null;
 
@@ -117,7 +120,8 @@ export function useCafeReturn(open: string | null): void {
     openedBy = openerNow;
     const choosing = useCafeView.getState().draft !== null;
     const opensAtItsTop = fresh && !back && !choosing;
-    if (!place || opensAtItsTop) return;
+    const forwardFromPhoneCat = fresh && back && routerEntryIndex() > phoneCatIndex;
+    if (!place || opensAtItsTop || forwardFromPhoneCat) return;
     const scroll = fresh ? leftAt.get(back ? key : lastLeft) : place.scroll;
     restore({ scroll, focus: open || choosing ? null : place.focus });
   }, [key]);
@@ -138,6 +142,7 @@ export function useCatReturn(catId: string): void {
 
   useLayoutEffect(() => {
     pending = { focus };
+    phoneCatIndex = routerEntryIndex();
   }, [focus]);
 }
 
