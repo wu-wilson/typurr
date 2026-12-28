@@ -1,17 +1,28 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router';
 
+import { routerEntryIndex } from './useBack';
 import { useCafeView } from './useCafeView';
 
 import { focusMain, isFocusLost } from '../lib/focus';
 
-interface CafePlace {
-  scrollY: number;
+interface CafeScroll {
+  y: number;
   pan: number;
+}
+
+interface CafePlace {
+  scroll?: CafeScroll;
   focus: string | null;
 }
 
 let pending: CafePlace | null = null;
+
+const leftAt = new Map<string, CafeScroll>();
+
+let lastLeft = '';
+
+let phoneCatIndex = 0;
 
 let unmetPlace: CafePlace | null = null;
 
@@ -19,7 +30,9 @@ let openedBy: string | null = null;
 
 const roomFrame = (): Element | null => document.querySelector('[data-room]')?.parentElement ?? null;
 
-const placeNow = (focus: string | null): CafePlace => ({ scrollY: window.scrollY, pan: roomFrame()?.scrollLeft ?? 0, focus });
+const scrollNow = (): CafeScroll => ({ y: window.scrollY, pan: roomFrame()?.scrollLeft ?? 0 });
+
+const placeNow = (focus: string | null): CafePlace => ({ scroll: scrollNow(), focus });
 
 function tile(catId: string): string {
   return `[data-cat="${catId}"]`;
@@ -33,13 +46,20 @@ function opener(catId: string, byRoom: boolean): string {
   return byRoom ? `${roomLink(catId)}, ${tile(catId)}` : tile(catId);
 }
 
-function restore(place: CafePlace): void {
+function useOpener(catId: string | null): string | null {
+  const { state } = useLocation();
+  return catId && opener(catId, state?.byRoom === true);
+}
+
+function restore({ scroll, focus }: CafePlace): void {
   queueMicrotask(() => {
-    window.scrollTo({ top: place.scrollY, behavior: 'instant' });
-    roomFrame()?.scrollTo({ left: place.pan, behavior: 'instant' });
-    const target = place.focus ? document.querySelector<HTMLElement>(place.focus) : null;
+    if (scroll) {
+      window.scrollTo({ top: scroll.y, behavior: 'instant' });
+      roomFrame()?.scrollTo({ left: scroll.pan, behavior: 'instant' });
+    }
+    const target = focus ? document.querySelector<HTMLElement>(focus) : null;
     if (!target) {
-      if (place.focus && isFocusLost()) focusMain();
+      if (focus && isFocusLost()) focusMain();
       return;
     }
     target.focus({ preventScroll: true });
@@ -59,7 +79,7 @@ export function dismissNotMet(): void {
 }
 
 interface UseCafeNavResult {
-  open: (catId: string, options?: { fromCafe?: boolean; replace?: boolean; byRoom?: boolean }) => void;
+  open: (catId: string, options?: { replace?: boolean; byRoom?: boolean }) => void;
   close: () => void;
 }
 
@@ -69,12 +89,10 @@ export function useCafeNav(): UseCafeNavResult {
 
   return useMemo(
     () => ({
-      open: (catId, { fromCafe = true, replace = false, byRoom = false } = {}) => {
+      open: (catId, { replace = false, byRoom = false } = {}) => {
         const path = `/cafe/${catId}`;
-        openedBy = opener(catId, byRoom);
-        if (fromCafe) pending = placeNow(openedBy);
-        else if (pending) pending = { ...pending, focus: openedBy };
-        navigate(path, { replace: replace || path === pathname });
+        pending = placeNow(null);
+        navigate(path, { replace: replace || path === pathname, state: { byRoom } });
       },
       close: () => {
         pending = placeNow(openedBy);
@@ -89,20 +107,43 @@ export function useCafeReturn(open: string | null): void {
   const { key } = useLocation();
   const back = useNavigationType() === 'POP';
   const drawn = useRef(false);
+  const entry = useRef(key);
+  const openerNow = useOpener(open);
 
   useLayoutEffect(() => {
     const fresh = !drawn.current;
     drawn.current = true;
+    entry.current = key;
     const closedThroughHistory = back && !fresh && !open;
     const place = pending ?? (closedThroughHistory && openedBy && isFocusLost() ? placeNow(openedBy) : null);
     pending = null;
-    if (!open) openedBy = null;
-    else if (back) openedBy = tile(open);
+    openedBy = openerNow;
     const choosing = useCafeView.getState().draft !== null;
     const opensAtItsTop = fresh && !back && !choosing;
-    if (!place || opensAtItsTop) return;
-    restore(open || choosing ? { ...place, focus: null } : place);
+    const forwardFromPhoneCat = fresh && back && routerEntryIndex() > phoneCatIndex;
+    if (!place || opensAtItsTop || forwardFromPhoneCat) return;
+    const scroll = fresh ? leftAt.get(back ? key : lastLeft) : place.scroll;
+    restore({ scroll, focus: open || choosing ? null : place.focus });
   }, [key]);
+
+  useLayoutEffect(
+    () => () => {
+      const scroll = roomFrame() ? scrollNow() : unmetPlace?.scroll;
+      if (!scroll) return;
+      lastLeft = entry.current;
+      leftAt.set(lastLeft, scroll);
+    },
+    [],
+  );
+}
+
+export function useCatReturn(catId: string): void {
+  const focus = useOpener(catId);
+
+  useLayoutEffect(() => {
+    pending = { focus };
+    phoneCatIndex = routerEntryIndex();
+  }, [focus]);
 }
 
 export interface UseNotMetResult {
