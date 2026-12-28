@@ -47,7 +47,7 @@ interface Settings {                      // every key optional when stored
   textSize: 's' | 'm' | 'l';
 }
 
-interface Best { mode: Mode; length: number; punctuation: boolean; numbers: boolean; wpm: number }
+interface Best { mode: Mode; length: number; punctuation: boolean; numbers: boolean; wordList: WordList; wpm: number }
 
 interface Gift { id: number; amount: number; message: string | null }   // message is null when there's none
 
@@ -59,7 +59,7 @@ interface Me {
   settings: Partial<Settings>;
   startersLeft: number;                   // 3 minus the starter boxes opened. The client stops it at the cats not met yet
   earnsLeftToday: number;                 // 0 to 5, on today in the account's zone
-  bests: Best[];                          // one per combination with a test
+  bests: Best[];                          // one per combination with a test, `english` first
   testCount: number; timeTypedMs: number;
   gifts: Gift[];                          // not claimed yet, oldest given first: its own, and everyone's since it was made
 }
