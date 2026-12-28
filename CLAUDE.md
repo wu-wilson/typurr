@@ -8,7 +8,7 @@ Look and feel come first: clean, calm, dense and professional, on a white page, 
 
 ## Architecture
 
-- **client/**: React 19 + Vite 8 + TypeScript, Tailwind CSS v4, React Router 7 (`react-router`) and Zustand 5. `lib/signInWindow.ts` opens the window Google's sign in runs in, and charts are hand-drawn SVG. The dev server never leaves port 5173 (`strictPort`), which the API's allowlist names and sign in lands back on. Production is `serve -s dist` with `serve.json`, which caches the hashed `assets/` and `art/` for a year, sends `index.html`, `signed-in.html` and `fonts/` with `no-cache`, and turns clean URLs off so sign in's window loads `signed-in.html` itself rather than the app.
+- **client/**: React 19 + Vite 8 + TypeScript, Tailwind CSS v4, React Router 8 (`react-router`) and Zustand 5. `lib/signInWindow.ts` opens the window Google's sign in runs in, and charts are hand-drawn SVG. The dev server never leaves port 5173 (`strictPort`), which the API's allowlist names and sign in lands back on. Production is `serve -s dist` with `serve.json`, which caches the hashed `assets/` and `art/` for a year, sends `index.html`, `signed-in.html` and `fonts/` with `no-cache`, and turns clean URLs off so sign in's window loads `signed-in.html` itself rather than the app.
 - **server/**: Express 5 + TypeScript. `pg` with its built-in pool, Zod 4, `google-auth-library` for Google sign in's code exchange and ID token, `express-rate-limit`, `cors` and `cookie`. Route files under `/api` over services. It serves JSON only, apart from sign in's redirects.
 - **cron/**: TypeScript Node script that deletes expired sessions and exits.
 - **schema.sql**: the Postgres 18 schema and the 50 seeded cats, which `launch.sh` applies on every start when the database is reachable.
