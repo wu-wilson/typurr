@@ -23,12 +23,13 @@ Ids: a cat id is its lowercase name (`miso`). `clientId` and `requestId` are UUI
 
 ```ts
 type Mode = 'time' | 'words';            // time: 15, 30, 60 seconds. words: 10, 25, 50, 100
+type WordList = 'english' | 'english_1k';
 type KeyCounts = Record<string, [number, number]>;   // { "e": [presses, misses] }, one key per expected character
 
 interface TestInput {                     // what the browser sends as a test ends
   clientId: string;
   mode: Mode; length: number; punctuation: boolean; numbers: boolean;
-  wordList: 'english';
+  wordList: WordList;
   durationMs: number;                     // typing time only, pauses excluded
   correctChars: number; incorrectChars: number; extraChars: number; missedChars: number;
   consistency: number;                    // 0 to 100, from per second raw speed

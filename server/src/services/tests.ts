@@ -75,7 +75,8 @@ async function insertTest(
                         key_counts, earn_date, earn_slot, was_best)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20,
              COALESCE($14 > (SELECT max(wpm) FROM tests
-                              WHERE user_id = $1 AND mode = $3 AND length = $4 AND punctuation = $5 AND numbers = $6), false))
+                              WHERE user_id = $1 AND mode = $3 AND length = $4 AND punctuation = $5 AND numbers = $6
+                                AND word_list = $7), false))
      RETURNING was_best`,
     [
       userId,

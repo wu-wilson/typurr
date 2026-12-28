@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { WordListSchema } from './fields';
+
 import { MODE_LENGTHS, WORDS_TEST_MS } from '../constants';
 
 const MAX_CHARS = 200_000;
@@ -16,7 +18,7 @@ export const TestInputSchema = z
     length: z.number().int(),
     punctuation: z.boolean(),
     numbers: z.boolean(),
-    wordList: z.literal('english'),
+    wordList: WordListSchema,
     durationMs: z.number().int().min(1).max(WORDS_TEST_MS.max),
     correctChars: CountSchema,
     incorrectChars: CountSchema,

@@ -23,7 +23,7 @@ paths:
 - Event handlers `handle{Event}` (`handleKeep`, `handleKeyDown`). Hooks `use{Name}`. Booleans read as plain words (`ready`, `loading`, `phone`, `away`), with `is` or `has` only where the bare word would be unclear (`hasCats`, `isPlausible`).
 - PascalCase component files in one PascalCase folder per screen (`Shop/ShopOffer.tsx`), plus `common/`. camelCase for hooks, `lib`, helpers beside components and every server file (`useShopBox.ts`, `bests.ts`, `cafeLayout.ts`, `rateLimiter.ts`).
 - SCREAMING_SNAKE_CASE constants (`BOX_COST`, `LOADING_DELAY_MS`) and PascalCase types. Zod schemas end in `Schema`.
-- Use the product's words: kibble, a box, the cafe, a cat that's out, the worn cat and its look, and a combination (mode, length, punctuation and numbers).
+- Use the product's words: kibble, a box, the cafe, a cat that's out, the worn cat and its look, and a combination (mode, length, punctuation, numbers and word list).
 
 ## Patterns
 
