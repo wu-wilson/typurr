@@ -84,7 +84,7 @@ Every error body has an `error` string. Every `/api` route but sign in and sign 
 | `POST /api/auth/sign-out` | `{}` | 204 and clears the cookie, even with no session |
 | `GET /api/me` | | `Me`, or 401 |
 | `POST /api/tests` | `{ test: TestInput, timeZone }` | `{ result: TestResult, kibble, earnsLeftToday }`. A refused test answers 200 with `status: 'refused'` |
-| `GET /api/stats?mode&length&punctuation&numbers&range` | | `Stats`, below |
+| `GET /api/stats?mode&length&punctuation&numbers&wordList&range` | | `Stats`, below |
 | `GET /api/cats/:id` | | `{ testsTogether, bestTogether }`, 404 for any id the account hasn't met, a malformed one included |
 | `GET /api/shop` | | `{ cost: 100, odds: { common, rare, legendary }, left: { common, rare, legendary } }` |
 | `POST /api/boxes` | `{ requestId, kind: 'starter' \| 'shop' }` | `{ cat: OwnedCat, kibble, worn }`. 409 `{ error, kibble }` when kibble is short, 409 when no starter box is left or every cat is met |
@@ -99,7 +99,7 @@ Every error body has an `error` string. Every `/api` route but sign in and sign 
 ```ts
 type StatsRange = 'today' | '7d' | '30d' | 'all';   // local days in the account's zone
 
-interface Stats {                         // one mode, length, punctuation and numbers, within the range
+interface Stats {                         // one combination, within the range
   testCount: number;
   counts: Record<StatsRange, number>;     // tests in each range, for the picker
   best: { wpm: number; finishedAt: string; catId: string | null } | null;
@@ -110,7 +110,9 @@ interface Stats {                         // one mode, length, punctuation and n
 }
 ```
 
-On a cat page, `testsTogether` counts tests worn with that cat across every mode, and `bestTogether` is their highest wpm.
+A tab can still be running a client from before `english_1k`. It asks for stats with no `wordList` and shows the first best that matches, so a request without one counts `english`, and `bests` lists `english` first.
+
+On a cat page, `testsTogether` counts tests worn with that cat across every mode and word list, and `bestTogether` is their highest wpm.
 
 ## The file
 

@@ -18,8 +18,8 @@ interface Stats {
 
 const RECENT_TESTS = 50;
 
-const COMBINATION = 'user_id = $1 AND mode = $2 AND length = $3 AND punctuation = $4 AND numbers = $5';
-const IN_RANGE = `${COMBINATION} AND finished_at >= $6`;
+const COMBINATION = 'user_id = $1 AND mode = $2 AND length = $3 AND punctuation = $4 AND numbers = $5 AND word_list = $6';
+const IN_RANGE = `${COMBINATION} AND finished_at >= $7`;
 
 function firstMidnight(day: string): string {
   const lastMidnight = `(${day}) AT TIME ZONE day_zone`;
@@ -31,8 +31,8 @@ function mean(values: number[]): number {
   return round2(values.reduce((sum, value) => sum + value, 0) / values.length);
 }
 
-export async function getStats(userId: number, { range, ...combination }: StatsQuery): Promise<Stats> {
-  const params = [userId, combination.mode, combination.length, combination.punctuation, combination.numbers];
+export async function getStats(userId: number, { mode, length, punctuation, numbers, wordList, range }: StatsQuery): Promise<Stats> {
+  const params = [userId, mode, length, punctuation, numbers, wordList];
   return snapshot(async () => {
     const { rows: starts } = await query<Record<Exclude<StatsRange, 'all'>, Date>>(
       `SELECT ${firstMidnight('day')} AS today, ${firstMidnight("day - interval '6 days'")} AS "7d",
@@ -46,8 +46,8 @@ export async function getStats(userId: number, { range, ...combination }: StatsQ
     const since = range === 'all' ? '-infinity' : starts[0][range];
 
     const { rows: counted } = await query<Record<StatsRange, number>>(
-      `SELECT count(*) FILTER (WHERE finished_at >= $6) AS today, count(*) FILTER (WHERE finished_at >= $7) AS "7d",
-              count(*) FILTER (WHERE finished_at >= $8) AS "30d", count(*) AS "all"
+      `SELECT count(*) FILTER (WHERE finished_at >= $7) AS today, count(*) FILTER (WHERE finished_at >= $8) AS "7d",
+              count(*) FILTER (WHERE finished_at >= $9) AS "30d", count(*) AS "all"
          FROM tests WHERE ${COMBINATION}`,
       [...params, today, week, month],
     );
@@ -62,7 +62,7 @@ export async function getStats(userId: number, { range, ...combination }: StatsQ
     );
     const { rows: recent } = await query<{ wpm: number; raw_wpm: number; accuracy: number; consistency: number }>(
       `SELECT wpm, raw_wpm, accuracy, consistency FROM tests
-        WHERE ${IN_RANGE} ORDER BY finished_at DESC LIMIT $7`,
+        WHERE ${IN_RANGE} ORDER BY finished_at DESC LIMIT $8`,
       [...params, since, RECENT_TESTS],
     );
     const { rows: keys } = await query<{ key: string; presses: number; misses: number }>(
