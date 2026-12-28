@@ -5,7 +5,7 @@ import { screenName } from './useScreenName';
 
 import { focusMain, isFocusLost } from '../lib/focus';
 
-import { ANNOUNCE_DELAY_MS } from '../constants/config';
+import { ANNOUNCE_DELAY_MS, FIREFOX } from '../constants/config';
 
 import type { RefObject } from 'react';
 
@@ -16,6 +16,7 @@ export function useRouteChange(screen: string | null): RefObject<HTMLParagraphEl
 
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
+    if (FIREFOX) queueMicrotask(() => document.documentElement.getBoundingClientRect());
   }, [pathname]);
 
   useEffect(() => {
