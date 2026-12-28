@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS tests (
   length           smallint NOT NULL,
   punctuation      boolean NOT NULL,
   numbers          boolean NOT NULL,
-  word_list        text NOT NULL CHECK (word_list IN ('english')),
+  word_list        text NOT NULL CHECK (word_list IN ('english', 'english_1k')),
   cat_id           text,
   finished_at      timestamptz NOT NULL DEFAULT now(),
   duration_ms      integer NOT NULL CHECK (duration_ms > 0),
@@ -84,10 +84,22 @@ CREATE TABLE IF NOT EXISTS tests (
   CONSTRAINT tests_earn_date_earn_slot_check CHECK ((earn_date IS NULL) = (earn_slot IS NULL) AND (earn_date IS NULL
     OR earn_date BETWEEN (finished_at AT TIME ZONE 'UTC')::date - 1 AND (finished_at AT TIME ZONE 'UTC')::date + 1))
 );
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint
+                  WHERE conname = 'tests_word_list_check' AND pg_get_constraintdef(oid) LIKE '%english_1k%') THEN
+    ALTER TABLE tests DROP CONSTRAINT IF EXISTS tests_word_list_check,
+                      ADD CONSTRAINT tests_word_list_check CHECK (word_list IN ('english', 'english_1k'));
+  END IF;
+END
+$$;
+
 CREATE UNIQUE INDEX IF NOT EXISTS tests_user_id_earn_date_earn_slot_idx
   ON tests (user_id, earn_date, earn_slot) WHERE earn_date IS NOT NULL;
-CREATE INDEX IF NOT EXISTS tests_user_id_mode_length_punctuation_numbers_finished_at_idx
-  ON tests (user_id, mode, length, punctuation, numbers, finished_at) INCLUDE (wpm, duration_ms);
+CREATE INDEX IF NOT EXISTS tests_user_id_combination_finished_at_idx
+  ON tests (user_id, mode, length, punctuation, numbers, word_list, finished_at) INCLUDE (wpm, duration_ms);
+DROP INDEX IF EXISTS tests_user_id_mode_length_punctuation_numbers_finished_at_idx;
 CREATE INDEX IF NOT EXISTS tests_user_id_cat_id_idx
   ON tests (user_id, cat_id) INCLUDE (wpm);
 
