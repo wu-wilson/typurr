@@ -27,7 +27,7 @@ export function useCatNav(id: string, order: string[], panel: boolean): UseCatNa
   const index = order.indexOf(id);
   const total = order.length;
   const move = (by: 1 | -1): void => {
-    if (total > 1) open(order[(index + by + total) % total], { fromCafe: panel, replace: true });
+    if (total > 1) open(order[(index + by + total) % total], { replace: true });
   };
 
   const latest = useRef(move);

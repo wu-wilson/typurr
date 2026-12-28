@@ -6,13 +6,14 @@ import { CatPage } from '../CatDetail/CatPage';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useCafeGrid } from '../../hooks/useCafeGrid';
-import { dismissNotMet } from '../../hooks/useCafeNav';
+import { dismissNotMet, useCatReturn } from '../../hooks/useCafeNav';
 import { usePlayer } from '../../store/player';
 
 import { CAST_BY_ID } from '../../constants/cats';
 
 const PhoneCat: React.FC<{ id: string }> = ({ id }) => {
   const { order } = useCafeGrid();
+  useCatReturn(id);
   return <CatPage id={id} order={order} />;
 };
 
