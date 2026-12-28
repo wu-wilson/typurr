@@ -8,17 +8,19 @@ import { testNumbers } from '../lib/typing';
 import { KIBBLE_PER_TEST } from '../constants/economy';
 
 import type { FinishedTest } from '../components/Test/engine';
+import type { Run } from '../components/Test/run';
 import type { SpeedPoint } from '../components/Test/speed';
 import type { TestNumbers } from '../lib/typing';
 import type { PlayerState, SavedTest, SaveOutcome } from '../types/player';
-import type { TestInput, TestKind } from '../types/test';
+import type { TestInput } from '../types/test';
 
 type SaveState =
   | { status: 'saving'; likely: SavedTest }
   | { status: 'saved'; saved: SavedTest }
   | { status: 'refused' }
   | { status: 'failed'; retrying: boolean }
-  | { status: 'signedOut' };
+  | { status: 'signedOut' }
+  | { status: 'practice' };
 
 export interface TestResult {
   input: TestInput;
@@ -30,7 +32,7 @@ export interface TestResult {
 
 interface UseTestResult {
   result: TestResult | null;
-  show: (kind: TestKind, finished: FinishedTest, startedBy: string | null) => boolean;
+  show: (run: Run, finished: FinishedTest, startedBy: string | null) => boolean;
   retry: () => void;
   clear: () => void;
 }
@@ -93,23 +95,25 @@ export function useTestResult(): UseTestResult {
   );
 
   const show = useCallback(
-    (kind: TestKind, finished: FinishedTest, startedBy: string | null): boolean => {
+    ({ kind, practiceLetters }: Run, finished: FinishedTest, startedBy: string | null): boolean => {
       const { counts, durationMs, consistency, keyCounts, points } = finished;
       const nothingTyped = counts.correctChars + counts.incorrectChars + counts.extraChars === 0;
       if (nothingTyped) return false;
       const input: TestInput = { clientId: crypto.randomUUID(), wordList: 'english', ...kind, durationMs, ...counts, consistency, keyCounts };
       const account = usePlayer.getState();
       const { sub } = account;
-      const signedOut = sub === null && startedBy !== null;
+      let state: SaveState = { status: 'saving', likely: likelySave(input, account) };
+      if (practiceLetters) state = { status: 'practice' };
+      else if (sub === null && startedBy !== null) state = { status: 'signedOut' };
       shownRef.current = input;
       setResult({
         input,
         points,
         finishedAt: new Date().toISOString(),
         sub: sub ?? startedBy,
-        save: signedOut ? { status: 'signedOut' } : { status: 'saving', likely: likelySave(input, account) },
+        save: state,
       });
-      if (!signedOut) save(input);
+      if (state.status === 'saving') save(input);
       return true;
     },
     [save],

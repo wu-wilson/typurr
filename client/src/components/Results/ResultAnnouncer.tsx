@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { UNSAVED_LINES, unsavedReason } from './kibble';
+import { PRACTICE_LINE, UNSAVED_LINES, unsavedReason } from './kibble';
 import { LiveRegion } from '../common/LiveRegion';
 
 import { fromAnotherAccount, numbersOf, savedOf } from '../../hooks/useTestResult';
@@ -16,6 +16,7 @@ function summarize(result: TestResult, sub: string | null): string {
   const { input, save } = result;
   const { wpm, accuracy } = numbersOf(result);
   const numbers = `${formatSpeed(wpm)} wpm, ${formatPercent(accuracy)} accuracy.`;
+  if (save.status === 'practice') return `${numbers} ${PRACTICE_LINE}`;
   if (fromAnotherAccount(result, sub)) return numbers;
   const saved = savedOf(result);
   const lines = [numbers];
