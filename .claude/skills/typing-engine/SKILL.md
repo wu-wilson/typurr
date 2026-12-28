@@ -1,6 +1,6 @@
 ---
 name: typing-engine
-description: Modes, word generation, the keys and focus rules, and the wpm, raw, accuracy and consistency formulas with the plausibility limits. Read before touching the test, results, stats or the server's checks.
+description: Modes, word generation, practice, the keys and focus rules, and the wpm, raw, accuracy and consistency formulas with the plausibility limits. Read before touching the test, results, stats or the server's checks.
 ---
 
 # Typing engine
@@ -13,6 +13,15 @@ Seven tests: time 15, 30 or 60 seconds, or words 10, 25, 50 or 100. A time test 
 - **Punctuation** capitalizes the first word of each sentence and ends sentences with `.`, `?` or `!`, with the odd `,` inside them. A words test's last word ends its sentence.
 - **Numbers** swaps about one word in ten for a number of one to four digits.
 - **Picking a test**: the words card's header row holds it. From desktop up that's the length dropdown, one list with Time's 15, 30 and 60 seconds then Words' 10, 25, 50 and 100 words, so one pick sets the mode and length together, and the Punctuation and Numbers checkboxes. A phone's header has one button naming the whole test, like 30 seconds with punctuation, which opens the test sheet: Mode (Time or Words, a new mode starting at 30 seconds or 25 words), the mode's lengths, and the two checkboxes. A pick starts a fresh test at once. A new default test, as a sign in brings, replaces only a test still waiting for its first key, and otherwise the next test follows it. Next test on the results takes the latest choice, and Same words types the same words again in their own combination. While a test is under way the options hide, keeping their place, and the countdown takes their row beside restart. Settings' Default test uses the same length dropdown (`Test/LengthDropdown.tsx`), and the test sheet and the Stats filters build their Mode and length choices from `MODE_OPTIONS` and `lengthOptions(mode)` in `constants/typing.ts`.
+
+## Practice
+
+Practice these keys, under the letters Stats lists, starts a test of those letters in the combination picked there.
+
+- **Words.** Ordinary words, with none of the letters, come in between (`ORDINARY_SHARE`), so one letter doesn't bring back the same few words. Every other word has a practiced letter and leans toward the ones that have come up least, so over a long run each comes up as often as the rest: `question` counts for its e as well as its q. Chance (`TURN_SPREAD`) keeps the letters from taking turns in order, and those words skip the last five dealt (`RECENT_WORDS`). Punctuation and Numbers work as in any test.
+- **Never saved.** Whether a test is practice belongs to its run (`practiceLetters` in `Test/run.ts`), whatever the store says by the time it ends. Its result has a `practice` status in place of a save, so nothing is sent, and it earns no kibble and changes no best, stat or key map.
+- **How long it lasts.** The letters sit in `store/test.ts` beside the picks, so practice goes on through Tab, Enter, Same words, a new length and visits to other pages. Back to normal tests, a reload, the end of the account's session or a test started from an empty chart on Stats ends it, and a practice test under way gives way to a normal one.
+- **On screen.** Practicing and the letters take the shelf above the words, in place of the starter boxes, and go quiet or out of the way when those would. The result has Practice again for Next test, says practice isn't saved where the kibble line goes, and never names a new best.
 
 ## Counting
 
