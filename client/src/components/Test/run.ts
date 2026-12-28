@@ -20,7 +20,7 @@ function startRun(kind: TestKind, words: string[], nextWord?: () => string): Run
 }
 
 export function newRun(kind: TestKind): Run {
-  const options = { punctuation: kind.punctuation, numbers: kind.numbers };
+  const options = { punctuation: kind.punctuation, numbers: kind.numbers, practiceLetters: null };
   if (kind.mode === 'words') return startRun(kind, generateWords(kind.length, options));
   return startRun(kind, [], createWordStream(options).next);
 }
