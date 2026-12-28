@@ -23,13 +23,13 @@ const QUIET = 'opacity-[0.24] hover:opacity-100';
 interface TestColumnProps {
   test: TypingTest;
   phone: boolean;
-  onboarding: React.ReactNode;
+  onShelf: React.ReactNode;
   signInStep: boolean;
   sheetOpen: boolean;
   onSheetOpen: (open: boolean) => void;
 }
 
-export const TestColumn: React.FC<TestColumnProps> = ({ test, phone, onboarding, signInStep, sheetOpen, onSheetOpen }) => {
+export const TestColumn: React.FC<TestColumnProps> = ({ test, phone, onShelf, signInStep, sheetOpen, onSheetOpen }) => {
   const messageRef = useRef<HTMLDivElement>(null);
   const messageHeight = useHeldHeight(messageRef, test.run.id);
   const shelfRef = useRef<HTMLDivElement>(null);
@@ -47,9 +47,9 @@ export const TestColumn: React.FC<TestColumnProps> = ({ test, phone, onboarding,
   let testShelf: React.ReactNode = null;
   if (phase === 'abandoned') testShelf = <LeftAlone onStartAgain={restart} />;
   else if (phase === 'paused') testShelf = <Paused run={run} onStartOver={restart} />;
-  else if (capsLock && (running || !onboarding)) testShelf = <Shelf note={<CapsLockNote />} />;
+  else if (capsLock && (running || !onShelf)) testShelf = <Shelf note={<CapsLockNote />} />;
   let shelf = testShelf ?? <Shelf />;
-  if (onboarding) {
+  if (onShelf) {
     shelf = (
       <div className="grid grid-cols-[minmax(0,1fr)]">
         <div
@@ -57,7 +57,7 @@ export const TestColumn: React.FC<TestColumnProps> = ({ test, phone, onboarding,
           onMouseDown={running ? (event) => event.preventDefault() : undefined}
           className={`fade col-start-1 row-start-1 ${running ? QUIET : ''} ${testShelf ? 'invisible' : ''}`}
         >
-          {onboarding}
+          {onShelf}
         </div>
         {testShelf && <div className="col-start-1 row-start-1 self-end">{testShelf}</div>}
       </div>
@@ -75,7 +75,7 @@ export const TestColumn: React.FC<TestColumnProps> = ({ test, phone, onboarding,
         <LiveRegion ref={shelfRef}>{shelf}</LiveRegion>
       </div>
       <Card>
-        <WornCat asleep={phase !== 'ready'} byBoxes={onboarding !== null} />
+        <WornCat asleep={phase !== 'ready'} canStroll={onShelf === null} />
         <TestHeader run={run} phase={phase} phone={phone} restart={restart} sheetOpen={sheetOpen} onSheetOpen={onSheetOpen} />
         <TypingArea test={test} faded={phase === 'paused' || phase === 'abandoned'} />
       </Card>

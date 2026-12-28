@@ -17,21 +17,21 @@ import type { CatMove } from '../common/catMoves';
 
 const NAP_REACH = 16;
 const STIRS: CatMove[] = ['tailFlick', 'tailFlick', 'tailFlick', 'slowBlink', 'stretch', 'strollLeft'];
-const STIRS_BY_BOXES = STIRS.filter((move) => move !== 'strollLeft');
+const STIRS_IN_PLACE = STIRS.filter((move) => move !== 'strollLeft');
 const STIR_EVERY = { least: 6_000, most: 12_000 };
 
 interface WornCatProps {
   asleep: boolean;
-  byBoxes: boolean;
+  canStroll: boolean;
 }
 
-const WornCatView: React.FC<WornCatProps> = ({ asleep, byBoxes }) => {
+const WornCatView: React.FC<WornCatProps> = ({ asleep, canStroll }) => {
   const worn = usePlayer((state) => state.worn);
   const scale = usePerchScale();
   const phone = useBreakpoint() === 'phone';
   const narrow = useMediaQuery(NARROW_EDGE_QUERY);
   const reduced = useReducedMotion();
-  const { stir, settle } = useStirs(worn && !asleep ? [{ id: worn, moves: byBoxes ? STIRS_BY_BOXES : STIRS }] : [], reduced, STIR_EVERY);
+  const { stir, settle } = useStirs(worn && !asleep ? [{ id: worn, moves: canStroll ? STIRS : STIRS_IN_PLACE }] : [], reduced, STIR_EVERY);
   if (!worn) return null;
   const name = catName(worn);
   let inset = 32;
