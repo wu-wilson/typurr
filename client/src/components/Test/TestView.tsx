@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useStore } from 'zustand';
 
+import { Practicing } from './Practicing';
 import { TestColumn } from './TestColumn';
 import { Onboarding } from '../Onboarding/Onboarding';
 
@@ -38,7 +39,10 @@ export const TestView: React.FC<TestViewProps> = ({ test, stage, shown }) => {
 
   if (stage === 'pick') return <Onboarding />;
   const keyboardUp = phone && touch && focused && test.phase !== 'abandoned';
-  const shelved = stage !== null && !keyboardUp;
+  const { practiceLetters } = test.run;
+  let onShelf: React.ReactNode = null;
+  if (!keyboardUp && practiceLetters) onShelf = <Practicing letters={practiceLetters} />;
+  else if (!keyboardUp && stage !== null) onShelf = <Onboarding />;
   return (
     <div className="pointer-fine:relative">
       <input
@@ -65,7 +69,7 @@ export const TestView: React.FC<TestViewProps> = ({ test, stage, shown }) => {
       <TestColumn
         test={test}
         phone={phone}
-        onboarding={shelved ? <Onboarding /> : null}
+        onShelf={onShelf}
         signInStep={!(stage === 'welcome' && asking)}
         sheetOpen={sheetOpen}
         onSheetOpen={setSheetOpen}

@@ -15,10 +15,14 @@ export function useTestKeys(test: TypingTest, shown: boolean): void {
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
   const touch = useTouch();
   const done = test.phase === 'done';
+  const practicing = test.run.practiceLetters !== null;
+  const wasPracticing = useRef(practicing);
   const latest = useRef({ test, quickRestart, shown });
 
   useEffect(() => {
-    if (!touch || !done) return;
+    const practiceEnded = wasPracticing.current && !practicing;
+    wasPracticing.current = practicing;
+    if (!practiceEnded && !(touch && done)) return;
     const drop = (event: MouseEvent): void => {
       event.preventDefault();
       event.stopPropagation();
@@ -30,7 +34,7 @@ export function useTestKeys(test: TypingTest, shown: boolean): void {
       window.clearTimeout(timer);
       stop();
     };
-  }, [touch, done]);
+  }, [touch, done, practicing]);
 
   useEffect(() => {
     latest.current = { test, quickRestart, shown };

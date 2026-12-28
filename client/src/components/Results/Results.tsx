@@ -56,7 +56,7 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
   }, [phone]);
 
   const line = news && news.kind !== 'guest' && <KibbleNews news={news} onMeetFirstCat={onMeetFirstCat} onRetry={onRetry} headingRef={headingRef} />;
-  const actions = <ResultActions share={share} phone={phone} onNext={onNext} onSameWords={onSameWords} headingRef={headingRef} />;
+  const actions = <ResultActions share={share} phone={phone} practice={news?.kind === 'practice'} onNext={onNext} onSameWords={onSameWords} headingRef={headingRef} />;
 
   const centered = `md:flex-1 md:before:flex-1 md:after:flex-1 ${worn ? CLEAR_OF_HEART : ''}`;
 

@@ -1,6 +1,6 @@
 ---
 name: typing-engine
-description: Modes, word generation, the keys and focus rules, and the wpm, raw, accuracy and consistency formulas with the plausibility limits. Read before touching the test, results, stats or the server's checks.
+description: Modes, word generation, practice, the keys and focus rules, and the wpm, raw, accuracy and consistency formulas with the plausibility limits. Read before touching the test, results, stats or the server's checks.
 ---
 
 # Typing engine
@@ -13,6 +13,15 @@ Seven tests: time 15, 30 or 60 seconds, or words 10, 25, 50 or 100. A time test 
 - **Punctuation** capitalizes the first word of each sentence and ends sentences with `.`, `?` or `!`, with the odd `,` inside them. A words test's last word ends its sentence.
 - **Numbers** swaps about one word in ten for a number of one to four digits.
 - **Picking a test**: the words card's header row holds it. From desktop up that's the length dropdown, one list with Time's 15, 30 and 60 seconds then Words' 10, 25, 50 and 100 words, so one pick sets the mode and length together, and the Punctuation and Numbers checkboxes. A phone's header has one button naming the whole test, like 30 seconds with punctuation, which opens the test sheet: Mode (Time or Words, a new mode starting at 30 seconds or 25 words), the mode's lengths, and the two checkboxes. A pick starts a fresh test at once. A new default test, as a sign in brings, replaces only a test still waiting for its first key, and otherwise the next test follows it. Next test on the results takes the latest choice, and Same words types the same words again in their own combination. While a test is under way the options hide, keeping their place, and the countdown takes their row beside restart. Settings' Default test uses the same length dropdown (`Test/LengthDropdown.tsx`), and the test sheet and the Stats filters build their Mode and length choices from `MODE_OPTIONS` and `lengthOptions(mode)` in `constants/typing.ts`.
+
+## Practice
+
+Practice these keys, under the letters Stats lists, starts a test of those letters in the combination picked there.
+
+- **Words.** Ordinary words, with none of the letters, come in between, so one letter doesn't bring back the same few words. Each turn draws a word from the whole list and keeps an ordinary one half the time (`KEEP_ORDINARY_CHANCE`), so there are fewer of them when the letters are common. All the rest have a practiced letter and lean toward the ones that have come up least, so over a long run each letter comes up as often as the others: `question` counts for its e as well as its q. Chance (`TURN_SPREAD`) keeps the letters from taking turns in order, and those words skip the last five dealt (`RECENT_WORDS`). Punctuation and Numbers work as in any test.
+- **Never saved.** Whether a test is practice belongs to its run (`practiceLetters` in `Test/run.ts`), whatever the store says by the time it ends. Its result has a `practice` status in place of a save, so nothing is sent, and it earns no kibble and changes no best, stat or key map.
+- **How long it lasts.** The letters sit in `store/test.ts` beside the picks, so practice goes on through Tab, Enter, Same words, a new length and visits to other pages. Back to normal tests, a reload, the end of the account's session or a test started from an empty chart on Stats ends it, and a practice test under way gives way to a normal one.
+- **On screen.** Practicing and the letters take the shelf above the words, in place of the starter boxes, and go quiet or out of the way when those would. The result has Practice again for Next test, says practice isn't saved where the kibble line goes, and never names a new best.
 
 ## Counting
 
@@ -55,7 +64,7 @@ Zod caps every number the server receives, and these checks cap what it computes
 - **Left alone.** 10 seconds of a running test without a key ends it unsaved, even when its time has run out too.
 - **Tab.** With Quick restart on, Tab restarts from the input, a paused test, results and a test left alone. Otherwise Tab out of a running test pauses it before focus moves, so focus goes on to what the pause shows, like Start over.
 - **Enter** starts the next test from results or a test left alone whatever Quick restart says, unless another control has focus.
-- **Late taps.** On a touch screen the page drops taps for half a second after a test ends, since a finger still typing would press what was under the keyboard, like Next test or the tab bar.
+- **Late taps.** On a touch screen the page drops taps for half a second after a test ends, since a finger still typing would press what was under the keyboard, like Next test or the tab bar. It drops clicks for as long after practice ends, a mouse's too, since the starter boxes can come back right under Back to normal tests, and an opened box can't be undone.
 - **Esc** closes whatever is open first. Otherwise it opens Settings (which asks a guest to sign in), setting aside a test in progress without saving it, and on Settings it goes back.
 - **Caps lock.** While it's on, a note says so on the shelf above the words, unless a paused test or one left alone has its own line there. It takes the place of the shelf's words, or on a first visit of the quiet line beside its button, which keep their room unseen. So the words never move, and the starter boxes keep their buttons.
 - **Input methods.** A key an input method takes, like the Tab or Enter that picks what it composed or the Esc that drops it, is left to the input method.

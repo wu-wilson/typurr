@@ -38,13 +38,15 @@ const ImageFailed: React.FC<ImageFailedProps> = ({ retrying, onRetry, headingRef
 interface ResultActionsProps {
   share: ShareImage;
   phone: boolean;
+  practice: boolean;
   onNext: () => void;
   onSameWords: () => void;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
 }
 
-export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, onNext, onSameWords, headingRef }) => {
+export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, practice, onNext, onSameWords, headingRef }) => {
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
+  const next = practice ? 'Practice again' : 'Next test';
   const retrying = share.state === 'retrying';
   const saving = share.state === 'saving' || retrying;
 
@@ -63,7 +65,7 @@ export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, onNe
     return (
       <div className="mt-3.5 flex flex-col">
         <Button size="lg" full onClick={onNext}>
-          Next test
+          {next}
         </Button>
         <div className="mt-1.5 flex justify-center gap-7 text-body">
           <button type="button" onClick={onSameWords} className="lnk min-h-11">
@@ -80,7 +82,7 @@ export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, onNe
   return (
     <div className="ml-auto flex items-center gap-2">
       <Button onClick={onNext}>
-        Next test
+        {next}
         {quickRestart === 'tab' && <kbd className="pointer-coarse:hidden">tab</kbd>}
       </Button>
       <Button variant="secondary" onClick={onSameWords}>

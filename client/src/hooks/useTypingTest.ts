@@ -46,7 +46,7 @@ export function useTypingTest(): TypingTest {
   const picksRef = useRef(picks);
   const inputRef = useRef<HTMLInputElement>(null);
   const kindRef = useRef(kind);
-  const [run, setRun] = useState(() => newRun(kind));
+  const [run, setRun] = useState(() => newRun(kind, picks.practiceLetters));
   const runRef = useRef(run);
   const [phase, setPhaseState] = useState<TestPhase>('ready');
   const phaseRef = useRef<TestPhase>('ready');
@@ -69,7 +69,7 @@ export function useTypingTest(): TypingTest {
     [clear, setPhase],
   );
 
-  const restart = useCallback(() => start(newRun(kindRef.current)), [start]);
+  const restart = useCallback(() => start(newRun(kindRef.current, picksRef.current.practiceLetters)), [start]);
 
   const replay = useCallback(() => start(replayRun(runRef.current)), [start]);
 
@@ -77,14 +77,15 @@ export function useTypingTest(): TypingTest {
     kindRef.current = kind;
     const picked = picksRef.current !== picks;
     picksRef.current = picks;
-    if (runRef.current.kind !== kind && (picked || phaseRef.current === 'ready')) start(newRun(kind));
+    const outdated = runRef.current.kind !== kind || runRef.current.practiceLetters !== picks.practiceLetters;
+    if (outdated && (picked || phaseRef.current === 'ready')) start(newRun(kind, picks.practiceLetters));
   }, [kind, picks, start]);
 
   const finish = useCallback(
     (now: number) => {
       if (phaseRef.current !== 'running') return;
       const current = runRef.current;
-      if (!show(current.kind, current.engine.finish(now), startedByRef.current)) {
+      if (!show(current, current.engine.finish(now), startedByRef.current)) {
         restart();
         return;
       }

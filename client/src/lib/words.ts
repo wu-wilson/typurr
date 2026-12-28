@@ -1,6 +1,7 @@
 interface WordOptions {
   punctuation: boolean;
   numbers: boolean;
+  practiceLetters: readonly string[] | null;
 }
 
 interface WordStream {
@@ -31,6 +32,9 @@ const NUMBER_SHARE = 0.1;
 const COMMA_SHARE = 0.12;
 const SENTENCE_ENDS = ['.', '.', '.', '.', '.', '.', '.', '.', '?', '!'];
 const SENTENCE_WORDS = { min: 4, max: 11 };
+const KEEP_ORDINARY_CHANCE = 0.5;
+const TURN_SPREAD = 8;
+const RECENT_WORDS = 5;
 
 function pickInt(min: number, max: number): number {
   return min + Math.floor(Math.random() * (max - min + 1));
@@ -42,17 +46,39 @@ function makeNumber(): string {
   return String(pickInt(low, 10 ** digits - 1));
 }
 
+function pickFrom(words: readonly string[]): string {
+  return words[pickInt(0, words.length - 1)];
+}
+
+function timesIn(word: string, letter: string): number {
+  return word.split(letter).length - 1;
+}
+
+function pickPracticeWord(seen: ReadonlyMap<string, number>, recent: readonly string[]): string {
+  const isOrdinary = (word: string): boolean => ![...seen.keys()].some((letter) => word.includes(letter));
+  const ordinary = pickFrom(ENGLISH);
+  if (isOrdinary(ordinary) && Math.random() < KEEP_ORDINARY_CHANCE) return ordinary;
+  const average = [...seen.values()].reduce((sum, count) => sum + count, 0) / seen.size;
+  const lead = (word: string): number => [...seen].reduce((sum, [letter, count]) => sum + timesIn(word, letter) * (count - average), 0);
+  const turns = ENGLISH.filter((word) => !isOrdinary(word) && !recent.includes(word)).map((word) => ({ word, at: lead(word) + Math.random() * TURN_SPREAD }));
+  return turns.reduce((first, turn) => (turn.at < first.at ? turn : first)).word;
+}
+
 export function createWordStream(options: WordOptions): WordStream {
-  let previous = '';
+  const seen = options.practiceLetters && new Map(options.practiceLetters.map((letter) => [letter, 0]));
+  let recent: string[] = [];
   let sentenceLeft = 0;
   let sentenceStart = true;
 
   function pickBase(): string {
+    const [previous = ''] = recent;
     let base = previous;
     while (base === previous) {
-      base = options.numbers && Math.random() < NUMBER_SHARE ? makeNumber() : ENGLISH[pickInt(0, ENGLISH.length - 1)];
+      if (options.numbers && Math.random() < NUMBER_SHARE) base = makeNumber();
+      else base = seen ? pickPracticeWord(seen, recent) : pickFrom(ENGLISH);
     }
-    previous = base;
+    recent = [base, ...recent].slice(0, RECENT_WORDS);
+    seen?.forEach((count, letter) => seen.set(letter, count + timesIn(base, letter)));
     return base;
   }
 

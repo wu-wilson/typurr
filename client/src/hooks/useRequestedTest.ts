@@ -17,19 +17,21 @@ function requestedKind(state: unknown): TestKind | null {
   return { mode, length, punctuation, numbers };
 }
 
+function requestedLetters(state: unknown): string[] | null {
+  const letters: unknown = state && typeof state === 'object' ? Reflect.get(state, 'practiceLetters') : null;
+  if (!Array.isArray(letters) || letters.length === 0) return null;
+  return letters.every((letter) => typeof letter === 'string' && /^[a-z]$/.test(letter)) ? letters : null;
+}
+
 export function useRequestedTest(): void {
   const { pathname, state } = useLocation();
   const navigate = useNavigate();
-  const pickLength = useTestOptions((options) => options.pickLength);
-  const setPunctuation = useTestOptions((options) => options.setPunctuation);
-  const setNumbers = useTestOptions((options) => options.setNumbers);
+  const pickTest = useTestOptions((options) => options.pickTest);
 
   useLayoutEffect(() => {
     const kind = requestedKind(state);
     if (!kind) return;
-    pickLength(kind.mode, kind.length);
-    setPunctuation(kind.punctuation);
-    setNumbers(kind.numbers);
+    pickTest(kind, requestedLetters(state));
     navigate(pathname, { replace: true, state: null });
-  }, [state, pathname, navigate, pickLength, setPunctuation, setNumbers]);
+  }, [state, pathname, navigate, pickTest]);
 }

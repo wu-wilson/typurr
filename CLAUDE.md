@@ -21,6 +21,7 @@ Look and feel come first: clean, calm, dense and professional, on a white page, 
 ## Key Decisions
 
 - **Only signed in players are kept.** A guest's test gets its result from the client's math, with the server's formulas, and nothing is sent or kept. Unlock your first cat asks a guest to sign in, then opens the boxes the account has left.
+- **Practice is never saved.** A test of the letters Stats lists stays in the browser, so it earns nothing and changes no best, stat or key map.
 - **The server is the only copy.** A failed save offers Try again, on the result or, once that has gone, in the page's message.
 - **The browser keeps almost nothing.** Reduce motion and Sound belong to the device and live in `localStorage`. The account lives in memory.
 - **Unmet cats stay a surprise.** A box only ever shows the same gray cat peeking over its rim, the cafe's grid shows an unmet cat's name under its silhouette, `/cafe/:cat` sends the id of a cat the account hasn't met to the cafe, and the cat appears in color at the reveal.

@@ -10,6 +10,7 @@ export type UnsavedReason = 'failed' | 'refused' | 'signedOut';
 export type KibbleNews =
   | { kind: 'guest' }
   | { kind: 'boxes' }
+  | { kind: 'practice' }
   | { kind: 'saving'; likely: KibbleNews | null }
   | { kind: 'unsaved'; reason: UnsavedReason; retrying: boolean }
   | {
@@ -20,6 +21,8 @@ export type KibbleNews =
       enough: boolean;
       rule: string | null;
     };
+
+export const PRACTICE_LINE = "Practice isn't saved.";
 
 export const UNSAVED_LINES: Record<UnsavedReason, { title: string; body: string | null }> = {
   failed: { title: "This test didn't save.", body: 'Your other tests are safe.' },
@@ -59,6 +62,7 @@ function kibbleNews(saved: SavedTest, balance: number, catsLeft: boolean): Kibbl
 
 export function resultNews(result: TestResult, sub: string | null, kibble: number, catsLeft: boolean, hasCat: boolean): KibbleNews | null {
   const { save } = result;
+  if (save.status === 'practice') return { kind: 'practice' };
   const signedIn = sub !== null;
   if (result.sub === null) return signedIn ? null : { kind: 'guest' };
   if (fromAnotherAccount(result, sub)) return null;

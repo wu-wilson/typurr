@@ -18,7 +18,7 @@ The economy runs only on the server, for signed in players. The numbers live in 
 
 ## Earning
 
-A test saves the moment it ends, under the account's lock, so two tests saving at once each get their own slot. It earns in the lowest free slot of its local day's five, once the account wears a cat, which it does from its first cat on. The day resets at local midnight. A test finished before the first cat saves but earns nothing, and the client's result marks it (`beforeFirstCat`) so it can say why. An earning day must sit within a day of the finish's UTC date, so changing time zones can't earn more than a day or two of extra kibble over an account's life.
+A test saves the moment it ends, under the account's lock, so two tests saving at once each get their own slot. It earns in the lowest free slot of its local day's five, once the account wears a cat, which it does from its first cat on. The day resets at local midnight. Practice is never saved, so it earns nothing. A test finished before the first cat saves but earns nothing, and the client's result marks it (`beforeFirstCat`) so it can say why. An earning day must sit within a day of the finish's UTC date, so changing time zones can't earn more than a day or two of extra kibble over an account's life.
 
 ## Gifts
 

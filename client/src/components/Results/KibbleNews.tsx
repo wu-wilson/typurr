@@ -1,11 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router';
 
+import { PRACTICE_LINE } from './kibble';
 import { UnsavedLine } from './UnsavedLine';
 import { Button } from '../common/Button';
 import { KibbleBar, KibbleIcon } from '../common/Kibble';
 import { LoadingLine } from '../common/LoadingLine';
 import { Message } from '../common/Message';
+import { EndPractice } from '../Test/EndPractice';
 
 import type { KibbleNews as News } from './kibble';
 
@@ -31,6 +33,13 @@ export const KibbleNews: React.FC<KibbleNewsProps> = ({ news, onMeetFirstCat, on
     );
   }
   if (news.kind === 'unsaved') return <UnsavedLine reason={news.reason} retrying={news.retrying} onRetry={onRetry} headingRef={headingRef} />;
+  if (news.kind === 'practice') {
+    return (
+      <Message tone="news" title={PRACTICE_LINE} className="max-md:justify-center">
+        <EndPractice />
+      </Message>
+    );
+  }
   if (news.kind === 'boxes') {
     return (
       <Message
