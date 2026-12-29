@@ -17,7 +17,7 @@ paths:
 
 ## Validation
 
-- One schema per input in `server/src/schemas/` (`{Name}BodySchema` in `{name}Body.ts`, `CatParamsSchema`, `GiftParamsSchema`, `StatsQuerySchema`), with shared fields in `fields.ts`, and sign in's own cookie (`PendingSchema`) beside its route in `auth.ts`, which checks the code and state in Google's answer by hand. The game's limits (the lengths, the seats, a words test's longest run) come from `constants.ts`, and caps that only guard the input, like a test's most characters and keys or a gift id's largest `integer`, sit beside their schema.
+- One schema per input in `server/src/schemas/` (`{Name}BodySchema` in `{name}Body.ts`, `CatParamsSchema`, `GiftParamsSchema`, `StatsQuerySchema`), with shared fields in `fields.ts`, and sign in's own cookie (`PendingSchema`) beside its route in `auth.ts`, which checks the code and state in Google's answer by hand. The game's limits (the lengths, the seats, a words test's longest run) come from `constants.ts`, and caps that only guard the input, like a test's most characters or a gift id's largest `integer`, sit beside their schema.
 - `POST /api/tests` carries one test (`TestInputSchema`) and the device's time zone. The zone is only capped in length, since a zone the server can't use is ignored, never refused. A settings patch drops unknown keys. An account reads back only the settings a patch takes (`loadAccount`), so a stored key that names none never reaches `GET /api/me` or the file.
 - Never trust the browser's numbers. `lib/typing.ts` recomputes wpm, raw and accuracy and runs the plausibility checks, and a test's `finished_at` is the server's clock.
 
