@@ -1,10 +1,10 @@
-import { ipKeyGenerator, MemoryStore, rateLimit } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 
 import { config } from '../config';
 
 import { HttpError } from '../lib/httpError';
 
-import type { NextFunction, Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import type { RateLimitRequestHandler } from 'express-rate-limit';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -20,16 +20,11 @@ function accountOrIp(req: Request, res: Response): string {
   return session ? `user:${session.userId}` : visitorIp(req);
 }
 
-function hourlyBucket(
-  limit: number,
-  keyGenerator: (req: Request, res: Response) => string,
-  store?: MemoryStore,
-): RateLimitRequestHandler {
+function hourlyBucket(limit: number, keyGenerator: (req: Request, res: Response) => string): RateLimitRequestHandler {
   return rateLimit({
     windowMs: HOUR_MS,
     limit,
     keyGenerator,
-    store,
     standardHeaders: true,
     legacyHeaders: false,
     handler: (_req, _res, next) => next(new HttpError(429, 'Too many requests. Try again later.')),
@@ -42,13 +37,4 @@ export const settingsLimiter = hourlyBucket(config.writeRateLimitPerHour, accoun
 export const accountLimiter = hourlyBucket(config.writeRateLimitPerHour, accountOrIp);
 export const signInLimiter = hourlyBucket(config.signInRateLimitPerHour, visitorIp);
 export const readLimiter = hourlyBucket(config.readRateLimitPerHour, accountOrIp);
-
-const exportStore = new MemoryStore();
-const countExport = hourlyBucket(config.exportRateLimitPerHour, accountOrIp, exportStore);
-
-export function exportLimiter(req: Request, res: Response, next: NextFunction): void {
-  res.once('finish', () => {
-    if (res.statusCode >= 400) void exportStore.decrement(accountOrIp(req, res));
-  });
-  void countExport(req, res, next);
-}
+export const exportLimiter = hourlyBucket(config.exportRateLimitPerHour, accountOrIp);
