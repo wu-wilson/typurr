@@ -24,7 +24,7 @@ export const KibbleSlot: React.FC<KibbleSlotProps> = ({ compact }) => {
     <Link
       to="/shop"
       aria-label={`${kibble} kibble, open the shop`}
-      className={`tap relative flex h-11 flex-none items-center font-mono leading-none text-rail-ink ${compact ? 'gap-1.5 text-[13.5px]' : 'gap-[7px] text-[14px]'}`}
+      className={`tap relative flex h-11 flex-none items-center font-mono leading-none text-rail-ink ${compact ? 'gap-1.5 text-[13.5px]' : 'gap-[7px]'}`}
     >
       <span ref={flightTargetRef} className={landing === null ? '' : 'gift-bump'}>
         <KibbleIcon size={compact ? HEADER_KIBBLE_SIZE.phone : HEADER_KIBBLE_SIZE.desktop} />

@@ -64,7 +64,7 @@ export const KeyMap: React.FC<KeyMapProps> = ({ kind, range, stats, empty = fals
   return (
     <Card className="min-w-0">
       <section aria-label="Keys that trip you up" className={`flex flex-col p-3.5 md:px-5 md:py-[18px] ${state === 'loading' ? 'opacity-35' : ''}`}>
-        <h2 className="text-balance text-section max-md:text-[15px]">{mapTitle(state, titleRange)}</h2>
+        <h2 className="text-balance text-section max-md:text-phone">{mapTitle(state, titleRange)}</h2>
         <div className="mt-[22px]">
           <Keyboard tricky={state === 'ready' ? tricky : new Map()} interactive={!touch} active={hovered} onActive={setHovered} />
         </div>
