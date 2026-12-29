@@ -21,7 +21,7 @@ export const ProfileCat: React.FC<ProfileCatProps> = ({ id, size = 'md', classNa
 
   if (!id) {
     return (
-      <span aria-hidden="true" className={`grid flex-none place-items-center rounded bg-wash-2 font-medium text-ink-3 ${box} ${large ? 'text-[24px]' : 'text-[14px]'} ${className}`}>
+      <span aria-hidden="true" className={`grid flex-none place-items-center rounded bg-wash-2 font-medium text-ink-3 ${box} ${large ? 'text-[24px]' : ''} ${className}`}>
         {initial}
       </span>
     );

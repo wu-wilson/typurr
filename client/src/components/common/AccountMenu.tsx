@@ -46,7 +46,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ sheet = false }) => {
   const closeMenu = useUi((state) => state.closeMenu);
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const row = `flex items-center rounded-sm px-2.5 text-left text-ink-2 hover:bg-wash hover:text-ink focus-visible:bg-wash focus-visible:text-ink focus-visible:-outline-offset-2 ${sheet ? 'h-12 text-[15px]' : 'h-[34px] text-ui pointer-coarse:h-11'}`;
+  const row = `flex items-center rounded-sm px-2.5 text-left text-ink-2 hover:bg-wash hover:text-ink focus-visible:bg-wash focus-visible:text-ink focus-visible:-outline-offset-2 ${sheet ? 'h-12 text-phone' : 'h-[34px] text-ui pointer-coarse:h-11'}`;
 
   const handleSignOut = (): void => {
     closeMenu();

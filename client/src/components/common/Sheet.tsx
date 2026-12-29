@@ -40,7 +40,7 @@ export const Sheet: React.FC<SheetProps> = ({ open, onClose, title, bare = false
         <span className="mx-auto mb-3 mt-1 block h-1 w-9 flex-none rounded-2xs bg-line-strong" aria-hidden="true" />
         <div className={`flex flex-none items-center justify-between gap-3 px-1.5 pb-2.5 ${bare ? 'not-focus-within:sr-only' : ''}`}>
           <h2 className="min-w-0 text-[16px] font-medium">{title}</h2>
-          <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={onClose} className="lnk tap relative min-h-11 text-[15px]">
+          <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={onClose} className="lnk tap relative min-h-11 text-phone">
             Done
           </button>
         </div>

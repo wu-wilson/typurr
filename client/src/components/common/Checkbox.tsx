@@ -26,7 +26,7 @@ interface CheckboxProps {
 
 export const Checkbox: React.FC<CheckboxProps> = ({ checked, onChange, children, className = '' }) => (
   <label
-    className={`tap relative inline-flex h-8 flex-none cursor-pointer items-center gap-2 text-ui max-md:min-h-11 max-md:text-[15px] ${checked ? 'text-ink' : 'text-ink-2'} ${className}`}
+    className={`tap relative inline-flex h-8 flex-none cursor-pointer items-center gap-2 text-ui max-md:min-h-11 max-md:text-phone ${checked ? 'text-ink' : 'text-ink-2'} ${className}`}
   >
     <input
       type="checkbox"

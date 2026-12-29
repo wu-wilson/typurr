@@ -42,7 +42,7 @@ const TestHeaderView: React.FC<TestHeaderProps> = ({ run, phase, phone, restart,
       aria-haspopup="dialog"
       aria-expanded={sheetOpen}
       onClick={() => onSheetOpen(true)}
-      className="field-ring inline-flex min-h-11 min-w-0 items-center gap-2 rounded py-1 pl-3 pr-2.5 text-[14px] text-ink-2 shadow-strong"
+      className="field-ring inline-flex min-h-11 min-w-0 items-center gap-2 rounded py-1 pl-3 pr-2.5 text-ink-2 shadow-strong"
     >
       <span className="text-left text-pretty leading-[1.25]">
         <b className="mr-2 font-mono font-normal text-ink">{kind.length}</b>
