@@ -42,13 +42,11 @@ function roomLink(catId: string): string {
   return `a[href="/cafe/${catId}"]:not([data-cat])`;
 }
 
-function opener(catId: string, byRoom: boolean): string {
-  return byRoom ? `${roomLink(catId)}, ${tile(catId)}` : tile(catId);
-}
-
 function useOpener(catId: string | null): string | null {
-  const { state } = useLocation();
-  return catId && opener(catId, state?.byRoom === true);
+  const { state }: { state: unknown } = useLocation();
+  if (!catId) return null;
+  const byRoom = typeof state === 'object' && state !== null && 'byRoom' in state && state.byRoom === true;
+  return byRoom ? `${roomLink(catId)}, ${tile(catId)}` : tile(catId);
 }
 
 function restore({ scroll, focus }: CafePlace): void {

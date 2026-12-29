@@ -24,11 +24,11 @@ export const CatPage: React.FC<CatPageProps> = ({ id, order }) => {
   const picture = useImageStatus(loopsOf(id).src);
 
   return (
-    <PageLayout title={catName(id)} phoneBar="back" onBack={back} notices={false} className="pb-10">
+    <PageLayout title={catName(id)} phoneBar="back" onBack={back} className="pb-10">
       <div {...swipe} className="bleed touch-pan-y touch-pinch-zoom">
         <CatStage id={id} outline={picture.status === 'failed'} catRef={catRef} />
       </div>
-      <Notices spacing="pt-4" />
+      <Notices />
       <div className="flex flex-col gap-3.5 pt-4">
         <CatBody id={id} picture={picture.status} onRetryPicture={picture.retry} catRef={catRef} />
       </div>

@@ -41,7 +41,7 @@ export const TestScreen: React.FC = () => {
   }
 
   return (
-    <PageLayout title={null} phoneBar="brand" notices={false} quiet={shown && (phase === 'running' || (phone && phase === 'paused'))} view={view}>
+    <PageLayout title={null} phoneBar="brand" quiet={shown && (phase === 'running' || (phone && phase === 'paused'))} view={view}>
       <h1 className="sr-only">Type</h1>
       <ResultAnnouncer result={test.result} />
       <div className="flex flex-1 flex-col justify-center pb-4 md:pb-10 has-data-keyboard-up:justify-start">{content}</div>

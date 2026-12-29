@@ -56,7 +56,7 @@ const ShopPage: React.FC = () => {
   const hasCats = usePlayer((state) => state.cats.length > 0);
 
   return (
-    <PageLayout title="Shop" notices={hasCats} className={hasCats ? '' : 'pb-10'}>
+    <PageLayout title="Shop" showNotices={hasCats} className={hasCats ? '' : 'pb-10'}>
       {hasCats ? (
         <ShopMain />
       ) : (

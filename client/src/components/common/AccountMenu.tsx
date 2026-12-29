@@ -1,12 +1,39 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 
-import { GoogleButton } from './GoogleButton';
+import { GoogleButton, useSignInLines } from './GoogleButton';
+import { LiveRegion } from './LiveRegion';
 import { ProfileCat } from './ProfileCat';
 
+import { useRetryFocus } from '../../hooks/useRetryFocus';
 import { usePlayer } from '../../store/player';
 import { useUi } from '../../store/ui';
+
+const GuestMenu: React.FC = () => {
+  const closeMenu = useUi((state) => state.closeMenu);
+  const { line, cancel } = useSignInLines(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  useRetryFocus(Boolean(cancel), buttonRef);
+
+  return (
+    <div className="flex flex-col gap-3 p-2.5">
+      <div className="flex flex-col gap-0.5">
+        <p className="text-ui font-medium">Sign in to unlock cats.</p>
+        <p className="text-pretty text-caption text-ink-3">Your cats and tests stick around (cats are clingy like that).</p>
+      </div>
+      <div className="flex flex-col">
+        <LiveRegion>{!cancel && line && <div className="mb-3">{line}</div>}</LiveRegion>
+        <GoogleButton ref={buttonRef} className="w-full" />
+        <LiveRegion>{cancel && line && <div className="mt-3">{line}</div>}</LiveRegion>
+        {cancel && <div className="mt-3 flex max-md:pb-3.5 pointer-coarse:pb-3.5">{cancel}</div>}
+      </div>
+      <Link to="/about" onClick={closeMenu} className="lnk tap relative self-start text-caption font-normal text-ink-3">
+        Privacy and terms
+      </Link>
+    </div>
+  );
+};
 
 interface AccountMenuProps {
   sheet?: boolean;
@@ -27,20 +54,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ sheet = false }) => {
     if (pathname !== '/') navigate('/', { replace: true });
   };
 
-  if (!signedIn) {
-    return (
-      <div className="flex flex-col gap-3 p-2.5">
-        <div className="flex flex-col gap-0.5">
-          <p className="text-ui font-medium">Sign in to unlock cats.</p>
-          <p className="text-pretty text-caption text-ink-3">Your cats and tests stick around (cats are clingy like that).</p>
-        </div>
-        <GoogleButton full />
-        <Link to="/about" onClick={closeMenu} className="lnk tap relative self-start text-caption font-normal text-ink-3">
-          Privacy and terms
-        </Link>
-      </div>
-    );
-  }
+  if (!signedIn) return <GuestMenu />;
   return (
     <div className="flex flex-col">
       <div className="mb-1.5 flex items-center gap-2.5 border-b border-line-soft px-2.5 pb-3 pt-2.5">

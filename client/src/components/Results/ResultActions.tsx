@@ -88,7 +88,7 @@ export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, prac
       <Button variant="secondary" onClick={onSameWords}>
         Same words
       </Button>
-      <Button variant="ghost" aria-disabled={saving} onClick={saving ? undefined : share.save}>
+      <Button variant="ghost" aria-disabled={saving} onClick={share.save}>
         {SAVE_LABEL[share.state]}
       </Button>
       {status}

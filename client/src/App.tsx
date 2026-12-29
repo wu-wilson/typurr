@@ -66,7 +66,7 @@ export const App: React.FC = () => {
         <ErrorBoundary
           resetKey={key}
           fallback={
-            <PageLayout title="Something broke" phoneBar="brand" notices={false}>
+            <PageLayout title="Something broke" phoneBar="brand">
               <Broken />
             </PageLayout>
           }

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ChartInvite, ChartLoading } from './ChartBox';
+import { ChartInvite, ChartLoading } from './ChartStates';
 import { SpeedChart } from './SpeedChart';
 import { firstTestCopy, rangeCount, testsIn } from './statsCopy';
 import { Card } from '../common/Card';

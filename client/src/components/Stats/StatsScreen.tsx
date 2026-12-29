@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { ChartInvite } from './ChartBox';
+import { ChartInvite } from './ChartStates';
 import { KeyMap } from './KeyMap';
 import { SpeedSection } from './SpeedSection';
 import { StatCards } from './StatCards';
@@ -107,7 +107,7 @@ const StatsPage: React.FC = () => {
   }
 
   return (
-    <PageLayout title="Stats" notices={false} className="pb-12 md:pt-8">
+    <PageLayout title="Stats" className="pb-12 md:pt-8">
       <Head totals={testCount > 0} />
       <Notices spacing="pb-2 pt-4" />
       {body}

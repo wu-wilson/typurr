@@ -51,9 +51,7 @@ export const Welcome: React.FC = () => {
     return (
       <>
         {signIn ? (
-          <div className="w-full md:w-auto md:min-w-60">
-            <GoogleButton full bare />
-          </div>
+          <GoogleButton className="w-full md:w-auto md:min-w-60" />
         ) : (
           <Button size="lg" className="w-full max-md:mb-0.5 md:w-auto" disabled={status !== 'loaded'} onClick={meet}>
             Unlock your first cat
@@ -105,7 +103,7 @@ export const Welcome: React.FC = () => {
           <Shelf
             note={capsLock && <CapsLockNote />}
             actions={
-              <Button variant="secondary" size="sm" aria-disabled={retrying} onClick={retrying ? undefined : handleRetry}>
+              <Button variant="secondary" size="sm" aria-disabled={retrying} onClick={handleRetry}>
                 {retrying ? 'Trying again' : 'Try again'}
               </Button>
             }

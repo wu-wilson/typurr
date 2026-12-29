@@ -19,12 +19,12 @@ interface PageLayoutProps {
   onBack?: () => void;
   children: React.ReactNode;
   className?: string;
-  notices?: boolean;
+  showNotices?: boolean;
   quiet?: boolean;
   view?: string;
 }
 
-export const PageLayout: React.FC<PageLayoutProps> = ({ title, phoneBar = 'title', onBack, children, className = '', notices = true, quiet = false, view }) => {
+export const PageLayout: React.FC<PageLayoutProps> = ({ title, phoneBar = 'title', onBack, children, className = '', showNotices = false, quiet = false, view }) => {
   useScreenName(title);
   const phone = useBreakpoint() === 'phone';
   const barRef = useBarFocus(phone);
@@ -41,7 +41,7 @@ export const PageLayout: React.FC<PageLayoutProps> = ({ title, phoneBar = 'title
         </div>
       </header>
       <main className={`relative mx-auto flex w-col flex-1 flex-col focus:no-ring ${className}`}>
-        {notices && <Notices />}
+        {showNotices && <Notices spacing="pb-2 pt-4 md:pt-6" />}
         {children}
       </main>
       {phone && <TabBar ref={barRef} className={quiet ? QUIET : ''} />}

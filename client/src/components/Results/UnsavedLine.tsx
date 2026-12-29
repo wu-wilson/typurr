@@ -25,7 +25,7 @@ export const UnsavedLine: React.FC<UnsavedLineProps> = ({ reason, retrying, onRe
   let action: React.ReactNode = null;
   if (reason === 'failed') {
     action = (
-      <Button variant="secondary" size="sm" aria-disabled={retrying} onClick={retrying ? undefined : onRetry}>
+      <Button variant="secondary" size="sm" aria-disabled={retrying} onClick={onRetry}>
         {retrying ? 'Saving' : 'Try again'}
       </Button>
     );
