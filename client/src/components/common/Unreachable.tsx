@@ -39,7 +39,7 @@ export const Unreachable: React.FC = () => {
         swapsIn
         actions={
           <>
-            <Button size="lg" aria-disabled={trying} onClick={trying ? undefined : tryAgain}>
+            <Button size="lg" aria-disabled={trying} onClick={tryAgain}>
               {trying ? 'Trying again' : 'Try again'}
             </Button>
             <button type="button" onClick={handleGuest} className="lnk tap relative self-center">

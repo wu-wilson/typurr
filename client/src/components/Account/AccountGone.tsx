@@ -8,7 +8,7 @@ import { BoxRow } from '../Onboarding/BoxRow';
 import { STARTER_BOXES } from '../../constants/economy';
 
 export const AccountGone: React.FC = () => (
-  <PageLayout title="Account deleted" phoneBar="brand">
+  <PageLayout title="Account deleted" phoneBar="brand" showNotices>
     <PageState
       art={<BoxRow count={STARTER_BOXES} />}
       title="Your account is gone"

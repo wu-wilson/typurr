@@ -105,7 +105,7 @@ export const Welcome: React.FC = () => {
           <Shelf
             note={capsLock && <CapsLockNote />}
             actions={
-              <Button variant="secondary" size="sm" aria-disabled={retrying} onClick={retrying ? undefined : handleRetry}>
+              <Button variant="secondary" size="sm" aria-disabled={retrying} onClick={handleRetry}>
                 {retrying ? 'Trying again' : 'Try again'}
               </Button>
             }

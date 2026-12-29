@@ -31,8 +31,8 @@ interface ButtonProps extends ButtonLook, React.ButtonHTMLAttributes<HTMLButtonE
   ref?: React.Ref<HTMLButtonElement>;
 }
 
-export const Button: React.FC<ButtonProps> = ({ variant, size, full, className, type = 'button', ...rest }) => (
-  <button type={type} className={buttonClass({ variant, size, full }, className)} {...rest} />
+export const Button: React.FC<ButtonProps> = ({ variant, size, full, className, type = 'button', onClick, ...rest }) => (
+  <button type={type} className={buttonClass({ variant, size, full }, className)} onClick={rest['aria-disabled'] ? undefined : onClick} {...rest} />
 );
 
 interface ButtonLinkProps extends ButtonLook, LinkProps {}

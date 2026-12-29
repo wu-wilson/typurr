@@ -67,7 +67,7 @@ export const ShopReveal: React.FC<ShopRevealProps> = ({ cat, onClose }) => {
       line={`Trying on ${name}'s look.`}
       actions={
         <>
-          <Button size="lg" aria-disabled={sending} onClick={sending ? undefined : handleWear}>
+          <Button size="lg" aria-disabled={sending} onClick={handleWear}>
             {sending ? 'Saving' : 'Wear this look'}
           </Button>
           <Button size="lg" variant="secondary" aria-disabled={sending} onClick={handleKeep}>

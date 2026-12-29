@@ -13,7 +13,7 @@ export const NotFound: React.FC = () => {
   const scale = usePerchScale();
 
   return (
-    <PageLayout title="Page not found" phoneBar="brand">
+    <PageLayout title="Page not found" phoneBar="brand" showNotices>
       <PageState
         art={<CatSprite id={cat} pose="walk" scale={scale} />}
         title="This page wandered off (cats do that)"
