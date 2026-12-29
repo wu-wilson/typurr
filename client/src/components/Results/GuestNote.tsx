@@ -31,9 +31,7 @@ export const GuestNote: React.FC = () => {
         </div>
       </div>
       <div className="flex flex-col items-start gap-3 md:ml-auto md:flex-none md:flex-row-reverse md:items-center md:gap-4">
-        <div className="w-full md:w-60">
-          <GoogleButton full bare />
-        </div>
+        <GoogleButton className="w-full md:w-60" />
         {cancel && (
           <div ref={cancelRef} className="flex">
             {cancel}
