@@ -28,14 +28,14 @@ export const Sheet: React.FC<SheetProps> = ({ open, onClose, title, bare = false
   if (!open) return null;
   return createPortal(
     <>
-      <div ref={scrimRef} className="fixed inset-0 z-scrim touch-none bg-scrim-phone" onClick={onClose} aria-hidden="true" />
+      <div ref={scrimRef} className="fixed inset-0 z-scrim touch-pinch-zoom bg-scrim-phone" onClick={onClose} aria-hidden="true" />
       <div
         ref={sheetRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`fixed inset-x-0 bottom-0 z-sheet flex max-h-[90dvh] touch-none select-none flex-col rounded-t bg-surface pb-[calc(24px+env(safe-area-inset-bottom))] pl-[calc(12px+env(safe-area-inset-left))] pr-[calc(12px+env(safe-area-inset-right))] pt-2 shadow-modal ${STRETCH_FILL} focus:no-ring`}
+        className={`fixed inset-x-0 bottom-0 z-sheet flex max-h-[90dvh] touch-pinch-zoom select-none flex-col rounded-t bg-surface pb-[calc(24px+env(safe-area-inset-bottom))] pl-[calc(12px+env(safe-area-inset-left))] pr-[calc(12px+env(safe-area-inset-right))] pt-2 shadow-modal ${STRETCH_FILL} focus:no-ring`}
       >
         <span className="mx-auto mb-3 mt-1 block h-1 w-9 flex-none rounded-2xs bg-line-strong" aria-hidden="true" />
         {!bare && (

@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useCafeNav } from './useCafeNav';
 
 import { appInert } from '../lib/focus';
+import { zoomedIn } from '../lib/geometry';
 
 const SWIPE = { across: 50, stray: 40 };
 
@@ -49,7 +50,7 @@ export function useCatNav(id: string, order: string[], panel: boolean): UseCatNa
 
   return {
     onPointerDown: (event: React.PointerEvent) => {
-      start.current = event.pointerType === 'mouse' || !event.isPrimary ? null : { x: event.clientX, y: event.clientY };
+      start.current = event.pointerType === 'mouse' || !event.isPrimary || zoomedIn() ? null : { x: event.clientX, y: event.clientY };
     },
     onPointerUp: (event: React.PointerEvent) => {
       const from = start.current;
