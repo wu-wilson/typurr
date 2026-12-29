@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { keepForAccount } from '../store/kept';
 import { readAccount, usePlayer } from '../store/player';
 
 import { toUserMessage } from '../lib/api';
@@ -22,8 +21,6 @@ interface UseCatPageResult {
   retry: () => void;
 }
 
-const lastLoads = keepForAccount<CatLoad>();
-
 export function useCatPage(id: string): UseCatPageResult {
   const sub = usePlayer((state) => state.sub);
   const cats = usePlayer((state) => state.cats);
@@ -41,18 +38,14 @@ export function useCatPage(id: string): UseCatPageResult {
   useEffect(() => {
     if (!isMet) return;
     let cancelled = false;
-    setLoad(null);
+    setLoad((current) => ({ key, together: current?.key === key ? current.together : null, error: null }));
     readAccount<CatPage>(`/api/cats/${encodeURIComponent(id)}`)
-      .then((together) => {
-        if (cancelled) return;
-        const landed = { key, together, error: null };
-        lastLoads.set(key, landed);
-        setLoad(landed);
+      .then((page) => {
+        if (!cancelled) setLoad({ key, together: page, error: null });
       })
       .catch((err: unknown) => {
-        if (cancelled) return;
-        lastLoads.delete(key);
-        setLoad({ key, together: null, error: toUserMessage(err, `Your tests with ${catName(id)} didn't load.`) });
+        const error = toUserMessage(err, `Your tests with ${catName(id)} didn't load.`);
+        if (!cancelled) setLoad({ key, together: null, error });
       });
     return () => {
       cancelled = true;
@@ -60,8 +53,7 @@ export function useCatPage(id: string): UseCatPageResult {
   }, [key, id, isMet, testCount, attempt]);
 
   const retry = useCallback(() => setAttempt((count) => count + 1), []);
-  const current = load?.key === key ? load : lastLoads.get(key);
-  const mine = isMet ? current : null;
+  const mine = isMet && load?.key === key ? load : null;
 
   return { met, together: mine?.together ?? null, error: mine?.error ?? null, retry };
 }

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { useToday } from './useToday';
-import { keepForAccount } from '../store/kept';
 import { readAccount, usePlayer } from '../store/player';
 
 import { toUserMessage } from '../lib/api';
@@ -29,7 +28,11 @@ interface UseStatsResult extends Omit<StatsLoad, 'sub'> {
 
 const NOTHING: StatsLoad = { sub: null, loaded: null, loading: false, error: null };
 
-const lastLoads = keepForAccount<StatsLoad>();
+const lastLoads = new Map<string, StatsLoad>();
+
+usePlayer.subscribe((state, before) => {
+  if (state.sub !== before.sub) lastLoads.clear();
+});
 
 export function useStats(kind: TestKind, range: StatsRange): UseStatsResult {
   const sub = usePlayer((state) => state.sub);
