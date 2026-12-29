@@ -21,16 +21,17 @@ interface PageLayoutProps {
   className?: string;
   notices?: boolean;
   quiet?: boolean;
+  view?: string;
 }
 
-export const PageLayout: React.FC<PageLayoutProps> = ({ title, phoneBar = 'title', onBack, children, className = '', notices = true, quiet = false }) => {
+export const PageLayout: React.FC<PageLayoutProps> = ({ title, phoneBar = 'title', onBack, children, className = '', notices = true, quiet = false, view }) => {
   useScreenName(title);
   const phone = useBreakpoint() === 'phone';
   const barRef = useBarFocus(phone);
 
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, []);
+  }, [view]);
 
   return (
     <div className="flex min-h-dvh flex-col max-md:pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))]">
