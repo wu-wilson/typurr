@@ -12,3 +12,7 @@ export function middleOf(element: Element | null): ScreenPoint | null {
 export function roomOver(element: Element): number {
   return element.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
 }
+
+export function zoomedIn(): boolean {
+  return (window.visualViewport?.scale ?? 1) > 1.1;
+}

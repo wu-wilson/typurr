@@ -42,9 +42,9 @@ const TestHeaderView: React.FC<TestHeaderProps> = ({ run, phase, phone, restart,
       aria-haspopup="dialog"
       aria-expanded={sheetOpen}
       onClick={() => onSheetOpen(true)}
-      className="field-ring inline-flex h-11 min-w-0 items-center gap-2 rounded pl-3 pr-2.5 text-[14px] text-ink-2 shadow-strong"
+      className="field-ring inline-flex min-h-11 min-w-0 items-center gap-2 rounded py-1 pl-3 pr-2.5 text-[14px] text-ink-2 shadow-strong"
     >
-      <span className="min-w-0 truncate">
+      <span className="text-left text-pretty leading-[1.25]">
         <b className="mr-2 font-mono font-normal text-ink">{kind.length}</b>
         {unit}
         {withExtras(kind)}
@@ -66,7 +66,7 @@ const TestHeaderView: React.FC<TestHeaderProps> = ({ run, phase, phone, restart,
   return (
     <div className="relative flex items-center gap-3.5 border-b border-line-soft py-1.5 pl-3 pr-2 md:min-h-14 md:py-2.5 md:pl-5 md:pr-3.5">
       <div className={`flex min-w-0 items-center gap-4 ${underWay ? 'invisible' : ''}`}>{options}</div>
-      <div className="ml-auto flex flex-none items-center gap-1.5">
+      <div className="ml-auto flex w-11 flex-none items-center justify-end gap-1.5 md:w-8">
         {underWay && <Countdown run={run} running={phase === 'running'} />}
         <IconButton icon="restart" label="Restart test" onMouseDown={keepFocus} onClick={restart} />
       </div>

@@ -34,7 +34,7 @@ export const DeleteForm: React.FC<DeleteFormProps> = ({ working, onDelete, keep 
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
-        className="field-ring mt-1.5 h-11 w-full rounded bg-surface px-3 font-mono text-body text-ink shadow-strong md:h-[38px] md:w-[280px] md:pointer-coarse:h-11"
+        className="field-ring mt-1.5 h-11 w-full rounded bg-surface px-3 font-mono text-body text-ink shadow-strong pointer-coarse:text-[16px] md:h-[38px] md:w-[280px] md:pointer-coarse:h-11"
       />
       <div className="mt-3.5 flex flex-wrap items-center gap-3.5">
         <Button type="submit" variant="dangerFilled" disabled={!armed} aria-disabled={working}>
