@@ -23,7 +23,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ title, line }) => {
   const readable = useAfterDelay(true, ANNOUNCE_DELAY_MS);
 
   return (
-    <PageLayout title={title} notices={false} className="pb-10">
+    <PageLayout title={title} className="pb-10">
       <h1 className="mt-7 hidden text-title md:block">{title}</h1>
       <CafeRoom notices={<Notices spacing={`pt-4 ${readable ? '' : 'invisible'}`} signInStep={false} />} />
       <div className="mt-7 flex flex-col gap-5 md:grid md:grid-cols-[auto_auto_1fr] md:items-center md:gap-y-0">

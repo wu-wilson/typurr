@@ -29,7 +29,7 @@ const Cafe: React.FC<CafeProps> = ({ open }) => {
   if (phone && notMet.open !== null) return <NotMetPage id={notMet.open} onClose={notMet.close} />;
 
   return (
-    <PageLayout title={title} notices={false}>
+    <PageLayout title={title}>
       {empty ? <CafeEmpty /> : <CafeMain grid={grid} open={open} notMet={notMet} />}
       <StarterFlow />
     </PageLayout>

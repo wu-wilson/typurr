@@ -18,7 +18,7 @@ export const StarterCafe: React.FC<StarterCafeProps> = ({ children }) => {
 
   return (
     <>
-      <CafeRoom boxes={boxes} notices={<Notices spacing="pt-4" />} />
+      <CafeRoom boxes={boxes} notices={<Notices />} />
       <div className="mt-5 flex flex-col gap-4 md:mt-[18px] md:flex-row md:items-center md:justify-between md:gap-5">
         <div className="flex flex-col gap-0.5">{children}</div>
         <Button size="lg" full className="md:w-auto" onClick={reveal}>

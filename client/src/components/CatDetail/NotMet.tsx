@@ -37,12 +37,12 @@ interface NotMetPageProps {
 }
 
 export const NotMetPage: React.FC<NotMetPageProps> = ({ id, onClose }) => (
-  <PageLayout title={catName(id)} phoneBar="back" onBack={onClose} notices={false} className="pb-10">
+  <PageLayout title={catName(id)} phoneBar="back" onBack={onClose} className="pb-10">
     <section ref={useOpened(id, onClose)} aria-label={`${catName(id)}, locked`} tabIndex={-1} className="focus:no-ring">
       <div className="bleed">
         <CatStage id={null} />
       </div>
-      <Notices spacing="pt-4" />
+      <Notices />
       <NotMetBody id={id} choosing={false} />
     </section>
   </PageLayout>
