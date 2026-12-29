@@ -1,12 +1,12 @@
 import { Router } from 'express';
 
-import { accountLimiter, readLimiter } from '../middleware/rateLimiter';
+import { accountLimiter, exportLimiter } from '../middleware/rateLimiter';
 import { sessionOf, setSessionCookie } from '../middleware/session';
 import { deleteAccount, exportAccount } from '../services/account';
 
 export const accountRouter = Router();
 
-accountRouter.get('/account/export', readLimiter, async (_req, res) => {
+accountRouter.get('/account/export', exportLimiter, async (_req, res) => {
   const { userId } = sessionOf(res);
   res.json(await exportAccount(userId));
 });
