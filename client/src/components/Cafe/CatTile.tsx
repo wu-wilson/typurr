@@ -83,7 +83,6 @@ export const CatTile: React.FC<CatTileProps> = ({ id, mode, out, selected, waiti
     <a
       href={`/cafe/${id}`}
       aria-label={`${spoken}${out ? ', out' : ''}`}
-      aria-current={selected ? 'page' : undefined}
       data-cat={id}
       className={`${FRAME} ${surface}`}
       onClick={(event) => openInPlace(event, () => onOpen(id))}
@@ -125,7 +124,6 @@ export const UnmetTile: React.FC<UnmetTileProps> = ({ id, selected = false, onOp
     <button
       type="button"
       aria-label={`${cat.name}, locked, ${rarityWord(cat.rarity)}`}
-      aria-current={selected ? 'true' : undefined}
       data-unmet={id}
       onClick={() => onOpen(id)}
       className={`${FRAME} bg-wash ${selected ? 'shadow-picked' : 'hover:shadow-strong'}`}
