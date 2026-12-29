@@ -2,10 +2,6 @@ import React from 'react';
 
 import { ButtonLink } from '../common/Button';
 
-import { useAfterDelay } from '../../hooks/useAfterDelay';
-
-import { ANNOUNCE_DELAY_MS } from '../../constants/config';
-
 import type { TestKind } from '../../types/test';
 
 interface ChartInviteProps {
@@ -29,14 +25,10 @@ interface ChartLoadingProps {
   slow: boolean;
 }
 
-export const ChartLoading: React.FC<ChartLoadingProps> = ({ slow }) => {
-  const readable = useAfterDelay(slow, ANNOUNCE_DELAY_MS);
-
-  return (
-    <div className="flex h-[120px] items-center justify-center md:h-[236px]">
-      <p role="status" className="text-small text-ink-3">
-        {readable ? 'Counting your tests' : ''}
-      </p>
-    </div>
-  );
-};
+export const ChartLoading: React.FC<ChartLoadingProps> = ({ slow }) => (
+  <div className="flex h-[120px] items-center justify-center md:h-[236px]">
+    <p role="status" className="text-small text-ink-3">
+      {slow ? 'Counting your tests' : ''}
+    </p>
+  </div>
+);
