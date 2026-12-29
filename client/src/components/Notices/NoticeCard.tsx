@@ -27,7 +27,7 @@ const Card: React.FC<CardProps> = ({ message, late, className }) => {
               {body && ` ${body}`}
             </p>
             {step && (
-              <Button variant="secondary" size="sm" data-sign-in={step.signIn} aria-disabled={step.waiting} onClick={step.waiting ? undefined : step.press}>
+              <Button variant="secondary" size="sm" data-sign-in={step.signIn} aria-disabled={step.waiting} onClick={step.press}>
                 {step.label}
               </Button>
             )}
@@ -45,10 +45,8 @@ interface NoticeCardProps {
 }
 
 export const NoticeCard: React.FC<NoticeCardProps> = ({ message, test, className }) => {
-  const opened = useRef<{ test?: number } | null>(null);
-  useEffect(() => {
-    opened.current = { test };
-  }, [test]);
+  const [opened, setOpened] = useState<{ test?: number } | null>(null);
+  useEffect(() => setOpened({ test }), [test]);
 
   const waiting = message?.step?.waiting ?? false;
   const wasWaiting = useRef(waiting);
@@ -57,7 +55,7 @@ export const NoticeCard: React.FC<NoticeCardProps> = ({ message, test, className
     wasWaiting.current = waiting;
   }, [waiting]);
 
-  const wasOpen = opened.current !== null;
-  const sameTest = opened.current?.test === test;
+  const wasOpen = opened !== null;
+  const sameTest = opened?.test === test;
   return <LiveRegion>{message && <Card message={message} late={wasOpen && sameTest} className={className} />}</LiveRegion>;
 };
