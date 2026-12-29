@@ -111,6 +111,7 @@ Every variable ships with a working default for development, so `./launch.sh` ru
 | `WRITE_RATE_LIMIT_PER_HOUR`   | `1000`                               | Each write bucket (test saves, boxes, settings, other account changes), per account or IP. |
 | `SIGN_IN_RATE_LIMIT_PER_HOUR` | `100`                                | Sign in's requests per IP, two for each sign in. |
 | `READ_RATE_LIMIT_PER_HOUR`    | `1000`                               | Reads per account or IP. |
+| `EXPORT_RATE_LIMIT_PER_HOUR`  | `5`                                  | Download my data per account. One that answers with an error doesn't count. |
 | `NODE_ENV`                    | none                                 | `production` stops a start that's missing a required variable and sends the cookies `Secure`, as `__Host-session` and `__Host-sign-in`. Set by Railpack. |
 
 #### Cron (`cron/`)
