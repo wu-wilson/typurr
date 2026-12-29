@@ -7,7 +7,7 @@ paths:
 
 ## TypeScript
 
-- Strict mode everywhere, and the client adds `noUnusedLocals`, `noUnusedParameters` and `noFallthroughCasesInSwitch`. No `any`: take `unknown` and narrow it. No `as` casts unless unavoidable, like custom properties in a `style` object. Prefer `interface` for object shapes and `type` for unions and intersections.
+- Strict mode everywhere, with `noUnusedLocals`, `noUnusedParameters` and `noFallthroughCasesInSwitch`. No `any`: take `unknown` and narrow it. No `as` casts unless unavoidable, like custom properties in a `style` object. Prefer `interface` for object shapes and `type` for unions and intersections.
 - The client trusts the API's JSON contract, so its casts to a response type live in `api<T>` alone.
 - Components are `export const Name: React.FC<NameProps>` with `NameProps` right above. The generic `Segmented` and `Tabs` are arrows returning `React.ReactElement`, since `React.FC` takes no type parameter, and `ErrorBoundary` is the one class, since React only offers error boundaries as classes. A component memoized so a keystroke doesn't redraw it is a private `{Name}View` exported as `memo({Name}View)`.
 - Hooks are `export function useName()`, and a Zustand store is `export const useName = create(...)`. A hook that returns several values types them as an interface above it, `Use{Name}Result` unless other files pass the shape around by a name of its own (`TypingTest`, `SettingsEditor`).
