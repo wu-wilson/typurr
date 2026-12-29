@@ -52,4 +52,4 @@ For kibble, run `INSERT INTO kibble_gifts (amount) VALUES (500);` in the same `p
 - A 401 on any call after the first load lands signed out with "You were signed out.", and the result of a test it caught says it wasn't saved instead.
 - Sign out lands on a guest's Type screen, Delete my account on the deleted page with three boxes waiting, and other open tabs sign out too.
 - An account whose `time_zone` Postgres doesn't know, like `US/Pacific-New`, still opens, its day in UTC until a test or a sign in sends a zone Postgres knows.
-- Download my data saves the account's file, and Reduce motion and Sound stay on the device.
+- Download my data saves the account's file, up to 5 times an hour, and past that says to try again in an hour. Reduce motion and Sound stay on the device.

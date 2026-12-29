@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { usePlayer } from '../store/player';
 
-type DownloadState = { status: 'idle' | 'working' | 'failed' } | { status: 'done'; name: string };
+type DownloadState = { status: 'idle' | 'working' | 'limited' | 'failed' } | { status: 'done'; name: string };
 
 interface UseDownloadResult {
   state: DownloadState;
@@ -17,7 +17,7 @@ export function useDownload(): UseDownloadResult {
     setState({ status: 'working' });
     void download().then((outcome) => {
       if (outcome.ok) setState({ status: 'done', name: outcome.name });
-      else setState({ status: outcome.reason === 'stale' ? 'idle' : 'failed' });
+      else setState({ status: outcome.reason === 'stale' ? 'idle' : outcome.reason });
     });
   };
 

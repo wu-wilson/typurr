@@ -14,7 +14,7 @@ interface TestRecord {
   numbers: boolean;
   wordList: string;
   catId: string | null;
-  finishedAt: string;
+  finishedAt: Date;
   durationMs: number;
   correctChars: number;
   incorrectChars: number;
@@ -48,32 +48,12 @@ export async function exportAccount(userId: number): Promise<AccountFile> {
   return snapshot(async () => {
     const account = await loadAccount(userId);
     const cats = await loadOwnedCats(userId);
-    const { rows: tests } = await query<{
-      client_id: string;
-      mode: 'time' | 'words';
-      length: number;
-      punctuation: boolean;
-      numbers: boolean;
-      word_list: string;
-      cat_id: string | null;
-      finished_at: Date;
-      duration_ms: number;
-      correct_chars: number;
-      incorrect_chars: number;
-      extra_chars: number;
-      missed_chars: number;
-      consistency: number;
-      key_counts: Record<string, [number, number]>;
-      wpm: number;
-      raw_wpm: number;
-      accuracy: number;
-      earn_date: string | null;
-      earn_slot: number | null;
-      was_best: boolean;
-    }>(
-      `SELECT client_id, mode, length, punctuation, numbers, word_list, cat_id, finished_at, duration_ms, correct_chars,
-              incorrect_chars, extra_chars, missed_chars, consistency, key_counts, wpm, raw_wpm, accuracy, earn_date,
-              earn_slot, was_best
+    const { rows: tests } = await query<TestRecord>(
+      `SELECT client_id AS "clientId", mode, length, punctuation, numbers, word_list AS "wordList", cat_id AS "catId",
+              finished_at AS "finishedAt", duration_ms AS "durationMs", correct_chars AS "correctChars",
+              incorrect_chars AS "incorrectChars", extra_chars AS "extraChars", missed_chars AS "missedChars",
+              consistency, key_counts AS "keyCounts", wpm, raw_wpm AS raw, accuracy, earn_date AS "earnDate",
+              earn_slot AS "earnSlot", was_best AS best
          FROM tests WHERE user_id = $1
         ORDER BY finished_at, client_id`,
       [userId],
@@ -89,29 +69,7 @@ export async function exportAccount(userId: number): Promise<AccountFile> {
         timeZone: account.timeZone,
         createdAt: account.createdAt,
       },
-      tests: tests.map((test) => ({
-        clientId: test.client_id,
-        mode: test.mode,
-        length: test.length,
-        punctuation: test.punctuation,
-        numbers: test.numbers,
-        wordList: test.word_list,
-        catId: test.cat_id,
-        finishedAt: test.finished_at.toISOString(),
-        durationMs: test.duration_ms,
-        correctChars: test.correct_chars,
-        incorrectChars: test.incorrect_chars,
-        extraChars: test.extra_chars,
-        missedChars: test.missed_chars,
-        consistency: test.consistency,
-        keyCounts: test.key_counts,
-        wpm: test.wpm,
-        raw: test.raw_wpm,
-        accuracy: test.accuracy,
-        earnDate: test.earn_date,
-        earnSlot: test.earn_slot,
-        best: test.was_best,
-      })),
+      tests,
       cats: cats.map(toOwnedCat),
       kibble: await countKibble(userId),
       worn: account.worn,

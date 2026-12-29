@@ -9,7 +9,7 @@ import { chooseCat, seatCats } from '../services/cats';
 import { getMe } from '../services/me';
 import { patchSettings } from '../services/settings';
 
-import { formatIssues } from '../lib/formatIssues';
+import { parseInput } from '../lib/parseInput';
 
 import type { CatChoice } from '../services/cats';
 import type { RequestHandler } from 'express';
@@ -24,13 +24,8 @@ meRouter.get('/me', readLimiter, async (_req, res) => {
 function chooseRoute(choice: CatChoice): RequestHandler {
   return async (req, res) => {
     const { userId } = sessionOf(res);
-    const parsed = CatChoiceBodySchema.safeParse(req.body);
-    if (!parsed.success) {
-      console.warn(`Invalid cat: ${formatIssues(parsed.error.issues)}`);
-      res.status(400).json({ error: 'Invalid cat' });
-      return;
-    }
-    if (!(await chooseCat(userId, parsed.data.catId, choice))) {
+    const { catId } = parseInput(CatChoiceBodySchema, req.body, 'cat');
+    if (!(await chooseCat(userId, catId, choice))) {
       res.status(404).json({ error: 'Cat not found' });
       return;
     }
@@ -43,13 +38,8 @@ meRouter.put('/me/profile', accountLimiter, chooseRoute('profile'));
 
 meRouter.put('/me/out', accountLimiter, async (req, res) => {
   const { userId } = sessionOf(res);
-  const parsed = SeatsBodySchema.safeParse(req.body);
-  if (!parsed.success) {
-    console.warn(`Invalid seats: ${formatIssues(parsed.error.issues)}`);
-    res.status(400).json({ error: 'Invalid seats' });
-    return;
-  }
-  if (!(await seatCats(userId, parsed.data.out))) {
+  const { out } = parseInput(SeatsBodySchema, req.body, 'seats');
+  if (!(await seatCats(userId, out))) {
     res.status(404).json({ error: 'Cat not found' });
     return;
   }
@@ -58,12 +48,7 @@ meRouter.put('/me/out', accountLimiter, async (req, res) => {
 
 meRouter.put('/me/settings', settingsLimiter, async (req, res) => {
   const { userId } = sessionOf(res);
-  const parsed = SettingsPatchBodySchema.safeParse(req.body);
-  if (!parsed.success) {
-    console.warn(`Invalid settings: ${formatIssues(parsed.error.issues)}`);
-    res.status(400).json({ error: 'Invalid settings' });
-    return;
-  }
-  await patchSettings(userId, parsed.data.settings);
+  const { settings } = parseInput(SettingsPatchBodySchema, req.body, 'settings');
+  await patchSettings(userId, settings);
   res.status(204).end();
 });

@@ -37,3 +37,4 @@ export const settingsLimiter = hourlyBucket(config.writeRateLimitPerHour, accoun
 export const accountLimiter = hourlyBucket(config.writeRateLimitPerHour, accountOrIp);
 export const signInLimiter = hourlyBucket(config.signInRateLimitPerHour, visitorIp);
 export const readLimiter = hourlyBucket(config.readRateLimitPerHour, accountOrIp);
+export const exportLimiter = hourlyBucket(config.exportRateLimitPerHour, accountOrIp);
