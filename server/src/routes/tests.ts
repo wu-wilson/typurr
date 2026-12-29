@@ -6,18 +6,13 @@ import { TestBodySchema } from '../schemas/testBody';
 import { saveTest } from '../services/tests';
 import { updateTimeZone } from '../services/users';
 
-import { formatIssues } from '../lib/formatIssues';
+import { parseInput } from '../lib/parseInput';
 
 export const testsRouter = Router();
 
 testsRouter.post('/tests', testsLimiter, async (req, res) => {
   const { userId } = sessionOf(res);
-  const parsed = TestBodySchema.safeParse(req.body);
-  if (!parsed.success) {
-    console.warn(`Invalid test: ${formatIssues(parsed.error.issues)}`);
-    res.status(400).json({ error: 'Invalid test' });
-    return;
-  }
-  await updateTimeZone(userId, parsed.data.timeZone);
-  res.json(await saveTest(userId, parsed.data.test));
+  const { test, timeZone } = parseInput(TestBodySchema, req.body, 'test');
+  await updateTimeZone(userId, timeZone);
+  res.json(await saveTest(userId, test));
 });
