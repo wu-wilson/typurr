@@ -40,7 +40,7 @@ The shared components in `components/common/` carry these sizes, so a screen use
 - **Tip** (`.tip`): a few words in white `text-caption` on ink, like `Tooltip`'s, a cat's name in the cafe and the numbers on a result's chart and the key map. A key's opens on focus only from the keyboard, since a window coming forward hands old focus back.
 - **Cat tile** (`CatTile`): the 2x sprite on a 52px hairline, the name in 12.5/500 and a 15px footer, with a 1px `line` inset. Out is the tint with Out in `acc-t`, and a tile whose page is open, or whose cat waits for a seat, has a 2px `acc` ring. An unmet tile is the wash with the silhouette.
 - **Account menu** (`AccountMenu`): 248px with 34px rows (44 on a touch screen, 48 in a phone's sheet), the avatar, name and email at its head, then Account, Settings and Sign out. It scrolls itself in a window too short for it, since it hangs from the sticky header.
-- **Sheet** (`Sheet`): white, a 36 by 4 grab bar, the title and a 44px Done, over a 0.30 scrim that fades as the sheet is dragged down.
+- **Sheet** (`Sheet`): white, a 36 by 4 grab bar, the title and a 44px Done, over a 0.30 scrim that fades as the sheet is dragged down. The account menu's (`bare`) keeps its title and Done out of sight until Done takes focus, so a screen reader or a keyboard can still close it.
 - **The reveals** (`RevealShell`): a 520px card over a 0.34 scrim that covers the whole window, with a cat at 4x on its top edge: a box's new cat, or the worn cat on a gift's. A gift's card sits higher (`tall`), its `tint` stage holding the gift's 120px tile (`GiftTile`, 112 on a phone) over flat `acc` rays (`GiftRays`), then the message in quotes and a quiet `text-label` button in place of a filled one.
 
 ## Typography
