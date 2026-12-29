@@ -5,19 +5,14 @@ import { sessionOf } from '../middleware/session';
 import { GiftParamsSchema } from '../schemas/giftParams';
 import { claimGift } from '../services/gifts';
 
-import { formatIssues } from '../lib/formatIssues';
+import { parseInput } from '../lib/parseInput';
 
 export const giftsRouter = Router();
 
 giftsRouter.post('/gifts/:id/claim', accountLimiter, async (req, res) => {
   const { userId } = sessionOf(res);
-  const parsed = GiftParamsSchema.safeParse(req.params);
-  if (!parsed.success) {
-    console.warn(`Invalid gift: ${formatIssues(parsed.error.issues)}`);
-    res.status(400).json({ error: 'Invalid gift' });
-    return;
-  }
-  const claim = await claimGift(userId, parsed.data.id);
+  const { id } = parseInput(GiftParamsSchema, req.params, 'gift');
+  const claim = await claimGift(userId, id);
   if (!claim) {
     res.status(404).json({ error: 'Gift not found' });
     return;

@@ -5,19 +5,14 @@ import { sessionOf } from '../middleware/session';
 import { OpenBoxBodySchema } from '../schemas/openBoxBody';
 import { openBox } from '../services/boxes';
 
-import { formatIssues } from '../lib/formatIssues';
+import { parseInput } from '../lib/parseInput';
 
 export const boxesRouter = Router();
 
 boxesRouter.post('/boxes', boxesLimiter, async (req, res) => {
   const { userId } = sessionOf(res);
-  const parsed = OpenBoxBodySchema.safeParse(req.body);
-  if (!parsed.success) {
-    console.warn(`Invalid box: ${formatIssues(parsed.error.issues)}`);
-    res.status(400).json({ error: 'Invalid box' });
-    return;
-  }
-  const outcome = await openBox(userId, parsed.data.requestId, parsed.data.kind);
+  const { requestId, kind } = parseInput(OpenBoxBodySchema, req.body, 'box');
+  const outcome = await openBox(userId, requestId, kind);
   switch (outcome.status) {
     case 'opened':
       res.json({ cat: outcome.cat, kibble: outcome.kibble, worn: outcome.worn });

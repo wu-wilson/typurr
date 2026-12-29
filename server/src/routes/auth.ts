@@ -13,6 +13,7 @@ import { createSession, endSession } from '../services/sessions';
 import { findOrCreateUser, updateTimeZone } from '../services/users';
 
 import { describeError } from '../lib/describeError';
+import { describeWithStack } from '../lib/describeWithStack';
 import { HttpError } from '../lib/httpError';
 
 import type { NextFunction, Request, Response } from 'express';
@@ -110,7 +111,7 @@ signInRouter.get('/auth/google/callback', signInLimiter, async (req, res) => {
 
 function landBackOnFailure(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
   if (err instanceof HttpError && err.status === 429) console.warn(`Sign in didn't finish: ${err.message}`);
-  else console.error(`Sign in failed: ${describeError(err instanceof DatabaseUnavailableError ? err.cause : err)}`);
+  else console.error(`Sign in failed: ${err instanceof DatabaseUnavailableError ? describeError(err.cause) : describeWithStack(err)}`);
   landBack(res, null);
 }
 
