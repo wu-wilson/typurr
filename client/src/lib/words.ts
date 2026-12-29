@@ -112,22 +112,25 @@ function pickFrom(words: readonly string[]): string {
   return words[pickInt(0, words.length - 1)];
 }
 
-function timesIn(word: string, letter: string): number {
-  return word.split(letter).length - 1;
-}
+function createPracticePicker(letters: readonly string[]): (recent: readonly string[]) => string {
+  const isOrdinary = (word: string): boolean => !letters.some((letter) => word.includes(letter));
+  const practiceWords = ENGLISH.filter((word) => !isOrdinary(word)).map((word) => ({ word, times: letters.map((letter) => word.split(letter).length - 1) }));
+  let seen = letters.map(() => 0);
 
-function pickPracticeWord(seen: ReadonlyMap<string, number>, recent: readonly string[]): string {
-  const isOrdinary = (word: string): boolean => ![...seen.keys()].some((letter) => word.includes(letter));
-  const ordinary = pickFrom(ENGLISH);
-  if (isOrdinary(ordinary) && Math.random() < KEEP_ORDINARY_CHANCE) return ordinary;
-  const average = [...seen.values()].reduce((sum, count) => sum + count, 0) / seen.size;
-  const lead = (word: string): number => [...seen].reduce((sum, [letter, count]) => sum + timesIn(word, letter) * (count - average), 0);
-  const turns = ENGLISH.filter((word) => !isOrdinary(word) && !recent.includes(word)).map((word) => ({ word, at: lead(word) + Math.random() * TURN_SPREAD }));
-  return turns.reduce((first, turn) => (turn.at < first.at ? turn : first)).word;
+  return (recent) => {
+    const ordinary = pickFrom(ENGLISH);
+    if (isOrdinary(ordinary) && Math.random() < KEEP_ORDINARY_CHANCE) return ordinary;
+    const average = seen.reduce((sum, count) => sum + count, 0) / seen.length;
+    const lead = (times: readonly number[]): number => times.reduce((sum, count, index) => sum + count * (seen[index] - average), 0);
+    const turns = practiceWords.filter(({ word }) => !recent.includes(word)).map(({ word, times }) => ({ word, times, at: lead(times) + Math.random() * TURN_SPREAD }));
+    const next = turns.reduce((first, turn) => (turn.at < first.at ? turn : first));
+    seen = seen.map((count, index) => count + next.times[index]);
+    return next.word;
+  };
 }
 
 export function createWordStream(options: WordOptions): WordStream {
-  const seen = options.practiceLetters && new Map(options.practiceLetters.map((letter) => [letter, 0]));
+  const pickWord = options.practiceLetters ? createPracticePicker(options.practiceLetters) : () => pickFrom(ENGLISH);
   let recent: string[] = [];
   let sentenceLeft = 0;
   let sentenceStart = true;
@@ -137,10 +140,9 @@ export function createWordStream(options: WordOptions): WordStream {
     let base = previous;
     while (base === previous) {
       if (options.numbers && Math.random() < NUMBER_SHARE) base = makeNumber();
-      else base = seen ? pickPracticeWord(seen, recent) : pickFrom(ENGLISH);
+      else base = pickWord(recent);
     }
     recent = [base, ...recent].slice(0, RECENT_WORDS);
-    seen?.forEach((count, letter) => seen.set(letter, count + timesIn(base, letter)));
     return base;
   }
 
