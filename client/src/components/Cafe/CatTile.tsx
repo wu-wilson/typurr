@@ -62,7 +62,15 @@ export const CatTile: React.FC<CatTileProps> = ({ id, mode, out, selected, waiti
 
   if (mode === 'select') {
     return (
-      <button type="button" role="checkbox" aria-checked={out} aria-label={spoken} data-cat={id} className={`${FRAME} ${surface}`} onClick={() => onToggle(id)}>
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={out}
+        aria-label={`${spoken}${waiting ? ', waiting' : ''}`}
+        data-cat={id}
+        className={`${FRAME} ${surface}`}
+        onClick={() => onToggle(id)}
+      >
         {body}
         <span className="flex h-[15px] items-center text-caption leading-none">
           {waiting ? <span className="font-medium text-acc-t">Waiting</span> : <OutBox on={out} />}
@@ -75,6 +83,7 @@ export const CatTile: React.FC<CatTileProps> = ({ id, mode, out, selected, waiti
     <a
       href={`/cafe/${id}`}
       aria-label={`${spoken}${out ? ', out' : ''}`}
+      aria-current={selected ? 'page' : undefined}
       data-cat={id}
       className={`${FRAME} ${surface}`}
       onClick={(event) => openInPlace(event, () => onOpen(id))}
@@ -116,6 +125,7 @@ export const UnmetTile: React.FC<UnmetTileProps> = ({ id, selected = false, onOp
     <button
       type="button"
       aria-label={`${cat.name}, locked, ${rarityWord(cat.rarity)}`}
+      aria-current={selected ? 'true' : undefined}
       data-unmet={id}
       onClick={() => onOpen(id)}
       className={`${FRAME} bg-wash ${selected ? 'shadow-picked' : 'hover:shadow-strong'}`}
