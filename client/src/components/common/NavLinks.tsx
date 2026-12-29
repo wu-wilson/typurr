@@ -18,7 +18,7 @@ export const NavLinks: React.FC = () => (
         to={place.to}
         end={place.to === '/'}
         className={({ isActive }) =>
-          `relative flex items-center px-3 text-[14px] focus-visible:-outline-offset-4 ${isActive ? 'font-medium text-rail-ink nav-line after:absolute after:inset-x-3 after:top-[calc(50%+0.5em+7px)] after:h-0.5 after:rounded-2xs after:bg-acc' : 'text-rail-ink-2 hover:text-rail-ink'}`
+          `relative flex items-center px-3 focus-visible:-outline-offset-4 ${isActive ? 'font-medium text-rail-ink nav-line after:absolute after:inset-x-3 after:top-[calc(50%+0.5em+7px)] after:h-0.5 after:rounded-2xs after:bg-acc' : 'text-rail-ink-2 hover:text-rail-ink'}`
         }
       >
         {place.label}
