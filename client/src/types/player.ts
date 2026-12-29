@@ -26,7 +26,7 @@ export type SaveOutcome = { ok: true; saved: SavedTest } | { ok: false; reason: 
 
 type ServerOutcome = { ok: true } | Failed;
 
-type DownloadOutcome = { ok: true; name: string } | Failed;
+type DownloadOutcome = { ok: true; name: string } | { ok: false; reason: 'limited' } | Failed;
 
 export type ChangeOutcome = ServerOutcome | { ok: false; reason: 'replaced' };
 

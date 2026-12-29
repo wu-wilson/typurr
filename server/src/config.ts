@@ -33,4 +33,5 @@ export const config = {
   writeRateLimitPerHour: parseIntEnv(process.env.WRITE_RATE_LIMIT_PER_HOUR, 1000),
   signInRateLimitPerHour: parseIntEnv(process.env.SIGN_IN_RATE_LIMIT_PER_HOUR, 100),
   readRateLimitPerHour: parseIntEnv(process.env.READ_RATE_LIMIT_PER_HOUR, 1000),
+  exportRateLimitPerHour: parseIntEnv(process.env.EXPORT_RATE_LIMIT_PER_HOUR, 5),
 } as const;

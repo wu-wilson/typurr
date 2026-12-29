@@ -32,7 +32,7 @@ For kibble, run `INSERT INTO kibble_gifts (amount) VALUES (500);` in the same `p
 ## Tests
 
 - A test starts on the first character other than a space, pauses on blur, resumes on a character key or a click on the words, and ends unsaved after 10 seconds without a key. Tab restarts only with Quick restart on, and Enter starts the next test from results.
-- Signed in, a test other than practice saves the moment it ends: the result shows at once and takes the server's numbers, a failed save offers Try again and saves once, one that fails after Next test says so in the page's message once no test runs, and a refused test (10 words in under a second) says it didn't add up.
+- Signed in, a test other than practice saves the moment it ends: the result shows at once and takes the server's numbers, a failed save offers Try again and saves once, on the result or, once Next test or another page takes its place, in the page's message while no test runs, and a refused test (10 words in under a second) says it didn't add up.
 - Signed in, results show wpm, accuracy, the chart and the kibble line, which names the daily cap from the day's fifth earning test on, and a new best only after a faster test in the same combination.
 - Practice these keys, under the letters Stats lists, starts a test of them in the combination picked there. Practice sends nothing and earns nothing, lasts through Tab, Same words and other pages, and ends with Back to normal tests, a reload or a sign out. The next normal test saves and earns as before.
 - Stats split by the 28 combinations and four ranges. In each, of the letters missed more than once, the five toughest are listed from the first test, and the key map shades them all from the fifth, in three steps of error rate.
@@ -52,4 +52,4 @@ For kibble, run `INSERT INTO kibble_gifts (amount) VALUES (500);` in the same `p
 - A 401 on any call after the first load lands signed out with "You were signed out.", and the result of a test it caught says it wasn't saved instead.
 - Sign out lands on a guest's Type screen, Delete my account on the deleted page with three boxes waiting, and other open tabs sign out too.
 - An account whose `time_zone` Postgres doesn't know, like `US/Pacific-New`, still opens, its day in UTC until a test or a sign in sends a zone Postgres knows.
-- Download my data saves the account's file, and Reduce motion and Sound stay on the device.
+- Download my data saves the account's file, up to 5 times an hour, and past that says to try again in an hour. Reduce motion and Sound stay on the device.
