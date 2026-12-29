@@ -16,7 +16,7 @@ export const RANGE_SHORT: Record<StatsRange, string> = { today: 'Today', '7d': '
 
 const RANGE_ENDINGS: Record<StatsRange, string> = { today: ' today', '7d': ' in the last 7 days', '30d': ' in the last 30 days', all: '' };
 
-const WORDS_TEST_TIME: Record<number, string> = { 10: 'about 10 seconds', 25: 'about 25 seconds', 50: 'under a minute', 100: 'about a minute and a half' };
+const WORDS_TEST_TIME: Record<number, string> = { 10: 'about 10 seconds', 25: 'about 30 seconds', 50: 'about a minute', 100: 'about two minutes' };
 
 const DAY_MS = 86_400_000;
 
