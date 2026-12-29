@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { CatInfo } from './CatInfo';
 import { RetryLine } from './RetryLine';
 import { WearControls } from './WearControls';
+import { LoadingLine } from '../common/LoadingLine';
 import { Swatches } from '../common/Swatches';
 
 import { useCatPage } from '../../hooks/useCatPage';
@@ -45,26 +46,27 @@ interface CatFactsProps {
   id: string;
   met: { metAt: string; box: number } | null;
   together: CatPage | null;
+  failed: boolean;
 }
 
-const CatFacts: React.FC<CatFactsProps> = ({ id, met, together }) => (
-  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-small">
+const CatFacts: React.FC<CatFactsProps> = ({ id, met, together, failed }) => (
+  <dl className="grid grid-cols-[7em_1fr] gap-x-4 gap-y-2 text-small">
     <dt className="text-ink-3">Trait</dt>
     <dd className="text-ink-2">{CAST_BY_ID.get(id)?.trait}</dd>
-    {together && (
-      <>
-        <dt className="text-ink-3">Tests together</dt>
-        <dd className="font-mono">{together.testsTogether}</dd>
-        <dt className="text-ink-3">Best together</dt>
-        {together.bestTogether === null ? <dd className="text-ink-3">none yet</dd> : <dd className="font-mono">{formatSpeed(together.bestTogether)} wpm</dd>}
-      </>
-    )}
     {met && (
       <>
         <dt className="text-ink-3">Unlocked</dt>
         <dd className="text-ink-2">
           {spokenDate(met.metAt)}, in your {ordinal(met.box)} box
         </dd>
+      </>
+    )}
+    {!failed && (
+      <>
+        <dt className="text-ink-3">Tests together</dt>
+        {together ? <dd className="font-mono">{together.testsTogether}</dd> : <dd><LoadingLine key={id}>Counting your tests</LoadingLine></dd>}
+        <dt className="text-ink-3">Best together</dt>
+        {together?.bestTogether === null ? <dd className="text-ink-3">none yet</dd> : <dd className="font-mono">{together && `${formatSpeed(together.bestTogether)} wpm`}</dd>}
       </>
     )}
   </dl>
@@ -90,7 +92,7 @@ export const CatBody: React.FC<CatBodyProps> = ({ id, picture, onRetryPicture, c
       <CatInfo id={id} headingRef={headingRef} pictureFailed={picture === 'failed'} onRetryPicture={retryFromName(onRetryPicture)} />
       <LookRow id={id} />
       <WearControls id={id} catRef={catRef} />
-      <CatFacts id={id} met={met} together={together} />
+      <CatFacts id={id} met={met} together={together} failed={error !== null} />
       <RetryLine title={error} onRetry={retryFromName(retry)}>
         Everything else here works.
       </RetryLine>
