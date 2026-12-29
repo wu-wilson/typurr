@@ -34,7 +34,7 @@ export const SpeedSection: React.FC<SpeedSectionProps> = ({ kind, range, stats, 
     <Card className="min-w-0">
       <section aria-label="Speed" className="flex flex-col p-3.5 md:px-5 md:py-[18px]">
         <div className="flex items-center gap-3">
-          <h2 className="min-w-0 flex-1 text-section max-md:text-[15px]">{full ? `Last ${CHART_TESTS} tests` : rangeCount(range, count)}</h2>
+          <h2 className="min-w-0 flex-1 text-section max-md:text-phone">{full ? `Last ${CHART_TESTS} tests` : rangeCount(range, count)}</h2>
           <ChartLegend />
         </div>
         <div className="mt-3">

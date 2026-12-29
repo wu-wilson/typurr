@@ -26,7 +26,7 @@ import type { UseCafeGridResult } from '../../hooks/useCafeGrid';
 import type { UseNotMetResult } from '../../hooks/useCafeNav';
 
 const OutRow: React.FC<{ out: number; onChoose: () => void }> = ({ out, onChoose }) => (
-  <div className="mt-2.5 flex min-h-11 items-center gap-3 text-[15px]">
+  <div className="mt-2.5 flex min-h-11 items-center gap-3 text-phone">
     <b className="font-medium">{out ? `${out} of ${SEATS} out` : 'Nobody out'}</b>
     <button type="button" data-choose-out className="lnk tap relative ml-auto" onClick={onChoose}>
       Choose who's out

@@ -62,7 +62,7 @@ A tuned value wins where it differs from the rule. Every look's `acc-t` and `err
 
 `font-sans`, the default, is Lexend, and `font-mono` is Chivo Mono, with a plain zero.
 
-The scale is the theme's `--text-*` tokens (each role sets size, line height and tracking, and a weight where the table has one):
+The scale is the theme's `--text-*` tokens (each role sets size, line height and tracking, and a weight where the table has one, but `text-phone` sets only the size):
 
 | Class | Size | Use |
 |---|---|---|
@@ -72,6 +72,7 @@ The scale is the theme's `--text-*` tokens (each role sets size, line height and
 | `text-name` | 24/500 | A cat page's name |
 | `text-section` | 17/500 | Section heads |
 | `text-message` | 15.5/500 | A message's title, like Three cats are waiting for you. |
+| `text-phone` | 15 | A phone's checkboxes, sheet rows, Done, Stats headings and the cafe's line on who's out |
 | `text-body` | 14 | Bios, settings rows, prose |
 | `text-ui` | 13.5 | Buttons, tabs, dropdowns, checkboxes |
 | `text-small` | 13 | Meta lines, the kibble line, notes |

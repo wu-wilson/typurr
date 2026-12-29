@@ -30,7 +30,7 @@ export const Segmented = <T extends string>({ options, value, onChange, label, t
             aria-pressed={on}
             aria-label={option.name}
             onClick={() => onChange(option.value)}
-            className={`tap relative inline-flex items-center justify-center whitespace-nowrap rounded-sm leading-none max-md:min-w-11 pointer-coarse:min-w-11 ${large ? 'h-10 px-4 text-[15px]' : `h-7 text-small ${mono ? 'px-[11px]' : 'px-3'}`} ${mono ? 'font-mono' : ''} ${on ? chosen : 'text-ink-3 hover:text-ink'}`}
+            className={`tap relative inline-flex items-center justify-center whitespace-nowrap rounded-sm leading-none max-md:min-w-11 pointer-coarse:min-w-11 ${large ? 'h-10 px-4 text-phone' : `h-7 text-small ${mono ? 'px-[11px]' : 'px-3'}`} ${mono ? 'font-mono' : ''} ${on ? chosen : 'text-ink-3 hover:text-ink'}`}
           >
             {option.label}
           </button>

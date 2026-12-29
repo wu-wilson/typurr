@@ -17,7 +17,7 @@ interface SheetRowProps {
 
 const SheetRow: React.FC<SheetRowProps> = ({ label, children }) => (
   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 py-2">
-    <span className="text-[15px]">{label}</span>
+    <span className="text-phone">{label}</span>
     {children}
   </div>
 );

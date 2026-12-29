@@ -11,7 +11,7 @@ The pixel art is the cats, the mystery box with its peeking cat and the logo (th
 
 ## Tokens and theming
 
-- Every color, size and layer is a token: custom properties in `index.css`, mapped to classes by its `@theme`. Never hardcode hex in a component (no `bg-[#ABC]`), and use the type scale (`text-body`, `text-ui`, `font-mono text-stat`) rather than raw sizes where a role fits. The `design-tokens` skill lists them.
+- Every color, layer and shared text size is a token: custom properties in `index.css`, mapped to classes by its `@theme`. Never hardcode hex in a component (no `bg-[#ABC]`), and use the type scale (`text-body`, `text-ui`, `font-mono text-stat`) rather than raw sizes where a role fits. The `design-tokens` skill lists them. A text size only one or two places need stays raw, like a phone's 52px result or a text field's 16px for a finger, and text with no size class on it or around it is the page's 14px.
 - The only literal colors in `index.css` are the fixed tokens, the room's warm floor and its gray palette, the primary button's hover and pressed shades and its key hint, and Continue with Google.
 - A translucent color is `color-mix` in an arbitrary value, like the block caret's `bg-[color-mix(in_srgb,var(--acc)_30%,transparent)]`. It's the one form the app uses, and it renders the same in every look.
 
