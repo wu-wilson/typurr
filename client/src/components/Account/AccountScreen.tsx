@@ -35,9 +35,9 @@ const AccountPage: React.FC<AccountPageProps> = ({ phase, onDelete, onReset }) =
   };
 
   return (
-    <PageLayout title="Account" notices={false} className="pb-16 md:pt-8">
+    <PageLayout title="Account" className="pb-16 md:pt-8">
       <h1 className="hidden text-title md:block">Account</h1>
-      <Notices spacing="pt-4" />
+      <Notices />
       <div className="max-md:pt-5 md:mt-6 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-12">
         <ProfileHeader />
         <div className="min-w-0 max-md:mt-6">

@@ -49,12 +49,12 @@ export const NotMet: React.FC<NotMetProps> = ({ id, phone, onClose, choosing = f
 
   if (phone) {
     return (
-      <PageLayout title={name} phoneBar="back" onBack={onClose} notices={false} className="pb-10">
+      <PageLayout title={name} phoneBar="back" onBack={onClose} className="pb-10">
         <section ref={ref} aria-label={`${name}, locked`} tabIndex={-1} className="focus:no-ring">
           <div className="bleed">
             <CatStage id={null} />
           </div>
-          <Notices spacing="pt-4" />
+          <Notices />
           <NotMetBody id={id} choosing={false} />
         </section>
       </PageLayout>
