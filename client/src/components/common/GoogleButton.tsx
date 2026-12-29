@@ -1,11 +1,9 @@
-import React, { useRef } from 'react';
+import React from 'react';
 
-import { LiveRegion } from './LiveRegion';
 import { Message } from './Message';
 
 import { useAfterDelay } from '../../hooks/useAfterDelay';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
-import { useRetryFocus } from '../../hooks/useRetryFocus';
 import { usePlayer } from '../../store/player';
 import { useUi } from '../../store/ui';
 
@@ -34,36 +32,28 @@ export function useSignInLines(onPage = true): UseSignInLinesResult {
 }
 
 interface GoogleButtonProps {
-  full?: boolean;
-  bare?: boolean;
+  ref?: React.Ref<HTMLButtonElement>;
+  className: string;
 }
 
-export const GoogleButton: React.FC<GoogleButtonProps> = ({ full = false, bare = false }) => {
+export const GoogleButton: React.FC<GoogleButtonProps> = ({ ref, className }) => {
   const status = usePlayer((state) => state.signInStatus);
   const signIn = usePlayer((state) => state.signIn);
-  const { line, cancel } = useSignInLines(bare);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  useRetryFocus(status === 'waiting' && !bare, buttonRef);
   const waiting = status === 'waiting' || status === 'signingIn';
   let label = 'Continue with Google';
   if (status === 'waiting') label = 'Waiting for Google';
   else if (status === 'signingIn') label = 'Signing in';
 
   return (
-    <div className={`flex flex-col text-left ${full ? 'w-full' : 'self-start'}`}>
-      <LiveRegion>{!bare && status === 'failed' && <div className="mb-3">{line}</div>}</LiveRegion>
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={waiting ? undefined : signIn}
-        aria-disabled={waiting}
-        className={`gbtn tap relative ${full ? 'w-full' : 'w-[220px]'} ${waiting ? 'gbtn-wait' : ''}`}
-      >
-        <i className={`gbtn-g ${waiting ? 'opacity-[0.38]' : ''}`} aria-hidden="true" />
-        <span className="flex-1 text-center">{label}</span>
-      </button>
-      <LiveRegion>{!bare && status === 'waiting' && line && <div className="mt-3">{line}</div>}</LiveRegion>
-      {!bare && cancel && <div className="mt-3 flex max-md:pb-3.5 pointer-coarse:pb-3.5">{cancel}</div>}
-    </div>
+    <button
+      ref={ref}
+      type="button"
+      onClick={waiting ? undefined : signIn}
+      aria-disabled={waiting}
+      className={`gbtn tap relative ${waiting ? 'gbtn-wait' : ''} ${className}`}
+    >
+      <i className={`gbtn-g ${waiting ? 'opacity-[0.38]' : ''}`} aria-hidden="true" />
+      <span className="flex-1 text-center">{label}</span>
+    </button>
   );
 };

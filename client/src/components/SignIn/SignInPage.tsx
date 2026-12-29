@@ -34,7 +34,7 @@ export const SignInPage: React.FC<SignInPageProps> = ({ title, line }) => {
       <div className="mt-7 flex flex-col gap-5 md:grid md:grid-cols-[auto_auto_1fr] md:items-center md:gap-y-0">
         <p className="text-pretty text-body text-ink-2">{line}</p>
         <div className="flex flex-col items-start md:contents">
-          <GoogleButton bare />
+          <GoogleButton className="w-[220px] self-start" />
           <div ref={linesRef} className="flex flex-col items-start md:col-span-2 md:col-start-2 md:row-start-2">
             <LiveRegion>{signIn.line && <div className="mt-3">{signIn.line}</div>}</LiveRegion>
             {signIn.cancel && <div className="mt-3 max-md:pb-1.5">{signIn.cancel}</div>}
