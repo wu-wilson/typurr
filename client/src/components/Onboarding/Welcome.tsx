@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { BoxRow } from './BoxRow';
+import { BoxRow } from '../common/BoxRow';
 import { Button } from '../common/Button';
 import { GoogleButton, useSignInLines } from '../common/GoogleButton';
 import { LoadingLine } from '../common/LoadingLine';
