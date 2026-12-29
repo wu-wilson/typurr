@@ -4,9 +4,11 @@ import { Route, Routes, useLocation } from 'react-router';
 import { AboutScreen } from './components/About/AboutScreen';
 import { AccountScreen } from './components/Account/AccountScreen';
 import { CafeRoute } from './components/Cafe/CafeRoute';
+import { Broken } from './components/common/Broken';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { LoadingLine } from './components/common/LoadingLine';
 import { NotFound } from './components/common/NotFound';
+import { PageLayout } from './components/common/PageLayout';
 import { Unreachable } from './components/common/Unreachable';
 import { GiftReveal } from './components/Reveal/GiftReveal';
 import { SettingsScreen } from './components/Settings/SettingsScreen';
@@ -61,7 +63,14 @@ export const App: React.FC = () => {
       {auth === 'loading' && <LoadingLine className="flex min-h-dvh items-center justify-center">Waking everyone up</LoadingLine>}
       {auth === 'unreachable' && <Unreachable />}
       {ready && !launching && (
-        <ErrorBoundary resetKey={key}>
+        <ErrorBoundary
+          resetKey={key}
+          fallback={
+            <PageLayout title="Something broke" phoneBar="brand" notices={false}>
+              <Broken />
+            </PageLayout>
+          }
+        >
           <Routes>
             <Route path="/" element={<TestScreen />} />
             <Route path="/cafe/:cat?" element={<CafeRoute />} />
