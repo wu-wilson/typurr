@@ -1,6 +1,6 @@
-import { chartShape } from '../Results/chart';
+import { chartShape } from '../common/chartShape';
 
-import type { ChartPoint, ChartShape } from '../Results/chart';
+import type { ChartPoint, ChartShape } from '../common/chartShape';
 
 const SPEED_STEPS = [5, 10, 15, 20, 25, 30, 40, 50, 100, 200];
 
