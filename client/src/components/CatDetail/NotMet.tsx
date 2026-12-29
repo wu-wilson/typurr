@@ -1,14 +1,11 @@
-import React, { useRef } from 'react';
+import React from 'react';
 
-import { CLOSE, PANEL, useOpened } from './CatPanel';
 import { CatStage } from './CatStage';
+import { PanelFrame, useOpened } from './PanelFrame';
 import { ButtonLink } from '../common/Button';
-import { IconButton } from '../common/IconButton';
 import { PageLayout } from '../common/PageLayout';
 import { RarityLine } from '../common/RarityStars';
 import { Notices } from '../Notices/Notices';
-
-import { useEscape } from '../../hooks/useEscape';
 
 import { CAST_BY_ID, catName } from '../../constants/cats';
 import { BOX_COST } from '../../constants/economy';
@@ -34,40 +31,30 @@ const NotMetBody: React.FC<{ id: string; choosing: boolean }> = ({ id, choosing 
   );
 };
 
-interface NotMetProps {
+interface NotMetPageProps {
   id: string;
-  phone: boolean;
   onClose: () => void;
-  choosing?: boolean;
 }
 
-export const NotMet: React.FC<NotMetProps> = ({ id, phone, onClose, choosing = false }) => {
-  const ref = useRef<HTMLElement>(null);
-  const name = catName(id);
-  useEscape(onClose);
-  useOpened(ref, id);
+export const NotMetPage: React.FC<NotMetPageProps> = ({ id, onClose }) => (
+  <PageLayout title={catName(id)} phoneBar="back" onBack={onClose} className="pb-10">
+    <section ref={useOpened(id, onClose)} aria-label={`${catName(id)}, locked`} tabIndex={-1} className="focus:no-ring">
+      <div className="bleed">
+        <CatStage id={null} />
+      </div>
+      <Notices />
+      <NotMetBody id={id} choosing={false} />
+    </section>
+  </PageLayout>
+);
 
-  if (phone) {
-    return (
-      <PageLayout title={name} phoneBar="back" onBack={onClose} className="pb-10">
-        <section ref={ref} aria-label={`${name}, locked`} tabIndex={-1} className="focus:no-ring">
-          <div className="bleed">
-            <CatStage id={null} />
-          </div>
-          <Notices />
-          <NotMetBody id={id} choosing={false} />
-        </section>
-      </PageLayout>
-    );
-  }
-  return (
-    <aside ref={ref} aria-label={`${name}, locked`} tabIndex={-1} className={PANEL}>
-      <CatStage id={null}>
-        <span className={CLOSE}>
-          <IconButton icon="close" label="Close" onClick={onClose} />
-        </span>
-      </CatStage>
-      <NotMetBody id={id} choosing={choosing} />
-    </aside>
-  );
-};
+interface NotMetPanelProps extends NotMetPageProps {
+  choosing: boolean;
+}
+
+export const NotMetPanel: React.FC<NotMetPanelProps> = ({ id, onClose, choosing }) => (
+  <PanelFrame id={id} label={`${catName(id)}, locked`} onClose={onClose}>
+    <CatStage id={null} onClose={onClose} />
+    <NotMetBody id={id} choosing={choosing} />
+  </PanelFrame>
+);
