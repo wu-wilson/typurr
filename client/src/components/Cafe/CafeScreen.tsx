@@ -2,7 +2,7 @@ import React from 'react';
 
 import { CafeEmpty } from './CafeEmpty';
 import { CafeMain } from './CafeMain';
-import { NotMet } from '../CatDetail/NotMet';
+import { NotMetPage } from '../CatDetail/NotMet';
 import { PageLayout } from '../common/PageLayout';
 import { StarterFlow } from '../Onboarding/StarterFlow';
 import { SignInPage } from '../SignIn/SignInPage';
@@ -26,7 +26,7 @@ const Cafe: React.FC<CafeProps> = ({ open }) => {
   const title = open ? catName(open) : 'Cafe';
   useCafeReturn(open);
 
-  if (phone && notMet.open !== null) return <NotMet id={notMet.open} phone onClose={notMet.close} />;
+  if (phone && notMet.open !== null) return <NotMetPage id={notMet.open} onClose={notMet.close} />;
 
   return (
     <PageLayout title={title} notices={false}>

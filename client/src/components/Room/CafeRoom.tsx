@@ -58,11 +58,12 @@ const Boxes: React.FC<{ spots: Place[] }> = ({ spots }) => {
 };
 
 interface CafeRoomProps {
+  notices: React.ReactNode;
   cats?: string[];
   boxes?: number;
 }
 
-export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, boxes = 0 }) => {
+export const CafeRoom: React.FC<CafeRoomProps> = ({ notices, cats, boxes = 0 }) => {
   const bandRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const scale = useRoomScale();
@@ -145,33 +146,37 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ cats, boxes = 0 }) => {
   const everyoneById = [...seated, ...walks.filter((walk) => walk.way === 'home')].sort((a, b) => a.id.localeCompare(b.id));
 
   return (
-    <div className="max-md:-mt-px md:mt-[18px]">
-      <div ref={bandRef} className="bleed border-y border-rail-line">
-        {bare ? (
-          <Room scale={scale} gray={gray}>
-            {BARE_CAFE.filter(({ art }) => boxes === 0 || art !== 'bookshelf' || available >= LEAST_ROOM_FOR_SHELF_AND_BOXES).map(({ art, place }) => (
-              <Prop key={art} art={art} {...place} />
-            ))}
-            <Boxes spots={BOX_SPOTS.bare.slice(0, boxes)} />
-          </Room>
-        ) : (
-          <div ref={scrollerRef} className="no-scrollbar overflow-x-auto overflow-y-hidden">
-            <Room scale={scale} gray={gray} width={width}>
-              {groups.map((group) => (
-                <div key={group.id} className="absolute inset-y-0" style={{ left: group.x * scale, width: group.width * scale }}>
-                  {group.props.map(({ art, place }) => (
-                    <Prop key={art} art={art} {...place} />
-                  ))}
-                  {group.id === 'bed' && <Bed cuddle={cuddle} />}
-                  {group.id === 'bed' && <Boxes spots={BOX_SPOTS.full.slice(0, boxes)} />}
-                </div>
+    <>
+      {!phone && notices}
+      <div className="max-md:-mt-px md:mt-[18px]">
+        <div ref={bandRef} className="bleed border-y border-rail-line">
+          {bare ? (
+            <Room scale={scale} gray={gray}>
+              {BARE_CAFE.filter(({ art }) => boxes === 0 || art !== 'bookshelf' || available >= LEAST_ROOM_FOR_SHELF_AND_BOXES).map(({ art, place }) => (
+                <Prop key={art} art={art} {...place} />
               ))}
-              {everyoneById.map(cat)}
+              <Boxes spots={BOX_SPOTS.bare.slice(0, boxes)} />
             </Room>
-          </div>
-        )}
+          ) : (
+            <div ref={scrollerRef} className="no-scrollbar overflow-x-auto overflow-y-hidden">
+              <Room scale={scale} gray={gray} width={width}>
+                {groups.map((group) => (
+                  <div key={group.id} className="absolute inset-y-0" style={{ left: group.x * scale, width: group.width * scale }}>
+                    {group.props.map(({ art, place }) => (
+                      <Prop key={art} art={art} {...place} />
+                    ))}
+                    {group.id === 'bed' && <Bed cuddle={cuddle} />}
+                    {group.id === 'bed' && <Boxes spots={BOX_SPOTS.full.slice(0, boxes)} />}
+                  </div>
+                ))}
+                {everyoneById.map(cat)}
+              </Room>
+            </div>
+          )}
+        </div>
+        {pans && <ScrollMarks scroller={scrollerRef} start={PAN_START * scale} />}
       </div>
-      {pans && <ScrollMarks scroller={scrollerRef} start={PAN_START * scale} />}
-    </div>
+      {phone && notices}
+    </>
   );
 };

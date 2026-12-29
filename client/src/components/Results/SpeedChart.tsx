@@ -113,7 +113,7 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
   };
 
   return (
-    <div ref={boxRef} className="relative mt-2 touch-pan-y md:mt-3.5" style={{ height }} onPointerMove={handlePointer} onPointerDown={handlePointer} onPointerLeave={() => setPicked(null)}>
+    <div ref={boxRef} className="relative mt-2 touch-pan-y touch-pinch-zoom md:mt-3.5" style={{ height }} onPointerMove={handlePointer} onPointerDown={handlePointer} onPointerLeave={() => setPicked(null)}>
       <ChartPlot shape={geometry} label={`Speed each second, ${slowest} to ${fastest} wpm, with errors in ${errorSeconds} of ${counted(points.length, 'second')}`}>
         <path
           d={points
@@ -131,7 +131,7 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
           </g>
         )}
       </ChartPlot>
-      {!phone && <ChartLegend errors className="absolute -top-1 right-0" />}
+      {!phone && <ChartLegend errors className="absolute -top-5 right-0" />}
       {point && picked !== null && (
         <p
           ref={tipRef}
