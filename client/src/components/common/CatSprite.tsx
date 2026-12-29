@@ -31,9 +31,10 @@ interface CatSpriteProps {
   carrier?: HTMLElement | null;
   scale?: number;
   label?: string;
+  warm?: boolean;
 }
 
-export const CatSprite: React.FC<CatSpriteProps> = ({ id, pose = 'sit', move, onMoved, from, carrier, scale = 2, label }) => {
+export const CatSprite: React.FC<CatSpriteProps> = ({ id, pose = 'sit', move, onMoved, from, carrier, scale = 2, label, warm = false }) => {
   const reduced = useReducedMotion();
   const [delay] = useState(() => -Math.floor(Math.random() * (pose === 'nap' ? CAT_NAP_MS : CAT_IDLE_MS)));
   const loops = pose === 'sit' || pose === 'nap';
@@ -46,8 +47,8 @@ export const CatSprite: React.FC<CatSpriteProps> = ({ id, pose = 'sit', move, on
   const offset = { '--d': `${delay}ms` } as React.CSSProperties;
 
   useEffect(() => {
-    if (status !== 'loading' && !reduced) warmSheet(id);
-  }, [id, status, reduced]);
+    if (warm && status !== 'loading' && !reduced) warmSheet(id);
+  }, [warm, id, status, reduced]);
 
   const still = looping ? (
     <span

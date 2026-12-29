@@ -15,8 +15,6 @@ import type { OnboardingStage } from '../../hooks/useOnboarding';
 import type { TypingTest } from '../../hooks/useTypingTest';
 
 const READ_AHEAD = 12;
-const FOLLOWS_CARET = 'pointer-fine:absolute pointer-fine:-mt-6 pointer-fine:[translate:var(--caret)]';
-const LINE_TALL = 'pointer-fine:h-12 pointer-fine:text-[36px]';
 
 interface TestViewProps {
   test: TypingTest;
@@ -44,7 +42,7 @@ export const TestView: React.FC<TestViewProps> = ({ test, stage, shown }) => {
   if (!keyboardUp && practiceLetters) onShelf = <Practicing letters={practiceLetters} />;
   else if (!keyboardUp && stage !== null) onShelf = <Onboarding />;
   return (
-    <div className="pointer-fine:relative">
+    <div className="relative">
       <input
         ref={test.inputRef}
         type="text"
@@ -54,7 +52,7 @@ export const TestView: React.FC<TestViewProps> = ({ test, stage, shown }) => {
         autoCorrect="off"
         autoComplete="off"
         spellCheck={false}
-        className={`pointer-events-none absolute left-0 top-0 h-px w-px text-[16px] opacity-0 md:fixed ${FOLLOWS_CARET} ${LINE_TALL}`}
+        className="pointer-events-none absolute -mt-6 h-12 w-px text-[36px] opacity-0"
         data-keyboard-up={keyboardUp || undefined}
         {...handlers}
         onFocus={() => setFocused(true)}

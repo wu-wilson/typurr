@@ -84,6 +84,10 @@ export function useSheetDrag(open: boolean, onClose: () => void): UseSheetDragRe
       press = { pointer: event.pointerId, downY: event.clientY, from: 0, onScrollableList, dragging: false, height: 0, offset: 0, trail: [] };
     };
 
+    const handleSecondFinger = (event: PointerEvent): void => {
+      if (!event.isPrimary && !press?.dragging) press = null;
+    };
+
     const handlePointerMove = (event: PointerEvent): void => {
       if (event.pointerId !== press?.pointer) return;
       if (event.buttons === 0) {
@@ -153,6 +157,7 @@ export function useSheetDrag(open: boolean, onClose: () => void): UseSheetDragRe
     const listening = new AbortController();
     const options = { signal: listening.signal };
     sheet.addEventListener('pointerdown', handlePointerDown, options);
+    window.addEventListener('pointerdown', handleSecondFinger, options);
     sheet.addEventListener('pointermove', handlePointerMove, options);
     sheet.addEventListener('pointerup', handlePointerUp, options);
     sheet.addEventListener('pointercancel', handlePointerCancel, options);
