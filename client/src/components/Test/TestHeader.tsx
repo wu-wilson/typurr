@@ -1,11 +1,11 @@
 import React, { memo } from 'react';
 
 import { Countdown } from './Countdown';
-import { LengthDropdown } from './LengthDropdown';
 import { TestSheet } from './TestSheet';
 import { Checkbox } from '../common/Checkbox';
 import { Icon } from '../common/Icon';
 import { IconButton } from '../common/IconButton';
+import { LengthDropdown } from '../common/LengthDropdown';
 
 import { useTestOptions } from '../../store/test';
 
