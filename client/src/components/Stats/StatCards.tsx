@@ -2,7 +2,7 @@ import React from 'react';
 
 import { RANGE_NAMES, rangeCount, whenAgo } from './statsCopy';
 import { Card } from '../common/Card';
-import { Figure } from '../Results/ResultStat';
+import { Figure } from '../common/Figure';
 
 import { counted, formatSpeed, formatTenths } from '../../lib/format';
 

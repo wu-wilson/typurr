@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { MysteryBox } from '../common/MysteryBox';
+import { MysteryBox } from './MysteryBox';
 
 const SCALE = 2;
 

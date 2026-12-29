@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { BoxRow } from './BoxRow';
+import { BoxRow } from '../common/BoxRow';
 import { Button } from '../common/Button';
 import { CapsLockNote } from '../Test/CapsLockNote';
 import { Shelf, ShelfMessage } from '../Test/Shelf';

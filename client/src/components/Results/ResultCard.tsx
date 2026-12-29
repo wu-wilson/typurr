@@ -3,10 +3,10 @@ import React from 'react';
 import { ResultNumbers } from './ResultNumbers';
 import { ResultStats } from './ResultStats';
 import { SpeedChart } from './SpeedChart';
+import { BoxRow } from '../common/BoxRow';
 import { Card } from '../common/Card';
 import { CatPerch } from '../common/CatPerch';
 import { CatSprite } from '../common/CatSprite';
-import { BoxRow } from '../Onboarding/BoxRow';
 
 import { usePerchScale } from '../../hooks/usePerchScale';
 import { usePlayer } from '../../store/player';
