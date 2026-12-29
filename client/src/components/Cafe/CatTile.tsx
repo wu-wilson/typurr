@@ -62,15 +62,7 @@ export const CatTile: React.FC<CatTileProps> = ({ id, mode, out, selected, waiti
 
   if (mode === 'select') {
     return (
-      <button
-        type="button"
-        role="checkbox"
-        aria-checked={out}
-        aria-label={`${spoken}${waiting ? ', waiting' : ''}`}
-        data-cat={id}
-        className={`${FRAME} ${surface}`}
-        onClick={() => onToggle(id)}
-      >
+      <button type="button" role="checkbox" aria-checked={out} aria-label={spoken} data-cat={id} className={`${FRAME} ${surface}`} onClick={() => onToggle(id)}>
         {body}
         <span className="flex h-[15px] items-center text-caption leading-none">
           {waiting ? <span className="font-medium text-acc-t">Waiting</span> : <OutBox on={out} />}
