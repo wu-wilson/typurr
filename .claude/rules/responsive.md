@@ -31,7 +31,7 @@ Mobile first. The theme in `index.css` has one breakpoint, `md` 768px, where des
 
 ## Touch Targets
 
-- Every tap target on a phone is at least 44px, even when what it belongs to looks smaller. Below `md` or where the pointer is coarse, `.tap` stretches a control's hit area to 44px through an `::after`. `Button`, `IconButton`, `Segmented`, `Tabs`, `Dropdown` and `Checkbox` carry it or grow to 44px on a phone themselves, and text links add `tap relative` or `min-h-11`. A finger meets desktop's layout too, on a tablet or a phone held sideways. What `.tap` can't stretch there grows to 44px itself (`pointer-coarse:h-11`): rows that touch, like a menu's and the toughest keys', and text fields, whose words a stretched area would cover.
+- Every tap target on a phone is at least 44px, even when what it belongs to looks smaller. Below `md` or where the pointer is coarse, `.tap` stretches a control's hit area to 44px through an `::after`. `Button`, `IconButton`, `Segmented`, `Tabs`, `Dropdown` and `Checkbox` carry it or grow to 44px on a phone themselves, and text links add `tap relative` or `min-h-11`. A finger meets desktop's layout too, on a tablet or a phone held sideways. What `.tap` can't stretch there grows to 44px itself (`pointer-coarse:h-11`): what touches, like a menu's rows, the toughest keys and segments side by side (`pointer-coarse:min-w-11`), and text fields, whose words a stretched area would cover. Stats' segments sit 12px apart where they wrap, so neither row's areas cover the other's.
 
 ## Viewport
 
