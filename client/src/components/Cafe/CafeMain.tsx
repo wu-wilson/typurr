@@ -7,7 +7,7 @@ import { CafeHeader } from './CafeHeader';
 import { gridBesidePage } from './grid';
 import { SelectBar } from './SelectBar';
 import { CatPanel } from '../CatDetail/CatPanel';
-import { NotMet } from '../CatDetail/NotMet';
+import { NotMetPanel } from '../CatDetail/NotMet';
 import { Button } from '../common/Button';
 import { ChangeLine } from '../Notices/ChangeLine';
 import { Notices } from '../Notices/Notices';
@@ -75,7 +75,7 @@ export const CafeMain: React.FC<CafeMainProps> = ({ grid, open, notMet }) => {
     if (open) navigate('/cafe');
   };
   let panel: React.ReactNode = null;
-  if (!phone && notMet.open !== null) panel = <NotMet id={notMet.open} phone={false} choosing={draft !== null} onClose={notMet.close} />;
+  if (!phone && notMet.open !== null) panel = <NotMetPanel id={notMet.open} choosing={draft !== null} onClose={notMet.close} />;
   else if (!phone && open) panel = <CatPanel id={open} order={grid.order} />;
 
   return (

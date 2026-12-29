@@ -31,9 +31,14 @@ const NotMetBody: React.FC<{ id: string; choosing: boolean }> = ({ id, choosing 
   );
 };
 
-const NotMetPage: React.FC<{ id: string; name: string; onClose: () => void }> = ({ id, name, onClose }) => (
-  <PageLayout title={name} phoneBar="back" onBack={onClose} notices={false} className="pb-10">
-    <section ref={useOpened(id, onClose)} aria-label={`${name}, locked`} tabIndex={-1} className="focus:no-ring">
+interface NotMetPageProps {
+  id: string;
+  onClose: () => void;
+}
+
+export const NotMetPage: React.FC<NotMetPageProps> = ({ id, onClose }) => (
+  <PageLayout title={catName(id)} phoneBar="back" onBack={onClose} notices={false} className="pb-10">
+    <section ref={useOpened(id, onClose)} aria-label={`${catName(id)}, locked`} tabIndex={-1} className="focus:no-ring">
       <div className="bleed">
         <CatStage id={null} />
       </div>
@@ -43,21 +48,13 @@ const NotMetPage: React.FC<{ id: string; name: string; onClose: () => void }> = 
   </PageLayout>
 );
 
-interface NotMetProps {
-  id: string;
-  phone: boolean;
-  onClose: () => void;
-  choosing?: boolean;
+interface NotMetPanelProps extends NotMetPageProps {
+  choosing: boolean;
 }
 
-export const NotMet: React.FC<NotMetProps> = ({ id, phone, onClose, choosing = false }) => {
-  const name = catName(id);
-
-  if (phone) return <NotMetPage id={id} name={name} onClose={onClose} />;
-  return (
-    <PanelFrame id={id} label={`${name}, locked`} onClose={onClose}>
-      <CatStage id={null} onClose={onClose} />
-      <NotMetBody id={id} choosing={choosing} />
-    </PanelFrame>
-  );
-};
+export const NotMetPanel: React.FC<NotMetPanelProps> = ({ id, onClose, choosing }) => (
+  <PanelFrame id={id} label={`${catName(id)}, locked`} onClose={onClose}>
+    <CatStage id={null} onClose={onClose} />
+    <NotMetBody id={id} choosing={choosing} />
+  </PanelFrame>
+);
