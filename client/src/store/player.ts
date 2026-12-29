@@ -598,8 +598,9 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       const file = await inTurn(askedIn, () => call('/api/account/export'));
       if (askedIn !== session) return { ok: false, reason: 'stale' };
       return { ok: true, name: saveFile(file) };
-    } catch {
-      return { ok: false, reason: askedIn === session ? 'failed' : 'stale' };
+    } catch (err) {
+      if (askedIn !== session) return { ok: false, reason: 'stale' };
+      return { ok: false, reason: err instanceof ApiError && err.status === 429 ? 'limited' : 'failed' };
     }
   },
 

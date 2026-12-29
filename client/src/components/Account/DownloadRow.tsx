@@ -11,7 +11,7 @@ import { useIntoView } from '../../hooks/useIntoView';
 export const DownloadRow: React.FC = () => {
   const { state, start } = useDownload();
   const working = state.status === 'working';
-  const lineRef = useIntoView(state.status === 'done' || state.status === 'failed');
+  const lineRef = useIntoView(state.status !== 'idle' && !working);
 
   return (
     <>
@@ -24,6 +24,11 @@ export const DownloadRow: React.FC = () => {
         {state.status === 'done' && (
           <Message tone="news" title={`${state.name} is in your downloads.`} className="pb-2.5 pt-1.5">
             It holds everything in your account, a copy to keep.
+          </Message>
+        )}
+        {state.status === 'limited' && (
+          <Message title="Too many downloads." className="pb-2.5 pt-1.5">
+            Your data is safe. Try again in an hour.
           </Message>
         )}
         {state.status === 'failed' && (
