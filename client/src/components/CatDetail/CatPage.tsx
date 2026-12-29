@@ -25,7 +25,7 @@ export const CatPage: React.FC<CatPageProps> = ({ id, order }) => {
 
   return (
     <PageLayout title={catName(id)} phoneBar="back" onBack={back} notices={false} className="pb-10">
-      <div {...swipe} className="bleed touch-pan-y">
+      <div {...swipe} className="bleed touch-pan-y touch-pinch-zoom">
         <CatStage id={id} outline={picture.status === 'failed'} catRef={catRef} />
       </div>
       <Notices spacing="pt-4" />

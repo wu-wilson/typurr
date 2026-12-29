@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 import { focusMain, isFocusLost } from '../lib/focus';
+import { zoomedIn } from '../lib/geometry';
 
 import type { RefObject } from 'react';
 
@@ -11,7 +12,7 @@ export function holdAppUnder(overlay: HTMLElement | null): () => void {
   const root = document.getElementById('root');
   holds++;
   root?.setAttribute('inert', '');
-  overlay?.focus({ preventScroll: true });
+  overlay?.focus({ preventScroll: !zoomedIn() });
   return () => {
     holds--;
     if (holds === 0) root?.removeAttribute('inert');

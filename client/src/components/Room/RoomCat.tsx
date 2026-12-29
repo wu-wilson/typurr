@@ -64,7 +64,7 @@ export const RoomCat: React.FC<RoomCatProps> = ({ id, pose, move, onMoved, from,
   const farthestBack = (place.bottom ?? 0) + Math.max(0, from?.y ?? 0);
   const layer = Math.max(0, -farthestBack);
   const style = { ...placeStyle(place, scale, poseSize(pose).width), zIndex: layer, '--raised': layer + 100 } as React.CSSProperties;
-  const sprite = <CatSprite id={id} pose={pose} move={move} onMoved={onMoved} from={from} carrier={carrier} scale={scale} label={link ? undefined : label} />;
+  const sprite = <CatSprite warm id={id} pose={pose} move={move} onMoved={onMoved} from={from} carrier={carrier} scale={scale} label={link ? undefined : label} />;
   const zs = zzz && <Zzz scale={scale} />;
 
   if (link) {
