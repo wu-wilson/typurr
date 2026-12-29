@@ -131,7 +131,7 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
           </g>
         )}
       </ChartPlot>
-      {!phone && <ChartLegend errors className="absolute -top-5 right-0" />}
+      {!phone && <ChartLegend errors className="absolute -top-1 right-0" />}
       {point && picked !== null && (
         <p
           ref={tipRef}

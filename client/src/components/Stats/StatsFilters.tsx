@@ -30,11 +30,9 @@ export const StatsFilters: React.FC<StatsFiltersProps> = ({ kind, onKind, range,
 
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 md:gap-y-3">
-      <div className="flex flex-wrap gap-x-2 gap-y-3 max-md:mb-3 max-md:basis-full">
-        <Segmented label="Mode" options={MODE_OPTIONS} value={kind.mode} onChange={(mode) => onKind(switchMode(kind, mode))} />
-        <Segmented label="Length" mono options={lengthOptions(kind.mode)} value={String(kind.length)} onChange={(length) => onKind({ ...kind, length: Number(length) })} />
-      </div>
-      <span aria-hidden="true" className="mx-1.5 h-5 w-px bg-line max-md:hidden" />
+      <Segmented label="Mode" options={MODE_OPTIONS} value={kind.mode} onChange={(mode) => onKind(switchMode(kind, mode))} />
+      <Segmented label="Length" mono options={lengthOptions(kind.mode)} value={String(kind.length)} onChange={(length) => onKind({ ...kind, length: Number(length) })} />
+      <span aria-hidden="true" className="h-2 basis-full md:mx-1.5 md:h-5 md:w-px md:basis-auto md:bg-line" />
       <Checkbox checked={kind.punctuation} onChange={(punctuation) => onKind({ ...kind, punctuation })} className="mr-0.5">
         {phone ? 'Punctuation' : 'With punctuation'}
       </Checkbox>
