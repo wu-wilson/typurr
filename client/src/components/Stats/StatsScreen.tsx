@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { ChartInvite } from './ChartBox';
+import { ChartInvite } from './ChartStates';
 import { KeyMap } from './KeyMap';
 import { SpeedSection } from './SpeedSection';
 import { StatCards } from './StatCards';
