@@ -94,7 +94,7 @@ interface MovingCatProps {
 
 export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, napping, scale, from, label, still, carrier = null, onDone }) => {
   const reduced = useReducedMotion();
-  const sheet = useCatSheet(id);
+  const sheet = useCatSheet('cat');
   const fx = useCatSheet('fx');
   const [random] = useState(Math.random);
   const fromX = from?.x;

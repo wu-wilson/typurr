@@ -42,7 +42,7 @@ const WornCatView: React.FC<WornCatProps> = ({ asleep, canStroll }) => {
       {asleep ? (
         <CatSprite key="nap" id={worn} pose="nap" move="doze" scale={scale} label={`${name}, asleep on the card`} />
       ) : (
-        <CatSprite id={worn} move={stir?.move} onMoved={settle} scale={scale} label={`${name}, sitting on the card`} />
+        <CatSprite warm id={worn} move={stir?.move} onMoved={settle} scale={scale} label={`${name}, sitting on the card`} />
       )}
     </CatPerch>
   );
