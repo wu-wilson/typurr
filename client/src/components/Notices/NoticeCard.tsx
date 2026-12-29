@@ -27,7 +27,7 @@ const Card: React.FC<CardProps> = ({ message, late, className }) => {
               {body && ` ${body}`}
             </p>
             {step && (
-              <Button variant="secondary" size="sm" data-sign-in={step.signIn} aria-disabled={step.waiting} onClick={step.waiting ? undefined : step.press}>
+              <Button variant="secondary" size="sm" data-sign-in={step.signIn} aria-disabled={step.waiting} onClick={step.press}>
                 {step.label}
               </Button>
             )}

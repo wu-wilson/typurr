@@ -108,7 +108,7 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
       </div>
       {failedBefore ? (
         <div className="mt-1.5 flex flex-wrap items-center gap-3.5">
-          <Button variant="danger" size="sm" aria-disabled={working} onClick={working ? undefined : onDelete}>
+          <Button variant="danger" size="sm" aria-disabled={working} onClick={onDelete}>
             {working ? 'Deleting' : 'Try again'}
           </Button>
           {keep}

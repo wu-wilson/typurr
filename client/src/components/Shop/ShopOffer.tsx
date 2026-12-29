@@ -101,7 +101,7 @@ export const ShopOffer: React.FC<ShopOfferProps> = ({ shop, left, error, onRetry
         <>
           <Price kibble={shop.cost} />
           <Balance cost={shop.cost} />
-          <Button id={offerId} size="lg" full aria-disabled={!afford} onClick={afford ? onOpen : undefined} className="mt-[18px] px-2 max-md:mt-3.5">
+          <Button id={offerId} size="lg" full aria-disabled={!afford} onClick={onOpen} className="mt-[18px] px-2 max-md:mt-3.5">
             {afford ? `Unlock a new cat for ${shop.cost} kibble` : `${shop.cost - kibble} more kibble`}
           </Button>
           {EARN_NOTE}
