@@ -33,13 +33,15 @@ export const TestScreen: React.FC = () => {
     if (stage === 'reveal' && phase !== 'ready') restart();
   }, [stage, phase, restart]);
 
+  let view = stage === 'pick' ? 'pick' : 'test';
   let content = <TestView test={test} stage={stage} shown={shown} />;
   if (test.result) {
+    view = 'results';
     content = <Results result={test.result} onNext={restart} onSameWords={replay} onMeetFirstCat={meet} onRetry={retrySave} />;
   }
 
   return (
-    <PageLayout title={null} phoneBar="brand" notices={false} quiet={shown && (phase === 'running' || (phone && phase === 'paused'))}>
+    <PageLayout title={null} phoneBar="brand" notices={false} quiet={shown && (phase === 'running' || (phone && phase === 'paused'))} view={view}>
       <h1 className="sr-only">Type</h1>
       <ResultAnnouncer result={test.result} />
       <div className="flex flex-1 flex-col justify-center pb-4 md:pb-10 has-data-keyboard-up:justify-start">{content}</div>
