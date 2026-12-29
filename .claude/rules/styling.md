@@ -47,7 +47,7 @@ The shared components in `components/common/` carry these sizes, so a screen use
 
 - Lexend sets the interface and Chivo Mono the typing words and every figure: stats, the timer, kibble, prices, odds and lengths. Numbers inside sentences stay in Lexend, but for a locked cat's price. Large figures are light (300). Chivo Mono's characters are all one width, so figures line up on their own. The typing words turn ligatures off, or Chrome joins an f and i.
 - Sizes and `--spacing` are in px, so a larger browser font size stretches neither, but a browser can still draw text larger, like Safari's Zoom Text Only. So a box whose words can wrap takes a least height (`min-h-9`) and a line height set by its size, never in px, and a row that can fill up wraps. A line that can wrap takes `text-pretty`, so it doesn't end on a lone word, or `text-balance` where Safari's `text-pretty` would add a line.
-- Both faces are self-hosted from `public/fonts` as one variable file each, Latin only, with `font-display: block`, and `index.html` preloads them and Google Sans Flex, cut down to the letters Google's button uses.
+- Both faces are self-hosted from `public/fonts` as one variable file each, Latin only, with `font-display: block`, and `index.html` preloads them and Google Sans Flex, cut down to the letters Google's button uses. Lexend holds weights 400 to 600 and Chivo Mono 300 to 500, so for another weight, cut Google Fonts' Latin file again, like `fonttools varLib.instancer lexend.woff2 wght=400:600 -o client/public/fonts/lexend.woff2`.
 
 ## Interactive states
 
