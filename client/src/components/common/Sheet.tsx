@@ -28,24 +28,22 @@ export const Sheet: React.FC<SheetProps> = ({ open, onClose, title, bare = false
   if (!open) return null;
   return createPortal(
     <>
-      <div ref={scrimRef} className="fixed inset-0 z-scrim touch-none bg-scrim-phone" onClick={onClose} aria-hidden="true" />
+      <div ref={scrimRef} className="fixed inset-0 z-scrim touch-pinch-zoom bg-scrim-phone" onClick={onClose} aria-hidden="true" />
       <div
         ref={sheetRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`fixed inset-x-0 bottom-0 z-sheet flex max-h-[90dvh] touch-none select-none flex-col rounded-t bg-surface pb-[calc(24px+env(safe-area-inset-bottom))] pl-[calc(12px+env(safe-area-inset-left))] pr-[calc(12px+env(safe-area-inset-right))] pt-2 shadow-modal ${STRETCH_FILL} focus:no-ring`}
+        className={`fixed inset-x-0 bottom-0 z-sheet flex max-h-[90dvh] touch-pinch-zoom select-none flex-col rounded-t bg-surface pb-[calc(24px+env(safe-area-inset-bottom))] pl-[calc(12px+env(safe-area-inset-left))] pr-[calc(12px+env(safe-area-inset-right))] pt-2 shadow-modal ${STRETCH_FILL} focus:no-ring`}
       >
         <span className="mx-auto mb-3 mt-1 block h-1 w-9 flex-none rounded-2xs bg-line-strong" aria-hidden="true" />
-        {!bare && (
-          <div className="flex flex-none items-center justify-between gap-3 px-1.5 pb-2.5">
-            <h2 className="min-w-0 text-[16px] font-medium">{title}</h2>
-            <button type="button" onClick={onClose} className="lnk tap relative min-h-11 text-[15px]">
-              Done
-            </button>
-          </div>
-        )}
+        <div className={`flex flex-none items-center justify-between gap-3 px-1.5 pb-2.5 ${bare ? 'not-focus-within:sr-only' : ''}`}>
+          <h2 className="min-w-0 text-[16px] font-medium">{title}</h2>
+          <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={onClose} className="lnk tap relative min-h-11 text-[15px]">
+            Done
+          </button>
+        </div>
         <div ref={listRef} className={`overflow-y-auto overscroll-contain ${ROOM_FOR_LAST_TAP}`}>
           {children}
         </div>
