@@ -44,9 +44,15 @@ interface Art {
   height: number;
 }
 
-interface CatSheet extends Art {
+interface SheetLayout {
+  width: number;
+  height: number;
   rows: Record<string, { row: number; ms: number[] }>;
 }
+
+type CatSheet = Art & SheetLayout;
+
+type SheetName = 'cat' | 'fx';
 
 export interface MoveFrame {
   src: string;
@@ -69,18 +75,20 @@ export interface MovePlan {
   fx: MoveFx | null;
 }
 
-const SHEETS = new Map<string, CatSheet | null>();
-const LOADS = new Map<string, Promise<void>>();
+const SHEETS = new Map<SheetName, SheetLayout | null>();
+const LOADS = new Map<SheetName, Promise<void>>();
+
+const sheetArt = (name: string): string => art(`cats/sheets/${name}.png`);
 
 const field = (data: unknown, key: string): unknown => (typeof data === 'object' && data !== null ? Reflect.get(data, key) : undefined);
 
-function readSheet(name: string, data: unknown, neededRows: string[]): CatSheet | null {
+function readSheet(data: unknown, neededRows: string[]): SheetLayout | null {
   const frames = field(data, 'frames');
   const tags = field(field(data, 'meta'), 'frameTags');
   const size = field(field(data, 'meta'), 'size');
   if (!Array.isArray(frames) || !Array.isArray(tags)) return null;
   const durations = frames.map((frame: unknown) => Number(field(frame, 'duration')));
-  const sheet: CatSheet = { src: art(`cats/sheets/${name}.png`), width: Number(field(size, 'w')), height: Number(field(size, 'h')), rows: {} };
+  const sheet: SheetLayout = { width: Number(field(size, 'w')), height: Number(field(size, 'h')), rows: {} };
   tags.forEach((tag: unknown) => {
     const from = Number(field(tag, 'from'));
     sheet.rows[String(field(tag, 'name'))] = { row: Number(field(tag, 'row')), ms: durations.slice(from, Number(field(tag, 'to')) + 1) };
@@ -100,7 +108,7 @@ function loadMask(src: string, signal: AbortSignal): Promise<void> {
   });
 }
 
-function loadSheet(name: string): Promise<void> {
+function loadSheet(name: SheetName): Promise<void> {
   let load = LOADS.get(name);
   if (!load) {
     const controller = new AbortController();
@@ -108,9 +116,8 @@ function loadSheet(name: string): Promise<void> {
     load = fetch(art(`cats/sheets/${name}.json`), { signal: controller.signal, priority: 'low' })
       .then((response) => (response.ok ? response.json() : null))
       .then(async (data: unknown) => {
-        const sheet = readSheet(name, data, name === 'fx' ? FX_ROWS : CAT_ROWS);
-        if (sheet && name === 'fx') await loadMask(sheet.src, controller.signal);
-        else if (sheet) loadImage(sheet.src).catch(() => undefined);
+        const sheet = readSheet(data, name === 'fx' ? FX_ROWS : CAT_ROWS);
+        if (sheet && name === 'fx') await loadMask(sheetArt(name), controller.signal);
         SHEETS.set(name, sheet);
       })
       .catch(() => SHEETS.set(name, null))
@@ -123,7 +130,7 @@ function loadSheet(name: string): Promise<void> {
   return load;
 }
 
-export function useCatSheet(name: string): CatSheet | null | undefined {
+export function useCatSheet(name: SheetName): SheetLayout | null | undefined {
   const [, setLoaded] = useState(0);
   const sheet = SHEETS.get(name);
 
@@ -143,7 +150,8 @@ export function useCatSheet(name: string): CatSheet | null | undefined {
 
 export function warmSheet(id: string): void {
   loadImage(loopsOf(id).src).catch(() => undefined);
-  void loadSheet(id);
+  loadImage(sheetArt(id)).catch(() => undefined);
+  void loadSheet('cat');
   void loadSheet('fx');
 }
 
@@ -202,10 +210,11 @@ export function moveArt({ frames }: MovePlan): string[] {
   return [...new Set(frames.map((frame) => frame.src))].filter(Boolean);
 }
 
-export function planMove(move: CatMove, id: string, sheet: CatSheet | null, fx: CatSheet | null, here: Offset | null, random: number, napping: boolean): MovePlan | null {
+export function planMove(move: CatMove, id: string, layout: SheetLayout | null, fx: SheetLayout | null, here: Offset | null, random: number, napping: boolean): MovePlan | null {
+  const sheet = layout && { ...layout, src: sheetArt(id) };
   const planOf = (frames: MoveFrame[], effect?: string, startMs = 0): MovePlan => ({
     frames,
-    fx: effect && fx ? { src: fx.src, width: fx.width, height: fx.height, startMs, tone: effect === 'poof' ? 'gray' : 'acc', ...fx.rows[effect] } : null,
+    fx: effect && fx ? { src: sheetArt('fx'), width: fx.width, height: fx.height, startMs, tone: effect === 'poof' ? 'gray' : 'acc', ...fx.rows[effect] } : null,
   });
   const start = moveStart(move, here);
   const away = start.x !== 0 || start.y !== 0;
