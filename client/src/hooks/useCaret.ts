@@ -22,7 +22,8 @@ export function useCaret(flowRef: RefObject<HTMLElement | null>, caretRef: RefOb
     const corner = input?.offsetParent?.getBoundingClientRect();
     const middle = middleOf(caret);
     if (!input || !corner || !middle) return;
-    input.style.setProperty('--caret', `${middle.x - corner.left}px ${middle.y - corner.top}px`);
+    input.style.left = `min(${middle.x - corner.left}px, 100%)`;
+    input.style.top = `${middle.y - corner.top}px`;
   });
 
   useEffect(() => {

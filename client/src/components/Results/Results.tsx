@@ -43,7 +43,6 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
   const sessionNoticeId = usePlayer((state) => (state.notice?.kind === 'sessionEnded' ? state.notice.id : null));
 
   useLayoutEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
     headingRef.current?.focus({ preventScroll: true });
   }, []);
 
