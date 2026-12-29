@@ -1,10 +1,10 @@
 import React from 'react';
 
-import { Dropdown } from '../common/Dropdown';
+import { Dropdown } from './Dropdown';
 
 import { formatLength, LENGTHS, MODE_NAMES, MODES } from '../../constants/typing';
 
-import type { DropdownGroup } from '../common/DropdownList';
+import type { DropdownGroup } from './DropdownList';
 import type { TestKind } from '../../types/test';
 
 type Length = Pick<TestKind, 'mode' | 'length'>;

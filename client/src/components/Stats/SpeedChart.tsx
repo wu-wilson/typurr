@@ -1,12 +1,12 @@
 import React, { useRef } from 'react';
 
 import { chartGeometry, trend } from './chart';
-import { ChartPlot } from '../Results/SpeedChart';
+import { ChartPlot } from '../common/ChartPlot';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useElementWidth } from '../../hooks/useElementWidth';
 
-import type { ChartPoint } from '../Results/chart';
+import type { ChartPoint } from '../common/chartShape';
 
 const SIZE = { phone: { height: 120, maxSteps: 3 }, desktop: { height: 236, maxSteps: 6 } };
 

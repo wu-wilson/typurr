@@ -1,9 +1,9 @@
 import React, { memo } from 'react';
 
-import { BoxRow } from './BoxRow';
 import { Halfway } from './Halfway';
 import { PickCat } from './PickCat';
 import { Welcome } from './Welcome';
+import { BoxRow } from '../common/BoxRow';
 import { Shelf } from '../Test/Shelf';
 
 import { useOnboarding, useOnboardingStage } from '../../hooks/useOnboarding';

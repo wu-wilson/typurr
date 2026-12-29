@@ -3,9 +3,9 @@ import { Link } from 'react-router';
 
 import { SettingRow } from './SettingRow';
 import { SettingsSection } from './SettingsSection';
+import { LengthDropdown } from '../common/LengthDropdown';
 import { Segmented } from '../common/Segmented';
 import { Swatches } from '../common/Swatches';
-import { LengthDropdown } from '../Test/LengthDropdown';
 
 import { usePlayer } from '../../store/player';
 

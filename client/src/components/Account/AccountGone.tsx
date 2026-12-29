@@ -1,9 +1,9 @@
 import React from 'react';
 
+import { BoxRow } from '../common/BoxRow';
 import { ButtonLink } from '../common/Button';
 import { PageLayout } from '../common/PageLayout';
 import { PageState } from '../common/PageState';
-import { BoxRow } from '../Onboarding/BoxRow';
 
 import { STARTER_BOXES } from '../../constants/economy';
 

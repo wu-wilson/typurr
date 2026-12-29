@@ -4,7 +4,7 @@ import { ChartInvite, ChartLoading } from './ChartStates';
 import { SpeedChart } from './SpeedChart';
 import { firstTestCopy, rangeCount, testsIn } from './statsCopy';
 import { Card } from '../common/Card';
-import { ChartLegend } from '../Results/SpeedChart';
+import { ChartLegend } from '../common/ChartPlot';
 
 import type { Stats, StatsRange } from '../../types/api';
 import type { TestKind } from '../../types/test';
