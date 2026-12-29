@@ -72,7 +72,7 @@ const StatsPage: React.FC = () => {
   const tried = usePlayer((state) => bestFor(state.bests, kind) !== null);
   const { loaded, loading, error, retry } = useStats(kind, range);
   const slow = useSlowLoad(loading);
-  const counts = loaded && sameKind(loaded.kind, kind) ? loaded.stats.counts : null;
+  const counts = loaded && loaded.testCount === testCount && sameKind(loaded.kind, kind) ? loaded.stats.counts : null;
   const emptyStats = loading ? knownEmpty(range, tried, counts) : null;
   const lastAnswer = loading && slow ? null : loaded;
   const shown = emptyStats ? { kind, range, stats: emptyStats } : (lastAnswer ?? { kind, range, stats: null });
