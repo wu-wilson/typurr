@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { readAccount, usePlayer } from '../store/player';
 
@@ -36,7 +36,5 @@ export function useShop(): UseShopResult {
     };
   }, [metCount, attempt]);
 
-  const retry = useCallback(() => setAttempt((count) => count + 1), []);
-
-  return { ...load, retry };
+  return { ...load, retry: () => setAttempt((count) => count + 1) };
 }

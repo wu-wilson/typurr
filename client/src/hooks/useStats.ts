@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useToday } from './useToday';
 import { readAccount, usePlayer } from '../store/player';
@@ -62,8 +62,7 @@ export function useStats(kind: TestKind, range: StatsRange): UseStatsResult {
     };
   }, [key, path, testCount, today, attempt]);
 
-  const retry = useCallback(() => setAttempt((count) => count + 1), []);
   const { loaded, loading, error } = load ?? { loaded: null, loading: testCount > 0, error: null };
 
-  return { loaded, loading, error, retry };
+  return { loaded, loading, error, retry: () => setAttempt((count) => count + 1) };
 }

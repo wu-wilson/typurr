@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import { wakeSounds } from './useSounds';
 import { usePlayer } from '../store/player';
@@ -19,7 +19,7 @@ const IDLE: ShopBoxState = { status: 'idle' };
 export function useShopBox(): UseShopBoxResult {
   const [box, setBox] = useState<ShopBoxState>(IDLE);
 
-  const open = useCallback(() => {
+  const open = (): void => {
     wakeSounds();
     setBox({ status: 'opening', cat: null });
     void usePlayer
@@ -29,9 +29,7 @@ export function useShopBox(): UseShopBoxResult {
         if (outcome.ok) setBox({ status: 'opening', cat: outcome.cat.id });
         else if (outcome.reason !== 'stale') setBox(outcome.reason === 'short' ? IDLE : { status: 'failed' });
       });
-  }, []);
+  };
 
-  const close = useCallback(() => setBox(IDLE), []);
-
-  return { box, open, close };
+  return { box, open, close: () => setBox(IDLE) };
 }
