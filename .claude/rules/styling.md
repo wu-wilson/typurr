@@ -3,6 +3,7 @@ paths:
   - "client/src/**/*.tsx"
   - "client/src/**/*.ts"
   - "client/src/**/*.css"
+  - "client/index.html"
 ---
 
 # Styling
