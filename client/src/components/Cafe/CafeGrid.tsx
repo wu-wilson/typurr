@@ -10,6 +10,7 @@ import { Silhouette } from '../common/Silhouette';
 import { useCafeView } from '../../hooks/useCafeView';
 
 import { CAST } from '../../constants/cats';
+import { FIREFOX } from '../../constants/config';
 
 import type { TileMode } from './CatTile';
 import type { CafeTile } from '../../hooks/useCafeGrid';
@@ -74,11 +75,15 @@ export const CafeGrid: React.FC<CafeGridProps> = ({ tiles, mode, out, selected, 
     );
   }
 
+  const handleFocus = (event: React.FocusEvent): void => {
+    if (FIREFOX && event.target.matches(':focus-visible')) event.target.scrollIntoView({ block: 'nearest' });
+  };
+
   return (
     <>
       <LiveRegion>{empty}</LiveRegion>
       {!empty && (
-        <div className={GRID}>
+        <div className={`${GRID} ${mode === 'select' ? '*:scroll-mt-24' : ''}`} onFocus={handleFocus}>
           {tiles.map((tile) => {
             if (tile.kind === 'unmet') return <UnmetTile key={tile.id} id={tile.id} selected={tile.id === selected} onOpen={onOpenUnmet} />;
             const isOut = out.includes(tile.id);
