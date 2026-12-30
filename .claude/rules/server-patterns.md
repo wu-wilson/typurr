@@ -18,7 +18,7 @@ paths:
 
 ## Validation
 
-- One schema per input in `server/src/schemas/` (`{Name}BodySchema` in `{name}Body.ts`, `CatParamsSchema`, `GiftParamsSchema`, `StatsQuerySchema`), with shared fields in `fields.ts`, and sign in's own cookie (`PendingSchema`) beside its route in `auth.ts`, which checks the code and state in Google's answer by hand. The game's limits (the lengths, the seats, a words test's longest run) come from `constants.ts`, and caps that only guard the input, like a test's most characters or a gift id's largest `integer`, sit beside their schema.
+- One schema per input in `server/src/schemas/` (`{Name}BodySchema` in `{name}Body.ts`, `CatParamsSchema`, `GiftParamsSchema`, `StatsQuerySchema`), with shared fields and the check that a length goes with its mode in `fields.ts`, and sign in's own cookie (`PendingSchema`) beside its route in `auth.ts`, which checks the code and state in Google's answer by hand. The game's limits (the lengths, the seats, a words test's longest run) come from `constants.ts`, and caps that only guard the input, like a test's most characters or a gift id's largest `integer`, sit beside their schema.
 - `POST /api/tests` carries one test (`TestInputSchema`) and the device's time zone. The zone is only capped in length, since a zone the server can't use is ignored, never refused. A settings patch drops unknown keys. An account reads back only the settings a patch takes (`loadAccount`), so a stored key that names none never reaches `GET /api/me` or the file.
 - Never trust the browser's numbers. `lib/typing.ts` recomputes wpm, raw and accuracy and runs the plausibility checks, and a test's `finished_at` is the server's clock.
 
@@ -31,7 +31,7 @@ paths:
 - `countKibble` counts the balance from indexes (tests with an earning slot, claimed gifts by the claims' key, cats with no starter slot), inside the caller's transaction or snapshot.
 - An `ON CONFLICT` names its target (`ON CONFLICT (google_sub)`), so a clash on another key raises an error instead of passing quietly. A save looks up its `clientId` and a box its `requestId` under the lock before inserting, so a retry answers with the first result, and a gift's claim inserts with `ON CONFLICT (user_id, gift_id) DO NOTHING` under the lock, so a retry or a parallel claim answers the same and counts once. The seat key isn't deferrable, so `seatCats` sends every cat home before seating the list in order.
 - Postgres down or slow answers 503: `query` wraps a lost connection or a statement timeout in `DatabaseUnavailableError` and keeps the cause for the logs. Each client gets an error listener of its own, since pg's pool drops its one at checkout and a lost connection would crash the server. The pool connects on first use, so the server starts even when Postgres is unreachable (`probeDb` only logs whether it answered), and the health check (`GET /`) needs no database.
-- `schema.sql` is the one schema and stays idempotent: identity ids, `text` with `CHECK (... IN (...))` instead of enum types, `IF NOT EXISTS`, and seeds with `ON CONFLICT`. A change after launch goes in as an idempotent statement before the code that needs it.
+- `schema.sql` is the one schema and stays idempotent: identity ids, `text` with `CHECK (... IN (...))` instead of enum types, `IF NOT EXISTS`, and seeds with `ON CONFLICT`. A change after launch goes in as an idempotent statement before the code that needs it. No deploy runs `schema.sql`, so give the user the statement to run on production's database before that code is deployed.
 
 ## Time
 

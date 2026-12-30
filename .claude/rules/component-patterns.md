@@ -2,6 +2,7 @@
 paths:
   - "client/src/**/*.tsx"
   - "client/src/**/*.ts"
+  - "client/public/signed-in.html"
 ---
 
 # Component Patterns
