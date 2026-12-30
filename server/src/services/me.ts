@@ -9,9 +9,10 @@ import { STARTER_BOXES } from '../constants';
 import type { OwnedCat } from './cats';
 import type { Gift } from './gifts';
 import type { Account } from './users';
+import type { Mode } from '../constants';
 
 interface Best {
-  mode: 'time' | 'words';
+  mode: Mode;
   length: number;
   punctuation: boolean;
   numbers: boolean;
@@ -34,7 +35,7 @@ export async function getMe(userId: number): Promise<Me> {
     const { timeZone, createdAt, ...account } = await loadAccount(userId);
     const cats = await loadOwnedCats(userId);
     const { rows: combos } = await query<{
-      mode: 'time' | 'words';
+      mode: Mode;
       length: number;
       punctuation: boolean;
       numbers: boolean;
