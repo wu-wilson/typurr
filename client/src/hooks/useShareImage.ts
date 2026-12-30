@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { drawShareCard } from '../components/Results/shareCard';
 
@@ -30,7 +30,7 @@ export function useShareImage(card: ShareCard): ShareImage {
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const save = useCallback(() => {
+  const save = (): void => {
     const name = `typurr-${formatSpeed(card.wpm)}-wpm.png`;
     window.clearTimeout(timer.current);
     setState((shown) => (shown === 'failed' ? 'retrying' : 'saving'));
@@ -56,7 +56,7 @@ export function useShareImage(card: ShareCard): ShareImage {
         timer.current = window.setTimeout(() => setState('idle'), SAVED_MS);
       })
       .catch(() => setState('failed'));
-  }, [card, touch]);
+  };
 
   return { state, file, save, lineRef };
 }

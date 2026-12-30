@@ -128,11 +128,11 @@ export function useTestResult(): UseTestResult {
     [save, setResult],
   );
 
-  const retry = useCallback(() => {
+  const retry = (): void => {
     if (!result) return;
     setResult({ ...result, save: { status: 'failed', retrying: true } });
     save(result.input, result.sub);
-  }, [result, save, setResult]);
+  };
 
   return { result, show, retry, clear };
 }
