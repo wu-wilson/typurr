@@ -13,6 +13,7 @@ paths:
 - A handler reads the session with `sessionOf(res)` (a public 401 without one, as a service throws for an account deleted meanwhile), parses its input with a schema through `parseInput` (which logs only each issue's path and code, and answers a failure with 400 and a short `{ error }`), then calls its services and shapes their answer. There are three exceptions: at `GET /api/cats/:id` an id that fails its schema answers 404 like any cat not met, sign out needs no session, and sign in's window drops a `tz` that fails its schema and lands back as `#error` on anything else that fails. SQL and business logic live in `server/src/services/`, never in a handler.
 - Handlers are async with no try/catch. Express 5 passes a rejection to the tail `errorHandler`.
 - A service reports an expected refusal as a result the route turns into a status: `openBox`'s `short`, `noStarter` and `allMet` answer 409, and `chooseCat` or `seatCats` returning `false`, or `claimGift` returning `null`, answers 404. 403 is only for the origin check.
+- Only Download my data is compressed (`compression()` on its route), since the other answers are small. A saved test is about 680 bytes of its JSON and 120 compressed, which gets a few years of daily tests through a slow connection within the app's `API_TIMEOUT_MS`.
 - An unknown path answers a JSON 404.
 
 ## Validation
