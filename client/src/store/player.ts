@@ -18,7 +18,7 @@ import type { RequestOptions } from '../lib/api';
 import type { BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
 import type { OwnedCat } from '../types/cat';
 import type { Notice, NoticeKind } from '../types/notice';
-import type { ChangeOutcome, PlayerActions, PlayerState, SaveOutcome } from '../types/player';
+import type { ChangeOutcome, PlayerActions, PlayerState, SaveOutcome, UnsavedTest } from '../types/player';
 import type { DeviceSettings, Settings, SettingsPatch } from '../types/settings';
 import type { TestInput } from '../types/test';
 
@@ -26,7 +26,7 @@ type AccountView = Omit<PlayerState, 'signInStatus' | keyof DeviceSettings | 'un
 
 type Change = (me: Me) => Me;
 
-type TabEvent = { kind: 'signInStarted' } | { kind: 'signInDone'; sub: string | null } | { kind: 'signedOut' } | { kind: 'accountChanged' };
+type TabEvent = { kind: 'signInStarted' } | { kind: 'signInDone'; sub: string | null } | { kind: 'signedOut' } | { kind: 'deleted'; sub: string } | { kind: 'accountChanged' };
 
 const DEVICE_PREFIX = 'typurr:';
 const COOKIE_LOCK = 'typurr:cookie';
@@ -152,7 +152,6 @@ function land(me: Me | null, notice: NoticeKind | null = null): void {
   usePlayer.setState((state) => ({
     ...(me ? accountView(me, state) : guestView()),
     signInStatus: 'idle',
-    unsaved: [],
     resending: false,
     notice: notice && { kind: notice, id: ++noticeId },
   }));
@@ -301,6 +300,10 @@ async function rethrowUnlessGone(askedIn: number, err: unknown): Promise<void> {
   if (!gone || askedIn !== session) throw err;
 }
 
+function dropUnsavedOf(sub: string): void {
+  usePlayer.setState((state) => ({ unsaved: state.unsaved.filter((test) => test.sub !== sub) }));
+}
+
 function cookieCleared(): void {
   if (usePlayer.getState().auth !== 'signedOut') {
     land(GUEST);
@@ -372,25 +375,24 @@ function guestResult(input: TestInput): SaveOutcome {
   return { ok: true, saved: { record, earned: 0, beforeFirstCat: false, kibble: 0, earnsLeftToday: 0, previousBest: null } };
 }
 
-async function saveToAccount(input: TestInput): Promise<SaveOutcome> {
+async function saveToAccount(input: TestInput, typist: Me): Promise<SaveOutcome> {
   const askedIn = session;
   const body = { test: input, timeZone: deviceTimeZone() };
   let answer: SaveTestResult;
   try {
     answer = await write<SaveTestResult>(askedIn, '/api/tests', { method: 'POST', body });
   } catch (err) {
-    if (askedIn !== session) return { ok: false, reason: 'stale' };
     const refusedBySchema = err instanceof ApiError && err.status === 400;
     if (refusedBySchema) return { ok: false, reason: 'refused' };
-    return { ok: false, reason: 'failed' };
+    return { ok: false, reason: askedIn === session ? 'failed' : 'stale' };
   }
-  if (askedIn !== session || !confirmed) return { ok: false, reason: 'stale' };
   const { result, kibble, earnsLeftToday } = answer;
   if (result.status === 'refused') return { ok: false, reason: 'refused' };
   const { wpm, raw, accuracy, best } = result;
-  const { cats, bests, kibble: before } = confirmed;
+  const current = askedIn === session ? confirmed : null;
+  const { cats, bests, kibble: before } = current ?? typist;
   const earned = result.earnSlot === null ? 0 : KIBBLE_PER_TEST;
-  if (result.status === 'saved') {
+  if (current && result.status === 'saved') {
     updateMe((me) => ({
       ...me,
       kibble,
@@ -403,7 +405,8 @@ async function saveToAccount(input: TestInput): Promise<SaveOutcome> {
   const catless = cats.length === 0;
   const maybeCountedAlready = result.status === 'duplicate';
   const changedElsewhere = kibble !== before + earned || (catless && earned > 0);
-  if (maybeCountedAlready || changedElsewhere) void refresh();
+  const behind = !current || maybeCountedAlready || changedElsewhere;
+  if (behind && confirmed?.sub === typist.sub) void refresh();
   const record = { wpm, raw, accuracy, best };
   const beforeFirstCat = catless && earned === 0;
   const saved = { record, earned, beforeFirstCat, kibble, earnsLeftToday, previousBest: bestFor(bests, input) };
@@ -425,21 +428,22 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
 
   saveTest: async (input) => {
     if (!isPlausible(input)) return { ok: false, reason: 'refused' };
-    if (confirmed) return saveToAccount(input);
+    if (confirmed) return saveToAccount(input, confirmed);
     const betweenSessions = get().auth === 'signedIn';
     return betweenSessions ? { ok: false, reason: 'stale' } : guestResult(input);
   },
 
-  keepUnsaved: (input) => set((state) => ({ unsaved: [...state.unsaved, input] })),
+  keepUnsaved: (test) => set((state) => ({ unsaved: [...state.unsaved, test] })),
 
   resendUnsaved: async () => {
     const askedIn = session;
     set({ resending: true });
-    for (const input of get().unsaved) {
-      const outcome = await get().saveTest(input);
+    for (const test of unsavedHere(get())) {
+      const outcome = await get().saveTest(test.input);
+      const answered = outcome.ok || outcome.reason === 'refused';
+      if (answered) set((state) => ({ unsaved: state.unsaved.filter((kept) => kept !== test) }));
       if (askedIn !== session) return;
-      if (!outcome.ok && outcome.reason === 'failed') break;
-      set((state) => ({ unsaved: state.unsaved.filter((kept) => kept !== input) }));
+      if (!answered) break;
     }
     set({ resending: false });
   },
@@ -561,6 +565,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   deleteAccount: async () => {
     const askedIn = session;
     if (!confirmed) return { ok: false, reason: 'stale' };
+    const { sub } = confirmed;
     try {
       await inTurn(askedIn, () =>
         withCookieLock(NEVER_DURING_SIGN_IN, async (cookieFree) => {
@@ -572,6 +577,8 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     } catch {
       return { ok: false, reason: askedIn === session ? 'failed' : 'stale' };
     }
+    dropUnsavedOf(sub);
+    tabs?.postMessage({ kind: 'deleted', sub } satisfies TabEvent);
     if (askedIn === session) {
       land(GUEST);
       return { ok: true };
@@ -600,6 +607,10 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       return { notice: displaced?.by === id ? displaced.notice : null };
     }),
 }));
+
+export function unsavedHere({ unsaved, sub }: PlayerState): UnsavedTest[] {
+  return unsaved.filter((test) => test.sub === sub);
+}
 
 export function holdBoxCats(): () => void {
   boxReveals++;
@@ -666,6 +677,7 @@ tabs?.addEventListener('message', (event: MessageEvent<TabEvent>) => {
       readAt = UNREAD;
       return readWhenDue();
     }
+    if (event.data.kind === 'deleted') return dropUnsavedOf(event.data.sub);
     cookieCleared();
   });
 });

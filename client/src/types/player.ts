@@ -17,6 +17,11 @@ export interface SavedTest {
   previousBest: number | null;
 }
 
+export interface UnsavedTest {
+  sub: string;
+  input: TestInput;
+}
+
 type Failed = {
   ok: false;
   reason: 'failed' | 'stale';
@@ -41,7 +46,7 @@ export interface PlayerState extends DeviceSettings, Omit<Me, 'sub' | 'email' | 
   email: string | null;
   settings: Settings;
   chosenSettings: Partial<Settings>;
-  unsaved: TestInput[];
+  unsaved: UnsavedTest[];
   resending: boolean;
   notice: Notice | null;
 }
@@ -50,7 +55,7 @@ export interface PlayerActions {
   connect: () => Promise<void>;
   typeAsGuest: () => void;
   saveTest: (input: TestInput) => Promise<SaveOutcome>;
-  keepUnsaved: (input: TestInput) => void;
+  keepUnsaved: (test: UnsavedTest) => void;
   resendUnsaved: () => Promise<void>;
   openBox: (kind: 'starter' | 'shop') => Promise<BoxOutcome>;
   claimGift: (id: number) => Promise<GiftOutcome>;
