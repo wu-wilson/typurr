@@ -14,7 +14,6 @@ import { SettingRow } from '../Settings/SettingRow';
 import { SettingsSection } from '../Settings/SettingsSection';
 import { SignInPage } from '../SignIn/SignInPage';
 
-import { useDeleteAccount } from '../../hooks/useDeleteAccount';
 import { usePlayer } from '../../store/player';
 
 const AccountPage: React.FC = () => {
@@ -60,9 +59,9 @@ const AccountPage: React.FC = () => {
 export const AccountScreen: React.FC = () => {
   const auth = usePlayer((state) => state.auth);
   const sub = usePlayer((state) => state.sub);
-  const { phase } = useDeleteAccount();
+  const deletion = usePlayer((state) => state.deletion);
 
-  if (phase === 'gone') return <AccountGone />;
+  if (deletion === 'gone') return <AccountGone />;
   if (auth !== 'signedIn') return <SignInPage title="Account" line="Sign in to see your account." />;
   return <AccountPage key={sub} />;
 };

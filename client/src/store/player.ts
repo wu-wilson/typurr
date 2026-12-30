@@ -22,7 +22,7 @@ import type { ChangeOutcome, PlayerActions, PlayerState, SaveOutcome, UnsavedTes
 import type { DeviceSettings, Settings, SettingsPatch } from '../types/settings';
 import type { TestInput } from '../types/test';
 
-type AccountView = Omit<PlayerState, 'signInStatus' | keyof DeviceSettings | 'unsaved' | 'resending' | 'notice'>;
+type AccountView = Omit<PlayerState, 'signInStatus' | keyof DeviceSettings | 'deletion' | 'unsaved' | 'resending' | 'notice'>;
 
 type Change = (me: Me) => Me;
 
@@ -152,6 +152,7 @@ function land(me: Me | null, notice: NoticeKind | null = null): void {
   usePlayer.setState((state) => ({
     ...(me ? accountView(me, state) : guestView()),
     signInStatus: 'idle',
+    deletion: 'none',
     resending: false,
     notice: notice && { kind: notice, id: ++noticeId },
   }));
@@ -417,6 +418,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   ...guestView(),
   auth: 'loading',
   signInStatus: 'idle',
+  deletion: 'none',
   ...readDeviceSettings(),
   unsaved: [],
   resending: false,
@@ -564,8 +566,9 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
 
   deleteAccount: async () => {
     const askedIn = session;
-    if (!confirmed) return { ok: false, reason: 'stale' };
+    if (!confirmed) return;
     const { sub } = confirmed;
+    set((state) => ({ deletion: state.deletion === 'failed' ? 'retrying' : 'working' }));
     try {
       await inTurn(askedIn, () =>
         withCookieLock(NEVER_DURING_SIGN_IN, async (cookieFree) => {
@@ -575,16 +578,16 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
         }),
       );
     } catch {
-      return { ok: false, reason: askedIn === session ? 'failed' : 'stale' };
+      if (askedIn === session) set({ deletion: 'failed' });
+      return;
     }
     dropUnsavedOf(sub);
     tabs?.postMessage({ kind: 'deleted', sub } satisfies TabEvent);
-    if (askedIn === session) {
-      land(GUEST);
-      return { ok: true };
-    }
-    return get().auth === 'signedOut' ? { ok: true } : { ok: false, reason: 'stale' };
+    if (askedIn === session) land(GUEST);
+    if (get().auth === 'signedOut') set({ deletion: 'gone' });
   },
+
+  keepAccount: () => set({ deletion: 'none' }),
 
   download: async () => {
     const askedIn = session;

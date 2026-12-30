@@ -1,5 +1,4 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
 import { useShallow } from 'zustand/react/shallow';
 
 import { DeleteForm } from './DeleteForm';
@@ -8,8 +7,8 @@ import { LiveRegion } from '../common/LiveRegion';
 import { Message } from '../common/Message';
 import { SettingRow } from '../Settings/SettingRow';
 
-import { useDeleteAccount } from '../../hooks/useDeleteAccount';
 import { useEscape } from '../../hooks/useEscape';
+import { useRetryFocus } from '../../hooks/useRetryFocus';
 import { usePlayer } from '../../store/player';
 
 import { isFocusLost } from '../../lib/focus';
@@ -29,17 +28,17 @@ function useDeleteCopy(): string {
 }
 
 export const DeleteAccount: React.FC = () => {
-  const { phase, start, reset } = useDeleteAccount();
-  const [open, setOpen] = useState(false);
-  const [failedBefore, setFailedBefore] = useState(false);
+  const deletion = usePlayer((state) => state.deletion);
+  const deleteAccount = usePlayer((state) => state.deleteAccount);
+  const keepAccount = usePlayer((state) => state.keepAccount);
+  const [confirming, setConfirming] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const copy = useDeleteCopy();
   const copyId = useId();
-  const failed = phase === 'failed';
-  const working = phase === 'working';
-  const boxed = open || phase !== 'idle';
-  if (failed && !failedBefore) setFailedBefore(true);
+  const boxed = confirming || deletion !== 'none';
+  const working = deletion === 'working' || deletion === 'retrying';
+  const failed = deletion === 'failed';
 
   const focusBox = (): void => {
     boxRef.current?.focus();
@@ -56,20 +55,22 @@ export const DeleteAccount: React.FC = () => {
 
   const handleKeep = (): void => {
     if (working) return;
-    flushSync(() => {
-      setOpen(false);
-      setFailedBefore(false);
-      reset();
-    });
-    buttonRef.current?.focus();
+    setConfirming(false);
+    keepAccount();
+  };
+
+  const handleDelete = (): void => {
+    setConfirming(false);
+    void deleteAccount();
   };
 
   useEscape(handleKeep, boxed);
+  useRetryFocus(boxed, buttonRef);
 
   if (!boxed) {
     return (
       <SettingRow title="Delete my account" help="Everything in your account, for good.">
-        <Button ref={buttonRef} variant="danger" size="sm" onClick={() => setOpen(true)}>
+        <Button ref={buttonRef} variant="danger" size="sm" onClick={() => setConfirming(true)}>
           Delete my account
         </Button>
       </SettingRow>
@@ -100,15 +101,15 @@ export const DeleteAccount: React.FC = () => {
         </LiveRegion>
         {!failed && <p id={copyId} className="text-pretty">{copy}</p>}
       </div>
-      {failedBefore ? (
+      {failed || deletion === 'retrying' ? (
         <div className="mt-1.5 flex flex-wrap items-center gap-3.5">
-          <Button variant="danger" size="sm" aria-disabled={working} onClick={start}>
+          <Button variant="danger" size="sm" aria-disabled={working} onClick={handleDelete}>
             {working ? 'Deleting' : 'Try again'}
           </Button>
           {keep}
         </div>
       ) : (
-        <DeleteForm working={working} onDelete={start} keep={keep} />
+        <DeleteForm working={working} onDelete={handleDelete} keep={keep} />
       )}
     </div>
   );

@@ -23,7 +23,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - Only the store's actions change the account, and only the store imports `api()`. Hooks read the account's other data through `readAccount(path)`, so a 401 from either lands signed out with the `sessionEnded` notice.
 - `wear`, `setProfile`, `setOut` and `setSettings` show at once, laid over the account the server last confirmed, so one that fails takes back only itself. If that changes nothing on screen, as when a later change has already replaced it, no line says so.
 - The account on screen leaves out a box's cat and all it changed (`holdBoxCats`) until the reveal brings the cat out (`showBoxCat`) or closes, so nothing under the scrim shows the cat first.
-- A signed in page with state of its own renders keyed by `sub` (`<StatsPage key={sub} />`), so another account, signed in from another tab, gets it fresh. A hook outside such a page keeps its `sub` beside its state instead (`useShopBox`, and `useDeleteAccount`, whose delete outlives its page).
+- A signed in page with state of its own renders keyed by `sub` (`<StatsPage key={sub} />`), so another account, signed in from another tab, gets it fresh. A hook outside such a page keeps its `sub` beside its state instead (`useShopBox`), and a delete, which outlives its page, keeps its progress in the store (`deletion`).
 - A store that a few components share lives beside its hook and starts over when `sub` changes, like `useCafeView`.
 - `App` shows no route until `GET /api/me` says who's here, so a signed in player never sees a guest's page flash by.
 - The router moves at once (`useTransitions={false}`), so signing out and its move to Type land in one frame.
