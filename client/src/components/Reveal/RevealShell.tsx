@@ -2,7 +2,8 @@ import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useEscape } from '../../hooks/useEscape';
-import { useModal } from '../../hooks/useModal';
+
+import { holdAppUnder } from '../../lib/focus';
 
 export const REVEAL_SCALE = 4;
 const HOP_HEIGHT = 38;
@@ -40,7 +41,7 @@ export const RevealShell: React.FC<RevealShellProps> = ({
   cardClassName = '',
   children,
 }) => {
-  useModal(dialogRef);
+  useEffect(() => holdAppUnder(dialogRef.current), [dialogRef]);
   useEscape(onEscape);
 
   useEffect(() => {
