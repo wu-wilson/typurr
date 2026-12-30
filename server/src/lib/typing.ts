@@ -1,5 +1,7 @@
 import { MAX_RAW, MAX_WPM, TIME_TEST_SLACK_MS, WORDS_TEST_MS } from '../constants';
 
+import type { Mode } from '../constants';
+
 interface TypingCounts {
   durationMs: number;
   correctChars: number;
@@ -9,7 +11,7 @@ interface TypingCounts {
 }
 
 interface PlausibilityInput extends TypingCounts {
-  mode: 'time' | 'words';
+  mode: Mode;
   length: number;
   keyCounts: Record<string, [number, number]>;
 }

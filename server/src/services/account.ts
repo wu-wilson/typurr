@@ -5,10 +5,11 @@ import { countKibble, loadAccount } from './users';
 
 import type { OwnedCat } from './cats';
 import type { GiftRecord } from './gifts';
+import type { Mode } from '../constants';
 
 interface TestRecord {
   clientId: string;
-  mode: 'time' | 'words';
+  mode: Mode;
   length: number;
   punctuation: boolean;
   numbers: boolean;
