@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { useCafeNav } from './useCafeNav';
 
@@ -31,19 +31,15 @@ export function useCatNav(id: string, order: string[], panel: boolean): UseCatNa
     if (total > 1) open(order[(index + by + total) % total], { replace: true });
   };
 
-  const latest = useRef(move);
-  useEffect(() => {
-    latest.current = move;
+  const handleKeyDown = useEffectEvent((event: KeyboardEvent): void => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (event.repeat || event.defaultPrevented || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || keepsArrows(event.target)) return;
+    if (appInert()) return;
+    move(event.key === 'ArrowLeft' ? -1 : 1);
   });
 
   useEffect(() => {
     if (!panel) return;
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      if (event.repeat || event.defaultPrevented || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || keepsArrows(event.target)) return;
-      if (appInert()) return;
-      latest.current(event.key === 'ArrowLeft' ? -1 : 1);
-    };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [panel]);
