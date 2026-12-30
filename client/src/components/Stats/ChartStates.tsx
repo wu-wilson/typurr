@@ -33,7 +33,7 @@ export const ChartLoading: React.FC<ChartLoadingProps> = ({ slow }) => {
   const readable = useAfterDelay(slow, ANNOUNCE_DELAY_MS);
 
   return (
-    <div className="flex h-[120px] items-center justify-center md:h-[236px]">
+    <div className="flex items-center justify-center">
       <p role="status" className="text-small text-ink-3">
         {readable ? 'Counting your tests' : ''}
       </p>
