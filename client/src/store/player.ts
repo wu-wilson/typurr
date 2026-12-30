@@ -345,6 +345,7 @@ async function change(apply: Change, path: string, body: unknown): Promise<Chang
     pending = pending.filter((item) => item !== apply);
     show();
     const replaced = onScreen() === before;
+    readWhenDue();
     if (replaced) return { ok: false, reason: 'replaced' };
     raiseChangeFailed();
     return { ok: false, reason: 'failed' };
