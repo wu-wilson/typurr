@@ -18,7 +18,7 @@ WITH token(token) AS (SELECT left(concat(gen_random_uuid(), gen_random_uuid()), 
   account AS (INSERT INTO users (google_sub, email) VALUES ('check', 'check@example.com')
     ON CONFLICT (google_sub) DO UPDATE SET email = EXCLUDED.email RETURNING id)
 INSERT INTO sessions SELECT sha256(token::bytea), id, now() + '180 days' FROM token, account
-RETURNING (SELECT format('document.cookie = "session=%s"', token) FROM token);
+RETURNING (SELECT format('document.cookie = "session=%s; path=/"', token) FROM token);
 ```
 
 For kibble, run `INSERT INTO kibble_gifts (amount) VALUES (500);` in the same `psql`, reload and open the gift. To see a call fail, block it in the browser's devtools, and for a 401 run `DELETE FROM sessions;`.
