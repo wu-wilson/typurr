@@ -9,7 +9,7 @@ import { catName } from '../constants/cats';
 import type { CatPage } from '../types/api';
 
 interface CatLoad {
-  key: string;
+  id: string;
   together: CatPage | null;
   error: string | null;
 }
@@ -22,7 +22,6 @@ interface UseCatPageResult {
 }
 
 export function useCatPage(id: string): UseCatPageResult {
-  const sub = usePlayer((state) => state.sub);
   const cats = usePlayer((state) => state.cats);
   const testCount = usePlayer((state) => state.testCount);
   const [load, setLoad] = useState<CatLoad | null>(null);
@@ -33,27 +32,26 @@ export function useCatPage(id: string): UseCatPageResult {
     return box < 0 ? null : { metAt: cats[box].metAt, box: box + 1 };
   }, [cats, id]);
   const isMet = met !== null;
-  const key = `${sub}/${id}`;
 
   useEffect(() => {
     if (!isMet) return;
     let cancelled = false;
-    setLoad((current) => ({ key, together: current?.key === key ? current.together : null, error: null }));
+    setLoad((current) => ({ id, together: current?.id === id ? current.together : null, error: null }));
     readAccount<CatPage>(`/api/cats/${encodeURIComponent(id)}`)
       .then((page) => {
-        if (!cancelled) setLoad({ key, together: page, error: null });
+        if (!cancelled) setLoad({ id, together: page, error: null });
       })
       .catch((err: unknown) => {
         const error = toUserMessage(err, `Your tests with ${catName(id)} didn't load.`);
-        if (!cancelled) setLoad({ key, together: null, error });
+        if (!cancelled) setLoad({ id, together: null, error });
       });
     return () => {
       cancelled = true;
     };
-  }, [key, id, isMet, testCount, attempt]);
+  }, [id, isMet, testCount, attempt]);
 
   const retry = useCallback(() => setAttempt((count) => count + 1), []);
-  const mine = isMet && load?.key === key ? load : null;
+  const mine = isMet && load?.id === id ? load : null;
 
   return { met, together: mine?.together ?? null, error: mine?.error ?? null, retry };
 }
