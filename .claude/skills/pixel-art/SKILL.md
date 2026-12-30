@@ -18,7 +18,7 @@ The art the app ships lives in `client/public/art/`: pixel art for the cats, the
 
 - Idle runs 1100ms and 800ms three times, then the blink at 60, 100 and 60ms, 5920ms in all. The nap is 1400ms each way, and so is the cuddle, Sasu breathing in and then Naru.
 - Frames step with `step-end`, never tween, and each cat gets its own `--d` delay so a room doesn't breathe in unison.
-- Sitting and napping cats, other than the still one on `Broken`, play their loop sheet through `CatSprite` (`.cat-anim` with `.cat-sit` or `.cat-nap` in `index.css`), and show their still pose if it fails to load. Cheering and walking are still poses, and the cat sits until theirs has loaded.
+- Sitting and napping cats, other than the profile cat and the one on `Broken`, which are stills, play their loop sheet through `CatSprite` (`.cat-anim` with `.cat-sit` or `.cat-nap` in `index.css`), and show their still pose if it fails to load. Cheering and walking are still poses, and the cat sits until theirs has loaded.
 - Reduce motion (the setting or the device) holds every cat on its first frame and plays no move, so a cat rests in its pose on its spot, in one step from wherever a move had taken it. In the cafe a cat comes out and changes seats in one step, one sent home is gone at once with no poof, and nobody stirs.
 
 ## Moves
