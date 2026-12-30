@@ -586,7 +586,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     const askedIn = session;
     if (!confirmed) return;
     const { sub } = confirmed;
-    set((state) => ({ deletion: state.deletion === 'failed' ? 'retrying' : 'working' }));
+    set({ deletion: 'working' });
     try {
       await withCookieLock(NEVER_DURING_SIGN_IN, async (cookieFree) => {
         if (!cookieFree) throw new Error('The cookie is changing');

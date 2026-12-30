@@ -42,9 +42,10 @@ export const DeleteAccount: React.FC = () => {
   const copy = useDeleteCopy();
   const copyId = useId();
   const boxed = confirming || deletion !== 'none';
-  const working = deletion === 'working' || deletion === 'retrying';
+  const working = deletion === 'working';
   const busy = working || checking;
   const failed = deletion === 'failed';
+  if (failed && confirming) setConfirming(false);
 
   const focusBox = (): void => {
     boxRef.current?.focus();
@@ -66,11 +67,6 @@ export const DeleteAccount: React.FC = () => {
     await keepAccount();
     setChecking(false);
     setChecks((count) => count + 1);
-  };
-
-  const handleDelete = (): void => {
-    setConfirming(false);
-    void deleteAccount();
   };
 
   useEscape(handleKeep, boxed);
@@ -115,15 +111,15 @@ export const DeleteAccount: React.FC = () => {
         </LiveRegion>
         {!failed && <p id={copyId} className="text-pretty">{copy}</p>}
       </div>
-      {failed || deletion === 'retrying' ? (
+      {confirming ? (
+        <DeleteForm working={working} onDelete={deleteAccount} keep={keep} />
+      ) : (
         <div className="mt-1.5 flex flex-wrap items-center gap-3.5">
-          <Button variant="danger" size="sm" aria-disabled={busy} onClick={handleDelete}>
+          <Button variant="danger" size="sm" aria-disabled={busy} onClick={deleteAccount}>
             {working ? 'Deleting' : 'Try again'}
           </Button>
           {keep}
         </div>
-      ) : (
-        <DeleteForm working={working} onDelete={handleDelete} keep={keep} />
       )}
     </div>
   );

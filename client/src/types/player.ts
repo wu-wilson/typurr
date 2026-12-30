@@ -8,7 +8,7 @@ type AuthStatus = 'loading' | 'unreachable' | 'signedOut' | 'signedIn';
 
 type SignInStatus = 'idle' | 'waiting' | 'signingIn' | 'failed';
 
-type Deletion = 'none' | 'working' | 'failed' | 'retrying' | 'gone';
+type Deletion = 'none' | 'working' | 'failed' | 'gone';
 
 export interface SavedTest {
   record: { wpm: number; raw: number; accuracy: number; best: boolean };
