@@ -68,24 +68,26 @@ export const SelectBar: React.FC<SelectBarProps> = ({ draft, out, onSeat }) => {
   }, [pageOpen]);
 
   return (
-    <div
-      ref={barRef}
-      role="group"
-      aria-label="Choose who's out"
-      tabIndex={-1}
-      className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-[17px] rounded border border-tint-line bg-surface py-2 pl-[18px] pr-2.5 shadow-card focus:no-ring md:flex md:flex-wrap md:gap-y-1 md:py-[7px]"
-    >
-      <b className="hidden whitespace-nowrap text-body font-medium md:block">Choose who's out</b>
-      <span className="font-mono">
-        {draft.length} of {SEATS} out
-      </span>
-      <div className="contents md:flex md:flex-[1_1_280px] md:items-center md:gap-4">
-        <LiveRegion className="col-span-2 row-start-2 min-w-0 text-small text-ink-3 md:flex-1">
-          <BarLine onUndo={handleUndo} />
-        </LiveRegion>
-        <Button className="ml-auto" onClick={() => end(true)}>
-          Done
-        </Button>
+    <div className="sticky top-[calc(var(--pbar-h)+env(safe-area-inset-top))] z-perch -mx-1 -mt-[5px] bg-surface px-1 pt-[9px] md:top-[calc(var(--header-h)+env(safe-area-inset-top))] md:-mt-[17px] md:pt-[17px]">
+      <div
+        ref={barRef}
+        role="group"
+        aria-label="Choose who's out"
+        tabIndex={-1}
+        className="flex items-center gap-3 rounded border border-tint-line bg-surface py-[7px] pl-[18px] pr-2.5 shadow-card focus:no-ring"
+      >
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4">
+          <b className="hidden whitespace-nowrap text-body font-medium md:block">Choose who's out</b>
+          <span className="font-mono">
+            {draft.length} of {SEATS} out
+          </span>
+          <div className="flex min-h-[2lh] flex-[1_1_360px] items-center text-small text-ink-3">
+            <LiveRegion className="text-pretty">
+              <BarLine onUndo={handleUndo} />
+            </LiveRegion>
+          </div>
+        </div>
+        <Button onClick={() => end(true)}>Done</Button>
       </div>
     </div>
   );
