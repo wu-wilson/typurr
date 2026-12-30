@@ -22,7 +22,7 @@ import type { ChangeOutcome, PlayerActions, PlayerState, SaveOutcome, UnsavedTes
 import type { DeviceSettings, Settings, SettingsPatch } from '../types/settings';
 import type { TestInput } from '../types/test';
 
-type AccountView = Omit<PlayerState, 'signInStatus' | keyof DeviceSettings | 'deletion' | 'unsaved' | 'resending' | 'notice'>;
+type AccountView = Omit<PlayerState, 'signInStatus' | keyof DeviceSettings | 'deletion' | 'deleteUnanswered' | 'unsaved' | 'resending' | 'notice'>;
 
 type Change = (me: Me) => Me;
 
@@ -153,11 +153,23 @@ function land(me: Me | null, notice: NoticeKind | null = null): void {
     ...(me ? accountView(me, state) : guestView()),
     signInStatus: 'idle',
     deletion: 'none',
+    deleteUnanswered: false,
     resending: false,
     notice: notice && { kind: notice, id: ++noticeId },
   }));
   for (const resume of readsAwaitingSession.splice(0)) resume();
   readWhenDue();
+}
+
+function dropUnsavedOf(sub: string): void {
+  usePlayer.setState((state) => ({ unsaved: state.unsaved.filter((test) => test.sub !== sub) }));
+}
+
+function accountGone(sub: string, askedIn: number): void {
+  dropUnsavedOf(sub);
+  tabs?.postMessage({ kind: 'deleted', sub } satisfies TabEvent);
+  if (askedIn === session) land(GUEST, 'accountGone');
+  if (usePlayer.getState().auth === 'signedOut') usePlayer.setState({ deletion: 'gone' });
 }
 
 function updateMe(update: Change): void {
@@ -182,7 +194,8 @@ async function call<T>(path: string, options?: RequestOptions): Promise<T> {
     if (err instanceof ApiError && err.status === 401 && askedIn === session && confirmed) {
       const sentWithOldCookie = renewalsWhenSent !== cookieRenewals;
       if (sentWithOldCookie) return call(path, options);
-      land(GUEST, 'sessionEnded');
+      if (usePlayer.getState().deleteUnanswered) accountGone(confirmed.sub, askedIn);
+      else land(GUEST, 'sessionEnded');
     }
     throw err;
   }
@@ -234,7 +247,7 @@ async function withCookieLock<T>(options: LockOptions, send: (cookieFree: boolea
   }
 }
 
-async function refresh(): Promise<void> {
+async function refresh(): Promise<boolean> {
   const askedIn = session;
   readAt = Date.now();
   let me: Me;
@@ -242,11 +255,16 @@ async function refresh(): Promise<void> {
     me = await inTurn(askedIn, () => call<Me>('/api/me'));
   } catch {
     if (askedIn === session) readAt = UNREAD;
-    return;
+    return false;
   }
-  if (askedIn !== session) return;
-  if (confirmed?.sub === me.sub) updateMe(() => me);
-  else land(me);
+  if (askedIn !== session) return false;
+  if (confirmed?.sub !== me.sub) {
+    land(me);
+    return false;
+  }
+  updateMe(() => me);
+  usePlayer.setState({ deleteUnanswered: false });
+  return true;
 }
 
 function readWhenDue(): void {
@@ -257,9 +275,11 @@ function readWhenDue(): void {
 }
 
 async function follow(sub: string): Promise<void> {
-  if (confirmed?.sub === sub) {
+  const maybeNewAccount = usePlayer.getState().deleteUnanswered;
+  if (confirmed?.sub === sub && !maybeNewAccount) {
     cookieRenewals++;
-    return refresh();
+    await refresh();
+    return;
   }
   endSession();
   const askedIn = session;
@@ -292,17 +312,14 @@ function signInSettled(): Promise<void> {
   });
 }
 
-async function rethrowUnlessGone(askedIn: number, err: unknown): Promise<void> {
-  if (err instanceof ApiError) throw err;
-  const gone = await api('/api/me').then(
-    () => false,
-    (again: unknown) => again instanceof ApiError && again.status === 401,
-  );
-  if (!gone || askedIn !== session) throw err;
-}
-
-function dropUnsavedOf(sub: string): void {
-  usePlayer.setState((state) => ({ unsaved: state.unsaved.filter((test) => test.sub !== sub) }));
+async function sendDelete(askedIn: number): Promise<void> {
+  try {
+    await call('/api/account', { method: 'DELETE', body: {} });
+  } catch (err) {
+    const mayHaveLanded = !(err instanceof ApiError);
+    if (mayHaveLanded && askedIn === session) usePlayer.setState({ deleteUnanswered: true });
+    throw err;
+  }
 }
 
 function cookieCleared(): void {
@@ -419,6 +436,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   auth: 'loading',
   signInStatus: 'idle',
   deletion: 'none',
+  deleteUnanswered: false,
   ...readDeviceSettings(),
   unsaved: [],
   resending: false,
@@ -570,24 +588,27 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     const { sub } = confirmed;
     set((state) => ({ deletion: state.deletion === 'failed' ? 'retrying' : 'working' }));
     try {
-      await inTurn(askedIn, () =>
-        withCookieLock(NEVER_DURING_SIGN_IN, async (cookieFree) => {
-          if (!cookieFree || askedIn !== session) throw new Error('The cookie is changing');
-          await call('/api/account', { method: 'DELETE', body: {} }).catch((err: unknown) => rethrowUnlessGone(askedIn, err));
-          if (askedIn === session) tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
-        }),
-      );
+      await withCookieLock(NEVER_DURING_SIGN_IN, async (cookieFree) => {
+        if (!cookieFree) throw new Error('The cookie is changing');
+        if (!(await refresh())) throw new Error('The account is out of reach');
+        await inTurn(askedIn, () => sendTwice(askedIn, () => sendDelete(askedIn)));
+        if (askedIn === session) tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
+      });
     } catch {
-      if (askedIn === session) set({ deletion: 'failed' });
+      if (askedIn !== session) return;
+      set({ deletion: 'failed' });
+      if (!get().deleteUnanswered) return;
+      readAt = UNREAD;
+      tabs?.postMessage({ kind: 'accountChanged' } satisfies TabEvent);
       return;
     }
-    dropUnsavedOf(sub);
-    tabs?.postMessage({ kind: 'deleted', sub } satisfies TabEvent);
-    if (askedIn === session) land(GUEST);
-    if (get().auth === 'signedOut') set({ deletion: 'gone' });
+    accountGone(sub, askedIn);
   },
 
-  keepAccount: () => set({ deletion: 'none' }),
+  keepAccount: async () => {
+    const stillHere = !get().deleteUnanswered || (await refresh());
+    if (stillHere) set({ deletion: 'none' });
+  },
 
   download: async () => {
     const askedIn = session;
@@ -680,7 +701,10 @@ tabs?.addEventListener('message', (event: MessageEvent<TabEvent>) => {
       readAt = UNREAD;
       return readWhenDue();
     }
-    if (event.data.kind === 'deleted') return dropUnsavedOf(event.data.sub);
+    if (event.data.kind === 'deleted') {
+      dropUnsavedOf(event.data.sub);
+      return confirmed?.sub === event.data.sub ? land(GUEST) : undefined;
+    }
     cookieCleared();
   });
 });

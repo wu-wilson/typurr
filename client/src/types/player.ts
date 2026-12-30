@@ -43,6 +43,7 @@ export interface PlayerState extends DeviceSettings, Omit<Me, 'sub' | 'email' | 
   auth: AuthStatus;
   signInStatus: SignInStatus;
   deletion: Deletion;
+  deleteUnanswered: boolean;
   sub: string | null;
   email: string | null;
   settings: Settings;
@@ -70,7 +71,7 @@ export interface PlayerActions {
   signOut: () => Promise<void>;
   retrySignOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
-  keepAccount: () => void;
+  keepAccount: () => Promise<void>;
   download: () => Promise<DownloadOutcome>;
   dismissNotice: (id: number) => void;
   claimNotice: (id: number) => void;

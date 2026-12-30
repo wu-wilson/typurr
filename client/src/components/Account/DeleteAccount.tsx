@@ -7,6 +7,7 @@ import { LiveRegion } from '../common/LiveRegion';
 import { Message } from '../common/Message';
 import { SettingRow } from '../Settings/SettingRow';
 
+import { useAfterDelay } from '../../hooks/useAfterDelay';
 import { useEscape } from '../../hooks/useEscape';
 import { useRetryFocus } from '../../hooks/useRetryFocus';
 import { usePlayer } from '../../store/player';
@@ -14,7 +15,7 @@ import { usePlayer } from '../../store/player';
 import { isFocusLost } from '../../lib/focus';
 import { counted, listed } from '../../lib/format';
 
-import { FIREFOX } from '../../constants/config';
+import { ANNOUNCE_DELAY_MS, FIREFOX } from '../../constants/config';
 
 function useDeleteCopy(): string {
   const { name, cats, kibble, tests } = usePlayer(
@@ -29,15 +30,20 @@ function useDeleteCopy(): string {
 
 export const DeleteAccount: React.FC = () => {
   const deletion = usePlayer((state) => state.deletion);
+  const unanswered = usePlayer((state) => state.deleteUnanswered);
   const deleteAccount = usePlayer((state) => state.deleteAccount);
   const keepAccount = usePlayer((state) => state.keepAccount);
   const [confirming, setConfirming] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [checks, setChecks] = useState(0);
+  const readable = useAfterDelay(true, ANNOUNCE_DELAY_MS);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const copy = useDeleteCopy();
   const copyId = useId();
   const boxed = confirming || deletion !== 'none';
   const working = deletion === 'working' || deletion === 'retrying';
+  const busy = working || checking;
   const failed = deletion === 'failed';
 
   const focusBox = (): void => {
@@ -53,10 +59,13 @@ export const DeleteAccount: React.FC = () => {
     if (failed && isFocusLost()) focusBox();
   }, [failed]);
 
-  const handleKeep = (): void => {
-    if (working) return;
+  const handleKeep = async (): Promise<void> => {
+    if (busy) return;
     setConfirming(false);
-    keepAccount();
+    setChecking(unanswered);
+    await keepAccount();
+    setChecking(false);
+    setChecks((count) => count + 1);
   };
 
   const handleDelete = (): void => {
@@ -77,8 +86,8 @@ export const DeleteAccount: React.FC = () => {
     );
   }
   const keep = (
-    <button type="button" aria-disabled={working} onClick={handleKeep} className={`tap relative text-ui ${working ? 'font-medium text-ink-3' : 'lnk'}`}>
-      Keep my account
+    <button type="button" aria-disabled={busy} onClick={handleKeep} className={`tap relative text-ui ${busy ? 'font-medium text-ink-3' : 'lnk'}`}>
+      {checking ? 'Checking' : 'Keep my account'}
     </button>
   );
   return (
@@ -93,8 +102,13 @@ export const DeleteAccount: React.FC = () => {
       <p className="text-body font-medium text-err">Delete my account</p>
       <div className="text-ui text-ink-2 wrap-anywhere">
         <LiveRegion>
-          {failed && (
-            <Message title="Your account wasn't deleted.">
+          {failed && unanswered && (
+            <Message key={checks} title="We couldn't tell if your account was deleted." className={readable ? '' : 'invisible'}>
+              Check your connection and try again.
+            </Message>
+          )}
+          {failed && !unanswered && (
+            <Message title="Your account wasn't deleted." className={readable ? '' : 'invisible'}>
               Nothing changed, everything's still here. Try again in a moment.
             </Message>
           )}
@@ -103,7 +117,7 @@ export const DeleteAccount: React.FC = () => {
       </div>
       {failed || deletion === 'retrying' ? (
         <div className="mt-1.5 flex flex-wrap items-center gap-3.5">
-          <Button variant="danger" size="sm" aria-disabled={working} onClick={handleDelete}>
+          <Button variant="danger" size="sm" aria-disabled={busy} onClick={handleDelete}>
             {working ? 'Deleting' : 'Try again'}
           </Button>
           {keep}
