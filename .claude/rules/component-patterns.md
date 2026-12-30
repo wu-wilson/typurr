@@ -51,7 +51,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 ## Data loading
 
 - A screen that needs more than the account loads it in a `use*` hook over `readAccount` (`useStats`, `useCatPage`, `useShop`). A read whose session ends goes again once the same account lands, and never settles once another account or a guest does, so the page neither shows the answer nor flashes an error.
-- Each loading effect guards against a stale answer: `let cancelled = false`, checked before every `setState`, and `return () => { cancelled = true }`. It keeps the account's `sub` beside what it loaded, so another account never sees it.
+- Each loading effect guards against a stale answer: `let cancelled = false`, checked before every `setState`, and `return () => { cancelled = true }`.
 - The last answer stays while the next one loads, and goes when a load fails, since it may no longer hold. What the change behind a load has already made wrong goes at once, like the shop's count of cats left once a cat is met.
 - A load that follows the account lists what it follows in its dependencies, like `testCount` and the local day (`useToday`) for stats.
 - Once a load is slow, Stats' old numbers give way to its loading line, unless they still hold: all time ones for the combination on screen, with no test saved since.
