@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { useReducedMotion } from './useMotion';
 
@@ -42,11 +42,8 @@ export function useSheetDrag(open: boolean, onClose: () => void): UseSheetDragRe
   const scrimRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const latest = useRef({ onClose, reduced });
-
-  useEffect(() => {
-    latest.current = { onClose, reduced };
-  });
+  const close = useEffectEvent(onClose);
+  const isReduced = useEffectEvent(() => reduced);
 
   useEffect(() => {
     const sheet = sheetRef.current;
@@ -63,7 +60,7 @@ export function useSheetDrag(open: boolean, onClose: () => void): UseSheetDragRe
       const from = { transform: sheet.style.transform || 'none', opacity: scrim.style.opacity || '1' };
       sheet.style.transform = to ? `translateY(${to}px)` : '';
       scrim.style.opacity = to ? '0' : '';
-      if (latest.current.reduced) {
+      if (isReduced()) {
         if (then) frameAfterTouchEnd = requestAnimationFrame(then);
         return;
       }
@@ -124,7 +121,7 @@ export function useSheetDrag(open: boolean, onClose: () => void): UseSheetDragRe
       const speed = recent.length > 1 ? (recent[recent.length - 1].y - recent[0].y) / (event.timeStamp - recent[0].time) : 0;
       if (offset > height * CLOSE_SHARE || (offset > 0 && speed >= FLICK_SPEED)) {
         closing = true;
-        settle(height, () => latest.current.onClose());
+        settle(height, close);
       } else {
         settle(0);
       }
