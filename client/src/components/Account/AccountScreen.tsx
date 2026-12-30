@@ -17,15 +17,7 @@ import { SignInPage } from '../SignIn/SignInPage';
 import { useDeleteAccount } from '../../hooks/useDeleteAccount';
 import { usePlayer } from '../../store/player';
 
-import type { DeletePhase } from '../../hooks/useDeleteAccount';
-
-interface AccountPageProps {
-  phase: DeletePhase;
-  onDelete: () => void;
-  onReset: () => void;
-}
-
-const AccountPage: React.FC<AccountPageProps> = ({ phase, onDelete, onReset }) => {
+const AccountPage: React.FC = () => {
   const signOut = usePlayer((state) => state.signOut);
   const navigate = useNavigate();
 
@@ -54,7 +46,7 @@ const AccountPage: React.FC<AccountPageProps> = ({ phase, onDelete, onReset }) =
             </SettingRow>
           </SettingsSection>
           <SettingsSection id="account-leaving" title="Leaving">
-            <DeleteAccount phase={phase} onDelete={onDelete} onReset={onReset} />
+            <DeleteAccount />
           </SettingsSection>
           <Link to="/about" className="lnk tap relative text-small">
             Privacy and terms
@@ -68,9 +60,9 @@ const AccountPage: React.FC<AccountPageProps> = ({ phase, onDelete, onReset }) =
 export const AccountScreen: React.FC = () => {
   const auth = usePlayer((state) => state.auth);
   const sub = usePlayer((state) => state.sub);
-  const { phase, start, reset } = useDeleteAccount();
+  const { phase } = useDeleteAccount();
 
   if (phase === 'gone') return <AccountGone />;
   if (auth !== 'signedIn') return <SignInPage title="Account" line="Sign in to see your account." />;
-  return <AccountPage key={sub} phase={phase} onDelete={start} onReset={reset} />;
+  return <AccountPage key={sub} />;
 };
