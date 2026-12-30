@@ -4,7 +4,7 @@ import { giftCopy, NOTICE_COPY, unsavedCopy } from '../components/Notices/copy';
 
 import { useGiftReveal } from './useGiftReveal';
 import { useShownNotice } from './useShownNotice';
-import { usePlayer } from '../store/player';
+import { unsavedHere, usePlayer } from '../store/player';
 import { useUi } from '../store/ui';
 
 import type { TestPhase } from './useTypingTest';
@@ -27,7 +27,7 @@ export function usePageMessage(signInStep: boolean, phase?: TestPhase): PageMess
   const changesInPlace = useUi((state) => state.changesInPlace);
   const openSignIn = useUi((state) => state.openSignIn);
   const retrySignOut = usePlayer((state) => state.retrySignOut);
-  const unsaved = usePlayer((state) => state.unsaved.length);
+  const unsaved = usePlayer((state) => unsavedHere(state).length);
   const resending = usePlayer((state) => state.resending);
   const resendUnsaved = usePlayer((state) => state.resendUnsaved);
   const openGift = useGiftReveal((state) => state.start);
