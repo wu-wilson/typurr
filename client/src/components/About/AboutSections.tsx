@@ -45,7 +45,7 @@ const SECTIONS: { head: string; lines: { lead?: string; text: string; quiet?: bo
 export const AboutSections: React.FC = () => (
   <div className="mt-2 grid gap-x-16 gap-y-2 md:grid-cols-2">
     {SECTIONS.map((section) => (
-      <section key={section.head}>
+      <section key={section.head} className="max-w-[520px]">
         <h2 className="mb-2 mt-6 text-section">{section.head}</h2>
         {section.lines.map((line) => (
           <p key={line.text} className={`mt-1.5 text-pretty text-body leading-[1.6] ${line.quiet ? 'text-ink-3' : 'text-ink-2'}`}>
