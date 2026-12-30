@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
-import { MODE_LENGTHS, WORDS_TEST_MS } from '../constants';
+import { lengthFitsMode } from './fields';
+
+import { MODES, WORDS_TEST_MS } from '../constants';
 
 const MAX_CHARS = 200_000;
 
@@ -10,7 +12,7 @@ const KeySchema = z.string().regex(/^[ -~]$/);
 export const TestInputSchema = z
   .object({
     clientId: z.uuid(),
-    mode: z.enum(['time', 'words']),
+    mode: z.enum(MODES),
     length: z.number().int(),
     punctuation: z.boolean(),
     numbers: z.boolean(),
@@ -23,6 +25,6 @@ export const TestInputSchema = z
     consistency: z.number().min(0).max(100),
     keyCounts: z.record(KeySchema, z.tuple([CountSchema, CountSchema])),
   })
-  .refine((test) => MODE_LENGTHS[test.mode].some((length) => length === test.length));
+  .refine(lengthFitsMode);
 
 export type TestInput = z.infer<typeof TestInputSchema>;
