@@ -4,10 +4,9 @@ import { useShallow } from 'zustand/react/shallow';
 import { useChangeLine } from './useChangeLine';
 import { usePlayer } from '../store/player';
 
-import { choicesOf } from '../lib/settings';
-
 import { DEVICE_SETTING_DEFAULTS, SETTING_DEFAULTS } from '../constants/settings';
 
+import type { PlayerState } from '../types/player';
 import type { DeviceSettings, Settings, SettingsPatch } from '../types/settings';
 
 export type SettingKey = keyof Settings | keyof DeviceSettings;
@@ -21,6 +20,12 @@ const GROUP_KEYS: Record<SettingGroup, SettingKey[]> = {
 
 const SAVED_MS = 2000;
 const FADE_MS = 200;
+
+function choiceAt({ chosenSettings }: PlayerState, at: string): string {
+  const choices = Object.entries(chosenSettings);
+  const isGroup = at in GROUP_KEYS;
+  return isGroup ? String(choices.length > 0) : JSON.stringify(choices.filter(([key]) => key === at));
+}
 
 const isOnDevice = (key: SettingKey): key is keyof DeviceSettings => key in DEVICE_SETTING_DEFAULTS;
 
@@ -39,7 +44,7 @@ export function useSettingsEditor(): SettingsEditor {
   const chosen = usePlayer((state) => state.chosenSettings);
   const device = usePlayer(useShallow(({ reduceMotion, sound }): DeviceSettings => ({ reduceMotion, sound })));
   const { setSettings, setDeviceSetting } = usePlayer.getState();
-  const { failed, send } = useChangeLine(undefined, (state) => choicesOf(state.chosenSettings));
+  const { failed, send } = useChangeLine(undefined, choiceAt);
   const [saved, setSaved] = useState<SettingsEditor['saved']>(null);
   const [reset, setReset] = useState<SettingsEditor['reset']>(null);
   const timers = useRef<number[]>([]);
