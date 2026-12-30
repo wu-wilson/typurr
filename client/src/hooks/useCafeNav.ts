@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router';
 
 import { routerEntryIndex } from './useBack';
@@ -85,20 +85,17 @@ export function useCafeNav(): UseCafeNavResult {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  return useMemo(
-    () => ({
-      open: (catId, { replace = false, byRoom = false } = {}) => {
-        const path = `/cafe/${catId}`;
-        pending = placeNow(null);
-        navigate(path, { replace: replace || path === pathname, state: { byRoom } });
-      },
-      close: () => {
-        pending = placeNow(openedBy);
-        navigate('/cafe');
-      },
-    }),
-    [navigate, pathname],
-  );
+  return {
+    open: (catId, { replace = false, byRoom = false } = {}) => {
+      const path = `/cafe/${catId}`;
+      pending = placeNow(null);
+      navigate(path, { replace: replace || path === pathname, state: { byRoom } });
+    },
+    close: () => {
+      pending = placeNow(openedBy);
+      navigate('/cafe');
+    },
+  };
 }
 
 export function useCafeReturn(open: string | null): void {

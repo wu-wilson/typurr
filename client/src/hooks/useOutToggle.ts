@@ -1,5 +1,3 @@
-import { useCallback, useMemo } from 'react';
-
 import { seatsWithout } from '../components/Room/cafeLayout';
 
 import { useChangeLine } from './useChangeLine';
@@ -41,19 +39,14 @@ export function useOutToggle(showing?: string): UseOutToggleResult {
   const cats = usePlayer((state) => state.cats);
   const setOut = usePlayer((state) => state.setOut);
   const { failed, send } = useChangeLine(showing, (state, at) => (at === CHOSEN ? seatsOf(state) : String(outOf(state.cats).includes(at))));
-  const out = useMemo(() => outOf(cats), [cats]);
+  const out = outOf(cats);
 
-  const toggle = useCallback(
-    (catId: string): 'changed' | 'full' => {
-      if (out.includes(catId)) void send(catId, () => setOut(seatsWithout(out, catId)));
-      else if (out.length < SEATS) void send(catId, () => setOut([...out, catId]));
-      else return 'full';
-      return 'changed';
-    },
-    [out, setOut, send],
-  );
+  const toggle = (catId: string): 'changed' | 'full' => {
+    if (out.includes(catId)) void send(catId, () => setOut(seatsWithout(out, catId)));
+    else if (out.length < SEATS) void send(catId, () => setOut([...out, catId]));
+    else return 'full';
+    return 'changed';
+  };
 
-  const seat = useCallback((catIds: string[]) => void send(CHOSEN, () => setOut(catIds)), [setOut, send]);
-
-  return { out, toggle, seat, failed };
+  return { out, toggle, seat: (catIds) => void send(CHOSEN, () => setOut(catIds)), failed };
 }
