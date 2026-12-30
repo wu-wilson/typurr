@@ -32,11 +32,13 @@ usePlayer.subscribe((state, before) => {
 });
 
 export function useStats(kind: TestKind, range: StatsRange): UseStatsResult {
+  const sub = usePlayer((state) => state.sub);
   const testCount = usePlayer((state) => state.testCount);
   const today = useToday();
   const { mode, length, punctuation, numbers } = kind;
   const path = `/api/stats?${new URLSearchParams({ mode, length: String(length), punctuation: String(punctuation), numbers: String(numbers), range })}`;
-  const [load, setLoad] = useState(() => lastLoads.get(path) ?? null);
+  const key = `${sub} ${path}`;
+  const [load, setLoad] = useState(() => lastLoads.get(key) ?? null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -47,18 +49,18 @@ export function useStats(kind: TestKind, range: StatsRange): UseStatsResult {
       .then((stats) => {
         if (cancelled) return;
         const landed = { loaded: { kind, range, testCount, stats }, loading: false, error: null };
-        if (stats.testCount > 0) lastLoads.set(path, landed);
+        if (stats.testCount > 0) lastLoads.set(key, landed);
         setLoad(landed);
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        lastLoads.delete(path);
+        lastLoads.delete(key);
         setLoad({ loaded: null, loading: false, error: toUserMessage(err, "Stats didn't load.") });
       });
     return () => {
       cancelled = true;
     };
-  }, [path, testCount, today, attempt]);
+  }, [key, path, testCount, today, attempt]);
 
   const retry = useCallback(() => setAttempt((count) => count + 1), []);
   const { loaded, loading, error } = load ?? { loaded: null, loading: testCount > 0, error: null };
