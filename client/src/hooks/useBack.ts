@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { useNavigate } from 'react-router';
 
 export function routerEntryIndex(): number {
@@ -8,5 +7,5 @@ export function routerEntryIndex(): number {
 
 export function useBack(fallback = '/'): () => void {
   const navigate = useNavigate();
-  return useCallback(() => (routerEntryIndex() > 0 ? navigate(-1) : navigate(fallback)), [fallback, navigate]);
+  return () => (routerEntryIndex() > 0 ? navigate(-1) : navigate(fallback));
 }
