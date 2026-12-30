@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { api, ApiError, isNetworkDrop } from '../lib/api';
 import { bestFor, withBest } from '../lib/bests';
 import { saveFile } from '../lib/file';
+import { choicesOf } from '../lib/settings';
 import { closeSignInWindow, openSignInWindow, sendSignInWindow, watchFocusDuringSignIn } from '../lib/signInWindow';
 import { deviceTimeZone, localDay } from '../lib/time';
 import { isPlausible, testNumbers } from '../lib/typing';
@@ -18,17 +19,12 @@ import type { BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
 import type { OwnedCat } from '../types/cat';
 import type { Notice, NoticeKind } from '../types/notice';
 import type { ChangeOutcome, PlayerActions, PlayerState, SaveOutcome } from '../types/player';
-import type { DeviceSettings, Settings } from '../types/settings';
+import type { DeviceSettings, Settings, SettingsPatch } from '../types/settings';
 import type { TestInput } from '../types/test';
 
 type AccountView = Omit<PlayerState, 'signInStatus' | keyof DeviceSettings | 'unsaved' | 'resending' | 'notice'>;
 
 type Change = (me: Me) => Me;
-
-interface PendingChange {
-  apply: Change;
-  sets: string;
-}
 
 type TabEvent = { kind: 'signInStarted' } | { kind: 'signInDone'; sub: string | null } | { kind: 'signedOut' } | { kind: 'accountChanged' };
 
@@ -46,7 +42,7 @@ const tabs = openTabs();
 let session = 0;
 let cookieRenewals = 0;
 let confirmed: Me | null = null;
-let pending: PendingChange[] = [];
+let pending: Change[] = [];
 let queue: Promise<unknown> = Promise.resolve();
 let boxRequestIds: Partial<Record<'starter' | 'shop', string>> = {};
 let readAt = UNREAD;
@@ -137,7 +133,7 @@ function beforeBox(me: Me, catId: string): Me {
 
 function show(): void {
   if (!confirmed) return;
-  const me = pending.reduce((account, { apply }) => apply(account), confirmed);
+  const me = pending.reduce((account, apply) => apply(account), confirmed);
   usePlayer.setState((state) => accountView(unrevealedCat === null ? me : beforeBox(me, unrevealedCat), state));
 }
 
@@ -331,25 +327,31 @@ async function sendSignOut(options: LockOptions): Promise<void> {
   }
 }
 
-async function change(apply: Change, path: string, body: unknown, sets = path): Promise<ChangeOutcome> {
+function onScreen(): string {
+  const { chosenSettings, ...account } = usePlayer.getState();
+  return JSON.stringify([account, choicesOf(chosenSettings)]);
+}
+
+async function change(apply: Change, path: string, body: unknown): Promise<ChangeOutcome> {
   const askedIn = session;
   if (!confirmed) return { ok: false, reason: 'stale' };
-  const sent: PendingChange = { apply, sets };
-  pending = [...pending, sent];
+  pending = [...pending, apply];
   show();
   try {
     await write(askedIn, path, { method: 'PUT', body });
   } catch {
     if (askedIn !== session) return { ok: false, reason: 'stale' };
-    const replaced = pending.slice(pending.indexOf(sent) + 1).some((later) => later.sets === sets);
-    pending = pending.filter((item) => item !== sent);
+    const before = onScreen();
+    pending = pending.filter((item) => item !== apply);
     show();
+    const replaced = onScreen() === before;
+    readWhenDue();
     if (replaced) return { ok: false, reason: 'replaced' };
     raiseChangeFailed();
     return { ok: false, reason: 'failed' };
   }
   if (askedIn !== session) return { ok: false, reason: 'stale' };
-  pending = pending.filter((item) => item !== sent);
+  pending = pending.filter((item) => item !== apply);
   updateMe(apply);
   return { ok: true };
 }
@@ -361,11 +363,8 @@ function seatCats(cats: OwnedCat[], out: readonly string[]): OwnedCat[] {
   });
 }
 
-function withSetting<K extends keyof Settings>(settings: Partial<Settings>, key: K, value: Settings[K] | null): Partial<Settings> {
-  const next = { ...settings };
-  if (value === null) delete next[key];
-  else next[key] = value;
-  return next;
+function withSettings(settings: Partial<Settings>, patch: SettingsPatch): Partial<Settings> {
+  return Object.fromEntries(Object.entries({ ...settings, ...patch }).filter(([, value]) => value !== null));
 }
 
 function guestResult(input: TestInput): SaveOutcome {
@@ -512,8 +511,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
 
   setOut: (catIds) => change((me) => ({ ...me, cats: seatCats(me.cats, catIds) }), '/api/me/out', { out: catIds }),
 
-  setSetting: (key, value) =>
-    change((me) => ({ ...me, settings: withSetting(me.settings, key, value) }), '/api/me/settings', { settings: { [key]: value } }, key),
+  setSettings: (patch) => change((me) => ({ ...me, settings: withSettings(me.settings, patch) }), '/api/me/settings', { settings: patch }),
 
   setDeviceSetting: (key, value) => {
     set((state) => ({ ...state, [key]: value }));

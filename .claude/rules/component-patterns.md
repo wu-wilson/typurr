@@ -21,7 +21,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - `useState` is for local UI state, like a picked chart point, and for what a data hook has loaded. Derive the rest from the store and props.
 - `usePlayer` (`store/player.ts`) is the one copy of the account, and a guest gets the same shape, empty. Read each field through a narrow selector of its own (`usePlayer((state) => state.kibble)`), or several as one object through `useShallow`.
 - Only the store's actions change the account, and only the store imports `api()`. Hooks read the account's other data through `readAccount(path)`, so a 401 from either lands signed out with the `sessionEnded` notice.
-- `wear`, `setProfile`, `setOut` and `setSetting` show at once, laid over the account the server last confirmed, so one that fails takes back only itself. If a later change to the same thing has already replaced it, no line says so.
+- `wear`, `setProfile`, `setOut` and `setSettings` show at once, laid over the account the server last confirmed, so one that fails takes back only itself. If that changes nothing on screen, as when a later change has already replaced it, no line says so.
 - The account on screen leaves out a box's cat and all it changed (`holdBoxCats`) until the reveal brings the cat out (`showBoxCat`) or closes, so nothing under the scrim shows the cat first.
 - A signed in page with state of its own renders keyed by `sub` (`<StatsPage key={sub} />`), so another account, signed in from another tab, gets it fresh. A hook outside such a page keeps its `sub` beside its state instead (`useShopBox`, and `useDeleteAccount`, whose delete outlives its page).
 - A store that a few components share lives beside its hook and starts over when `sub` changes, like `useCafeView`.
@@ -37,6 +37,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - An answer that comes after its session ended changes nothing and resolves as `stale`, and so does an action made while another tab's sign in is still being read. Only a test's result says anything about it: that the test wasn't saved.
 - A delete that went through counts as done even when another tab signed the account out before its answer came.
 - A test, a box, a gift or a change tells the other tabs even when it got no answer, since it may have landed. They read the account again, at once on screen or else as they come back.
+- A tab whose own change failed reads the account again at once too, so one that landed shows even when its answer was lost.
 - A tab that hears while it's still reading an account reads it again once that lands, since the answer may be from before the change. That's why `land` ends with `readWhenDue`.
 - A tab also reads the account again as it comes back after 10 minutes unread or a failed change, when Back or Forward restores it from the browser's cache, and when an answer doesn't add up, as after a box on another device.
 - The Shop reads it again on a new day (`readNewDay`), but not while a box that failed may still have brought its cat.

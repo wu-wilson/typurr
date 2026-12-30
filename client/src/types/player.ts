@@ -1,7 +1,7 @@
 import type { Gift, Me } from './api';
 import type { OwnedCat } from './cat';
 import type { Notice } from './notice';
-import type { DeviceSettings, Settings } from './settings';
+import type { DeviceSettings, Settings, SettingsPatch } from './settings';
 import type { TestInput } from './test';
 
 type AuthStatus = 'loading' | 'unreachable' | 'signedOut' | 'signedIn';
@@ -57,7 +57,7 @@ export interface PlayerActions {
   wear: (catId: string) => Promise<ChangeOutcome>;
   setProfile: (catId: string) => Promise<ChangeOutcome>;
   setOut: (catIds: string[]) => Promise<ChangeOutcome>;
-  setSetting: <K extends keyof Settings>(key: K, value: Settings[K] | null) => Promise<ChangeOutcome>;
+  setSettings: (patch: SettingsPatch) => Promise<ChangeOutcome>;
   setDeviceSetting: <K extends keyof DeviceSettings>(key: K, value: DeviceSettings[K]) => void;
   signIn: () => void;
   cancelSignIn: () => void;
