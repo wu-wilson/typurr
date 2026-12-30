@@ -99,6 +99,7 @@ After a route change, each of these waits for the one before:
 ## Focus, Esc and keys
 
 - Anything that opens registers with `useEscape(close, open)`, and the most recent closes first.
+- Anything a press outside closes uses `usePressOutside(close, isInside, open)`. The button that opened it counts as inside, or its click would open it again. `Tooltip` has a listener of its own, since a mouse press leaves it open.
 - Desktop's account menu and a dropdown's menu close as focus moves on past them, so neither covers what has focus.
 - Safari never focuses a pressed button, so the account button focuses itself. A press on an open dropdown or a sheet's Done leaves focus where it is, or the dropdown would close and the click open it again, and the account sheet's Done would hide before the click lands.
 - Firefox doesn't scroll to a box that takes focus while part of it is in view, so Delete my account also scrolls its box into view there.
