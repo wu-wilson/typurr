@@ -275,8 +275,7 @@ function readWhenDue(): void {
 }
 
 async function follow(sub: string): Promise<void> {
-  const maybeNewAccount = usePlayer.getState().deleteUnanswered;
-  if (confirmed?.sub === sub && !maybeNewAccount) {
+  if (confirmed?.sub === sub && !usePlayer.getState().deleteUnanswered) {
     cookieRenewals++;
     await refresh();
     return;
