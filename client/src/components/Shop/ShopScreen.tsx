@@ -75,5 +75,6 @@ const ShopPage: React.FC = () => {
 
 export const ShopScreen: React.FC = () => {
   const signedIn = usePlayer((state) => state.auth === 'signedIn');
-  return signedIn ? <ShopPage /> : <SignInPage title="Shop" line="Kibble lives in your account. Sign in to start earning it." />;
+  const sub = usePlayer((state) => state.sub);
+  return signedIn ? <ShopPage key={sub} /> : <SignInPage title="Shop" line="Kibble lives in your account. Sign in to start earning it." />;
 };
