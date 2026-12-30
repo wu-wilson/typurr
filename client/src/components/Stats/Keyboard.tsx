@@ -37,44 +37,40 @@ interface KeyboardProps {
   onActive: (key: string | null) => void;
 }
 
-export const Keyboard: React.FC<KeyboardProps> = ({ tricky, interactive, active, onActive }) => {
-  const worst = Math.max(0, ...[...tricky.values()].map((stat) => stat.rate));
-
-  return (
-    <div className="relative z-tip flex flex-col gap-[5px] [--key:min(30px,calc((100cqw-45px)/10))] @container">
-      {KEY_ROWS.map((row, rowIndex) => (
-        <div key={row} className={`flex gap-[5px] ${INDENT[rowIndex]}`}>
-          {[...row].map((key, keyIndex) => {
-            const stat = tricky.get(key);
-            const step = stat ? heatStep(stat, worst) : 0;
-            if (!stat || !interactive) {
-              return (
-                <span key={key} aria-hidden="true" className={`${KEY} ${HEAT[step]} ${LINE[step]}`}>
-                  {key}
-                </span>
-              );
-            }
-            const open = active === key;
+export const Keyboard: React.FC<KeyboardProps> = ({ tricky, interactive, active, onActive }) => (
+  <div className="relative z-tip flex flex-col gap-[5px] [--key:min(30px,calc((100cqw-45px)/10))] @container">
+    {KEY_ROWS.map((row, rowIndex) => (
+      <div key={row} className={`flex gap-[5px] ${INDENT[rowIndex]}`}>
+        {[...row].map((key, keyIndex) => {
+          const stat = tricky.get(key);
+          const step = stat ? heatStep(stat) : 0;
+          if (!stat || !interactive) {
             return (
-              <button
-                key={key}
-                type="button"
-                aria-label={keyLines(stat).join(', ')}
-                onPointerEnter={(event) => event.pointerType === 'mouse' && onActive(key)}
-                onPointerLeave={(event) => event.pointerType === 'mouse' && onActive(null)}
-                onFocus={(event) => event.target.matches(':focus-visible') && onActive(key)}
-                onClick={() => onActive(key)}
-                onBlur={() => onActive(null)}
-                className={`${KEY} scroll-mb-16 ${HEAT[step]} ${open ? OPEN_RING : LINE[step]} ${FOCUS_RING}`}
-              >
+              <span key={key} aria-hidden="true" className={`${KEY} ${HEAT[step]} ${LINE[step]}`}>
                 {key}
-                {open && <KeyTip stat={stat} side={tipSide(keyIndex, row.length)} />}
-              </button>
+              </span>
             );
-          })}
-        </div>
-      ))}
-      <span aria-hidden="true" className="ml-[72px] block h-[30px] w-[calc(var(--key)*6)] rounded-sm shadow-line" />
-    </div>
-  );
-};
+          }
+          const open = active === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-label={keyLines(stat).join(', ')}
+              onPointerEnter={(event) => event.pointerType === 'mouse' && onActive(key)}
+              onPointerLeave={(event) => event.pointerType === 'mouse' && onActive(null)}
+              onFocus={(event) => event.target.matches(':focus-visible') && onActive(key)}
+              onClick={() => onActive(key)}
+              onBlur={() => onActive(null)}
+              className={`${KEY} scroll-mb-16 ${HEAT[step]} ${open ? OPEN_RING : LINE[step]} ${FOCUS_RING}`}
+            >
+              {key}
+              {open && <KeyTip stat={stat} side={tipSide(keyIndex, row.length)} />}
+            </button>
+          );
+        })}
+      </div>
+    ))}
+    <span aria-hidden="true" className="ml-[72px] block h-[30px] w-[calc(var(--key)*6)] rounded-sm shadow-line" />
+  </div>
+);

@@ -9,9 +9,8 @@ export interface KeyStat {
   presses: number;
   misses: number;
   rate: number;
+  shareOfWorst: number;
 }
-
-const FULL_BAR_RATE = 0.11;
 
 const MAX_LISTED = 5;
 
@@ -24,16 +23,16 @@ export function trickyKeys(keys: KeyCounts): Map<string, KeyStat> {
     const [sumPresses, sumMisses] = sums.get(key) ?? [0, 0];
     sums.set(key, [sumPresses + presses, sumMisses + misses]);
   }
-  const tricky = new Map<string, KeyStat>();
-  for (const [key, [presses, misses]] of sums) {
-    if (misses > 1) tricky.set(key, { key, presses, misses, rate: misses / presses });
-  }
-  return tricky;
+  const tricky = [...sums]
+    .filter(([, [, misses]]) => misses > 1)
+    .map(([key, [presses, misses]]) => ({ key, presses, misses, rate: misses / presses }));
+  const worstRate = Math.max(...tricky.map(({ rate }) => rate));
+  return new Map(tricky.map((stat) => [stat.key, { ...stat, shareOfWorst: stat.rate / worstRate }]));
 }
 
-export function heatStep(stat: KeyStat, worstRate: number): 1 | 2 | 3 {
-  if (stat.rate >= (worstRate * 2) / 3) return 3;
-  return stat.rate >= worstRate / 3 ? 2 : 1;
+export function heatStep({ shareOfWorst }: KeyStat): 1 | 2 | 3 {
+  if (shareOfWorst >= 2 / 3) return 3;
+  return shareOfWorst >= 1 / 3 ? 2 : 1;
 }
 
 export function worstKeys(tricky: ReadonlyMap<string, KeyStat>): KeyStat[] {
@@ -43,10 +42,6 @@ export function worstKeys(tricky: ReadonlyMap<string, KeyStat>): KeyStat[] {
 export function percent(rate: number): string {
   const value = rate * 100;
   return `${value < 1 ? Number(value.toPrecision(1)) : Math.round(value)}%`;
-}
-
-export function barWidth(rate: number): number {
-  return Math.min(100, (rate / FULL_BAR_RATE) * 100);
 }
 
 export function keyLines(stat: KeyStat): [string, string] {

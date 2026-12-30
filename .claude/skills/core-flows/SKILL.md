@@ -35,7 +35,7 @@ For kibble, run `INSERT INTO kibble_gifts (amount) VALUES (500);` in the same `p
 - Signed in, a test other than practice saves the moment it ends: the result shows at once and takes the server's numbers, a failed save offers Try again and saves once, on the result or, once Next test or another page takes its place, in the page's message while no test runs, and a refused test (10 words in under a second) says it didn't add up.
 - Signed in, results show wpm, accuracy, the chart and the kibble line, which names the daily cap from the day's fifth earning test on, and a new best only after a faster test in the same combination.
 - Practice these keys, under the letters Stats lists, starts a test of them in the combination picked there. Practice sends nothing and earns nothing, lasts through Tab, Same words and other pages, and ends with Back to normal tests, a reload or a sign out. The next normal test saves and earns as before.
-- Stats split by the 28 combinations and four ranges. In each, of the letters missed more than once, the five toughest are listed from the first test, and the key map shades them all from the fifth, in three steps of error rate.
+- Stats split by the 28 combinations and four ranges. In each, of the letters missed more than once, the five toughest are listed from the first test, and the key map shades them all from the fifth, in three steps of error rate. Bars and shades both run against the worst letter's rate, so the first bar is always full.
 
 ## Kibble and boxes
 
