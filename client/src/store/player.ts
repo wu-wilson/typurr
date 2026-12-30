@@ -113,22 +113,12 @@ function writeDeviceSetting(key: keyof DeviceSettings, value: DeviceSettings[key
 function accountView(me: Me, current: PlayerState): AccountView {
   const catsNotMet = CAST.length - me.cats.length;
   return {
+    ...me,
     auth: 'signedIn',
-    sub: me.sub,
-    name: me.name,
-    email: me.email,
-    kibble: me.kibble,
-    cats: me.cats,
-    worn: me.worn,
     profile: me.profile ?? me.worn,
     settings: me.settings === current.chosenSettings ? current.settings : withDefaults(me.settings),
     chosenSettings: me.settings,
     startersLeft: Math.min(me.startersLeft, catsNotMet),
-    earnsLeftToday: me.earnsLeftToday,
-    bests: me.bests,
-    testCount: me.testCount,
-    timeTypedMs: me.timeTypedMs,
-    gifts: me.gifts,
   };
 }
 

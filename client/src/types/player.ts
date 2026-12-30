@@ -1,4 +1,4 @@
-import type { Best, Gift } from './api';
+import type { Gift, Me } from './api';
 import type { OwnedCat } from './cat';
 import type { Notice } from './notice';
 import type { DeviceSettings, Settings } from './settings';
@@ -34,24 +34,13 @@ type GiftOutcome = { ok: true; gift: Gift } | Failed;
 
 export type BoxOutcome = { ok: true; cat: OwnedCat } | { ok: false; reason: 'short' } | Failed;
 
-export interface PlayerState extends DeviceSettings {
+export interface PlayerState extends DeviceSettings, Omit<Me, 'sub' | 'email' | 'settings'> {
   auth: AuthStatus;
   signInStatus: SignInStatus;
   sub: string | null;
-  name: string | null;
   email: string | null;
-  kibble: number;
-  cats: OwnedCat[];
-  worn: string | null;
-  profile: string | null;
   settings: Settings;
   chosenSettings: Partial<Settings>;
-  startersLeft: number;
-  earnsLeftToday: number;
-  bests: Best[];
-  testCount: number;
-  timeTypedMs: number;
-  gifts: Gift[];
   unsaved: TestInput[];
   resending: boolean;
   notice: Notice | null;
