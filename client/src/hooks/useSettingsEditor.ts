@@ -8,7 +8,7 @@ import { choicesOf } from '../lib/settings';
 
 import { DEVICE_SETTING_DEFAULTS, SETTING_DEFAULTS } from '../constants/settings';
 
-import type { DeviceSettings, Settings } from '../types/settings';
+import type { DeviceSettings, Settings, SettingsPatch } from '../types/settings';
 
 export type SettingKey = keyof Settings | keyof DeviceSettings;
 
@@ -38,7 +38,7 @@ export interface SettingsEditor {
 export function useSettingsEditor(): SettingsEditor {
   const chosen = usePlayer((state) => state.chosenSettings);
   const device = usePlayer(useShallow(({ reduceMotion, sound }): DeviceSettings => ({ reduceMotion, sound })));
-  const { setSetting, setDeviceSetting } = usePlayer.getState();
+  const { setSettings, setDeviceSetting } = usePlayer.getState();
   const { failed, send } = useChangeLine(undefined, (state) => choicesOf(state.chosenSettings));
   const [saved, setSaved] = useState<SettingsEditor['saved']>(null);
   const [reset, setReset] = useState<SettingsEditor['reset']>(null);
@@ -71,7 +71,7 @@ export function useSettingsEditor(): SettingsEditor {
   const set = <K extends keyof Settings>(key: K, value: Settings[K]): void => {
     if (usePlayer.getState().settings[key] === value) return;
     setReset(null);
-    void send(key, () => setSetting(key, value)).then((ok) => {
+    void send(key, () => setSettings({ [key]: value })).then((ok) => {
       if (ok && usePlayer.getState().chosenSettings[key] === value) mark(key);
     });
   };
@@ -83,19 +83,18 @@ export function useSettingsEditor(): SettingsEditor {
     mark(key);
   };
 
+  const setGroup = (group: SettingGroup, onDevice: DeviceSettings, inAccount: Partial<Settings>): void => {
+    GROUP_KEYS[group].filter(isOnDevice).forEach((key) => setDeviceSetting(key, onDevice[key]));
+    const accountKeys = GROUP_KEYS[group].filter((key) => !isOnDevice(key));
+    if (accountKeys.length === 0) return;
+    const patch: SettingsPatch = Object.fromEntries(accountKeys.map((key) => [key, inAccount[key] ?? null]));
+    void send(group, () => setSettings(patch));
+  };
+
   const resetGroup = (group: SettingGroup): void => {
-    const restores: (() => void)[] = [];
-    for (const key of GROUP_KEYS[group].filter(differs)) {
-      if (isOnDevice(key)) {
-        restores.push(() => setDeviceSetting(key, device[key]));
-        setDeviceSetting(key, DEVICE_SETTING_DEFAULTS[key]);
-        continue;
-      }
-      restores.push(() => void send(group, () => setSetting(key, chosen[key] ?? null)));
-      void send(group, () => setSetting(key, null));
-    }
+    setGroup(group, DEVICE_SETTING_DEFAULTS, {});
     unmark();
-    setReset({ group, restore: () => restores.forEach((restore) => restore()) });
+    setReset({ group, restore: () => setGroup(group, device, chosen) });
   };
 
   const undo = (): void => {

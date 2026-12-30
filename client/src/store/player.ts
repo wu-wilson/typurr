@@ -19,7 +19,7 @@ import type { BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
 import type { OwnedCat } from '../types/cat';
 import type { Notice, NoticeKind } from '../types/notice';
 import type { ChangeOutcome, PlayerActions, PlayerState, SaveOutcome } from '../types/player';
-import type { DeviceSettings, Settings } from '../types/settings';
+import type { DeviceSettings, Settings, SettingsPatch } from '../types/settings';
 import type { TestInput } from '../types/test';
 
 type AccountView = Omit<PlayerState, 'signInStatus' | keyof DeviceSettings | 'unsaved' | 'resending' | 'notice'>;
@@ -362,11 +362,8 @@ function seatCats(cats: OwnedCat[], out: readonly string[]): OwnedCat[] {
   });
 }
 
-function withSetting<K extends keyof Settings>(settings: Partial<Settings>, key: K, value: Settings[K] | null): Partial<Settings> {
-  const next = { ...settings };
-  if (value === null) delete next[key];
-  else next[key] = value;
-  return next;
+function withSettings(settings: Partial<Settings>, patch: SettingsPatch): Partial<Settings> {
+  return Object.fromEntries(Object.entries({ ...settings, ...patch }).filter(([, value]) => value !== null));
 }
 
 function guestResult(input: TestInput): SaveOutcome {
@@ -513,8 +510,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
 
   setOut: (catIds) => change((me) => ({ ...me, cats: seatCats(me.cats, catIds) }), '/api/me/out', { out: catIds }),
 
-  setSetting: (key, value) =>
-    change((me) => ({ ...me, settings: withSetting(me.settings, key, value) }), '/api/me/settings', { settings: { [key]: value } }),
+  setSettings: (patch) => change((me) => ({ ...me, settings: withSettings(me.settings, patch) }), '/api/me/settings', { settings: patch }),
 
   setDeviceSetting: (key, value) => {
     set((state) => ({ ...state, [key]: value }));
