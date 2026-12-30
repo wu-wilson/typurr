@@ -25,6 +25,7 @@ Mobile first. The theme in `index.css` has one breakpoint, `md` 768px, where des
 - The typing input goes along with the caret (`useCaret`), a line tall, since a browser scrolls to it with each key. It stops at the column's edge, so a phone turned upright doesn't overflow.
 - On a phone with a touch screen, while the typing input has focus and its keyboard is up, the test sits high, clear of it, with the starter boxes or the letters being practiced out of the way. A narrow window with a mouse keeps them and stays centered. Below 336px the shelf's boxes and the worn cat stand 8px in from the card's ends instead of 16, so two boxes and the cat fit side by side.
 - Pages (the Cafe, Stats, Settings, Account and About) start 28 to 32px under the header from desktop up, and nearer on a phone, whose top bar holds their title. They scroll and end on their own bottom padding. Whatever scrolls stops clear of the sticky header, the tab bar and a phone's home indicator, with room for a focus ring (`scroll-padding` in `index.css`).
+- While someone chooses who's out, the bar (`SelectBar`) stays pinned under the header, on a white strip that hides the tiles passing behind it. Its words sit beside the count where they fit and under it where they don't, with room kept for two lines so the tiles stay still as they change. Tiles stop clear of the bar as well (`scroll-mt` in `CafeGrid`).
 
 ## The Room
 

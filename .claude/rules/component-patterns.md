@@ -88,7 +88,7 @@ After a route change, each of these waits for the one before:
 - Anything that opens registers with `useEscape(close, open)`, and the most recent closes first.
 - Desktop's account menu and a dropdown's menu close as focus moves on past them, so neither covers what has focus.
 - Safari never focuses a pressed button, so the account button focuses itself. A press on an open dropdown or a sheet's Done leaves focus where it is, or the dropdown would close and the click open it again, and the account sheet's Done would hide before the click lands.
-- Firefox doesn't scroll to a box that takes focus while part of it is in view, so Delete my account also scrolls its box into view there.
+- Firefox doesn't scroll to a box that takes focus while part of it is in view, so Delete my account also scrolls its box into view there, and the cafe's grid does the same for a tile reached by keyboard.
 - Only the reveals and a phone's `Sheet` are modal. They portal to `document.body` and make the app inert, so neither Tab nor a screen reader wanders under the scrim. `holdAppUnder` lets go only once none is open, as when a sign in from a sheet opens the starter boxes.
 - An inert app can't take focus, so `Dropdown` closes its sheet in `flushSync` before it focuses its trigger.
 - A layout switch closes an open menu, sheet or dropdown, so none opens again on the way back. `AccountSlot` shows the menu only in the bar it opened in, so the next page's or the other layout's never opens it on the way to closing.
