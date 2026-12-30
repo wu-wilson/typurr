@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { flushSync } from 'react-dom';
 
 import { useReducedMotion } from './useMotion';
@@ -37,49 +36,46 @@ function diamond({ x, y }: ScreenPoint, radius: number): string {
 export function useLookWipe(): (change: () => void, origin?: ScreenPoint | null) => void {
   const reduced = useReducedMotion();
 
-  return useCallback(
-    (change, origin) => {
-      if (!('startViewTransition' in document)) {
-        change();
+  return (change, origin) => {
+    if (!('startViewTransition' in document)) {
+      change();
+      return;
+    }
+    const transition = document.startViewTransition(() => flushSync(change));
+    const hold = (event: MouseEvent | KeyboardEvent): void => {
+      if ('key' in event) {
+        if (event.key === 'Escape') event.preventDefault();
+        else holdBackPress(event);
         return;
       }
-      const transition = document.startViewTransition(() => flushSync(change));
-      const hold = (event: MouseEvent | KeyboardEvent): void => {
-        if ('key' in event) {
-          if (event.key === 'Escape') event.preventDefault();
-          else holdBackPress(event);
+      const landsOnWipe = event.target === document.documentElement;
+      if (landsOnWipe) event.preventDefault();
+    };
+    document.addEventListener('mousedown', hold);
+    document.addEventListener('keydown', hold);
+    const letGo = (): void => {
+      document.removeEventListener('mousedown', hold);
+      document.removeEventListener('keydown', hold);
+    };
+    transition.finished.then(letGo, letGo);
+    transition.ready
+      .then(() => {
+        const builtIn = document.getAnimations().filter((animation) => {
+          const effect = animation.effect;
+          return effect instanceof KeyframeEffect && effect.pseudoElement?.startsWith('::view-transition');
+        });
+        if (reduced) {
+          for (const animation of builtIn) animation.effect?.updateTiming({ duration: FADE_MS });
           return;
         }
-        const landsOnWipe = event.target === document.documentElement;
-        if (landsOnWipe) event.preventDefault();
-      };
-      document.addEventListener('mousedown', hold);
-      document.addEventListener('keydown', hold);
-      const letGo = (): void => {
-        document.removeEventListener('mousedown', hold);
-        document.removeEventListener('keydown', hold);
-      };
-      transition.finished.then(letGo, letGo);
-      transition.ready
-        .then(() => {
-          const builtIn = document.getAnimations().filter((animation) => {
-            const effect = animation.effect;
-            return effect instanceof KeyframeEffect && effect.pseudoElement?.startsWith('::view-transition');
-          });
-          if (reduced) {
-            for (const animation of builtIn) animation.effect?.updateTiming({ duration: FADE_MS });
-            return;
-          }
-          for (const animation of builtIn) animation.cancel();
-          const from = origin ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-          const radius = Math.max(from.x, window.innerWidth - from.x) + Math.max(from.y, window.innerHeight - from.y);
-          document.documentElement.animate(
-            { clipPath: [diamond(from, 0), diamond(from, radius)] },
-            { duration: WIPE_MS, easing: `steps(${WIPE_FRAMES}, end)`, pseudoElement: '::view-transition-new(root)' },
-          );
-        })
-        .catch(() => undefined);
-    },
-    [reduced],
-  );
+        for (const animation of builtIn) animation.cancel();
+        const from = origin ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        const radius = Math.max(from.x, window.innerWidth - from.x) + Math.max(from.y, window.innerHeight - from.y);
+        document.documentElement.animate(
+          { clipPath: [diamond(from, 0), diamond(from, radius)] },
+          { duration: WIPE_MS, easing: `steps(${WIPE_FRAMES}, end)`, pseudoElement: '::view-transition-new(root)' },
+        );
+      })
+      .catch(() => undefined);
+  };
 }

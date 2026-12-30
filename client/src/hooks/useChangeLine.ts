@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { usePlayer } from '../store/player';
 import { useUi } from '../store/ui';
@@ -63,7 +63,7 @@ export function useChangeLine(showing: string | undefined, about: (state: Player
     if (failed && !holds) setFailed(null);
   }, [failed, holds]);
 
-  const send = useCallback(async (at: string, change: () => Promise<ChangeOutcome>): Promise<boolean> => {
+  const send = async (at: string, change: () => Promise<ChangeOutcome>): Promise<boolean> => {
     setFailed(null);
     setSending((count) => count + 1);
     try {
@@ -73,7 +73,7 @@ export function useChangeLine(showing: string | undefined, about: (state: Player
     } finally {
       setSending((count) => count - 1);
     }
-  }, []);
+  };
 
   return { failed: holds ? failed.at : null, send };
 }

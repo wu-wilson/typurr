@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const READING_BAND = '-72px 0px -60% 0px';
 
@@ -56,11 +56,11 @@ export function useScrollSpy(ids: readonly string[]): UseScrollSpyResult {
     };
   }, [ids]);
 
-  const pick = useCallback((id: string) => {
+  const pick = (id: string): void => {
     picked.current = true;
     lastScroll.current = performance.now();
     setCurrent(id);
-  }, []);
+  };
 
   return { current, pick };
 }

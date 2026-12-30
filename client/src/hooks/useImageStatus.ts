@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { API_TIMEOUT_MS } from '../constants/config';
 
@@ -56,6 +56,5 @@ export function useImageStatus(sources: string): UseImageStatusResult {
     };
   }, [sources, attempt, key]);
 
-  const retry = useCallback(() => setAttempt((count) => count + 1), []);
-  return { status: settled?.key === key ? settled.status : known ? 'loaded' : 'loading', retry };
+  return { status: settled?.key === key ? settled.status : known ? 'loaded' : 'loading', retry: () => setAttempt((count) => count + 1) };
 }
