@@ -8,6 +8,7 @@ import { LiveRegion } from '../common/LiveRegion';
 import { Message } from '../common/Message';
 import { SettingRow } from '../Settings/SettingRow';
 
+import { useDeleteAccount } from '../../hooks/useDeleteAccount';
 import { useEscape } from '../../hooks/useEscape';
 import { usePlayer } from '../../store/player';
 
@@ -15,8 +16,6 @@ import { isFocusLost } from '../../lib/focus';
 import { counted, listed } from '../../lib/format';
 
 import { FIREFOX } from '../../constants/config';
-
-import type { DeletePhase } from '../../hooks/useDeleteAccount';
 
 function useDeleteCopy(): string {
   const { name, cats, kibble, tests } = usePlayer(
@@ -29,13 +28,8 @@ function useDeleteCopy(): string {
   return `This deletes ${whose} ${listed(parts)}, for good. There's no undo, and we can't bring them back.`;
 }
 
-interface DeleteAccountProps {
-  phase: DeletePhase;
-  onDelete: () => void;
-  onReset: () => void;
-}
-
-export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, onReset }) => {
+export const DeleteAccount: React.FC = () => {
+  const { phase, start, reset } = useDeleteAccount();
   const [open, setOpen] = useState(false);
   const [failedBefore, setFailedBefore] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -65,7 +59,7 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
     flushSync(() => {
       setOpen(false);
       setFailedBefore(false);
-      onReset();
+      reset();
     });
     buttonRef.current?.focus();
   };
@@ -108,13 +102,13 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
       </div>
       {failedBefore ? (
         <div className="mt-1.5 flex flex-wrap items-center gap-3.5">
-          <Button variant="danger" size="sm" aria-disabled={working} onClick={onDelete}>
+          <Button variant="danger" size="sm" aria-disabled={working} onClick={start}>
             {working ? 'Deleting' : 'Try again'}
           </Button>
           {keep}
         </div>
       ) : (
-        <DeleteForm working={working} onDelete={onDelete} keep={keep} />
+        <DeleteForm working={working} onDelete={start} keep={keep} />
       )}
     </div>
   );

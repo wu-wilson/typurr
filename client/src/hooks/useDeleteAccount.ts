@@ -4,7 +4,7 @@ import { create } from 'zustand';
 
 import { usePlayer } from '../store/player';
 
-export type DeletePhase = 'idle' | 'working' | 'failed' | 'gone';
+type DeletePhase = 'idle' | 'working' | 'failed' | 'gone';
 
 interface DeleteState {
   sub: string | null;
