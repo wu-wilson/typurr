@@ -37,7 +37,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - An answer that comes after its session ended changes nothing and resolves as `stale`, and so does an action made while another tab's sign in is still being read. Only a test's result says anything about it: that the test wasn't saved.
 - A delete that went through counts as done even when another tab signed the account out before its answer came.
 - A test, a box, a gift or a change tells the other tabs even when it got no answer, since it may have landed. They read the account again, at once on screen or else as they come back.
-- A tab whose own change failed reads the account again at once too, so one that landed shows even when its answer was lost.
+- A tab whose own change failed reads the account again too, so one that landed shows even when its answer was lost. It waits until no change is on its way, so a run of failures takes one read.
 - A tab that hears while it's still reading an account reads it again once that lands, since the answer may be from before the change. That's why `land` ends with `readWhenDue`.
 - A tab also reads the account again as it comes back after 10 minutes unread or a failed change, when Back or Forward restores it from the browser's cache, and when an answer doesn't add up, as after a box on another device.
 - The Shop reads it again on a new day (`readNewDay`), but not while a box that failed may still have brought its cat.
