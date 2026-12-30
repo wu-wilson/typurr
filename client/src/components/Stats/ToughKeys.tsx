@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { keyLines, percent } from './keyHeat';
+import { barWidth, keyLines, percent } from './keyHeat';
 import { KeyTip } from './KeyTip';
 
 import { useIntoView } from '../../hooks/useIntoView';
@@ -32,7 +32,7 @@ export const ToughKeys: React.FC<ToughKeysProps> = ({ keys, active, onActive }) 
           >
             <b className={`flex min-h-[22px] w-6 flex-none items-center justify-center rounded-xs font-mono font-normal ${open ? 'bg-surface' : 'bg-wash'}`}>{stat.key}</b>
             <span className="h-1 flex-1 overflow-hidden rounded-2xs bg-line-soft">
-              <i className="block h-full bg-acc" style={{ width: `${stat.shareOfWorst * 100}%` }} />
+              <i className="block h-full bg-acc" style={{ width: `${barWidth(stat.rate, keys[0].rate)}%` }} />
             </span>
             <span className="min-w-11 flex-none text-right font-mono text-ink-2">{percent(stat.rate)}</span>
             {open && <KeyTip stat={stat} side="rowStart" />}
