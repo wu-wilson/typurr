@@ -39,7 +39,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - A delete that went through counts as done even when another tab signed the account out before its answer came.
 - A delete reads the account first, so one pressed offline or after its session ended is never sent. That's why a 401 after a delete that got no answer (`deleteUnanswered`) means the account is gone, whichever request gets it.
 - Until a read answers, nothing says what became of that delete. Its box says so and stays, even after the player leaves the page, and Keep my account closes it only once the account has been read.
-- A sign in to the same account may have made a new one by then, so it lands like any other account's.
+- Meanwhile a sign in from another tab may have made the account again, with the same `sub`. So `follow` lands a guest first, and everything that starts over when `sub` changes does.
 - A test, a box, a gift, a change or a delete tells the other tabs even when it got no answer, since it may have landed. They read the account again, at once on screen or else as they come back.
 - A tab whose own change failed reads the account again at once too, so one that landed shows even when its answer was lost.
 - A tab that hears while it's still reading an account reads it again once that lands, since the answer may be from before the change. That's why `land` ends with `readWhenDue`.

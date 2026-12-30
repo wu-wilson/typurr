@@ -275,7 +275,8 @@ function readWhenDue(): void {
 }
 
 async function follow(sub: string): Promise<void> {
-  if (confirmed?.sub === sub && !usePlayer.getState().deleteUnanswered) {
+  if (usePlayer.getState().deleteUnanswered) land(GUEST);
+  if (confirmed?.sub === sub) {
     cookieRenewals++;
     await refresh();
     return;
