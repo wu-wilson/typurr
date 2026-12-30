@@ -372,25 +372,24 @@ function guestResult(input: TestInput): SaveOutcome {
   return { ok: true, saved: { record, earned: 0, beforeFirstCat: false, kibble: 0, earnsLeftToday: 0, previousBest: null } };
 }
 
-async function saveToAccount(input: TestInput): Promise<SaveOutcome> {
+async function saveToAccount(input: TestInput, typist: Me): Promise<SaveOutcome> {
   const askedIn = session;
   const body = { test: input, timeZone: deviceTimeZone() };
   let answer: SaveTestResult;
   try {
     answer = await write<SaveTestResult>(askedIn, '/api/tests', { method: 'POST', body });
   } catch (err) {
-    if (askedIn !== session) return { ok: false, reason: 'stale' };
     const refusedBySchema = err instanceof ApiError && err.status === 400;
     if (refusedBySchema) return { ok: false, reason: 'refused' };
-    return { ok: false, reason: 'failed' };
+    return { ok: false, reason: askedIn === session ? 'failed' : 'stale' };
   }
-  if (askedIn !== session || !confirmed) return { ok: false, reason: 'stale' };
   const { result, kibble, earnsLeftToday } = answer;
   if (result.status === 'refused') return { ok: false, reason: 'refused' };
   const { wpm, raw, accuracy, best } = result;
-  const { cats, bests, kibble: before } = confirmed;
+  const current = askedIn === session ? confirmed : null;
+  const { cats, bests, kibble: before } = current ?? typist;
   const earned = result.earnSlot === null ? 0 : KIBBLE_PER_TEST;
-  if (result.status === 'saved') {
+  if (current && result.status === 'saved') {
     updateMe((me) => ({
       ...me,
       kibble,
@@ -403,7 +402,8 @@ async function saveToAccount(input: TestInput): Promise<SaveOutcome> {
   const catless = cats.length === 0;
   const maybeCountedAlready = result.status === 'duplicate';
   const changedElsewhere = kibble !== before + earned || (catless && earned > 0);
-  if (maybeCountedAlready || changedElsewhere) void refresh();
+  const behind = !current || maybeCountedAlready || changedElsewhere;
+  if (behind && confirmed?.sub === typist.sub) void refresh();
   const record = { wpm, raw, accuracy, best };
   const beforeFirstCat = catless && earned === 0;
   const saved = { record, earned, beforeFirstCat, kibble, earnsLeftToday, previousBest: bestFor(bests, input) };
@@ -425,7 +425,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
 
   saveTest: async (input) => {
     if (!isPlausible(input)) return { ok: false, reason: 'refused' };
-    if (confirmed) return saveToAccount(input);
+    if (confirmed) return saveToAccount(input, confirmed);
     const betweenSessions = get().auth === 'signedIn';
     return betweenSessions ? { ok: false, reason: 'stale' } : guestResult(input);
   },

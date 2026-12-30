@@ -34,7 +34,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 
 - Whatever changes the account, the download and reads of `/api/me` go one at a time, in the order they were made, so a read never crosses a change. One made before a sign in or out is dropped, since it would carry the next session's cookie.
 - `sendTwice` sends a request again when the network drops it, so it's only for one that lands once however often it's sent: a test, a box, a gift, a change, a sign out or the read after a sign in.
-- An answer that comes after its session ended changes nothing and resolves as `stale`, and so does an action made while another tab's sign in is still being read. Only a test's result says anything about it: that the test wasn't saved.
+- An answer that comes after its session ended changes nothing and resolves as `stale`, and so does an action made while another tab's sign in is still being read. Only a test says what became of it: a save the server answered still counts, and any other wasn't saved.
 - A delete that went through counts as done even when another tab signed the account out before its answer came.
 - A test, a box, a gift or a change tells the other tabs even when it got no answer, since it may have landed. They read the account again, at once on screen or else as they come back.
 - A tab whose own change failed reads the account again at once too, so one that landed shows even when its answer was lost.
