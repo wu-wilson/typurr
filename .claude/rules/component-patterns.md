@@ -23,7 +23,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - Only the store's actions change the account, and only the store imports `api()`. Hooks read the account's other data through `readAccount(path)`, so a 401 from either lands signed out with the `sessionEnded` notice.
 - `wear`, `setProfile`, `setOut` and `setSetting` show at once, laid over the account the server last confirmed, so one that fails takes back only itself. If a later change to the same thing has already replaced it, no line says so.
 - The account on screen leaves out a box's cat and all it changed (`holdBoxCats`) until the reveal brings the cat out (`showBoxCat`) or closes, so nothing under the scrim shows the cat first.
-- A signed in page with state of its own renders keyed by `sub` (`<StatsPage key={sub} />`), so another account, signed in from another tab, gets it fresh. What a hook keeps outside such a page, or outside React, keeps its `sub` beside it instead (`useDeleteAccount`, whose delete outlives its page, and the answers `useStats` keeps).
+- A signed in page with state of its own renders keyed by `sub` (`<StatsPage key={sub} />`), so another account, signed in from another tab, gets it fresh. A hook outside such a page keeps its `sub` beside its state instead (`useDeleteAccount`, whose delete outlives its page).
 - A store that a few components share lives beside its hook and starts over when `sub` changes, like `useCafeView`.
 - `App` shows no route until `GET /api/me` says who's here, so a signed in player never sees a guest's page flash by.
 - The router moves at once (`useTransitions={false}`), so signing out and its move to Type land in one frame.
@@ -51,7 +51,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 ## Data loading
 
 - A screen that needs more than the account loads it in a `use*` hook over `readAccount` (`useStats`, `useCatPage`, `useShop`). A read whose session ends goes again once the same account lands, and never settles once another account or a guest does, so the page neither shows the answer nor flashes an error.
-- Each loading effect guards against a stale answer: `let cancelled = false`, checked before every `setState`, and `return () => { cancelled = true }`. That can't guard what's kept outside React: another account can land just before the answer's `.then` runs, while the old page is still up. So an answer kept there goes under the `sub` it was asked for.
+- Each loading effect guards against a stale answer: `let cancelled = false`, checked before every `setState`, and `return () => { cancelled = true }`. An answer kept outside React, which the page's key doesn't reset, goes under the `sub` it was asked for (`useStats`), since another account can land just before the `.then` runs, while the old page is still up and nothing is cancelled.
 - The last answer stays while the next one loads, and goes when a load fails, since it may no longer hold. What the change behind a load has already made wrong goes at once, like the shop's count of cats left once a cat is met.
 - A load that follows the account lists what it follows in its dependencies, like `testCount` and the local day (`useToday`) for stats.
 - Once a load is slow, Stats' old numbers give way to its loading line, unless they still hold: all time ones for the combination on screen, with no test saved since.
