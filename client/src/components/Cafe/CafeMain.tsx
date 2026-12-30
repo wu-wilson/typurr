@@ -46,7 +46,7 @@ const GridRow: React.FC<GridRowProps> = ({ panel, children }) => {
   return (
     <div
       ref={ref}
-      className={`mt-[5px] md:mt-[18px] ${panel ? 'md:grid md:items-start md:gap-6' : ''}`}
+      className={`mt-[5px] md:mt-[18px] ${panel ? 'md:grid md:items-start md:gap-6 min-[2048px]:grid-cols-[100%_360px]!' : ''}`}
       style={panel && width ? { gridTemplateColumns: `${gridBesidePage(width)}px minmax(0, 1fr)` } : undefined}
     >
       {children}
