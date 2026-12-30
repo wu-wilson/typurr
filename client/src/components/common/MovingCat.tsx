@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { CELL, moveArt, moveStart, planMove, stepped, timeOf, useCatSheet } from './catMoves';
 
@@ -113,13 +113,10 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
   const boxRef = useRef<HTMLSpanElement>(null);
   const cellRef = useRef<HTMLElement>(null);
   const fxRef = useRef<HTMLElement>(null);
-  const doneRef = useRef(onDone);
   const setOffRef = useRef<SetOff | null>(null);
   const playing = plan && !reduced && !rests && status === 'loaded';
 
-  useLayoutEffect(() => {
-    doneRef.current = onDone;
-  });
+  const handleDone = useEffectEvent(() => onDone?.());
 
   useLayoutEffect(() => {
     const carrierOnPage = carrier?.isConnected;
@@ -133,7 +130,7 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
     }
     const finish = (): void => {
       setPlayed(moveKey);
-      doneRef.current?.();
+      handleDone();
     };
     const last = LET_GO.get(id);
     const point = walker ? pointOf(walker, scale) : null;
