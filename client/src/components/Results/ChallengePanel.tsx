@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { NameBox } from './NameBox';
 import { Button } from '../common/Button';
 import { LiveRegion } from '../common/LiveRegion';
 import { LoadingLine } from '../common/LoadingLine';
@@ -7,6 +8,7 @@ import { Message } from '../common/Message';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useChallengeLink } from '../../hooks/useChallengeLink';
+import { useNameEditor } from '../../hooks/useNameEditor';
 import { useShareLink } from '../../hooks/useShareLink';
 
 import type { TestResult } from '../../hooks/useTestResult';
@@ -32,17 +34,23 @@ export const ChallengePanel: React.FC<ChallengePanelProps> = ({ result }) => {
   const phone = useBreakpoint() === 'phone';
   const { link, failed, retry } = useChallengeLink(result);
   const { label, state, share } = useShareLink();
+  const nameEditor = useNameEditor();
 
   const handleRetry = (event: React.MouseEvent): void => {
     event.currentTarget.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true });
     retry();
   };
+  const handleShare = (): void => {
+    nameEditor.keep();
+    if (link) share(link);
+  };
 
   return (
     <div className="flex flex-col max-md:px-1">
-      <Line problem={null} className="text-body text-ink-2 md:text-small">
+      <Line problem={nameEditor.problem} className="text-body text-ink-2 md:text-small">
         See who types the same words faster.
       </Line>
+      <NameBox editor={nameEditor} className="mt-3.5" />
       <div className="mt-2 flex min-h-11 items-center rounded bg-wash px-3 md:min-h-[38px] md:pointer-coarse:min-h-11">
         {link && <p className="min-w-0 select-all truncate text-body">{link.replace(/^https?:\/\//, '')}</p>}
         {!link && !failed && <LoadingLine>Getting your link</LoadingLine>}
@@ -56,7 +64,7 @@ export const ChallengePanel: React.FC<ChallengePanelProps> = ({ result }) => {
           )}
         </LiveRegion>
       </div>
-      <Button size={phone ? 'lg' : 'md'} variant={phone ? 'primary' : 'secondary'} full aria-disabled={link === null} onClick={() => link && share(link)} className="mt-2">
+      <Button size={phone ? 'lg' : 'md'} variant={phone ? 'primary' : 'secondary'} full aria-disabled={link === null} onClick={handleShare} className="mt-2">
         {label}
       </Button>
       <Line problem={state === 'failed' ? "The link didn't copy. Select it instead." : null} className="mt-3 text-small text-ink-3">
