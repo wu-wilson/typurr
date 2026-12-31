@@ -18,3 +18,5 @@ export const MAX_WPM = 300;
 export const MAX_RAW = 500;
 export const TIME_TEST_SLACK_MS = 1000;
 export const WORDS_TEST_MS = { min: 1000, max: 60 * 60 * 1000 } as const;
+
+export const CHALLENGE_DAYS = 7;

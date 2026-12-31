@@ -96,12 +96,13 @@ Any change can carry `sub: string` beside the fields below, the `Me.sub` of the 
 | `GET /api/shop` | | `{ cost: 100, odds: { common, rare, legendary }, left: { common, rare, legendary } }` |
 | `POST /api/boxes` | `{ requestId, kind: 'starter' \| 'shop' }` | `{ cat: OwnedCat, kibble, worn }`. 409 `{ error, kibble }` when kibble is short, 409 when no starter box is left or every cat is met |
 | `POST /api/gifts/:id/claim` | `{}` | `{ gift: Gift, kibble }`, the same again for a gift already claimed. 404 for a gift that isn't the account's own or one to everyone since it was made, and 400 for an id that isn't a positive `integer` |
+| `POST /api/challenges` | `{ clientId, words, speeds }` | `{ id }`, a link for one of the account's saved tests, which stays the same while it's open. 404 when the account has no such test, and 400 when the words don't fit its kind or the speeds aren't one for each second |
 | `PUT /api/me/worn` | `{ catId }` | 204, 404 when not owned |
 | `PUT /api/me/profile` | `{ catId }` | 204, 404 when not owned |
 | `PUT /api/me/out` | `{ out: string[] }`, eight at most, each once, seat order | 204, 404 when one isn't owned |
 | `PUT /api/me/settings` | `{ settings: Partial<Record<keyof Settings, value \| null>> }` | 204. A null removes a key |
 | `GET /api/account/export` | | the file, below |
-| `DELETE /api/account` | `{}` | 204 and clears the cookie. Its sessions, cats, tests, own gifts and claims go with it |
+| `DELETE /api/account` | `{}` | 204 and clears the cookie. Its sessions, cats, tests, challenges, own gifts and claims go with it |
 
 ```ts
 type StatsRange = 'today' | '7d' | '30d' | 'all';   // local days in the account's zone
@@ -116,6 +117,8 @@ interface Stats {                         // one mode, length, punctuation and n
   keys: KeyCounts;                        // summed over the range
 }
 ```
+
+A challenge's `words` are the ones its test dealt, exactly its length in a words test and up to 2,600 in a time test, which is more than a minute can deal within the raw speed limit.
 
 On a cat page, `testsTogether` counts tests worn with that cat across every mode, and `bestTogether` is their highest wpm.
 
