@@ -74,14 +74,18 @@ interface TestKind { mode: Mode; length: number; punctuation: boolean; numbers: 
 interface Side {                          // one player's half of a challenge
   name: string | null;                    // the only name another player is told: the one they chose, or the first word of Google's, null for neither
   catId: string | null;                   // the cat worn for that test, or the one worn now, null for neither
-  wpm: number; accuracy: number;
+  wpm: number;                            // whole, as it's shown, so the higher one wins and equal ones tie
+  accuracy: number;
   speeds: number[];                       // the wpm so far at each second, whole
 }
 
 type Challenge =
   | { status: 'open'; id: string; kind: TestKind; words: string[]; rematch: boolean; them: Side }   // for the visitor to type
   | { status: 'waiting'; id: string }     // their own, not answered yet
-  | { status: 'taken' | 'expired'; id: string; name: string | null };   // the challenger's name
+  | { status: 'done'; id: string; kind: TestKind; you: Side; them: Side;   // answered, for its two players
+      wins: { you: number; them: number } | null;            // between the two up to this one, null on their first
+      rematch: { id: string; turn: 'you' | 'them' } | null } // the one open between the two now, and who types it
+  | { status: 'taken' | 'expired'; id: string; name: string | null };   // the challenger's name. taken is for anyone but its players
 
 interface ServerResult {
   status: 'saved' | 'refused' | 'duplicate';   // refused saves nothing and zeroes the rest. duplicate returns the first result
