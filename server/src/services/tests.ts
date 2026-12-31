@@ -1,3 +1,4 @@
+import { settleChallenge } from './challenges';
 import { query, transaction } from './db';
 import { countKibble, DAY_ZONE, lockUser } from './users';
 
@@ -6,8 +7,10 @@ import { computeResults, findImplausibility, round2 } from '../lib/typing';
 
 import { EARNING_TESTS_PER_DAY } from '../constants';
 
+import type { Challenge } from './challenges';
 import type { LockedUser } from './users';
 import type { TypingResults } from '../lib/typing';
+import type { AnswerInput, RematchInput } from '../schemas/testBody';
 import type { TestInput } from '../schemas/testInput';
 
 interface TestResult extends TypingResults {
@@ -20,6 +23,7 @@ interface SaveAnswer {
   result: TestResult;
   kibble: number;
   earnsLeftToday: number;
+  challenge: Challenge | null;
 }
 
 interface Earning {
@@ -124,10 +128,22 @@ export async function earnsLeftToday(userId: number): Promise<number> {
   return EARNING_TESTS_PER_DAY - rows[0].used;
 }
 
-export async function saveTest(userId: number, input: TestInput): Promise<SaveAnswer> {
+export async function saveTest(
+  userId: number,
+  input: TestInput,
+  challenge?: AnswerInput | RematchInput,
+): Promise<SaveAnswer> {
   return transaction(async () => {
     const user = await lockUser(userId);
     const result = (await findSavedTest(userId, input.clientId)) ?? (await saveNew(userId, input, user));
-    return { result, kibble: await countKibble(userId), earnsLeftToday: await earnsLeftToday(userId) };
+    return {
+      result,
+      kibble: await countKibble(userId),
+      earnsLeftToday: await earnsLeftToday(userId),
+      challenge:
+        challenge === undefined || result.status === 'refused'
+          ? null
+          : await settleChallenge(userId, input.clientId, challenge, result.status === 'duplicate'),
+    };
   });
 }

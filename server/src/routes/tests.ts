@@ -12,7 +12,7 @@ export const testsRouter = Router();
 
 testsRouter.post('/tests', testsLimiter, async (req, res) => {
   const { userId } = sessionOf(res);
-  const { test, timeZone } = parseInput(TestBodySchema, req.body, 'test');
+  const { test, timeZone, challenge } = parseInput(TestBodySchema, req.body, 'test');
   await updateTimeZone(userId, timeZone);
-  res.json(await saveTest(userId, test));
+  res.json(await saveTest(userId, test, challenge));
 });
