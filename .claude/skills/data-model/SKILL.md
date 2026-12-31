@@ -69,6 +69,20 @@ interface Me {
   gifts: Gift[];                          // not claimed yet, oldest given first: its own, and everyone's since it was made
 }
 
+interface TestKind { mode: Mode; length: number; punctuation: boolean; numbers: boolean }
+
+interface Side {                          // one player's half of a challenge
+  name: string | null;                    // the only name another player is told: the one they chose, or the first word of Google's, null for neither
+  catId: string | null;                   // the cat worn for that test, or the one worn now, null for neither
+  wpm: number; accuracy: number;
+  speeds: number[];                       // the wpm so far at each second, whole
+}
+
+type Challenge =
+  | { status: 'open'; id: string; kind: TestKind; words: string[]; rematch: boolean; them: Side }   // for the visitor to type
+  | { status: 'waiting'; id: string }     // their own, not answered yet
+  | { status: 'taken' | 'expired'; id: string; name: string | null };   // the challenger's name
+
 interface ServerResult {
   status: 'saved' | 'refused' | 'duplicate';   // refused saves nothing and zeroes the rest. duplicate returns the first result
   wpm: number; raw: number; accuracy: number;
@@ -79,7 +93,7 @@ interface ServerResult {
 
 ## Endpoints
 
-Every error body has an `error` string. Every `/api` route but sign in and sign out answers 401 without a session. Input that fails its schema answers 400, a body over the cap 413, a rate limit 429, and Postgres out of reach 503.
+Every error body has an `error` string. Every `/api` route but sign in, sign out and opening a challenge's link answers 401 without a session. Input that fails its schema answers 400, a body over the cap 413, a rate limit 429, and Postgres out of reach 503.
 
 Any change can carry `sub: string` beside the fields below, the `Me.sub` of the account it's meant for, so one made as another tab switches accounts can't land on the wrong one. When the session is another account's, it answers 412 `{ error }` and changes nothing. That's not a 401, which means there's no session or its account is gone. Without a `sub`, a change applies to the session's account. Sign out doesn't need one.
 
@@ -97,6 +111,7 @@ Any change can carry `sub: string` beside the fields below, the `Me.sub` of the 
 | `POST /api/boxes` | `{ requestId, kind: 'starter' \| 'shop' }` | `{ cat: OwnedCat, kibble, worn }`. 409 `{ error, kibble }` when kibble is short, 409 when no starter box is left or every cat is met |
 | `POST /api/gifts/:id/claim` | `{}` | `{ gift: Gift, kibble }`, the same again for a gift already claimed. 404 for a gift that isn't the account's own or one to everyone since it was made, and 400 for an id that isn't a positive `integer` |
 | `POST /api/challenges` | `{ clientId, words, speeds }` | `{ id }`, a link for one of the account's saved tests, which stays the same while it's open. 404 when the account has no such test, and 400 when the words don't fit its kind or the speeds aren't one for each second |
+| `GET /api/challenges/:id` | | `Challenge`, signed out too. 404 for an unknown or malformed id and for a rematch between two other players, and 401 for a rematch opened signed out |
 | `PUT /api/me/worn` | `{ catId }` | 204, 404 when not owned |
 | `PUT /api/me/profile` | `{ catId }` | 204, 404 when not owned |
 | `PUT /api/me/out` | `{ out: string[] }`, eight at most, each once, seat order | 204, 404 when one isn't owned |

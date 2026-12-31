@@ -1,9 +1,10 @@
 import { Router } from 'express';
 
-import { accountLimiter } from '../middleware/rateLimiter';
+import { accountLimiter, readLimiter } from '../middleware/rateLimiter';
 import { sessionOf } from '../middleware/session';
 import { ChallengeBodySchema } from '../schemas/challengeBody';
-import { makeLink } from '../services/challenges';
+import { ChallengeParamsSchema } from '../schemas/challengeParams';
+import { getChallenge, makeLink } from '../services/challenges';
 
 import { parseInput } from '../lib/parseInput';
 
@@ -23,4 +24,15 @@ challengesRouter.post('/challenges', accountLimiter, async (req, res) => {
       res.status(400).json({ error: 'Invalid challenge' });
       return;
   }
+});
+
+challengesRouter.get('/challenges/:id', readLimiter, async (req, res) => {
+  const viewerId = res.locals.session?.userId ?? null;
+  const parsed = ChallengeParamsSchema.safeParse(req.params);
+  const challenge = parsed.success ? await getChallenge(viewerId, parsed.data.id) : null;
+  if (!challenge) {
+    res.status(404).json({ error: 'Challenge not found' });
+    return;
+  }
+  res.json(challenge);
 });
