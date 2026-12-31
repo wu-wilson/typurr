@@ -29,7 +29,7 @@ export interface Me {
   gifts: Gift[];
 }
 
-interface TestResult {
+interface ServerResult {
   status: 'saved' | 'refused' | 'duplicate';
   wpm: number;
   raw: number;
@@ -39,7 +39,7 @@ interface TestResult {
 }
 
 export interface SaveTestResult {
-  result: TestResult;
+  result: ServerResult;
   kibble: number;
   earnsLeftToday: number;
 }
