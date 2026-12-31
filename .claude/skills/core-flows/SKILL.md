@@ -27,7 +27,7 @@ For kibble, run `INSERT INTO kibble_gifts (amount) VALUES (500);` in the same `p
 
 - Any test shows its whole result (wpm, accuracy, raw, the chart, and from desktop up the characters), with nothing sent or kept.
 - Three boxes stand on the words card's shelf. Unlock your first cat asks for a sign in, which opens the boxes the account has left.
-- Cafe, Shop, Stats, Settings, Account and a cat's page show the gray room, one line and Continue with Google.
+- Cafe, Shop, Stats, Settings, Account, a cat's page and a rematch show the gray room, one line and Continue with Google.
 
 ## Tests
 
@@ -36,6 +36,17 @@ For kibble, run `INSERT INTO kibble_gifts (amount) VALUES (500);` in the same `p
 - Signed in, results show wpm, accuracy, the chart and the kibble line, which names the daily cap from the day's fifth earning test on, and a new best only after a faster test in the same combination.
 - Practice these keys, under the letters Stats lists, starts a test of them in the combination picked there. Practice sends nothing and earns nothing, lasts through Tab, Same words and other pages, and ends with Back to normal tests, a reload or a sign out. The next normal test saves and earns as before.
 - Stats split by the 28 combinations and four ranges. In each, of the letters missed more than once, the five toughest are listed from the first test, and the key map shades them all from the fifth, in three steps of error rate.
+
+## Challenges
+
+Make a link with `POST /api/challenges` for a test another account saved, and open `/c/` and its id.
+
+- The page asks whether you can beat the sender's speed, and the test is their words in their combination. Restarting, a pause and a test left alone all keep the same words.
+- Finishing shows who won at once, both sides and both speeds, theirs dashed. Signed in, it saves in one request, kibble and a new best show as on any result, and the score so far shows from the pair's second challenge on. A guest sees the outcome too, with nothing sent.
+- A link someone else answered, one that ran out or one whose sender is gone while the test was typed says so under the card, and the test still counts. So does an account's second finish, which shows the first.
+- A save that fails, then goes through from Try again on the result or from the page's message, still answers the challenge, even after signing out and back in.
+- Opened later, a link shows the result to its two players, Someone got here first to anyone else, This challenge ran out after a week, and Your challenge is waiting to its sender until someone answers. An unknown id is the not found page, a rematch opened signed out asks for a sign in, and a failed load offers Try again.
+- An answer that comes late never shows on another challenge or to another account.
 
 ## Kibble and boxes
 

@@ -20,7 +20,7 @@ export const AnswerStrip: React.FC<AnswerStripProps> = ({ note, name }) => (
           <FriendName name={name} /> won't see your score, but it's in your stats.
         </>
       ) : (
-        "This test is still in your stats."
+        'This test is still in your stats.'
       )}
     </p>
   </ResultStrip>

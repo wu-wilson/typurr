@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useRef } from 'react';
 
 import { FriendName } from './FriendName';
 import { ChartGrid } from '../common/ChartPlot';
@@ -45,7 +45,7 @@ export const OutcomeChart: React.FC<OutcomeChartProps> = ({ you, them, phone }) 
   const boxRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(boxRef);
   const height = phone ? 110 : 112;
-  const shape = useMemo(() => chartGeometry([you.speeds, them.speeds], width, height, phone), [you.speeds, them.speeds, width, height, phone]);
+  const shape = chartGeometry([you.speeds, them.speeds], width, height, phone);
   const lastPoint = (speeds: readonly number[]): { cx: number; cy: number } => ({ cx: shape.xs[speeds.length - 1], cy: shape.y(speeds[speeds.length - 1]) });
 
   return (

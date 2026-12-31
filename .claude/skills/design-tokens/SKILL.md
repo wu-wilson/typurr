@@ -67,7 +67,7 @@ The scale is the theme's `--text-*` tokens (each role sets size, line height and
 | Class | Size | Use |
 |---|---|---|
 | `text-title` | 26/500 | Page titles |
-| `text-headline` | 24/500 | A new cat, This page wandered off, A gift for you |
+| `text-headline` | 24/500 | A new cat, This page wandered off, A gift for you, who won a challenge (20 on phones) |
 | `text-reveal` | 34/500 | The reveal's name |
 | `text-name` | 24/500 | A cat page's name |
 | `text-section` | 17/500 | Section heads |

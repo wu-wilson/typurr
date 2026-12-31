@@ -5,8 +5,6 @@ import { OutcomeCard } from './OutcomeCard';
 import { PageLayout } from '../common/PageLayout';
 import { ResultLayout } from '../Results/ResultLayout';
 
-import { usePlayer } from '../../store/player';
-
 import type { DoneChallenge } from '../../types/challenge';
 
 interface ChallengeResultProps {
@@ -16,9 +14,8 @@ interface ChallengeResultProps {
 export const ChallengeResult: React.FC<ChallengeResultProps> = ({ challenge }) => {
   const navigate = useNavigate();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const worn = usePlayer((state) => state.worn);
   const { kind, you } = challenge;
-  const image = { wpm: you.wpm, accuracy: you.accuracy, kind, best: false, catId: you.catId ?? worn, finishedAt: null };
+  const image = { wpm: you.wpm, accuracy: you.accuracy, kind, best: false, catId: you.catId, finishedAt: null };
 
   return (
     <PageLayout title="Challenge" phoneBar="brand">
