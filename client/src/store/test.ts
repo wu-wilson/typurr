@@ -2,10 +2,10 @@ import { create } from 'zustand';
 
 import { usePlayer } from './player';
 
-import type { Mode, TestKind } from '../types/test';
+import type { Mode, TestKind, TestLength } from '../types/test';
 
 interface TestState {
-  picked: Pick<TestKind, 'mode' | 'length'> | null;
+  picked: TestLength | null;
   punctuation: boolean;
   numbers: boolean;
   practiceLetters: readonly string[] | null;

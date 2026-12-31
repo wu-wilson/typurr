@@ -1,6 +1,6 @@
 import { MODE_NAMES } from '../constants/typing';
 
-import type { TestKind } from '../types/test';
+import type { TestKind, TestLength } from '../types/test';
 
 export function formatSpeed(wpm: number): string {
   return String(Math.round(wpm));
@@ -18,7 +18,7 @@ export function formatMode(kind: TestKind): string {
   return [kind.mode, kind.length, kind.punctuation && 'punctuation', kind.numbers && 'numbers'].filter(Boolean).join(' ');
 }
 
-export function formatLength({ mode, length }: Pick<TestKind, 'mode' | 'length'>): string {
+export function formatLength({ mode, length }: TestLength): string {
   return `${length} ${MODE_NAMES[mode].unit}`;
 }
 
