@@ -1,5 +1,4 @@
-import { query, transaction } from './db';
-import { lockUser } from './users';
+import { FOREIGN_KEY_VIOLATION, query, sqlState } from './db';
 
 import { makeChallengeId } from '../lib/challengeId';
 import { speedsFit, wordsFit } from '../lib/challengeInput';
@@ -27,33 +26,31 @@ type Challenge =
 type LinkOutcome = { status: 'made'; id: string } | { status: 'noTest' } | { status: 'refused' };
 
 const IN_TIME = `c.created_at > now() - interval '${CHALLENGE_DAYS} days'`;
+const OPEN_REMATCH = 'c.opponent_id IS NOT NULL AND c.answered_at IS NULL';
 
 export async function makeLink(userId: number, { clientId, words, speeds }: ChallengeInput): Promise<LinkOutcome> {
-  return transaction(async () => {
-    await lockUser(userId);
-    const { rows } = await query<TestKind & { duration_ms: number; open_link: string | null }>(
-      `SELECT t.mode, t.length, t.punctuation, t.numbers, t.duration_ms,
-              (SELECT c.id FROM challenges c
-                WHERE c.challenger_id = t.user_id AND c.challenger_test = t.client_id AND NOT c.rematch
-                  AND c.answered_at IS NULL AND ${IN_TIME}) AS open_link
-         FROM tests t WHERE t.user_id = $1 AND t.client_id = $2`,
-      [userId, clientId],
+  const { rows: tests } = await query<TestKind & { duration_ms: number }>(
+    'SELECT mode, length, punctuation, numbers, duration_ms FROM tests WHERE user_id = $1 AND client_id = $2',
+    [userId, clientId],
+  );
+  const test = tests.at(0);
+  if (!test) return { status: 'noTest' };
+  if (!wordsFit(words, test) || !speedsFit(speeds, test.duration_ms)) {
+    console.warn(`Challenge refused for account ${userId}: its words or speeds don't fit the test`);
+    return { status: 'refused' };
+  }
+  try {
+    const { rows: links } = await query<{ id: string }>(
+      `INSERT INTO challenges (id, challenger_id, challenger_test, challenger_speeds, words) VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (challenger_id, challenger_test) WHERE opponent_id IS NULL DO UPDATE SET created_at = now()
+       RETURNING id`,
+      [makeChallengeId(), userId, clientId, speeds, words],
     );
-    const test = rows.at(0);
-    if (!test) return { status: 'noTest' };
-    if (!wordsFit(words, test) || !speedsFit(speeds, test.duration_ms)) {
-      console.warn(`Challenge refused for account ${userId}: its words or speeds don't fit the test`);
-      return { status: 'refused' };
-    }
-    if (test.open_link !== null) return { status: 'made', id: test.open_link };
-
-    const id = makeChallengeId();
-    await query(
-      'INSERT INTO challenges (id, challenger_id, challenger_test, challenger_speeds, words) VALUES ($1, $2, $3, $4, $5)',
-      [id, userId, clientId, speeds, words],
-    );
-    return { status: 'made', id };
-  });
+    return { status: 'made', id: links[0].id };
+  } catch (err) {
+    if (sqlState(err) === FOREIGN_KEY_VIOLATION) throw new HttpError(401, 'Not signed in');
+    throw err;
+  }
 }
 
 export async function getChallenge(viewerId: number | null, id: string): Promise<Challenge | null> {
@@ -73,12 +70,12 @@ export async function getChallenge(viewerId: number | null, id: string): Promise
     }
   >(
     `SELECT c.challenger_id, u.challenge_name, u.name AS google_name, COALESCE(t.cat_id, u.worn_cat_id) AS cat_id,
-            t.mode, t.length, t.punctuation, t.numbers, t.wpm, t.accuracy, c.challenger_speeds, c.words, c.rematch,
-            c.answered_at IS NOT NULL AS answered, ${IN_TIME} AS in_time
+            t.mode, t.length, t.punctuation, t.numbers, t.wpm, t.accuracy, c.challenger_speeds, c.words,
+            ${OPEN_REMATCH} AS rematch, c.answered_at IS NOT NULL AS answered, ${IN_TIME} AS in_time
        FROM challenges c
        JOIN users u ON u.id = c.challenger_id
        JOIN tests t ON t.user_id = c.challenger_id AND t.client_id = c.challenger_test
-      WHERE c.id = $2 AND (NOT c.rematch OR $1::integer IS NULL OR $1 IN (c.challenger_id, c.opponent_id))`,
+      WHERE c.id = $2 AND (NOT (${OPEN_REMATCH}) OR $1::integer IS NULL OR $1 IN (c.challenger_id, c.opponent_id))`,
     [viewerId, id],
   );
   const row = rows.at(0);
