@@ -1,4 +1,4 @@
-import React, { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 
 import { AccountMenu } from './AccountMenu';
@@ -9,6 +9,7 @@ import { ProfileCat } from './ProfileCat';
 import { Sheet } from './Sheet';
 
 import { useEscape } from '../../hooks/useEscape';
+import { useFocusOutside } from '../../hooks/useFocusOutside';
 import { usePressOutside } from '../../hooks/usePressOutside';
 import { usePlayer } from '../../store/player';
 import { useUi } from '../../store/ui';
@@ -31,15 +32,7 @@ const AccountDropdown: React.FC<AccountDropdownProps> = ({ buttonRef }) => {
     menuRef.current?.contains(target) || buttonRef.current?.contains(target) || target.closest('[data-sign-in]') !== null;
   useEscape(closeMenu);
   usePressOutside(closeMenu, inside);
-
-  const handleFocusIn = useEffectEvent((event: FocusEvent): void => {
-    if (event.target instanceof Element && !inside(event.target) && !event.target.closest('header')) closeMenu();
-  });
-
-  useEffect(() => {
-    document.addEventListener('focusin', handleFocusIn);
-    return () => document.removeEventListener('focusin', handleFocusIn);
-  }, []);
+  useFocusOutside(closeMenu, (target) => inside(target) || target.closest('header') !== null);
 
   useLayoutEffect(() => {
     const menu = menuRef.current;
