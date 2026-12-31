@@ -7,13 +7,13 @@ import { focusMain, isFocusLost } from '../../lib/focus';
 
 import type { PageMessage } from '../../hooks/usePageMessage';
 
-interface CardProps {
+interface MessageCardProps {
   message: PageMessage;
   late: boolean;
   className: string;
 }
 
-const Card: React.FC<CardProps> = ({ message, late, className }) => {
+const MessageCard: React.FC<MessageCardProps> = ({ message, late, className }) => {
   const [lateAsMounted] = useState(late);
   const { key, title, body, step } = message;
 
@@ -57,5 +57,5 @@ export const NoticeCard: React.FC<NoticeCardProps> = ({ message, test, className
 
   const wasOpen = opened !== null;
   const sameTest = opened?.test === test;
-  return <LiveRegion>{message && <Card message={message} late={wasOpen && sameTest} className={className} />}</LiveRegion>;
+  return <LiveRegion>{message && <MessageCard message={message} late={wasOpen && sameTest} className={className} />}</LiveRegion>;
 };
