@@ -34,8 +34,8 @@ export const NameBox: React.FC<NameBoxProps> = ({ editor, className = '' }) => {
     const field = fieldRef.current;
     if (!field) return;
     if (!refused) {
+      field.setSelectionRange(0, field.value.length, 'backward');
       field.focus();
-      field.select();
     } else if (document.activeElement === buttonRef.current) {
       field.focus();
       caretToEnd(field);

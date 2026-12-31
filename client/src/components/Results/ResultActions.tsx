@@ -68,7 +68,7 @@ export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, prac
         <Button size="lg" full onClick={onNext}>
           {next}
         </Button>
-        <div className="mt-1.5 flex flex-wrap justify-center gap-x-7 text-body has-[>:nth-child(3)]:gap-x-[clamp(8px,50vw-172px,20px)]">
+        <div className="mt-1.5 flex flex-wrap justify-center gap-x-7 text-body has-[>:nth-child(3)]:gap-x-[clamp(6px,50vw-174px,20px)]">
           {onSameWords && (
             <button type="button" onClick={onSameWords} className="lnk min-h-11">
               Same words
