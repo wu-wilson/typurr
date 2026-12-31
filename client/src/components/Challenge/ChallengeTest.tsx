@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router';
 
+import { outcomeOf } from './outcome';
 import { Results } from '../Results/Results';
 import { TestPage } from '../Test/TestPage';
 import { TestView } from '../Test/TestView';
@@ -8,6 +9,7 @@ import { TestView } from '../Test/TestView';
 import { useMarkSeen } from '../../hooks/useChallengeNews';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { useTypingTest } from '../../hooks/useTypingTest';
+import { usePlayer } from '../../store/player';
 
 import type { OpenChallenge } from '../../types/challenge';
 
@@ -19,15 +21,17 @@ interface ChallengeTestProps {
 export const ChallengeTest: React.FC<ChallengeTestProps> = ({ challenge, insteadOfReady }) => {
   const test = useTypingTest(challenge);
   useMarkSeen(challenge.rematch ? challenge.id : null);
+  const sub = usePlayer((state) => state.sub);
   const meet = useOnboarding((state) => state.meet);
   const navigate = useNavigate();
   const { phase, result, retrySave } = test;
   if (insteadOfReady && phase === 'ready') return insteadOfReady;
+  const outcome = result && outcomeOf(result, sub);
 
   return (
-    <TestPage name="Challenge" test={test} shown view={result ? 'results' : 'test'}>
+    <TestPage name="Challenge" test={test} outcome={outcome} shown view={result ? 'results' : 'test'}>
       {result ? (
-        <Results result={result} onNext={() => navigate('/')} onMeetFirstCat={meet} onRetry={retrySave} />
+        <Results result={result} outcome={outcome} onNext={() => navigate('/')} onMeetFirstCat={meet} onRetry={retrySave} />
       ) : (
         <TestView test={test} stage={null} shown />
       )}
