@@ -1,5 +1,6 @@
 import type { Gift, Me } from './api';
 import type { OwnedCat } from './cat';
+import type { Challenge, ChallengeAnswer } from './challenge';
 import type { Notice } from './notice';
 import type { DeviceSettings, Settings, SettingsPatch } from './settings';
 import type { TestInput } from './test';
@@ -22,6 +23,7 @@ export interface SavedTest {
 export interface UnsavedTest {
   sub: string;
   input: TestInput;
+  answer?: ChallengeAnswer;
 }
 
 type Failed = {
@@ -29,7 +31,7 @@ type Failed = {
   reason: 'failed' | 'stale';
 };
 
-export type SaveOutcome = { ok: true; saved: SavedTest } | { ok: false; reason: 'refused' } | Failed;
+export type SaveOutcome = { ok: true; saved: SavedTest; challenge: Challenge | null } | { ok: false; reason: 'refused' } | Failed;
 
 type DownloadOutcome = { ok: true; name: string } | { ok: false; reason: 'limited' } | Failed;
 
@@ -56,7 +58,7 @@ export interface PlayerState extends DeviceSettings, Omit<Me, 'sub' | 'email' | 
 export interface PlayerActions {
   connect: () => Promise<void>;
   typeAsGuest: () => void;
-  saveTest: (input: TestInput) => Promise<SaveOutcome>;
+  saveTest: (input: TestInput, answer?: ChallengeAnswer) => Promise<SaveOutcome>;
   keepUnsaved: (test: UnsavedTest) => void;
   resendUnsaved: () => Promise<void>;
   openBox: (kind: 'starter' | 'shop') => Promise<BoxOutcome>;

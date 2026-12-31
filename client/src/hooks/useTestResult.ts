@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { wholeSpeeds } from '../components/Test/speed';
+
 import { usePlayer } from '../store/player';
 
 import { bestFor } from '../lib/bests';
@@ -11,12 +13,13 @@ import type { FinishedTest } from '../components/Test/engine';
 import type { Run } from '../components/Test/run';
 import type { SpeedPoint } from '../components/Test/speed';
 import type { TestNumbers } from '../lib/typing';
+import type { Challenge, ChallengeAnswer, OpenChallenge } from '../types/challenge';
 import type { PlayerState, SavedTest, SaveOutcome } from '../types/player';
 import type { TestInput } from '../types/test';
 
 type SaveState =
   | { status: 'saving'; likely: SavedTest }
-  | { status: 'saved'; saved: SavedTest }
+  | { status: 'saved'; saved: SavedTest; challenge: Challenge | null }
   | { status: 'refused' }
   | { status: 'failed'; retrying: boolean }
   | { status: 'signedOut' }
@@ -25,6 +28,7 @@ type SaveState =
 export interface TestResult {
   input: TestInput;
   points: SpeedPoint[];
+  challenge: OpenChallenge | null;
   finishedAt: string;
   sub: string | null;
   save: SaveState;
@@ -45,9 +49,14 @@ export function fromAnotherAccount(result: TestResult, sub: string | null): bool
   return result.sub !== null && sub !== null && result.sub !== sub;
 }
 
-function keepIfUnsaved({ save, sub, input }: Pick<TestResult, 'save' | 'sub' | 'input'>): void {
+function answerOf({ challenge, points }: TestResult): ChallengeAnswer | undefined {
+  return challenge ? { id: challenge.id, speeds: wholeSpeeds(points) } : undefined;
+}
+
+function keepIfUnsaved(result: TestResult): void {
+  const { save, sub, input } = result;
   const unsaved = save.status === 'signedOut' || (save.status === 'failed' && !save.retrying);
-  if (unsaved && sub !== null) usePlayer.getState().keepUnsaved({ sub, input });
+  if (unsaved && sub !== null) usePlayer.getState().keepUnsaved({ sub, input, answer: answerOf(result) });
 }
 
 export function numbersOf(result: TestResult): TestNumbers {
@@ -70,7 +79,7 @@ function likelySave(input: TestInput, { bests, cats, earnsLeftToday, kibble }: P
 }
 
 function settled(outcome: SaveOutcome): SaveState {
-  if (outcome.ok) return { status: 'saved', saved: outcome.saved };
+  if (outcome.ok) return { status: 'saved', saved: outcome.saved, challenge: outcome.challenge };
   if (outcome.reason === 'refused') return { status: 'refused' };
   if (outcome.reason === 'stale') return { status: 'signedOut' };
   return { status: 'failed', retrying: false };
@@ -94,18 +103,18 @@ export function useTestResult(): UseTestResult {
   useEffect(() => clear, [clear]);
 
   const save = useCallback(
-    (input: TestInput, sub: string | null) => {
-      void saveTest(input).then((outcome) => {
-        const shown = resultRef.current;
-        if (shown?.input === input) setResult({ ...shown, save: settled(outcome) });
-        else keepIfUnsaved({ save: settled(outcome), sub, input });
+    (sent: TestResult) => {
+      void saveTest(sent.input, answerOf(sent)).then((outcome) => {
+        const answered = { ...sent, save: settled(outcome) };
+        if (resultRef.current?.input === sent.input) setResult(answered);
+        else keepIfUnsaved(answered);
       });
     },
     [saveTest, setResult],
   );
 
   const show = useCallback(
-    ({ kind, practiceLetters }: Run, finished: FinishedTest, startedBy: string | null): boolean => {
+    ({ kind, practiceLetters, challenge }: Run, finished: FinishedTest, startedBy: string | null): boolean => {
       const { counts, durationMs, consistency, keyCounts, points } = finished;
       const nothingTyped = counts.correctChars + counts.incorrectChars + counts.extraChars === 0;
       if (nothingTyped) return false;
@@ -115,14 +124,16 @@ export function useTestResult(): UseTestResult {
       let state: SaveState = { status: 'saving', likely: likelySave(input, account) };
       if (practiceLetters) state = { status: 'practice' };
       else if (startedBy !== null && startedBy !== sub) state = { status: 'signedOut' };
-      setResult({
+      const typed: TestResult = {
         input,
         points,
+        challenge,
         finishedAt: new Date().toISOString(),
         sub: startedBy ?? sub,
         save: state,
-      });
-      if (state.status === 'saving') save(input, sub);
+      };
+      setResult(typed);
+      if (state.status === 'saving') save(typed);
       return true;
     },
     [save, setResult],
@@ -131,7 +142,7 @@ export function useTestResult(): UseTestResult {
   const retry = (): void => {
     if (!result) return;
     setResult({ ...result, save: { status: 'failed', retrying: true } });
-    save(result.input, result.sub);
+    save(result);
   };
 
   return { result, show, retry, clear };
