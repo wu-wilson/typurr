@@ -39,6 +39,9 @@ export const SentStrip: React.FC<SentStripProps> = ({ id, name, sending }) => {
   const handleChange = (event: React.MouseEvent): void => {
     if (!isSecondPress(event)) flushSync(editor.edit);
   };
+  const handleMouseDown = (event: React.MouseEvent): void => {
+    if (event.target === event.currentTarget) event.preventDefault();
+  };
   const handleShare = (): void => {
     editor.keep();
     share(`${window.location.origin}/c/${id}`);
@@ -46,18 +49,18 @@ export const SentStrip: React.FC<SentStripProps> = ({ id, name, sending }) => {
 
   return (
     <ResultStrip>
-      <div className="grid min-w-0 items-center">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-center">
         {sending && <LoadingLine className={STACKED}>Sending your score</LoadingLine>}
         <p className={`text-pretty ${layer('line')}`}>
           <b className="font-medium text-ink">
             <NoteTitle note="sent" name={name} />
           </b>{' '}
-          {problem ? <b className="font-medium text-err">{problem}</b> : "They'll see it next time they visit."}{' '}
+          {problem && !editing ? <b className="font-medium text-err">{problem}</b> : "They'll see it next time they visit."}{' '}
           <button ref={changeRef} type="button" onClick={handleChange} className="lnk tap relative">
             Change name
           </button>
         </p>
-        <div className={`flex flex-col gap-2 md:flex-row md:items-center md:gap-3 ${layer('box')}`}>
+        <div onMouseDown={handleMouseDown} className={`flex flex-col gap-2 md:flex-row md:items-center md:gap-3 ${layer('box')}`}>
           <NameBox editor={editor} openerRef={changeRef} className="w-full flex-none md:-my-0.5 md:-ml-2 md:w-[300px]" />
           {editing && problem && <Message title={problem} />}
         </div>
