@@ -57,7 +57,7 @@ Each rounds to two decimals, and accuracy is 0 when nothing counts. Signed in, t
 
 ## Plausibility (the server refuses a test that fails one)
 
-The client's `isPlausible` runs the same checks first, along with the server schema's own (a length its mode offers, a whole `durationMs`, consistency from 0 to 100), so a test the server would refuse is never sent. A signed in player's refused test shows a line saying it didn't add up and wasn't saved, and a guest's result shows as usual, since it's kept nowhere either way.
+The client's `isPlausible` runs the same checks first, along with the server schema's own (a length its mode offers, a whole `durationMs`, consistency from 0 to 100), so a test the server would refuse is never sent. A signed in player's refused test shows a line saying it didn't add up and wasn't saved, and a guest's result shows as usual, since it's kept nowhere either way, though a challenge's says it can't be sent.
 
 - A time test's `durationMs` is within a second of its length. A words test runs between 1 second and an hour.
 - wpm is at most 300 and raw at most 500.

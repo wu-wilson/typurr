@@ -15,7 +15,7 @@ const SECTIONS: { head: string; lines: { lead?: string; text: string; quiet?: bo
   {
     head: 'Your data',
     lines: [
-      { text: 'As a guest, nothing you do is kept, in this browser or anywhere else.' },
+      { text: 'As a guest, nothing you do is kept, in this browser or anywhere else, unless you sign in to send a finished challenge.' },
       {
         text: 'Signed in, we keep your Google account ID, name and email, plus the date you joined, your time zone, tests, challenges, any name you pick for them, cats, settings and any kibble gifts with their messages, so they follow you to any device. All of it sits on Railway, which runs Typurr. One cookie keeps you signed in, and a second lasts only while you sign in. This browser remembers only Reduce motion and Sound, if you change them.',
       },
