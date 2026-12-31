@@ -35,16 +35,17 @@ interface SideNumbersProps {
   label: React.ReactNode;
   phone: boolean;
   newBest?: React.ReactNode;
+  legend?: React.ReactNode;
   className?: string;
 }
 
-export const SideNumbers: React.FC<SideNumbersProps> = ({ side, label, phone, newBest, className = '' }) => (
+export const SideNumbers: React.FC<SideNumbersProps> = ({ side, label, phone, newBest, legend, className = '' }) => (
   <div className={`row-span-2 grid min-w-0 grid-rows-subgrid ${className}`}>
     <div className="flex items-baseline justify-between gap-x-4">
       <h4 className="text-message">{label}</h4>
       {!phone && newBest}
     </div>
-    <div>
+    <div className="gap-x-10 md:flex md:flex-wrap md:content-start md:items-end">
       <dl className="flex gap-x-10 gap-y-1.5 max-md:flex-col md:flex-wrap md:items-end">
         <ResultStat label="wpm" valueClassName="mt-1 text-result text-ink max-md:text-[52px]">
           {side.wpm}
@@ -53,6 +54,7 @@ export const SideNumbers: React.FC<SideNumbersProps> = ({ side, label, phone, ne
           <Percent value={side.accuracy} large={!phone} />
         </ResultStat>
       </dl>
+      {legend}
       {phone && newBest}
     </div>
   </div>

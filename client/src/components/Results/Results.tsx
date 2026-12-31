@@ -54,7 +54,7 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
         settled={!saving}
         scoreComing={saving && result.challenge?.rematch}
         best={view.best}
-        newBest={<NewBest result={result} best={view.best} />}
+        newBest={<NewBest result={result} best={view.best} className="max-md:mt-2" />}
       />
     );
     note = answerNote && <AnswerStrip note={answerNote} name={challenge.them.name} />;

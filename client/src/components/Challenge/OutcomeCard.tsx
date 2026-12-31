@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { FriendName } from './FriendName';
-import { OutcomeChart } from './OutcomeChart';
+import { OutcomeChart, OutcomeLegend } from './OutcomeChart';
 import { SideCat, SideNumbers } from './OutcomeSide';
 import { Headline, ScoreSoFar } from './OutcomeWords';
 import { Card } from '../common/Card';
@@ -25,6 +25,7 @@ export const OutcomeCard: React.FC<OutcomeCardProps> = ({ challenge, settled = t
   const worn = usePlayer((state) => state.worn);
   const { them, wins } = challenge;
   const you = { ...challenge.you, catId: challenge.you.catId ?? worn };
+  const legend = <OutcomeLegend name={them.name} className={phone ? 'mt-3' : '-mb-1.5 ml-auto'} />;
 
   return (
     <Card className="mt-[70px] px-4 pb-3 pt-4 md:mt-24 md:px-7 md:pb-[18px] md:pt-6">
@@ -39,9 +40,10 @@ export const OutcomeCard: React.FC<OutcomeCardProps> = ({ challenge, settled = t
         {(wins || scoreComing) && <p className="min-h-[1lh] text-ui text-ink-2">{wins && <ScoreSoFar challenge={challenge} />}</p>}
       </div>
       <div className="mt-4 grid grid-cols-2 gap-y-1.5">
-        <SideNumbers side={you} label="You" phone={phone} newBest={newBest} className="pr-4" />
-        <SideNumbers side={them} label={<FriendName name={them.name} />} phone={phone} className="border-l border-line-soft pl-4 md:pl-7" />
+        <SideNumbers side={you} label="You" phone={phone} newBest={newBest} className="md:pr-7" />
+        <SideNumbers side={them} label={<FriendName name={them.name} />} phone={phone} legend={!phone && legend} className="border-l border-line-soft pl-4 md:pl-7" />
       </div>
+      {phone && legend}
       <OutcomeChart you={you} them={them} phone={phone} />
     </Card>
   );
