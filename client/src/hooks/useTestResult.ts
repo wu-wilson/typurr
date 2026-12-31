@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { wholeSpeeds } from '../components/Test/speed';
 
-import { usePlayer } from '../store/player';
+import { signInSettled, usePlayer } from '../store/player';
 
 import { bestFor } from '../lib/bests';
 import { testNumbers } from '../lib/typing';
@@ -50,6 +50,10 @@ export function fromAnotherAccount(result: TestResult, sub: string | null): bool
   return result.sub !== null && sub !== null && result.sub !== sub;
 }
 
+export function waitsForSignIn({ challenge, sub, save }: TestResult): boolean {
+  return challenge !== null && sub === null && save.status !== 'refused';
+}
+
 function answerOf({ challenge, points }: TestResult): ChallengeAnswer | undefined {
   return challenge ? { id: challenge.id, speeds: wholeSpeeds(points) } : undefined;
 }
@@ -88,6 +92,7 @@ function settled(outcome: SaveOutcome): SaveState {
 
 export function useTestResult(): UseTestResult {
   const saveTest = usePlayer((state) => state.saveTest);
+  const signedInAs = usePlayer((state) => state.sub);
   const [result, setResultState] = useState<TestResult | null>(null);
   const resultRef = useRef<TestResult | null>(null);
 
@@ -95,13 +100,6 @@ export function useTestResult(): UseTestResult {
     resultRef.current = next;
     setResultState(next);
   }, []);
-
-  const clear = useCallback(() => {
-    if (resultRef.current) keepIfUnsaved(resultRef.current);
-    setResult(null);
-  }, [setResult]);
-
-  useEffect(() => clear, [clear]);
 
   const save = useCallback(
     (sent: TestResult) => {
@@ -113,6 +111,31 @@ export function useTestResult(): UseTestResult {
     },
     [saveTest, setResult],
   );
+
+  const saveOnceSignedIn = useCallback(
+    (typed: TestResult) => {
+      const account = usePlayer.getState();
+      if (account.sub === null || !waitsForSignIn(typed)) return;
+      const sent: TestResult = { ...typed, sub: account.sub, save: { status: 'saving', likely: likelySave(typed.input, account) } };
+      if (resultRef.current === typed) setResult(sent);
+      save(sent);
+    },
+    [save, setResult],
+  );
+
+  useLayoutEffect(() => {
+    if (resultRef.current) saveOnceSignedIn(resultRef.current);
+  }, [signedInAs, saveOnceSignedIn]);
+
+  const clear = useCallback(() => {
+    const left = resultRef.current;
+    setResult(null);
+    if (!left) return;
+    keepIfUnsaved(left);
+    void signInSettled().then(() => saveOnceSignedIn(left));
+  }, [saveOnceSignedIn, setResult]);
+
+  useEffect(() => clear, [clear]);
 
   const show = useCallback(
     ({ kind, practiceLetters, challenge, engine }: Run, finished: FinishedTest, startedBy: string | null): boolean => {

@@ -1,8 +1,9 @@
 import React from 'react';
 
 import { FriendName } from './FriendName';
-import { NOTE_TITLES } from './OutcomeWords';
+import { NoteTitle } from './OutcomeWords';
 import { ResultStrip } from '../Results/ResultStrip';
+import { SignInStrip } from '../Results/SignInStrip';
 
 import type { AnswerNote } from './outcome';
 
@@ -11,17 +12,39 @@ interface AnswerStripProps {
   name: string | null;
 }
 
-export const AnswerStrip: React.FC<AnswerStripProps> = ({ note, name }) => (
-  <ResultStrip>
-    <p className="text-pretty">
-      <b className="font-medium text-ink">{NOTE_TITLES[note]}</b>{' '}
-      {note === 'taken' || note === 'expired' ? (
+const NoteBody: React.FC<AnswerStripProps> = ({ note, name }) => {
+  switch (note) {
+    case 'signIn':
+      return "They'll see your first name.";
+    case 'refused':
+      return "That test didn't add up.";
+    case 'taken':
+    case 'expired':
+      return (
         <>
           <FriendName name={name} /> won't see your score, but it's in your stats.
         </>
-      ) : (
-        'This test is still in your stats.'
-      )}
-    </p>
-  </ResultStrip>
-);
+      );
+    case 'unsent':
+    case 'earlier':
+      return 'This test is still in your stats.';
+  }
+};
+
+export const AnswerStrip: React.FC<AnswerStripProps> = ({ note, name }) => {
+  const words = (
+    <>
+      <b className="font-medium text-ink">
+        <NoteTitle note={note} name={name} />
+      </b>{' '}
+      <NoteBody note={note} name={name} />
+    </>
+  );
+  if (note === 'signIn') return <SignInStrip>{words}</SignInStrip>;
+
+  return (
+    <ResultStrip>
+      <p className="text-pretty">{words}</p>
+    </ResultStrip>
+  );
+};

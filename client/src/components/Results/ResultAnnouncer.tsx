@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { PRACTICE_LINE, UNSAVED_LINES, unsavedReason } from './kibble';
-import { Headline, NOTE_TITLES, ScoreSoFar } from '../Challenge/OutcomeWords';
+import { Headline, NoteTitle, ScoreSoFar } from '../Challenge/OutcomeWords';
 import { LiveRegion } from '../common/LiveRegion';
 
 import { fromAnotherAccount, numbersOf, savedOf } from '../../hooks/useTestResult';
@@ -34,7 +34,11 @@ const OutcomeSummary: React.FC<{ outcome: Outcome }> = ({ outcome: { challenge, 
         <ScoreSoFar challenge={challenge} />.{' '}
       </>
     )}
-    {note && `${NOTE_TITLES[note]} `}
+    {note && (
+      <>
+        <NoteTitle note={note} name={challenge.them.name} />{' '}
+      </>
+    )}
   </>
 );
 

@@ -40,9 +40,28 @@ export const ScoreSoFar: React.FC<OutcomeWordsProps> = ({ challenge: { them, win
   return wins.you === 1 ? 'One win each' : `${wins.you} wins each`;
 };
 
-export const NOTE_TITLES: Record<AnswerNote, string> = {
-  taken: 'Someone got here first.',
-  expired: 'This challenge ran out.',
-  unsent: "Your score couldn't be sent.",
-  earlier: 'Only your first finish counts.',
+interface NoteTitleProps {
+  note: AnswerNote;
+  name: string | null;
+}
+
+export const NoteTitle: React.FC<NoteTitleProps> = ({ note, name }) => {
+  switch (note) {
+    case 'signIn':
+      return (
+        <>
+          Sign in to show <FriendName name={name} midSentence /> your score.
+        </>
+      );
+    case 'refused':
+      return "This score can't be sent.";
+    case 'taken':
+      return 'Someone got here first.';
+    case 'expired':
+      return 'This challenge ran out.';
+    case 'unsent':
+      return "Your score couldn't be sent.";
+    case 'earlier':
+      return 'Only your first finish counts.';
+  }
 };
