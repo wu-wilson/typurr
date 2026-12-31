@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 
 import { AccountMenu } from './AccountMenu';
@@ -9,6 +9,7 @@ import { ProfileCat } from './ProfileCat';
 import { Sheet } from './Sheet';
 
 import { useEscape } from '../../hooks/useEscape';
+import { usePressOutside } from '../../hooks/usePressOutside';
 import { usePlayer } from '../../store/player';
 import { useUi } from '../../store/ui';
 
@@ -26,24 +27,19 @@ const AccountDropdown: React.FC<AccountDropdownProps> = ({ buttonRef }) => {
   const menuRef = useRef<HTMLDivElement>(null);
   const closeMenu = useUi((state) => state.closeMenu);
   const signInAsked = useUi((state) => state.signInOpen);
+  const inside = (target: Element): boolean =>
+    menuRef.current?.contains(target) || buttonRef.current?.contains(target) || target.closest('[data-sign-in]') !== null;
   useEscape(closeMenu);
+  usePressOutside(closeMenu, inside);
+
+  const handleFocusIn = useEffectEvent((event: FocusEvent): void => {
+    if (event.target instanceof Element && !inside(event.target) && !event.target.closest('header')) closeMenu();
+  });
 
   useEffect(() => {
-    const inside = (target: Element): boolean =>
-      menuRef.current?.contains(target) || buttonRef.current?.contains(target) || target.closest('[data-sign-in]') !== null;
-    const handlePointerDown = (event: PointerEvent): void => {
-      if (event.target instanceof Element && !inside(event.target)) closeMenu();
-    };
-    const handleFocusIn = (event: FocusEvent): void => {
-      if (event.target instanceof Element && !inside(event.target) && !event.target.closest('header')) closeMenu();
-    };
-    document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('focusin', handleFocusIn);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('focusin', handleFocusIn);
-    };
-  }, [buttonRef, closeMenu]);
+    return () => document.removeEventListener('focusin', handleFocusIn);
+  }, []);
 
   useLayoutEffect(() => {
     const menu = menuRef.current;
