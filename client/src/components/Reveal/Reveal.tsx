@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { RevealCard } from './RevealCard';
 import { REVEAL_SCALE, RevealShell } from './RevealShell';
@@ -56,10 +56,7 @@ export const Reveal: React.FC<RevealProps> = ({ cat, stuck: stuckLine, step, lin
   const info = cat ? CAST_BY_ID.get(cat) : undefined;
   const [outFromStart] = useState(cat !== null);
 
-  const onOutRef = useRef(onOut);
-  useEffect(() => {
-    onOutRef.current = onOut;
-  });
+  const handleOut = useEffectEvent(onOut);
 
   useLayoutEffect(() => holdBoxCats(), []);
 
@@ -82,7 +79,7 @@ export const Reveal: React.FC<RevealProps> = ({ cat, stuck: stuckLine, step, lin
     const row = actionsRef.current;
     row?.querySelector('button')?.focus({ preventScroll: true });
     scrollToCatKeepingButtons(catRef.current, row);
-    onOutRef.current(middleOf(catRef.current));
+    handleOut(middleOf(catRef.current));
   }, [out]);
 
   useEffect(() => {

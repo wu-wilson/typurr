@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { useTouch } from './useTouch';
 import { usePlayer } from '../store/player';
@@ -17,7 +17,6 @@ export function useTestKeys(test: TypingTest, shown: boolean): void {
   const done = test.phase === 'done';
   const practicing = test.run.practiceLetters !== null;
   const wasPracticing = useRef(practicing);
-  const latest = useRef({ test, quickRestart, shown });
 
   useEffect(() => {
     const practiceEnded = wasPracticing.current && !practicing;
@@ -36,45 +35,41 @@ export function useTestKeys(test: TypingTest, shown: boolean): void {
     };
   }, [touch, done, practicing]);
 
-  useEffect(() => {
-    latest.current = { test, quickRestart, shown };
+  const handleKeyDown = useEffectEvent((event: KeyboardEvent): void => {
+    const focused = document.activeElement;
+    const plain = isCharacterKey(event);
+    const isLetterOnControl = plain && event.key !== ' ' && focused?.matches(PRESSED);
+    const kept = isLetterOnControl ? appInert() : keepsKeys(focused);
+    if (!shown || event.defaultPrevented || isInputMethodKey(event) || kept) return;
+    const phase = test.phaseRef.current;
+    const tab = event.key === 'Tab' && !event.shiftKey && quickRestart === 'tab';
+    if (phase === 'done' || phase === 'abandoned') {
+      if (plain) event.preventDefault();
+      if (!tab && event.key !== 'Enter') return;
+      event.preventDefault();
+      test.restart();
+    } else if (tab && phase === 'paused') {
+      event.preventDefault();
+      test.restart();
+    } else if (plain) {
+      event.preventDefault();
+      if (phase === 'paused') {
+        test.resume();
+        return;
+      }
+      test.focusWords();
+      test.type(event.key);
+    }
+  });
+
+  const handleVisibility = useEffectEvent((): void => {
+    const phase = test.phaseRef.current;
+    if (document.visibilityState !== 'hidden' || (phase !== 'running' && phase !== 'paused')) return;
+    test.pause();
+    test.inputRef.current?.blur();
   });
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      const { test: current, quickRestart: restartKey, shown: reachable } = latest.current;
-      const focused = document.activeElement;
-      const plain = isCharacterKey(event);
-      const isLetterOnControl = plain && event.key !== ' ' && focused?.matches(PRESSED);
-      const kept = isLetterOnControl ? appInert() : keepsKeys(focused);
-      if (!reachable || event.defaultPrevented || isInputMethodKey(event) || kept) return;
-      const phase = current.phaseRef.current;
-      const tab = event.key === 'Tab' && !event.shiftKey && restartKey === 'tab';
-      if (phase === 'done' || phase === 'abandoned') {
-        if (plain) event.preventDefault();
-        if (!tab && event.key !== 'Enter') return;
-        event.preventDefault();
-        current.restart();
-      } else if (tab && phase === 'paused') {
-        event.preventDefault();
-        current.restart();
-      } else if (plain) {
-        event.preventDefault();
-        if (phase === 'paused') {
-          current.resume();
-          return;
-        }
-        current.focusWords();
-        current.type(event.key);
-      }
-    };
-    const handleVisibility = (): void => {
-      const { test: current } = latest.current;
-      const phase = current.phaseRef.current;
-      if (document.visibilityState !== 'hidden' || (phase !== 'running' && phase !== 'paused')) return;
-      current.pause();
-      current.inputRef.current?.blur();
-    };
     window.addEventListener('keydown', handleKeyDown);
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {

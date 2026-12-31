@@ -19,6 +19,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 ## State
 
 - `useState` is for local UI state, like a picked chart point, and for what a data hook has loaded. Derive the rest from the store and props.
+- Never keep a ref just so an effect, its cleanup or what it sets up can read the latest props or state. `useEffectEvent` does that. A ref can still hold one for a press or a request to read, to be current before the next render, or to compare with a later one.
 - `usePlayer` (`store/player.ts`) is the one copy of the account, and a guest gets the same shape, empty. Read each field through a narrow selector of its own (`usePlayer((state) => state.kibble)`), or several as one object through `useShallow`.
 - Only the store's actions change the account, and only the store imports `api()`. Hooks read the account's other data through `readAccount(path)`, so a 401 from either lands signed out with the `sessionEnded` notice, or `accountGone` after a delete that got no answer.
 - `wear`, `setProfile`, `setOut` and `setSettings` show at once, laid over the account the server last confirmed, so one that fails takes back only itself. If that changes nothing on screen, as when a later change has already replaced it, no line says so.
