@@ -71,6 +71,7 @@ export interface PlayerActions {
   setProfile: (catId: string) => Promise<ChangeOutcome>;
   setOut: (catIds: string[]) => Promise<ChangeOutcome>;
   setSettings: (patch: SettingsPatch) => Promise<ChangeOutcome>;
+  markSeen: (challengeId: string) => Promise<void>;
   setDeviceSetting: <K extends keyof DeviceSettings>(key: K, value: DeviceSettings[K]) => void;
   signIn: () => void;
   cancelSignIn: () => void;

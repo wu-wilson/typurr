@@ -98,6 +98,7 @@ function guestView(): AccountView {
     testCount: 0,
     timeTypedMs: 0,
     gifts: [],
+    challengeNews: [],
   };
 }
 
@@ -574,6 +575,18 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   setOut: (catIds) => change((me) => ({ ...me, cats: seatCats(me.cats, catIds) }), '/api/me/out', { out: catIds }),
 
   setSettings: (patch) => change((me) => ({ ...me, settings: withSettings(me.settings, patch) }), '/api/me/settings', { settings: patch }),
+
+  markSeen: async (challengeId) => {
+    const askedIn = session;
+    if (!confirmed) return;
+    const seen: Change = (me) => ({ ...me, challengeNews: me.challengeNews.filter((news) => news.id !== challengeId) });
+    pending = [...pending, seen];
+    show();
+    await write(askedIn, `/api/challenges/${challengeId}/seen`, { method: 'PUT', body: {} }).catch(() => undefined);
+    if (askedIn !== session) return;
+    pending = pending.filter((item) => item !== seen);
+    updateMe(seen);
+  },
 
   setDeviceSetting: (key, value) => {
     set((state) => ({ ...state, [key]: value }));

@@ -1,5 +1,5 @@
 import type { OwnedCat } from './cat';
-import type { Challenge } from './challenge';
+import type { Challenge, ChallengeNews } from './challenge';
 import type { Settings } from './settings';
 import type { KeyCounts, TestKind } from './test';
 
@@ -29,6 +29,7 @@ export interface Me {
   testCount: number;
   timeTypedMs: number;
   gifts: Gift[];
+  challengeNews: ChallengeNews[];
 }
 
 interface ServerResult {
