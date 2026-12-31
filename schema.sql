@@ -109,6 +109,37 @@ CREATE TABLE IF NOT EXISTS kibble_gift_claims (
 );
 CREATE INDEX IF NOT EXISTS kibble_gift_claims_gift_id_idx ON kibble_gift_claims (gift_id);
 
+ALTER TABLE users ADD COLUMN IF NOT EXISTS challenge_name text CHECK (char_length(challenge_name) BETWEEN 1 AND 24);
+
+CREATE TABLE IF NOT EXISTS challenges (
+  id                 text PRIMARY KEY,
+  challenger_id      integer NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  challenger_test    uuid NOT NULL,
+  challenger_speeds  smallint[] NOT NULL,
+  words              text[] NOT NULL,
+  rematch            boolean NOT NULL DEFAULT false,
+  opponent_id        integer REFERENCES users (id) ON DELETE CASCADE,
+  opponent_test      uuid,
+  opponent_speeds    smallint[],
+  seen               boolean NOT NULL DEFAULT false,
+  created_at         timestamptz NOT NULL DEFAULT now(),
+  answered_at        timestamptz,
+  FOREIGN KEY (challenger_id, challenger_test) REFERENCES tests (user_id, client_id),
+  FOREIGN KEY (opponent_id, opponent_test) REFERENCES tests (user_id, client_id),
+  CONSTRAINT challenges_players_check CHECK (challenger_id <> opponent_id),
+  CONSTRAINT challenges_answer_check CHECK (
+    num_nonnulls(opponent_test, opponent_speeds, answered_at) IN (0, 3)
+    AND (opponent_id IS NOT NULL) = (rematch OR answered_at IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS challenges_challenger_id_challenger_test_idx
+  ON challenges (challenger_id, challenger_test);
+CREATE UNIQUE INDEX IF NOT EXISTS challenges_opponent_id_opponent_test_idx
+  ON challenges (opponent_id, opponent_test);
+CREATE UNIQUE INDEX IF NOT EXISTS challenges_open_rematch_idx
+  ON challenges (LEAST(challenger_id, opponent_id), GREATEST(challenger_id, opponent_id)) WHERE rematch AND answered_at IS NULL;
+CREATE INDEX IF NOT EXISTS challenges_unseen_answer_idx
+  ON challenges (challenger_id, answered_at) WHERE answered_at IS NOT NULL AND NOT seen;
+
 INSERT INTO cats (id, rarity, look) VALUES
   ('miso', 'common', 'light'), ('biscuit', 'common', 'light'), ('pepper', 'common', 'light'),
   ('tofu', 'common', 'light'), ('mochi', 'common', 'light'), ('sesame', 'common', 'light'),

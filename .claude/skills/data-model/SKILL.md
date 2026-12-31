@@ -1,6 +1,6 @@
 ---
 name: data-model
-description: The seven tables and the JSON contract for every endpoint. Read before writing server queries or client calls.
+description: The eight tables and the JSON contract for every endpoint. Read before writing server queries or client calls.
 ---
 
 # Typurr data model and API contract
@@ -8,12 +8,18 @@ description: The seven tables and the JSON contract for every endpoint. Read bef
 ## Tables (see `schema.sql`)
 
 - **cats** `(id PK, rarity, look)`: the 50 seeded cats. Names, art and colors ship with the client.
-- **users** `(id PK, google_sub UNIQUE, email, name, time_zone, settings, worn_cat_id, profile_cat_id, created_at)`. `settings` holds only the keys a player chose, and `created_at` says which gifts to everyone reach the account. `(id, worn_cat_id)` and `(id, profile_cat_id)` are foreign keys to `user_cats`, so both are cats the account has. A NULL `profile_cat_id` means the worn cat.
+- **users** `(id PK, google_sub UNIQUE, email, name, time_zone, settings, worn_cat_id, profile_cat_id, created_at, challenge_name)`. `settings` holds only the keys a player chose, `challenge_name` is the name a player chose for challenges, 1 to 24 characters and NULL until they do, and `created_at` says which gifts to everyone reach the account. `(id, worn_cat_id)` and `(id, profile_cat_id)` are foreign keys to `user_cats`, so both are cats the account has. A NULL `profile_cat_id` means the worn cat.
 - **sessions** `(token_hash PK, user_id FK, expires_at)`.
 - **user_cats** `(user_id, cat_id) PK`, `starter_slot` (1 to 3, NULL for a shop cat), `request_id` (the box's idempotency key), `out_slot` (1 to 8, NULL when home), `met_at`. Each account's starter slots, request ids and seats are unique.
 - **kibble_gifts** `(id PK, user_id FK, amount, message, given_at)`: kibble given by hand. `user_id` is one account, or NULL for every account made by then (`given_at >= users.created_at`). `(user_id, given_at)` finds both kinds.
 - **kibble_gift_claims** `(user_id, gift_id) PK`, `claimed_at`: the gifts an account claimed. Its key on `gift_id` has no cascade, with an index for the check a gift's delete makes. An account delete takes its own gifts and their claims in the one statement.
 - **tests** `(user_id, client_id) PK`, the mode, length, punctuation, numbers, word list, the cat worn, `finished_at`, `duration_ms`, the four character counts, `wpm`, `raw_wpm`, `accuracy`, `consistency`, `key_counts`, `earn_date` and `earn_slot` (both NULL when it earned nothing), `was_best`. `(user_id, cat_id)` is a foreign key to `user_cats`.
+- **challenges** `(id PK, challenger_id FK, challenger_test, challenger_speeds, words, rematch, opponent_id FK, opponent_test, opponent_speeds, seen, created_at, answered_at)`: one test's words sent to one other player. Each player with their test is a foreign key to `tests`, where the speed, accuracy, cat and kind of test live. The speeds are the wpm so far at each second. It's in one of three states, which `challenges_answer_check` keeps apart:
+  - an open link has no opponent
+  - an open rematch, sent straight to the other player's account, has only `opponent_id`, and `challenges_open_rematch_idx` allows one per pair, whoever sent it. An expired one still holds that place, so it has to be deleted before the pair's next.
+  - an answered one has every opponent column and `answered_at`. A test answers one challenge at most.
+
+  An open one expires `CHALLENGE_DAYS` (7) after `created_at`, which nothing stores. `seen` is whether the player it's news for has opened it: a rematch's opponent, then the challenger once it's answered, so an answer sets it back to false. Deleting either player deletes it.
 
 The `economy` skill has how a test takes its earning slot and how the balance is counted, and `.claude/rules/server-patterns.md` how writes take turns and a retry saves once.
 
