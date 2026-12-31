@@ -15,7 +15,7 @@ import type { TestResult } from '../../hooks/useTestResult';
 interface ResultsProps {
   result: TestResult;
   onNext: () => void;
-  onSameWords: () => void;
+  onSameWords?: () => void;
   onMeetFirstCat: () => void;
   onRetry: () => void;
 }

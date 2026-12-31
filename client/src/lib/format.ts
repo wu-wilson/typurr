@@ -31,6 +31,10 @@ export function modePhrase(kind: TestKind): string {
   return `${formatLength(kind)}${withExtras(kind)}`;
 }
 
+export function shownName(name: string | null, midSentence = false): string {
+  return name ?? (midSentence ? 'a friend' : 'A friend');
+}
+
 export function counted(count: number, noun: string): string {
   return `${count} ${count === 1 ? noun : `${noun}s`}`;
 }

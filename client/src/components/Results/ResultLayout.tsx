@@ -21,7 +21,7 @@ interface ResultLayoutProps {
   line?: React.ReactNode;
   practice?: boolean;
   onNext: () => void;
-  onSameWords: () => void;
+  onSameWords?: () => void;
   children: React.ReactNode;
 }
 

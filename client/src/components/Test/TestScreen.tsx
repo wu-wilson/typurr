@@ -28,7 +28,7 @@ export const TestScreen: React.FC = () => {
   }
 
   return (
-    <TestPage test={test} shown={shown} view={view}>
+    <TestPage name="Type" test={test} shown={shown} view={view}>
       {content}
     </TestPage>
   );

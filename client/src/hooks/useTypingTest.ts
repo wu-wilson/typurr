@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createStore } from 'zustand';
 
-import { newRun, replayRun } from '../components/Test/run';
+import { challengeRun, newRun, replayRun } from '../components/Test/run';
 
 import { useTestKind } from './useTestKind';
 import { useTestResult } from './useTestResult';
@@ -12,6 +12,7 @@ import { IDLE_END_MS } from '../constants/typing';
 
 import type { TestResult } from './useTestResult';
 import type { Run } from '../components/Test/run';
+import type { OpenChallenge } from '../types/challenge';
 import type { StoreApi } from 'zustand';
 
 const TICK_MS = 100;
@@ -40,13 +41,13 @@ export interface TypingTest {
   keystrokes: StoreApi<number>;
 }
 
-export function useTypingTest(): TypingTest {
+export function useTypingTest(challenge?: OpenChallenge): TypingTest {
   const kind = useTestKind();
   const picks = useTestOptions();
   const picksRef = useRef(picks);
   const inputRef = useRef<HTMLInputElement>(null);
   const kindRef = useRef(kind);
-  const [run, setRun] = useState(() => newRun(kind, picks.practiceLetters));
+  const [run, setRun] = useState(() => (challenge ? challengeRun(challenge) : newRun(kind, picks.practiceLetters)));
   const runRef = useRef(run);
   const [phase, setPhaseState] = useState<TestPhase>('ready');
   const phaseRef = useRef<TestPhase>('ready');
@@ -69,14 +70,18 @@ export function useTypingTest(): TypingTest {
     [clear, setPhase],
   );
 
-  const restart = useCallback(() => start(newRun(kindRef.current, picksRef.current.practiceLetters)), [start]);
+  const replay = useCallback(() => start(replayRun(runRef.current)), [start]);
 
-  const replay = (): void => start(replayRun(runRef.current));
+  const restart = useCallback(() => {
+    if (runRef.current.challenge) replay();
+    else start(newRun(kindRef.current, picksRef.current.practiceLetters));
+  }, [replay, start]);
 
   useLayoutEffect(() => {
     kindRef.current = kind;
     const picked = picksRef.current !== picks;
     picksRef.current = picks;
+    if (runRef.current.challenge) return;
     const outdated = runRef.current.kind !== kind || runRef.current.practiceLetters !== picks.practiceLetters;
     if (outdated && (picked || phaseRef.current === 'ready')) start(newRun(kind, picks.practiceLetters));
   }, [kind, picks, start]);
