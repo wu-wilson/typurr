@@ -86,5 +86,12 @@ export async function exportAccount(userId: number): Promise<AccountFile> {
 }
 
 export async function deleteAccount(userId: number): Promise<void> {
-  await query('DELETE FROM users WHERE id = $1', [userId]);
+  await query(
+    `WITH account AS (SELECT id FROM users WHERE id = $1 FOR NO KEY UPDATE),
+          locked AS (SELECT id FROM challenges
+                      WHERE EXISTS (SELECT 1 FROM account) AND (challenger_id = $1 OR opponent_id = $1)
+                      ORDER BY id FOR UPDATE)
+     DELETE FROM users WHERE id = $1 AND (SELECT count(*) FROM locked) >= 0`,
+    [userId],
+  );
 }

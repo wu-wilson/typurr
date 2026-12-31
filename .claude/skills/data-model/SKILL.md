@@ -1,6 +1,6 @@
 ---
 name: data-model
-description: The seven tables and the JSON contract for every endpoint. Read before writing server queries or client calls.
+description: The eight tables and the JSON contract for every endpoint. Read before writing server queries or client calls.
 ---
 
 # Typurr data model and API contract
@@ -8,12 +8,18 @@ description: The seven tables and the JSON contract for every endpoint. Read bef
 ## Tables (see `schema.sql`)
 
 - **cats** `(id PK, rarity, look)`: the 50 seeded cats. Names, art and colors ship with the client.
-- **users** `(id PK, google_sub UNIQUE, email, name, time_zone, settings, worn_cat_id, profile_cat_id, created_at)`. `settings` holds only the keys a player chose, and `created_at` says which gifts to everyone reach the account. `(id, worn_cat_id)` and `(id, profile_cat_id)` are foreign keys to `user_cats`, so both are cats the account has. A NULL `profile_cat_id` means the worn cat.
+- **users** `(id PK, google_sub UNIQUE, email, name, time_zone, settings, worn_cat_id, profile_cat_id, created_at, challenge_name)`. `settings` holds only the keys a player chose, `challenge_name` is the name a player chose for challenges, 1 to 24 characters with no spaces around it and NULL until they do, and `created_at` says which gifts to everyone reach the account. `(id, worn_cat_id)` and `(id, profile_cat_id)` are foreign keys to `user_cats`, so both are cats the account has. A NULL `profile_cat_id` means the worn cat.
 - **sessions** `(token_hash PK, user_id FK, expires_at)`.
 - **user_cats** `(user_id, cat_id) PK`, `starter_slot` (1 to 3, NULL for a shop cat), `request_id` (the box's idempotency key), `out_slot` (1 to 8, NULL when home), `met_at`. Each account's starter slots, request ids and seats are unique.
 - **kibble_gifts** `(id PK, user_id FK, amount, message, given_at)`: kibble given by hand. `user_id` is one account, or NULL for every account made by then (`given_at >= users.created_at`). `(user_id, given_at)` finds both kinds.
 - **kibble_gift_claims** `(user_id, gift_id) PK`, `claimed_at`: the gifts an account claimed. Its key on `gift_id` has no cascade, with an index for the check a gift's delete makes. An account delete takes its own gifts and their claims in the one statement.
 - **tests** `(user_id, client_id) PK`, the mode, length, punctuation, numbers, word list, the cat worn, `finished_at`, `duration_ms`, the four character counts, `wpm`, `raw_wpm`, `accuracy`, `consistency`, `key_counts`, `earn_date` and `earn_slot` (both NULL when it earned nothing), `was_best`. `(user_id, cat_id)` is a foreign key to `user_cats`.
+- **challenges** `(id PK, challenger_id, challenger_test, challenger_speeds, words, opponent_id FK, opponent_test, opponent_speeds, seen, created_at, answered_at)`: one test's words, sent to one other player. Each player with their test is a foreign key to `tests`, where the speed, accuracy, cat and kind of test live, so deleting either account deletes the challenge. The speeds are the wpm so far at each second. It's in one of three states:
+  - an open link has no opponent, and a test has one at most (`challenges_open_link_idx`). Asking for it again starts its week over.
+  - an open rematch, sent straight to the other player's account, has only `opponent_id`, and a pair has one at most, whoever sent it (`challenges_open_rematch_idx`). One that ran out still holds that place, so it has to be deleted before the pair's next.
+  - an answered one has every opponent column and `answered_at`, and nothing says whether it was a link or a rematch. A test answers one challenge at most.
+
+  An open one runs out `CHALLENGE_DAYS` (7) after `created_at`, and `challenges_in_time_check` holds an answer to the same week. `seen` is whether the player it's news for has opened it: a rematch's opponent, then the challenger once it's answered, so an answer sets it back to false.
 
 The `economy` skill has how a test takes its earning slot and how the balance is counted, and `.claude/rules/server-patterns.md` how writes take turns and a retry saves once.
 
@@ -63,6 +69,20 @@ interface Me {
   gifts: Gift[];                          // not claimed yet, oldest given first: its own, and everyone's since it was made
 }
 
+interface TestKind { mode: Mode; length: number; punctuation: boolean; numbers: boolean }
+
+interface Side {                          // one player's half of a challenge
+  name: string | null;                    // the only name another player is told: the one they chose, or the first word of Google's, null for neither
+  catId: string | null;                   // the cat worn for that test, or the one worn now, null for neither
+  wpm: number; accuracy: number;
+  speeds: number[];                       // the wpm so far at each second, whole
+}
+
+type Challenge =
+  | { status: 'open'; id: string; kind: TestKind; words: string[]; rematch: boolean; them: Side }   // for the visitor to type
+  | { status: 'waiting'; id: string }     // their own, not answered yet
+  | { status: 'taken' | 'expired'; id: string; name: string | null };   // the challenger's name
+
 interface ServerResult {
   status: 'saved' | 'refused' | 'duplicate';   // refused saves nothing and zeroes the rest. duplicate returns the first result
   wpm: number; raw: number; accuracy: number;
@@ -73,7 +93,7 @@ interface ServerResult {
 
 ## Endpoints
 
-Every error body has an `error` string. Every `/api` route but sign in and sign out answers 401 without a session. Input that fails its schema answers 400, a body over the cap 413, a rate limit 429, and Postgres out of reach 503.
+Every error body has an `error` string. Every `/api` route but sign in, sign out and opening a challenge's link answers 401 without a session. Input that fails its schema answers 400, a body over the cap 413, a rate limit 429, and Postgres out of reach 503.
 
 Any change can carry `sub: string` beside the fields below, the `Me.sub` of the account it's meant for, so one made as another tab switches accounts can't land on the wrong one. When the session is another account's, it answers 412 `{ error }` and changes nothing. That's not a 401, which means there's no session or its account is gone. Without a `sub`, a change applies to the session's account. Sign out doesn't need one.
 
@@ -90,12 +110,14 @@ Any change can carry `sub: string` beside the fields below, the `Me.sub` of the 
 | `GET /api/shop` | | `{ cost: 100, odds: { common, rare, legendary }, left: { common, rare, legendary } }` |
 | `POST /api/boxes` | `{ requestId, kind: 'starter' \| 'shop' }` | `{ cat: OwnedCat, kibble, worn }`. 409 `{ error, kibble }` when kibble is short, 409 when no starter box is left or every cat is met |
 | `POST /api/gifts/:id/claim` | `{}` | `{ gift: Gift, kibble }`, the same again for a gift already claimed. 404 for a gift that isn't the account's own or one to everyone since it was made, and 400 for an id that isn't a positive `integer` |
+| `POST /api/challenges` | `{ clientId, words, speeds }` | `{ id }`, a link for one of the account's saved tests. Until someone answers it, asking again gives the same one with a new week. 404 when the account has no such test, and 400 when the words don't fit its kind or the speeds aren't one for each second |
+| `GET /api/challenges/:id` | | `Challenge`, signed out too. 404 for an unknown or malformed id and for an unanswered rematch between two other players, and 401 for an unanswered rematch opened signed out |
 | `PUT /api/me/worn` | `{ catId }` | 204, 404 when not owned |
 | `PUT /api/me/profile` | `{ catId }` | 204, 404 when not owned |
 | `PUT /api/me/out` | `{ out: string[] }`, eight at most, each once, seat order | 204, 404 when one isn't owned |
 | `PUT /api/me/settings` | `{ settings: Partial<Record<keyof Settings, value \| null>> }` | 204. A null removes a key |
 | `GET /api/account/export` | | the file, below |
-| `DELETE /api/account` | `{}` | 204 and clears the cookie. Its sessions, cats, tests, own gifts and claims go with it |
+| `DELETE /api/account` | `{}` | 204 and clears the cookie. Its sessions, cats, tests, challenges, own gifts and claims go with it |
 
 ```ts
 type StatsRange = 'today' | '7d' | '30d' | 'all';   // local days in the account's zone
@@ -110,6 +132,8 @@ interface Stats {                         // one mode, length, punctuation and n
   keys: KeyCounts;                        // summed over the range
 }
 ```
+
+A challenge's `words` are the ones its test dealt, exactly its length in a words test and up to 2,600 in a time test, which is more than a minute can deal within the raw speed limit.
 
 On a cat page, `testsTogether` counts tests worn with that cat across every mode, and `bestTogether` is their highest wpm.
 
