@@ -12,9 +12,13 @@ export function useWear(): (catId: string, origin?: ScreenPoint | null) => Promi
 
   return useCallback(
     async (catId, origin) => {
-      const { worn, wear } = usePlayer.getState();
+      const { sub, worn, wear } = usePlayer.getState();
       const { previewCat, setPreviewCat } = useUi.getState();
-      const send = (): Promise<ChangeOutcome> => (worn === catId ? Promise.resolve({ ok: true }) : wear(catId));
+      const send = async (): Promise<ChangeOutcome> => {
+        if (worn === catId) return { ok: true };
+        const switched = usePlayer.getState().sub !== sub;
+        return switched ? { ok: false, reason: 'stale' } : wear(catId);
+      };
       if (previewCat === catId) {
         const outcome = await send();
         if (outcome.ok && useUi.getState().previewCat === catId) setPreviewCat(null);
