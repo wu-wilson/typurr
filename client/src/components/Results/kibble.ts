@@ -7,11 +7,11 @@ import type { SavedTest } from '../../types/player';
 
 export type UnsavedReason = 'failed' | 'refused' | 'signedOut';
 
-export type KibbleNews =
+export type ResultNews =
   | { kind: 'guest' }
   | { kind: 'boxes' }
   | { kind: 'practice' }
-  | { kind: 'saving'; likely: KibbleNews | null }
+  | { kind: 'saving'; likely: ResultNews | null }
   | { kind: 'unsaved'; reason: UnsavedReason; retrying: boolean }
   | {
       kind: 'kibble';
@@ -35,7 +35,7 @@ export function unsavedReason(status: UnsavedReason, signedIn: boolean): Unsaved
   return signedIn ? 'failed' : 'signedOut';
 }
 
-function kibbleNews(saved: SavedTest, balance: number, catsLeft: boolean): KibbleNews {
+function kibbleNews(saved: SavedTest, balance: number, catsLeft: boolean): ResultNews {
   const enough = catsLeft && balance >= BOX_COST;
   const meter = catsLeft ? balance : null;
   if (saved.earned === 0) {
@@ -60,7 +60,7 @@ function kibbleNews(saved: SavedTest, balance: number, catsLeft: boolean): Kibbl
   };
 }
 
-export function resultNews(result: TestResult, sub: string | null, kibble: number, catsLeft: boolean, hasCat: boolean): KibbleNews | null {
+export function resultNews(result: TestResult, sub: string | null, kibble: number, catsLeft: boolean, hasCat: boolean): ResultNews | null {
   const { save } = result;
   if (save.status === 'practice') return { kind: 'practice' };
   const signedIn = sub !== null;
