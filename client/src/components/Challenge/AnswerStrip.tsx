@@ -29,6 +29,7 @@ const NoteBody: React.FC<NoteBodyProps> = ({ note, name }) => {
           <FriendName name={name} /> won't see your score, but it's in your stats.
         </>
       );
+    case 'own':
     case 'unsent':
     case 'earlier':
       return 'This test is still in your stats.';

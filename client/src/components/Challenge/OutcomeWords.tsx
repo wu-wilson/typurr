@@ -75,6 +75,8 @@ export const NoteTitle: React.FC<NoteTitleProps> = ({ note, name }) => {
       return 'Someone got here first.';
     case 'expired':
       return 'This challenge ran out.';
+    case 'own':
+      return 'This is your own challenge.';
     case 'unsent':
       return "Your score couldn't be sent.";
     case 'earlier':

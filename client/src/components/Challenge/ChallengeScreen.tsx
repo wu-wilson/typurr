@@ -10,7 +10,8 @@ import { focusMain, isFocusLost } from '../../lib/focus';
 
 const ChallengePage: React.FC<{ id: string }> = ({ id }) => {
   const { load, retry } = useChallenge(id);
-  const open = load.status === 'loaded' && load.challenge.status === 'open' ? load.challenge : null;
+  const loaded = load.status === 'loaded' ? load.challenge : null;
+  const open = loaded?.status === 'open' ? loaded : null;
   const [opened, setOpened] = useState(open);
   if (open && !opened) setOpened(open);
 
@@ -19,7 +20,7 @@ const ChallengePage: React.FC<{ id: string }> = ({ id }) => {
   }, [load.status]);
 
   const state = open ? null : <ChallengeState id={id} load={load} onRetry={retry} />;
-  return opened ? <ChallengeTest challenge={opened} insteadOfReady={state} /> : state;
+  return opened ? <ChallengeTest challenge={opened} own={loaded?.status === 'waiting'} insteadOfReady={state} /> : state;
 };
 
 export const ChallengeScreen: React.FC = () => {
