@@ -56,6 +56,10 @@ interface Best { mode: Mode; length: number; punctuation: boolean; numbers: bool
 
 interface Gift { id: number; amount: number; message: string | null }   // message is null when there's none
 
+interface ChallengeNews {                 // name is the other player's, null for none
+  id: string; kind: 'finished' | 'rematch'; name: string | null;   // their challenge was answered, or another player's rematch waits for them
+}
+
 interface Me {
   sub: string; name: string | null; email: string;   // name is Google's given_name, or its name
   challengeName: string | null;           // what other players see: the name they chose, or the first word of Google's, null for neither
@@ -68,6 +72,8 @@ interface Me {
   bests: Best[];                          // one per combination with a test
   testCount: number; timeTypedMs: number;
   gifts: Gift[];                          // not claimed yet, oldest given first: its own, and everyone's since it was made
+  challengeNews: ChallengeNews[];         // the latest 20 the player hasn't opened, oldest first
+  challengeTurns: number;                 // open rematches for them to type, opened or not, 50 at most like the list
 }
 
 interface TestKind { mode: Mode; length: number; punctuation: boolean; numbers: boolean }

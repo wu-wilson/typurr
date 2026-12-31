@@ -17,6 +17,17 @@ interface ChallengeLists {
   finished: (Listed & { wpm: { you: number; them: number } })[];
 }
 
+interface News {
+  id: string;
+  kind: 'finished' | 'rematch';
+  name: string | null;
+}
+
+export interface ChallengeNews {
+  challengeNews: News[];
+  challengeTurns: number;
+}
+
 interface ListedRow {
   id: string;
   challenge_name: string | null;
@@ -25,6 +36,7 @@ interface ListedRow {
 }
 
 const LONGEST_LIST = 50;
+const MOST_NEWS = 20;
 
 const YOUR_TURN = `c.opponent_id = $1 AND c.opponent_test IS NULL AND ${IN_TIME}`;
 
@@ -72,4 +84,25 @@ export async function listChallenges(userId: number): Promise<ChallengeLists> {
       finished: finished.map((row) => ({ ...toListed(row), wpm: { you: row.your_wpm, them: row.their_wpm } })),
     };
   });
+}
+
+export async function loadChallengeNews(userId: number): Promise<ChallengeNews> {
+  const { rows } = await query<Pick<News, 'id' | 'kind'> & { seen: boolean; challenge_name: string | null; google_name: string | null }>(
+    `SELECT c.id, c.kind, c.seen, u.challenge_name, u.name AS google_name
+       FROM ((SELECT id, 'finished' AS kind, seen, answered_at AS happened_at, opponent_id AS their_id
+                FROM challenges WHERE challenger_id = $1 AND answered_at IS NOT NULL AND NOT seen ORDER BY answered_at DESC LIMIT $2)
+             UNION ALL
+             (SELECT c.id, 'rematch', c.seen, c.created_at, c.challenger_id
+                FROM challenges c WHERE ${YOUR_TURN} ORDER BY c.created_at DESC LIMIT $3)) c
+       JOIN users u ON u.id = c.their_id
+      ORDER BY c.happened_at`,
+    [userId, MOST_NEWS, LONGEST_LIST],
+  );
+  return {
+    challengeNews: rows
+      .filter((row) => !row.seen)
+      .slice(-MOST_NEWS)
+      .map((row) => ({ id: row.id, kind: row.kind, name: shownName(row.challenge_name, row.google_name) })),
+    challengeTurns: rows.filter((row) => row.kind === 'rematch').length,
+  };
 }
