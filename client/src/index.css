@@ -263,12 +263,14 @@
   --header-h: 56px;
   --pbar-h: 52px;
   --tabbar-h: 64px;
+  --clear-top: calc(var(--pbar-h) + 16px + env(safe-area-inset-top));
   --scrollbar: 0px;
 }
 
 @media (min-width: 768px) {
   :root {
     --gutter: max(24px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --clear-top: calc(var(--header-h) + 16px + env(safe-area-inset-top));
   }
 }
 
@@ -288,19 +290,17 @@
   html {
     overflow-x: hidden;
     background: var(--page);
-    scroll-padding-top: calc(var(--pbar-h) + 16px + env(safe-area-inset-top));
+    scroll-padding-top: var(--clear-top);
     scroll-padding-bottom: calc(8px + env(safe-area-inset-bottom));
     print-color-adjust: exact;
   }
 
-  @media (min-width: 768px) {
-    html {
-      scroll-padding-top: calc(var(--header-h) + 16px + env(safe-area-inset-top));
-    }
-  }
-
   html:has(.tab-bar) {
     scroll-padding-bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom));
+  }
+
+  header :not(#account-menu *) {
+    scroll-margin-top: calc(-1 * var(--clear-top));
   }
 
   html:has(#root[inert]) {
