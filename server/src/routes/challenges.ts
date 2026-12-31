@@ -4,6 +4,7 @@ import { accountLimiter, readLimiter } from '../middleware/rateLimiter';
 import { sessionOf } from '../middleware/session';
 import { ChallengeBodySchema } from '../schemas/challengeBody';
 import { ChallengeParamsSchema } from '../schemas/challengeParams';
+import { listChallenges } from '../services/challengeLists';
 import { getChallenge, makeLink, markSeen } from '../services/challenges';
 
 import { parseInput } from '../lib/parseInput';
@@ -24,6 +25,11 @@ challengesRouter.post('/challenges', accountLimiter, async (req, res) => {
       res.status(400).json({ error: 'Invalid challenge' });
       return;
   }
+});
+
+challengesRouter.get('/challenges', readLimiter, async (_req, res) => {
+  const { userId } = sessionOf(res);
+  res.json(await listChallenges(userId));
 });
 
 challengesRouter.get('/challenges/:id', readLimiter, async (req, res) => {

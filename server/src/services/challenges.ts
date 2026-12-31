@@ -51,7 +51,7 @@ interface Sides {
 
 type LinkOutcome = { status: 'made'; id: string } | { status: 'noTest' } | { status: 'refused' };
 
-const IN_TIME = `c.created_at > now() - interval '${CHALLENGE_DAYS} days'`;
+export const IN_TIME = `c.created_at > now() - interval '${CHALLENGE_DAYS} days'`;
 const OPEN_REMATCH = 'c.opponent_id IS NOT NULL AND c.answered_at IS NULL';
 const BETWEEN_THE_TWO = '(c.challenger_id, c.opponent_id) IN (($1::integer, $2::integer), ($2, $1))';
 const OF_THE_SAME_KIND = `challenges c

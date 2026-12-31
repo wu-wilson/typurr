@@ -92,6 +92,19 @@ type TestChallenge =                      // what a test was typed for, sent and
   | { id: string; speeds: number[] }      // answers a challenge
   | { rematchOf: string; words: string[]; speeds: number[] };   // sends the other player of a finished one a rematch
 
+interface ListedChallenge {               // name and catId are the other player's, as in a Side
+  id: string; name: string | null; catId: string | null;
+}
+
+interface ChallengeLists {                // each list newest first, 50 at most
+  yourTurn: ListedChallenge[];            // open rematches for them to type
+  waiting: (ListedChallenge & {           // their own open ones
+    rematch: boolean;                     // false for a link, which has no other player yet, so no name or cat
+    expiresAt: string;
+  })[];
+  finished: (ListedChallenge & { wpm: { you: number; them: number } })[];   // whole, so the higher one wins and equal ones tie
+}
+
 interface ServerResult {
   status: 'saved' | 'refused' | 'duplicate';   // refused saves nothing and zeroes the rest. duplicate returns the first result
   wpm: number; raw: number; accuracy: number;
@@ -120,6 +133,7 @@ Any change can carry `sub: string` beside the fields below, the `Me.sub` of the 
 | `POST /api/boxes` | `{ requestId, kind: 'starter' \| 'shop' }` | `{ cat: OwnedCat, kibble, worn }`. 409 `{ error, kibble }` when kibble is short, 409 when no starter box is left or every cat is met |
 | `POST /api/gifts/:id/claim` | `{}` | `{ gift: Gift, kibble }`, the same again for a gift already claimed. 404 for a gift that isn't the account's own or one to everyone since it was made, and 400 for an id that isn't a positive `integer` |
 | `POST /api/challenges` | `{ clientId, words, speeds }` | `{ id }`, a link for one of the account's saved tests. Until someone answers it, asking again gives the same one with a new week. 404 when the account has no such test, and 400 when the words don't fit its kind or the speeds aren't one for each second |
+| `GET /api/challenges` | | `ChallengeLists` |
 | `GET /api/challenges/:id` | | `Challenge`, signed out too. 404 for an unknown or malformed id and for an unanswered rematch between two other players, and 401 for an unanswered rematch opened signed out |
 | `PUT /api/challenges/:id/seen` | `{}` | 204. 404 when it isn't news for the account, as `seen` in the table has it, and 400 for a malformed id |
 | `PUT /api/me/worn` | `{ catId }` | 204, 404 when not owned |
