@@ -81,10 +81,6 @@ export interface GiftClaim {
   kibble: number;
 }
 
-export interface ChallengeLink {
-  id: string;
-}
-
 export interface BoxResult {
   cat: OwnedCat;
   kibble: number;

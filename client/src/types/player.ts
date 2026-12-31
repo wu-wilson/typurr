@@ -1,6 +1,6 @@
 import type { Gift, Me } from './api';
 import type { OwnedCat } from './cat';
-import type { Challenge, ChallengeAnswer } from './challenge';
+import type { Challenge, ChallengeAnswer, LinkedTest } from './challenge';
 import type { Notice } from './notice';
 import type { DeviceSettings, Settings, SettingsPatch } from './settings';
 import type { TestInput } from './test';
@@ -18,12 +18,6 @@ export interface SavedTest {
   kibble: number;
   earnsLeftToday: number;
   previousBest: number | null;
-}
-
-export interface ChallengeTest {
-  clientId: string;
-  words: string[];
-  speeds: number[];
 }
 
 export interface UnsavedTest {
@@ -71,7 +65,7 @@ export interface PlayerActions {
   resendUnsaved: () => Promise<void>;
   openBox: (kind: 'starter' | 'shop') => Promise<BoxOutcome>;
   claimGift: (id: number) => Promise<GiftOutcome>;
-  makeLink: (test: ChallengeTest) => Promise<LinkOutcome>;
+  makeLink: (test: LinkedTest) => Promise<LinkOutcome>;
   setChallengeName: (name: string) => Promise<ChangeOutcome>;
   wear: (catId: string) => Promise<ChangeOutcome>;
   setProfile: (catId: string) => Promise<ChangeOutcome>;

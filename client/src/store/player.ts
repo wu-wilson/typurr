@@ -15,9 +15,9 @@ import { DEVICE_SETTING_DEFAULTS, SETTING_DEFAULTS } from '../constants/settings
 import { DESKTOP_DEFAULT_TEST, PHONE_DEFAULT_TEST } from '../constants/typing';
 
 import type { RequestOptions } from '../lib/api';
-import type { AccountFile, BoxResult, ChallengeLink, GiftClaim, Me, SaveTestResult } from '../types/api';
+import type { AccountFile, BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
 import type { OwnedCat } from '../types/cat';
-import type { ChallengeAnswer } from '../types/challenge';
+import type { ChallengeAnswer, ChallengeLink } from '../types/challenge';
 import type { Notice, NoticeKind } from '../types/notice';
 import type { ChangeOutcome, PlayerActions, PlayerState, SaveOutcome, UnsavedTest } from '../types/player';
 import type { DeviceSettings, Settings, SettingsPatch } from '../types/settings';
