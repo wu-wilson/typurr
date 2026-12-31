@@ -104,10 +104,7 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
   const [played, setPlayed] = useState<string | null>(null);
   const moveKey = `${move} ${fromKey}`;
   const rests = played === moveKey;
-  const plan = useMemo(() => {
-    if (sheet === undefined || fx === undefined) return undefined;
-    return planMove(move, id, sheet, fx, asked, random, napping);
-  }, [move, id, sheet, fx, asked, random, napping]);
+  const plan = sheet === undefined || fx === undefined ? undefined : planMove(move, id, sheet, fx, asked, random, napping);
   const sources = !plan || reduced || rests ? '' : moveArt(plan).join(' ');
   const { status } = useImageStatus(sources);
   const boxRef = useRef<HTMLSpanElement>(null);
