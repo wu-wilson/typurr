@@ -2,7 +2,7 @@ import { localDay } from './time';
 
 const DOWNLOAD_STARTS_WITHIN_MS = 10_000;
 
-export function download(blob: Blob, name: string): void {
+export function saveBlob(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -13,6 +13,6 @@ export function download(blob: Blob, name: string): void {
 
 export function saveFile(file: unknown): string {
   const name = `typurr-${localDay(new Date())}.json`;
-  download(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }), name);
+  saveBlob(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }), name);
   return name;
 }

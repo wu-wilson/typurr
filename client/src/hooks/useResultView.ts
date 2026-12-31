@@ -9,13 +9,13 @@ import { usePlayer } from '../store/player';
 import { CAST, catName } from '../constants/cats';
 
 import type { TestResult } from './useTestResult';
-import type { KibbleNews } from '../components/Results/kibble';
+import type { ResultNews } from '../components/Results/kibble';
 import type { Reaction } from '../components/Results/reaction';
 
 export interface ResultView {
   best: boolean;
   reaction: Reaction;
-  news: KibbleNews | null;
+  news: ResultNews | null;
 }
 
 export function useResultView(result: TestResult): ResultView {

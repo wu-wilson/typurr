@@ -16,7 +16,7 @@ import { spokenDate } from '../../lib/time';
 import { CAST_BY_ID, catName } from '../../constants/cats';
 
 import type { ImageStatus } from '../../hooks/useImageStatus';
-import type { CatPage } from '../../types/api';
+import type { CatStats } from '../../types/api';
 
 function ordinal(n: number): string {
   const tens = n % 100;
@@ -45,7 +45,7 @@ const LookRow: React.FC<{ id: string }> = ({ id }) => {
 interface CatFactsProps {
   id: string;
   met: { metAt: string; box: number } | null;
-  together: CatPage | null;
+  together: CatStats | null;
   failed: boolean;
 }
 

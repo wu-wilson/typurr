@@ -5,7 +5,7 @@ import { drawShareCard } from '../components/Results/shareCard';
 import { useIntoView } from './useIntoView';
 import { useTouch } from './useTouch';
 
-import { download } from '../lib/file';
+import { saveBlob } from '../lib/file';
 import { formatSpeed } from '../lib/format';
 
 import type { ShareCard } from '../components/Results/shareCard';
@@ -50,7 +50,7 @@ export function useShareImage(card: ShareCard): ShareImage {
             }
           }
         }
-        download(blob, name);
+        saveBlob(blob, name);
         setFile(name);
         setState('saved');
         timer.current = window.setTimeout(() => setState('idle'), SAVED_MS);

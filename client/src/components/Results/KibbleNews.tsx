@@ -9,10 +9,10 @@ import { LoadingLine } from '../common/LoadingLine';
 import { Message } from '../common/Message';
 import { EndPractice } from '../Test/EndPractice';
 
-import type { KibbleNews as News } from './kibble';
+import type { ResultNews } from './kibble';
 
 interface KibbleNewsProps {
-  news: Exclude<News, { kind: 'guest' }>;
+  news: Exclude<ResultNews, { kind: 'guest' }>;
   onMeetFirstCat: () => void;
   onRetry: () => void;
   headingRef: React.RefObject<HTMLHeadingElement | null>;

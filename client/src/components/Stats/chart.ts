@@ -15,7 +15,7 @@ function speedTicks(values: readonly number[]): number[] {
   return [0, 1, 2, 3].map((index) => bottom + index * step);
 }
 
-function testNumbers(count: number, maxSteps: number): number[] {
+function testTicks(count: number, maxSteps: number): number[] {
   const step = TEST_STEPS.find((each) => count / each <= maxSteps) ?? TEST_STEPS[TEST_STEPS.length - 1];
   const multiples = Array.from({ length: Math.floor(count / step) }, (_, index) => (index + 1) * step).filter((value) => value > 1);
   const last = multiples.at(-1) ?? 1;
@@ -23,7 +23,7 @@ function testNumbers(count: number, maxSteps: number): number[] {
 }
 
 export function chartGeometry(points: readonly ChartPoint[], width: number, height: number, maxSteps: number): ChartShape {
-  return chartShape(points, width, height, speedTicks(points.flatMap((point) => [point.wpm, point.raw])), testNumbers(points.length, maxSteps));
+  return chartShape(points, width, height, speedTicks(points.flatMap((point) => [point.wpm, point.raw])), testTicks(points.length, maxSteps));
 }
 
 export function trend(points: readonly ChartPoint[]): 'rising' | 'falling' | 'steady' {
