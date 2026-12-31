@@ -2,8 +2,9 @@ import React, { useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useEscape } from '../../hooks/useEscape';
-import { holdAppUnder } from '../../hooks/useModal';
 import { useSheetDrag } from '../../hooks/useSheetDrag';
+
+import { holdAppUnder } from '../../lib/focus';
 
 const STRETCH_FILL = 'after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-surface';
 const ROOM_FOR_LAST_TAP = '-mb-1 pb-1';

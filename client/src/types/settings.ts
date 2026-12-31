@@ -9,6 +9,8 @@ export interface Settings {
   textSize: 's' | 'm' | 'l';
 }
 
+export type SettingsPatch = { [K in keyof Settings]?: Settings[K] | null };
+
 export interface DeviceSettings {
   reduceMotion: 'device' | 'on' | 'off';
   sound: boolean;

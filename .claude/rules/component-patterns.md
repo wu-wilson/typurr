@@ -20,10 +20,10 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 
 - `useState` is for local UI state, like a picked chart point, and for what a data hook has loaded. Derive the rest from the store and props.
 - `usePlayer` (`store/player.ts`) is the one copy of the account, and a guest gets the same shape, empty. Read each field through a narrow selector of its own (`usePlayer((state) => state.kibble)`), or several as one object through `useShallow`.
-- Only the store's actions change the account, and only the store imports `api()`. Hooks read the account's other data through `readAccount(path)`, so a 401 from either lands signed out with the `sessionEnded` notice.
-- `wear`, `setProfile`, `setOut` and `setSetting` show at once, laid over the account the server last confirmed, so one that fails takes back only itself. If a later change to the same thing has already replaced it, no line says so.
+- Only the store's actions change the account, and only the store imports `api()`. Hooks read the account's other data through `readAccount(path)`, so a 401 from either lands signed out with the `sessionEnded` notice, or `accountGone` after a delete that got no answer.
+- `wear`, `setProfile`, `setOut` and `setSettings` show at once, laid over the account the server last confirmed, so one that fails takes back only itself. If that changes nothing on screen, as when a later change has already replaced it, no line says so.
 - The account on screen leaves out a box's cat and all it changed (`holdBoxCats`) until the reveal brings the cat out (`showBoxCat`) or closes, so nothing under the scrim shows the cat first.
-- A signed in page with state of its own renders keyed by `sub` (`<StatsPage key={sub} />`), so another account, signed in from another tab, gets it fresh. A hook outside such a page keeps its `sub` beside its state instead (`useShopBox`, and `useDeleteAccount`, whose delete outlives its page).
+- A signed in page with state of its own renders keyed by `sub` (`<StatsPage key={sub} />`), so another account, signed in from another tab, gets it fresh. A delete outlives its page, so its progress stays in the store (`deletion`).
 - A store that a few components share lives beside its hook and starts over when `sub` changes, like `useCafeView`.
 - `App` shows no route until `GET /api/me` says who's here, so a signed in player never sees a guest's page flash by.
 - The router moves at once (`useTransitions={false}`), so signing out and its move to Type land in one frame.
@@ -33,10 +33,22 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 ## Requests, tabs and sign in
 
 - Whatever changes the account, the download and reads of `/api/me` go one at a time, in the order they were made, so a read never crosses a change. One made before a sign in or out is dropped, since it would carry the next session's cookie.
-- `sendTwice` sends a request again when the network drops it, so it's only for one that lands once however often it's sent: a test, a box, a gift, a change, a sign out or the read after a sign in.
-- An answer that comes after its session ended changes nothing and resolves as `stale`, and so does an action made while another tab's sign in is still being read. Only a test's result says anything about it: that the test wasn't saved.
+- `call` names the account on screen in every change, as `sub`, so one sent after another tab has signed in someone else answers 412 and changes nothing. Neither a queued change nor a resend can name the wrong one, since a tab never sends what was asked before its account changed. Sign out doesn't go through `call` and names none.
+- An action that sends later than its press checks that the account is still the one pressed on, as `useWear` does once its wipe starts.
+- After a 412 the tab reads who's signed in and lands them, as when it hears of a sign in (`landWhoIsSignedIn`). Landing signed out would show a Sign in to someone who is signed in, and a tab that never hears would stay that way. A 412 says nothing about an earlier delete that got no answer, so it never means the account is gone.
+- A download has no body to name the account in, so it's saved only when the file's own `account.sub` is the one on screen. Any other ends as a 412 does.
+- `sendTwice` sends a request again when the network drops it, so it's only for one that lands once however often it's sent: a test, a box, a gift, a change, a sign out, a delete or the read after a sign in.
+- An answer that comes after its session ended changes nothing and resolves as `stale`, and so does an action made while another tab's sign in is still being read. Only a test says what became of it: a save the server answered still counts, and any other wasn't saved.
+- A test belongs to the account that started it, even when another lands before it ends. One a guest started goes to whoever is signed in as it ends.
+- Once its result has gone, a test that didn't save stays in the tab's memory beside its account's `sub`, through any sign in or out, until it saves, the server refuses it or a tab deletes that account. Read the list through `unsavedHere`, so no other account or guest sees, counts or saves it.
 - A delete that went through counts as done even when another tab signed the account out before its answer came.
-- A test, a box, a gift or a change tells the other tabs even when it got no answer, since it may have landed. They read the account again, at once on screen or else as they come back.
+- A delete reads the account first, so one pressed offline or after its session ended is never sent. That's why a 401 after a delete that got no answer (`deleteUnanswered`) means the account is gone, whichever request gets it.
+- Only a 4xx proves a change didn't land (`mayHaveLanded`). The server also answers 503 when it loses Postgres after a commit, so that counts as no answer too.
+- A read that finds the account settles such a delete only once it can't still be running. `DELETE_OVER_MS` is twice the server's 5s connect timeout and 10s `statement_timeout`, for the session's query and the delete's. The account is read again once that's up, even with an earlier read still on its way, and Keep my account waits for it. That wait holds up no change or other read.
+- Until it's settled, the delete's box says we couldn't tell and stays, even after the player leaves the page. One that surely failed closes with the page, so the next try asks for the typed word.
+- Meanwhile a sign in from another tab may have made the account again, with the same `sub`. So `follow` lands a guest first, and everything that starts over when `sub` changes does.
+- A test, a box, a gift, a change or a delete tells the other tabs even when it got no answer or a 5xx, since it may have landed. They read the account again, at once on screen or else as they come back.
+- A tab whose own change failed reads the account again too, so one that landed shows even when its answer was lost. It waits until no change is on its way, so a run of failures takes one read.
 - A tab that hears while it's still reading an account reads it again once that lands, since the answer may be from before the change. That's why `land` ends with `readWhenDue`.
 - A tab also reads the account again as it comes back after 10 minutes unread or a failed change, when Back or Forward restores it from the browser's cache, and when an answer doesn't add up, as after a box on another device.
 - The Shop reads it again on a new day (`readNewDay`), but not while a box that failed may still have brought its cat.
@@ -51,11 +63,11 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 ## Data loading
 
 - A screen that needs more than the account loads it in a `use*` hook over `readAccount` (`useStats`, `useCatPage`, `useShop`). A read whose session ends goes again once the same account lands, and never settles once another account or a guest does, so the page neither shows the answer nor flashes an error.
-- Each loading effect guards against a stale answer: `let cancelled = false`, checked before every `setState`, and `return () => { cancelled = true }`. It keeps the account's `sub` beside what it loaded, so another account never sees it.
+- Each loading effect guards against a stale answer: `let cancelled = false`, checked before every `setState`, and `return () => { cancelled = true }`. An answer kept outside React, which the page's key doesn't reset, goes under the `sub` it was asked for (`useStats`), since another account can land just before the `.then` runs, while the old page is still up and nothing is cancelled.
 - The last answer stays while the next one loads, and goes when a load fails, since it may no longer hold. What the change behind a load has already made wrong goes at once, like the shop's count of cats left once a cat is met.
 - A load that follows the account lists what it follows in its dependencies, like `testCount` and the local day (`useToday`) for stats.
 - Once a load is slow, Stats' old numbers give way to its loading line, unless they still hold: all time ones for the combination on screen, with no test saved since.
-- `useStats` keeps its answers until `sub` changes, since the browser cuts short the scroll Back restores when a page opens shorter than it was left. It keeps none with no tests, which the account's bests already show.
+- `useStats` keeps its answers, since the browser cuts short the scroll Back restores when a page opens shorter than it was left. They go when `sub` changes, or an account deleted and made again, which has the same `sub`, would open on its old numbers. It keeps none with no tests, which the account's bests already show.
 - On a cat's page the two rows that load hold their place from the start, so Back lands where the page was left. They come last, so a failed load's line takes their place and moves nothing else.
 - A `LoadingLine` shows its words only after `LOADING_DELAY_MS`, so a fast load never flashes it. An error shows at once with a way to retry, in words from `toUserMessage`, never a status or a URL.
 - One `ErrorBoundary` wraps the routes and resets on every navigation, so a screen that throws keeps its header and any link recovers. The other wraps the whole app, for when the header or the shell throws.
@@ -108,7 +120,7 @@ After a route change, each of these waits for the one before:
 
 ## Messages
 
-- A line says what happened, what's safe and at most one next step, in place, never in a popup or a toast. `sessionEnded` can't say what's safe, since another device may have deleted the account.
+- A line says what happened, what's safe and at most one next step, in place, never in a popup or a toast. `sessionEnded` can't say what's safe, since another device may have deleted the account. `accountSwitched` shows whenever another account lands in place of the one on screen, however the tab found out, so it says only that what was just done may not have saved. `accountGone` tells a player who left the Account page before a delete went through, so the deleted page dismisses it.
 - Render it with `Message` inside a `LiveRegion` that stays mounted, since a screen reader reads only what comes to a region already there. One that comes with its region, or as a reveal lets go of the page, waits `ANNOUNCE_DELAY_MS`.
 - A line that a press brings up can land past a short window's end or under a phone's tab bar, so its region takes `useIntoView`'s ref, which leaves the page alone once the player has scrolled on.
 - `GiftReveal` keeps `announced` as state, set in an effect. Working it out in render looks simpler, but it reads the gift out before focus moves to the hint rather than after, and reads out a gift that never opened once that gift leaves the account.
@@ -116,7 +128,7 @@ After a route change, each of these waits for the one before:
 - A page shows one message at a time (`usePageMessage`): a notice, then tests still unsaved once their result has gone, then gifts. None shows while a test runs, so nothing moves the words.
 - A new page has to ask for its message, with `PageLayout`'s `showNotices` or a `Notices` of its own.
 - A control that shows its own line for a failed change (like a Settings row) sends it through `useChangeLine`, which claims the `changeFailed` notice so the line never shows twice. If the control has gone by then, or shows another cat, the page keeps the line.
-- That line says things are back the way they were, so it goes once what it's about changes from anywhere.
+- That line says things are back the way they were, so it goes once what it's about changes from anywhere. That's as narrow as the control, like one setting or whether one cat is out, so news of anything else leaves the line up. For a reset or its Undo, it's every setting in the group. That can take the line away early, but it never leaves it up once a read shows that the reset or Undo landed, even after another pick.
 
 ## Limits
 

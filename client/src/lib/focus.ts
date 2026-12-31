@@ -1,3 +1,5 @@
+import { zoomedIn } from './geometry';
+
 const CONTROLS = 'a[href], button, input, select, textarea, summary, [contenteditable="true"], [role="button"], [role="switch"], [tabindex]:not([tabindex="-1"])';
 
 export function appInert(): boolean {
@@ -45,4 +47,20 @@ export function focusMain(): void {
 export function caretToEnd(input: HTMLInputElement): void {
   const end = input.value.length;
   if (input.selectionStart !== end || input.selectionEnd !== end) input.setSelectionRange(end, end);
+}
+
+let holds = 0;
+
+export function holdAppUnder(overlay: HTMLElement | null): () => void {
+  const before = document.activeElement;
+  const root = document.getElementById('root');
+  holds++;
+  root?.setAttribute('inert', '');
+  overlay?.focus({ preventScroll: !zoomedIn() });
+  return () => {
+    holds--;
+    if (holds === 0) root?.removeAttribute('inert');
+    if (before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true });
+    if (isFocusLost()) focusMain();
+  };
 }

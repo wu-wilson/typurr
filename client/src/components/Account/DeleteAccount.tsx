@@ -1,5 +1,4 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
 import { useShallow } from 'zustand/react/shallow';
 
 import { DeleteForm } from './DeleteForm';
@@ -8,15 +7,17 @@ import { LiveRegion } from '../common/LiveRegion';
 import { Message } from '../common/Message';
 import { SettingRow } from '../Settings/SettingRow';
 
+import { useAfterDelay } from '../../hooks/useAfterDelay';
 import { useEscape } from '../../hooks/useEscape';
+import { useRetryFocus } from '../../hooks/useRetryFocus';
 import { usePlayer } from '../../store/player';
 
 import { isFocusLost } from '../../lib/focus';
 import { counted, listed } from '../../lib/format';
 
-import { FIREFOX } from '../../constants/config';
+import { ANNOUNCE_DELAY_MS, FIREFOX } from '../../constants/config';
 
-import type { DeletePhase } from '../../hooks/useDeleteAccount';
+type Stage = 'closed' | 'confirming' | 'asked';
 
 function useDeleteCopy(): string {
   const { name, cats, kibble, tests } = usePlayer(
@@ -29,23 +30,24 @@ function useDeleteCopy(): string {
   return `This deletes ${whose} ${listed(parts)}, for good. There's no undo, and we can't bring them back.`;
 }
 
-interface DeleteAccountProps {
-  phase: DeletePhase;
-  onDelete: () => void;
-  onReset: () => void;
-}
-
-export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, onReset }) => {
-  const [open, setOpen] = useState(false);
-  const [failedBefore, setFailedBefore] = useState(false);
+export const DeleteAccount: React.FC = () => {
+  const working = usePlayer((state) => state.deletion === 'working');
+  const unanswered = usePlayer((state) => state.deleteUnanswered);
+  const deleteAccount = usePlayer((state) => state.deleteAccount);
+  const checkAccount = usePlayer((state) => state.checkAccount);
+  const [stage, setStage] = useState<Stage>('closed');
+  const [checking, setChecking] = useState(false);
+  const [checks, setChecks] = useState(0);
+  const readable = useAfterDelay(true, ANNOUNCE_DELAY_MS);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const copy = useDeleteCopy();
   const copyId = useId();
-  const failed = phase === 'failed';
-  const working = phase === 'working';
-  const boxed = open || phase !== 'idle';
-  if (failed && !failedBefore) setFailedBefore(true);
+  if (stage === 'closed' && (working || unanswered)) setStage('asked');
+  const boxed = stage !== 'closed';
+  const busy = working || checking;
+  const failed = stage === 'asked' && !working;
+  const unsure = unanswered || checking;
 
   const focusBox = (): void => {
     boxRef.current?.focus();
@@ -60,30 +62,38 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
     if (failed && isFocusLost()) focusBox();
   }, [failed]);
 
-  const handleKeep = (): void => {
-    if (working) return;
-    flushSync(() => {
-      setOpen(false);
-      setFailedBefore(false);
-      onReset();
-    });
-    buttonRef.current?.focus();
+  const handleKeep = async (): Promise<void> => {
+    if (busy) return;
+    if (unanswered) {
+      setChecking(true);
+      const stillHere = await checkAccount();
+      setChecking(false);
+      setChecks((count) => count + 1);
+      if (!stillHere) return;
+    }
+    setStage('closed');
+  };
+
+  const handleDelete = async (): Promise<void> => {
+    await deleteAccount();
+    setStage('asked');
   };
 
   useEscape(handleKeep, boxed);
+  useRetryFocus(boxed, buttonRef);
 
   if (!boxed) {
     return (
       <SettingRow title="Delete my account" help="Everything in your account, for good.">
-        <Button ref={buttonRef} variant="danger" size="sm" onClick={() => setOpen(true)}>
+        <Button ref={buttonRef} variant="danger" size="sm" onClick={() => setStage('confirming')}>
           Delete my account
         </Button>
       </SettingRow>
     );
   }
   const keep = (
-    <button type="button" aria-disabled={working} onClick={handleKeep} className={`tap relative text-ui ${working ? 'font-medium text-ink-3' : 'lnk'}`}>
-      Keep my account
+    <button type="button" aria-disabled={busy} onClick={handleKeep} className={`tap relative text-ui ${busy ? 'font-medium text-ink-3' : 'lnk'}`}>
+      {checking ? 'Checking' : 'Keep my account'}
     </button>
   );
   return (
@@ -98,23 +108,28 @@ export const DeleteAccount: React.FC<DeleteAccountProps> = ({ phase, onDelete, o
       <p className="text-body font-medium text-err">Delete my account</p>
       <div className="text-ui text-ink-2 wrap-anywhere">
         <LiveRegion>
-          {failed && (
-            <Message title="Your account wasn't deleted.">
+          {failed && unsure && (
+            <Message key={checks} title="We couldn't tell if your account was deleted." className={readable ? '' : 'invisible'}>
+              Check your connection and try again.
+            </Message>
+          )}
+          {failed && !unsure && (
+            <Message title="Your account wasn't deleted." className={readable ? '' : 'invisible'}>
               Nothing changed, everything's still here. Try again in a moment.
             </Message>
           )}
         </LiveRegion>
         {!failed && <p id={copyId} className="text-pretty">{copy}</p>}
       </div>
-      {failedBefore ? (
+      {stage === 'confirming' ? (
+        <DeleteForm working={working} onDelete={handleDelete} keep={keep} />
+      ) : (
         <div className="mt-1.5 flex flex-wrap items-center gap-3.5">
-          <Button variant="danger" size="sm" aria-disabled={working} onClick={onDelete}>
+          <Button variant="danger" size="sm" aria-disabled={busy} onClick={handleDelete}>
             {working ? 'Deleting' : 'Try again'}
           </Button>
           {keep}
         </div>
-      ) : (
-        <DeleteForm working={working} onDelete={onDelete} keep={keep} />
       )}
     </div>
   );

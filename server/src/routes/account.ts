@@ -1,3 +1,4 @@
+import compression from 'compression';
 import { Router } from 'express';
 
 import { accountLimiter, exportLimiter } from '../middleware/rateLimiter';
@@ -6,7 +7,7 @@ import { deleteAccount, exportAccount } from '../services/account';
 
 export const accountRouter = Router();
 
-accountRouter.get('/account/export', exportLimiter, async (_req, res) => {
+accountRouter.get('/account/export', exportLimiter, compression(), async (_req, res) => {
   const { userId } = sessionOf(res);
   res.json(await exportAccount(userId));
 });
