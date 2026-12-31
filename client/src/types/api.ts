@@ -56,7 +56,7 @@ export interface Stats {
   keys: KeyCounts;
 }
 
-export interface CatPage {
+export interface CatStats {
   testsTogether: number;
   bestTogether: number | null;
 }

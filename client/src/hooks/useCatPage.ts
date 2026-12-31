@@ -6,17 +6,17 @@ import { toUserMessage } from '../lib/api';
 
 import { catName } from '../constants/cats';
 
-import type { CatPage } from '../types/api';
+import type { CatStats } from '../types/api';
 
 interface CatLoad {
   id: string;
-  together: CatPage | null;
+  together: CatStats | null;
   error: string | null;
 }
 
 interface UseCatPageResult {
   met: { metAt: string; box: number } | null;
-  together: CatPage | null;
+  together: CatStats | null;
   error: string | null;
   retry: () => void;
 }
@@ -37,7 +37,7 @@ export function useCatPage(id: string): UseCatPageResult {
     if (!isMet) return;
     let cancelled = false;
     setLoad((current) => ({ id, together: current?.id === id ? current.together : null, error: null }));
-    readAccount<CatPage>(`/api/cats/${encodeURIComponent(id)}`)
+    readAccount<CatStats>(`/api/cats/${encodeURIComponent(id)}`)
       .then((page) => {
         if (!cancelled) setLoad({ id, together: page, error: null });
       })
