@@ -192,7 +192,7 @@ async function call<T>(path: string, options?: RequestOptions): Promise<T> {
   const askedIn = session;
   const renewalsWhenSent = cookieRenewals;
   try {
-    return await api<T>(path, options);
+    return await api<T>(path, options, confirmed?.sub);
   } catch (err) {
     if (err instanceof ApiError && err.status === 401 && askedIn === session && confirmed) {
       const sentWithOldCookie = renewalsWhenSent !== cookieRenewals;
@@ -364,7 +364,7 @@ function onScreen(): string {
   return JSON.stringify([account, choicesOf(chosenSettings)]);
 }
 
-async function change(apply: Change, path: string, body: unknown): Promise<ChangeOutcome> {
+async function change(apply: Change, path: string, body: object): Promise<ChangeOutcome> {
   const askedIn = session;
   if (!confirmed) return { ok: false, reason: 'stale' };
   pending = [...pending, apply];
