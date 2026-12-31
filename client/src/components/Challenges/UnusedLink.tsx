@@ -36,7 +36,7 @@ export const UnusedLink: React.FC<UnusedLinkProps> = ({ id, expiresAt }) => {
 
   return (
     <ChallengeRow catId={null} title="Unused link" line={line}>
-      <Button size="sm" variant="secondary" onClick={() => share(challengeLink(id))}>
+      <Button size="sm" variant="secondary" onClick={() => share(challengeLink(id))} className="min-w-[82px]">
         {label}
       </Button>
     </ChallengeRow>
