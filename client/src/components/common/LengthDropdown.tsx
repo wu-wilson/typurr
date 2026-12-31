@@ -2,16 +2,16 @@ import React from 'react';
 
 import { Dropdown } from './Dropdown';
 
-import { formatLength, LENGTHS, MODE_NAMES, MODES } from '../../constants/typing';
+import { formatLength } from '../../lib/format';
+
+import { LENGTHS, MODE_NAMES, MODES } from '../../constants/typing';
 
 import type { DropdownGroup } from './DropdownList';
-import type { TestKind } from '../../types/test';
+import type { TestLength } from '../../types/test';
 
-type Length = Pick<TestKind, 'mode' | 'length'>;
+const TESTS: TestLength[] = MODES.flatMap((mode) => LENGTHS[mode].map((length) => ({ mode, length })));
 
-const TESTS: Length[] = MODES.flatMap((mode) => LENGTHS[mode].map((length) => ({ mode, length })));
-
-const valueOf = ({ mode, length }: Length): string => `${mode} ${length}`;
+const valueOf = ({ mode, length }: TestLength): string => `${mode} ${length}`;
 
 const GROUPS: DropdownGroup[] = MODES.map((mode) => ({
   label: MODE_NAMES[mode].name,
@@ -20,8 +20,8 @@ const GROUPS: DropdownGroup[] = MODES.map((mode) => ({
 
 interface LengthDropdownProps {
   label: string;
-  value: Length;
-  onPick: (value: Length) => void;
+  value: TestLength;
+  onPick: (value: TestLength) => void;
   align?: 'start' | 'end';
 }
 

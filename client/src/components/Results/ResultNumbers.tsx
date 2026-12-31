@@ -4,9 +4,7 @@ import { Percent, ResultStat } from './ResultStat';
 
 import { numbersOf } from '../../hooks/useTestResult';
 
-import { formatSpeed } from '../../lib/format';
-
-import { modePhrase } from '../../constants/typing';
+import { formatSpeed, modePhrase } from '../../lib/format';
 
 import type { TestResult } from '../../hooks/useTestResult';
 

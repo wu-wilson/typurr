@@ -63,7 +63,7 @@ interface Me {
   gifts: Gift[];                          // not claimed yet, oldest given first: its own, and everyone's since it was made
 }
 
-interface TestResult {
+interface ServerResult {
   status: 'saved' | 'refused' | 'duplicate';   // refused saves nothing and zeroes the rest. duplicate returns the first result
   wpm: number; raw: number; accuracy: number;
   earnSlot: number | null;                // which of its local day's five slots it earned in
@@ -84,7 +84,7 @@ Any change can carry `sub: string` beside the fields below, the `Me.sub` of the 
 | `GET /api/auth/google/callback?code&state` | | Google's answer. Signs in and sets the session cookie, then a 303 to the app's `signed-in.html#ok=` and the account's `sub`, or `#error` on any failure |
 | `POST /api/auth/sign-out` | `{}` | 204 and clears the cookie, even with no session |
 | `GET /api/me` | | `Me`, or 401 |
-| `POST /api/tests` | `{ test: TestInput, timeZone }` | `{ result: TestResult, kibble, earnsLeftToday }`. A refused test answers 200 with `status: 'refused'` |
+| `POST /api/tests` | `{ test: TestInput, timeZone }` | `{ result: ServerResult, kibble, earnsLeftToday }`. A refused test answers 200 with `status: 'refused'` |
 | `GET /api/stats?mode&length&punctuation&numbers&range` | | `Stats`, below |
 | `GET /api/cats/:id` | | `{ testsTogether, bestTogether }`, 404 for any id the account hasn't met, a malformed one included |
 | `GET /api/shop` | | `{ cost: 100, odds: { common, rare, legendary }, left: { common, rare, legendary } }` |

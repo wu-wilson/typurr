@@ -4,16 +4,16 @@ import { isFocusLost } from '../lib/focus';
 
 import type { RefCallback } from 'react';
 
-interface Place {
+interface BarPlace {
   href: string | null;
   name: string;
 }
 
-function placeOf(control: Element): Place {
+function placeOf(control: Element): BarPlace {
   return { href: control.getAttribute('href'), name: control.getAttribute('aria-label') ?? control.textContent };
 }
 
-let lostThisCommit: Place | null = null;
+let lostThisCommit: BarPlace | null = null;
 
 let lastPhone: boolean | null = null;
 

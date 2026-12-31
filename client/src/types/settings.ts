@@ -1,7 +1,7 @@
-import type { Mode } from './test';
+import type { TestLength } from './test';
 
 export interface Settings {
-  defaultTest: { mode: Mode; length: number };
+  defaultTest: TestLength;
   quickRestart: 'tab' | 'off';
   caret: 'line' | 'block' | 'under';
   timeLeft: 'number' | 'bar' | 'off';

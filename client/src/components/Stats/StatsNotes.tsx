@@ -8,9 +8,7 @@ import { usePlayer } from '../../store/player';
 
 import { bestFor } from '../../lib/bests';
 import { isFocusLost } from '../../lib/focus';
-import { formatSpeed } from '../../lib/format';
-
-import { modePhrase } from '../../constants/typing';
+import { formatSpeed, modePhrase } from '../../lib/format';
 
 import type { TestKind } from '../../types/test';
 

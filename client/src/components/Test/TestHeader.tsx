@@ -9,7 +9,9 @@ import { LengthDropdown } from '../common/LengthDropdown';
 
 import { useTestOptions } from '../../store/test';
 
-import { MODE_NAMES, modePhrase, withExtras } from '../../constants/typing';
+import { modePhrase, withExtras } from '../../lib/format';
+
+import { MODE_NAMES } from '../../constants/typing';
 
 import type { Run } from './run';
 import type { TestPhase } from '../../hooks/useTypingTest';
