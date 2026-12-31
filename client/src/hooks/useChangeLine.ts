@@ -37,10 +37,10 @@ async function sendChange(change: () => Promise<ChangeOutcome>, present: () => b
   }
 }
 
-export function useChangeLine(showing: string | undefined, about: (state: PlayerState) => string): UseChangeLineResult {
+export function useChangeLine(showing: string | undefined, about: (state: PlayerState, at: string) => string): UseChangeLineResult {
   const [failed, setFailed] = useState<FailedChange | null>(null);
   const [sending, setSending] = useState(0);
-  const now = usePlayer(about);
+  const now = usePlayer((state) => failed && about(state, failed.at));
   const here = failed !== null && (showing === undefined || failed.at === showing);
   const holds = here && (sending > 0 || failed.about === now);
   const mounted = useRef(true);
@@ -68,7 +68,7 @@ export function useChangeLine(showing: string | undefined, about: (state: Player
     setSending((count) => count + 1);
     try {
       const result = await sendChange(change, () => mounted.current && (shown.current === undefined || shown.current === at));
-      if (result === 'shownHere') setFailed({ at, about: reads.current(usePlayer.getState()) });
+      if (result === 'shownHere') setFailed({ at, about: reads.current(usePlayer.getState(), at) });
       return result === 'saved';
     } finally {
       setSending((count) => count - 1);
