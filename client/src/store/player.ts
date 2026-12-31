@@ -33,7 +33,7 @@ const DEVICE_PREFIX = 'typurr:';
 const COOKIE_LOCK = 'typurr:cookie';
 const AFTER_ANY_SIGN_IN: LockOptions = { mode: 'shared' };
 const NEVER_DURING_SIGN_IN: LockOptions = { mode: 'shared', ifAvailable: true };
-const REFRESH_AFTER_MS = 10 * 60_000;
+const REFRESH_AFTER_MS = 60_000;
 const DELETE_OVER_MS = 30_000;
 const GUEST = null;
 const UNREAD = 0;
@@ -775,6 +775,8 @@ tabs?.addEventListener('message', (event: MessageEvent<TabEvent>) => {
 });
 
 document.addEventListener('visibilitychange', readWhenDue);
+
+window.addEventListener('focus', readWhenDue);
 
 window.addEventListener('pagehide', (event) => {
   if (event.persisted) readAt = UNREAD;
