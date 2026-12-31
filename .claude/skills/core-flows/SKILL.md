@@ -51,6 +51,7 @@ For kibble, run `INSERT INTO kibble_gifts (amount) VALUES (500);` in the same `p
 - Wearing a cat, the profile cat, who's out and a setting apply at once, and go back with a line when the server refuses them or can't be reached, unless a later change to the same thing is still on its way.
 - Resetting a group of settings, or undoing that, saves all of it or puts all of it back with a line.
 - A 401 on any call after the first load lands signed out with "You were signed out.", or "Your account is gone." after a delete that got no answer, and the result of a test it caught says it wasn't saved instead.
+- When the browser has signed in to another account since the page loaded, any change or a download lands on that account's page with "You're signed in to another account now.", with nothing changed on either account and no file saved. To see it, clear the cookies, run the setup's SQL with another `google_sub` and paste its line without reloading.
 - Sign out lands on a guest's Type screen, Delete my account on the deleted page with three boxes waiting, and other open tabs sign out too.
 - A delete the server refuses with a 4xx, or one pressed offline, says the account wasn't deleted, and after leaving the page asks for the typed word again.
 - A delete that gets a 5xx or no answer says we couldn't tell, even after leaving the page and coming back. Try again deletes the account or finds it gone, and Keep my account closes the box once it's sure, up to 30 seconds after the delete. Left alone, the box settles by itself then.
