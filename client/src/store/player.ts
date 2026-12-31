@@ -354,6 +354,11 @@ async function sendSignOut(options: LockOptions): Promise<void> {
   }
 }
 
+async function readAfterChanges(): Promise<void> {
+  while (pending.length > 0) await queue;
+  readWhenDue();
+}
+
 function onScreen(): string {
   const { chosenSettings, ...account } = usePlayer.getState();
   return JSON.stringify([account, choicesOf(chosenSettings)]);
@@ -372,7 +377,7 @@ async function change(apply: Change, path: string, body: unknown): Promise<Chang
     pending = pending.filter((item) => item !== apply);
     show();
     const replaced = onScreen() === before;
-    readWhenDue();
+    void readAfterChanges();
     if (replaced) return { ok: false, reason: 'replaced' };
     raiseChangeFailed();
     return { ok: false, reason: 'failed' };

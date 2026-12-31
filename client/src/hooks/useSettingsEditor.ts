@@ -8,6 +8,7 @@ import { choicesOf } from '../lib/settings';
 
 import { DEVICE_SETTING_DEFAULTS, SETTING_DEFAULTS } from '../constants/settings';
 
+import type { PlayerState } from '../types/player';
 import type { DeviceSettings, Settings, SettingsPatch } from '../types/settings';
 
 export type SettingKey = keyof Settings | keyof DeviceSettings;
@@ -21,6 +22,13 @@ const GROUP_KEYS: Record<SettingGroup, SettingKey[]> = {
 
 const SAVED_MS = 2000;
 const FADE_MS = 200;
+
+const isGroup = (at: string): at is SettingGroup => at in GROUP_KEYS;
+
+function choicesAt({ chosenSettings }: PlayerState, at: string): string {
+  const keys: string[] = isGroup(at) ? GROUP_KEYS[at] : [at];
+  return choicesOf(Object.fromEntries(Object.entries(chosenSettings).filter(([key]) => keys.includes(key))));
+}
 
 const isOnDevice = (key: SettingKey): key is keyof DeviceSettings => key in DEVICE_SETTING_DEFAULTS;
 
@@ -39,7 +47,7 @@ export function useSettingsEditor(): SettingsEditor {
   const chosen = usePlayer((state) => state.chosenSettings);
   const device = usePlayer(useShallow(({ reduceMotion, sound }): DeviceSettings => ({ reduceMotion, sound })));
   const { setSettings, setDeviceSetting } = usePlayer.getState();
-  const { failed, send } = useChangeLine(undefined, (state) => choicesOf(state.chosenSettings));
+  const { failed, send } = useChangeLine(undefined, choicesAt);
   const [saved, setSaved] = useState<SettingsEditor['saved']>(null);
   const [reset, setReset] = useState<SettingsEditor['reset']>(null);
   const timers = useRef<number[]>([]);

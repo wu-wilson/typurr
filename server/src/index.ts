@@ -36,7 +36,7 @@ app.get('/', (_req, res) => {
 
 app.use('/api', noStore, checkOrigin);
 app.use('/api', signInRouter);
-app.use('/api', loadSession, express.json({ limit: '100kb' }));
+app.use('/api', express.json({ limit: '100kb' }), loadSession);
 
 app.use('/api', authRouter);
 app.use('/api', meRouter);
