@@ -118,7 +118,7 @@ After a route change, each of these waits for the one before:
 - A page shows one message at a time (`usePageMessage`): a notice, then tests still unsaved once their result has gone, then gifts. None shows while a test runs, so nothing moves the words.
 - A new page has to ask for its message, with `PageLayout`'s `showNotices` or a `Notices` of its own.
 - A control that shows its own line for a failed change (like a Settings row) sends it through `useChangeLine`, which claims the `changeFailed` notice so the line never shows twice. If the control has gone by then, or shows another cat, the page keeps the line.
-- That line says things are back the way they were, so it goes once what it's about changes from anywhere. That's as narrow as the control, like one setting or whether one cat is out, so news of anything else leaves the line up. For a reset or its Undo, it's every setting in the group, so one that landed with its answer lost always takes the line away, even after another pick.
+- That line says things are back the way they were, so it goes once what it's about changes from anywhere. That's as narrow as the control, like one setting or whether one cat is out, so news of anything else leaves the line up. For a reset or its Undo, it's every setting in the group. That can take the line away early, but it never leaves it up once a read shows that the reset or Undo landed, even after another pick.
 
 ## Limits
 
