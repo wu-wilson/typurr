@@ -40,7 +40,7 @@ interface UseOutToggleResult {
 export function useOutToggle(showing?: string): UseOutToggleResult {
   const cats = usePlayer((state) => state.cats);
   const setOut = usePlayer((state) => state.setOut);
-  const { failed, send } = useChangeLine(showing, seatsOf);
+  const { failed, send } = useChangeLine(showing, (state, at) => (at === CHOSEN ? seatsOf(state) : String(outOf(state.cats).includes(at))));
   const out = useMemo(() => outOf(cats), [cats]);
 
   const toggle = useCallback(

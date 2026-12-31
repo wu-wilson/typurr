@@ -1,9 +1,11 @@
 import { parse, serialize } from 'cookie';
 
 import { config } from '../config';
+import { SubSchema } from '../schemas/fields';
 import { findSession } from '../services/sessions';
 
 import { HttpError } from '../lib/httpError';
+import { parseInput } from '../lib/parseInput';
 
 import type { NextFunction, Request, Response } from 'express';
 
@@ -41,10 +43,12 @@ export function setSessionCookie(res: Response, token: string | null): void {
 }
 
 export async function loadSession(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const sub = parseInput(SubSchema.optional(), req.body?.sub, 'sub');
   const token = readSessionToken(req);
-  const found = token === null ? null : await findSession(token);
+  const found = token === null ? null : await findSession(token, sub);
   if (token !== null && found !== null) {
     res.locals.session = { userId: found.userId };
+    if (!found.matches) throw new HttpError(412, 'Signed in to another account');
     if (found.slid) setSessionCookie(res, token);
   }
   next();

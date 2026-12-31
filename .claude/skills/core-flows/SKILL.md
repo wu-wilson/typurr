@@ -32,7 +32,7 @@ For kibble, run `INSERT INTO kibble_gifts (amount) VALUES (500);` in the same `p
 ## Tests
 
 - A test starts on the first character other than a space, pauses on blur, resumes on a character key or a click on the words, and ends unsaved after 10 seconds without a key. Tab restarts only with Quick restart on, and Enter starts the next test from results.
-- Signed in, a test other than practice saves the moment it ends: the result shows at once and takes the server's numbers, a failed save offers Try again and saves once, on the result or, once Next test or another page takes its place, in the page's message while no test runs, and a refused test (10 words in under a second) says it didn't add up.
+- Signed in, a test other than practice saves the moment it ends: the result shows at once and takes the server's numbers, a failed save offers Try again and saves once, on the result or, once Next test or another page takes its place, in the page's message while no test runs, even after its account signs out and back in, and a refused test (10 words in under a second) says it didn't add up.
 - Signed in, results show wpm, accuracy, the chart and the kibble line, which names the daily cap from the day's fifth earning test on, and a new best only after a faster test in the same combination.
 - Practice these keys, under the letters Stats lists, starts a test of them in the combination picked there. Practice sends nothing and earns nothing, lasts through Tab, Same words and other pages, and ends with Back to normal tests, a reload or a sign out. The next normal test saves and earns as before.
 - Stats split by the 28 combinations and four ranges. In each, of the letters missed more than once, the five toughest are listed from the first test, and the key map shades them all from the fifth, in three steps of error rate.
@@ -50,7 +50,9 @@ For kibble, run `INSERT INTO kibble_gifts (amount) VALUES (500);` in the same `p
 - The cafe seats eight, choosing who's out keeps the count, and a ninth cat waits for a seat while the bar says how to swap it in.
 - Wearing a cat, the profile cat, who's out and a setting apply at once, and go back with a line when the server refuses them or can't be reached, unless a later change to the same thing is still on its way.
 - Resetting a group of settings, or undoing that, saves all of it or puts all of it back with a line.
-- A 401 on any call after the first load lands signed out with "You were signed out.", and the result of a test it caught says it wasn't saved instead.
+- A 401 on any call after the first load lands signed out with "You were signed out.", or "Your account is gone." after a delete that got no answer, and the result of a test it caught says it wasn't saved instead.
 - Sign out lands on a guest's Type screen, Delete my account on the deleted page with three boxes waiting, and other open tabs sign out too.
+- A delete the server refuses with a 4xx, or one pressed offline, says the account wasn't deleted, and after leaving the page asks for the typed word again.
+- A delete that gets a 5xx or no answer says we couldn't tell, even after leaving the page and coming back. Try again deletes the account or finds it gone, and Keep my account closes the box once it's sure, up to 30 seconds after the delete. Left alone, the box settles by itself then.
 - An account whose `time_zone` Postgres doesn't know, like `US/Pacific-New`, still opens, its day in UTC until a test or a sign in sends a zone Postgres knows.
 - Download my data saves the account's file, up to 5 times an hour, and past that says to try again in an hour. Reduce motion and Sound stay on the device.

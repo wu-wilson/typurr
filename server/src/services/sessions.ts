@@ -7,6 +7,7 @@ import { HttpError } from '../lib/httpError';
 
 interface FoundSession {
   userId: number;
+  matches: boolean;
   slid: boolean;
 }
 
@@ -28,22 +29,24 @@ export async function createSession(userId: number): Promise<string> {
   return token;
 }
 
-export async function findSession(token: string): Promise<FoundSession | null> {
-  const { rows } = await query<{ user_id: number; slid: boolean }>(
+export async function findSession(token: string, sub: string | undefined): Promise<FoundSession | null> {
+  const { rows } = await query<{ user_id: number; matches: boolean; slid: boolean }>(
     `WITH live AS (
-       SELECT token_hash, user_id, expires_at FROM sessions WHERE token_hash = $1 AND expires_at > now()
+       SELECT s.token_hash, s.user_id, s.expires_at, $3::text IS NULL OR u.google_sub = $3 AS matches
+         FROM sessions s JOIN users u ON u.id = s.user_id
+        WHERE s.token_hash = $1 AND s.expires_at > now()
      ),
      slid AS (
        UPDATE sessions s SET expires_at = now() + make_interval(days => $2)
          FROM live
-        WHERE s.token_hash = live.token_hash AND live.expires_at < now() + make_interval(days => $2 - 1)
+        WHERE s.token_hash = live.token_hash AND live.matches AND live.expires_at < now() + make_interval(days => $2 - 1)
        RETURNING s.token_hash
      )
-     SELECT user_id, EXISTS (SELECT 1 FROM slid) AS slid FROM live`,
-    [hashToken(token), config.sessionDays],
+     SELECT user_id, matches, EXISTS (SELECT 1 FROM slid) AS slid FROM live`,
+    [hashToken(token), config.sessionDays, sub],
   );
   if (rows.length === 0) return null;
-  return { userId: rows[0].user_id, slid: rows[0].slid };
+  return { userId: rows[0].user_id, matches: rows[0].matches, slid: rows[0].slid };
 }
 
 export async function endSession(token: string): Promise<void> {

@@ -45,9 +45,9 @@ export function fromAnotherAccount(result: TestResult, sub: string | null): bool
   return result.sub !== null && sub !== null && result.sub !== sub;
 }
 
-function offersRetry({ save, sub }: TestResult, signedInAs: string | null): boolean {
+function keepIfUnsaved({ save, sub, input }: Pick<TestResult, 'save' | 'sub' | 'input'>): void {
   const unsaved = save.status === 'signedOut' || (save.status === 'failed' && !save.retrying);
-  return unsaved && sub === signedInAs;
+  if (unsaved && sub !== null) usePlayer.getState().keepUnsaved({ sub, input });
 }
 
 export function numbersOf(result: TestResult): TestNumbers {
@@ -78,7 +78,6 @@ function settled(outcome: SaveOutcome): SaveState {
 
 export function useTestResult(): UseTestResult {
   const saveTest = usePlayer((state) => state.saveTest);
-  const keepUnsaved = usePlayer((state) => state.keepUnsaved);
   const [result, setResultState] = useState<TestResult | null>(null);
   const resultRef = useRef<TestResult | null>(null);
 
@@ -88,22 +87,21 @@ export function useTestResult(): UseTestResult {
   }, []);
 
   const clear = useCallback(() => {
-    const shown = resultRef.current;
-    if (shown && offersRetry(shown, usePlayer.getState().sub)) keepUnsaved(shown.input);
+    if (resultRef.current) keepIfUnsaved(resultRef.current);
     setResult(null);
-  }, [keepUnsaved, setResult]);
+  }, [setResult]);
 
   useEffect(() => clear, [clear]);
 
   const save = useCallback(
-    (input: TestInput) => {
+    (input: TestInput, sub: string | null) => {
       void saveTest(input).then((outcome) => {
         const shown = resultRef.current;
         if (shown?.input === input) setResult({ ...shown, save: settled(outcome) });
-        else if (!outcome.ok && outcome.reason === 'failed') keepUnsaved(input);
+        else keepIfUnsaved({ save: settled(outcome), sub, input });
       });
     },
-    [saveTest, keepUnsaved, setResult],
+    [saveTest, setResult],
   );
 
   const show = useCallback(
@@ -124,7 +122,7 @@ export function useTestResult(): UseTestResult {
         sub: sub ?? startedBy,
         save: state,
       });
-      if (state.status === 'saving') save(input);
+      if (state.status === 'saving') save(input, sub);
       return true;
     },
     [save, setResult],
@@ -133,7 +131,7 @@ export function useTestResult(): UseTestResult {
   const retry = useCallback(() => {
     if (!result) return;
     setResult({ ...result, save: { status: 'failed', retrying: true } });
-    save(result.input);
+    save(result.input, result.sub);
   }, [result, save, setResult]);
 
   return { result, show, retry, clear };
