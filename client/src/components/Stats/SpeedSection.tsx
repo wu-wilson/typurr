@@ -1,10 +1,11 @@
 import React from 'react';
 
-import { ChartInvite, ChartLoading } from './ChartStates';
+import { ChartLoading } from './ChartLoading';
 import { SpeedChart } from './SpeedChart';
 import { firstTestCopy, rangeCount, testsIn } from './statsCopy';
 import { Card } from '../common/Card';
 import { ChartLegend } from '../common/ChartPlot';
+import { TestInvite } from '../common/TestInvite';
 
 import type { Stats, StatsRange } from '../../types/api';
 import type { TestKind } from '../../types/test';
@@ -25,7 +26,7 @@ export const SpeedSection: React.FC<SpeedSectionProps> = ({ kind, range, stats, 
     const invite = firstTestCopy(kind, stats.counts.all > 0 ? range : 'all');
     return (
       <Card>
-        <ChartInvite title={invite.title} body={invite.body} button={invite.button} test={kind} />
+        <TestInvite title={invite.title} body={invite.body} button={invite.button} test={kind} />
       </Card>
     );
   }

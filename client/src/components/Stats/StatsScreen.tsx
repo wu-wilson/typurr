@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { ChartInvite } from './ChartStates';
 import { KeyMap } from './KeyMap';
 import { SpeedSection } from './SpeedSection';
 import { StatCards } from './StatCards';
@@ -9,6 +8,7 @@ import { StatsError, TotalsLine } from './StatsNotes';
 import { Card } from '../common/Card';
 import { LiveRegion } from '../common/LiveRegion';
 import { PageLayout } from '../common/PageLayout';
+import { TestInvite } from '../common/TestInvite';
 import { Notices } from '../Notices/Notices';
 import { SignInPage } from '../SignIn/SignInPage';
 
@@ -57,7 +57,7 @@ const NothingYet: React.FC = () => (
     </div>
     <div className={BODY}>
       <Card>
-        <ChartInvite title="Nothing to count yet" body="Take a test and your numbers start here." button="Take a test" />
+        <TestInvite title="Nothing to count yet" body="Take a test and your numbers start here." button="Take a test" />
       </Card>
       <KeyMap kind={{ mode: 'time', length: 30, punctuation: false, numbers: false }} range="all" stats={NO_STATS} empty />
     </div>
