@@ -37,7 +37,7 @@ export const OutcomeCard: React.FC<OutcomeCardProps> = ({ challenge, settled = t
         <h3 className="text-balance text-headline max-md:text-[20px]">
           <Headline challenge={challenge} />
         </h3>
-        {(wins || scoreComing) && <p className="min-h-[1lh] text-ui text-ink-2">{wins && <ScoreSoFar challenge={challenge} />}</p>}
+        {(wins || scoreComing) && <p className="min-h-[1lh] text-ui text-ink-2 max-md:w-full">{wins && <ScoreSoFar challenge={challenge} />}</p>}
       </div>
       <div className="mt-4 grid grid-cols-2 gap-y-1.5">
         <SideNumbers side={you} label="You" phone={phone} newBest={newBest} className="md:pr-7" />
