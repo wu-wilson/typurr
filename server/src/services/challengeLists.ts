@@ -28,10 +28,22 @@ export interface ChallengeNews {
   challengeTurns: number;
 }
 
-interface ListedRow {
-  id: string;
+export interface ChallengeRecord {
+  sent: boolean;
+  name: string | null;
+  clientId: string | null;
+  speeds: number[] | null;
+  createdAt: string;
+  answered: boolean;
+}
+
+interface NamedRow {
   challenge_name: string | null;
   google_name: string | null;
+}
+
+interface ListedRow extends NamedRow {
+  id: string;
   cat_id: string | null;
 }
 
@@ -87,7 +99,7 @@ export async function listChallenges(userId: number): Promise<ChallengeLists> {
 }
 
 export async function loadChallengeNews(userId: number): Promise<ChallengeNews> {
-  const { rows } = await query<Pick<News, 'id' | 'kind'> & { seen: boolean; challenge_name: string | null; google_name: string | null }>(
+  const { rows } = await query<NamedRow & { id: string; kind: News['kind']; seen: boolean }>(
     `SELECT c.id, c.kind, c.seen, u.challenge_name, u.name AS google_name
        FROM ((SELECT id, 'finished' AS kind, seen, answered_at AS happened_at, opponent_id AS their_id
                 FROM challenges WHERE challenger_id = $1 AND answered_at IS NOT NULL AND NOT seen ORDER BY answered_at DESC LIMIT $2)
@@ -105,4 +117,29 @@ export async function loadChallengeNews(userId: number): Promise<ChallengeNews> 
       .map((row) => ({ id: row.id, kind: row.kind, name: shownName(row.challenge_name, row.google_name) })),
     challengeTurns: rows.filter((row) => row.kind === 'rematch').length,
   };
+}
+
+export async function loadChallengeRecords(userId: number): Promise<ChallengeRecord[]> {
+  const { rows } = await query<
+    NamedRow & { sent: boolean; client_id: string | null; speeds: number[] | null; created_at: Date; answered: boolean }
+  >(
+    `SELECT c.sent, u.challenge_name, u.name AS google_name, c.client_id, c.speeds, c.created_at, c.answered
+       FROM (SELECT id, true AS sent, opponent_id AS their_id, challenger_test AS client_id, challenger_speeds AS speeds, created_at,
+                    answered_at IS NOT NULL AS answered
+               FROM challenges WHERE challenger_id = $1
+             UNION ALL
+             SELECT id, false, challenger_id, opponent_test, opponent_speeds, created_at, answered_at IS NOT NULL
+               FROM challenges WHERE opponent_id = $1) c
+       LEFT JOIN users u ON u.id = c.their_id
+      ORDER BY c.created_at, c.id`,
+    [userId],
+  );
+  return rows.map((row) => ({
+    sent: row.sent,
+    name: shownName(row.challenge_name, row.google_name),
+    clientId: row.client_id,
+    speeds: row.speeds,
+    createdAt: row.created_at.toISOString(),
+    answered: row.answered,
+  }));
 }
