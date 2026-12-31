@@ -39,9 +39,13 @@ For kibble, run `INSERT INTO kibble_gifts (amount) VALUES (500);` in the same `p
 
 ## Challenges
 
-Make a link with `POST /api/challenges` for a test another account saved, and open `/c/` and its id.
+Make a link under a result as one account, and open it as a guest or another account.
 
-- The page asks whether you can beat the sender's speed, and the test is their words in their combination. Restarting, a pause and a test left alone all keep the same words.
+- Challenge a friend sits under a signed in player's result, but not a guest's, a practice test's, a refused one's or a challenge's own. While the test saves, the panel opens and waits with it. A failed save closes the panel and turns the button off until Try again saves it.
+- Its panel shows the name a friend will see and a link, the same one each time it opens until a friend uses it. A link that fails says so with Try again.
+- Copy link says Copied. On a phone it's Share link, which opens the system's share menu, and closing that menu does nothing. A phone without one gets Copy link.
+- Change turns the name into a field, and Enter, Save, Copy link or closing the panel keeps what's typed. Esc and an empty field keep the old name. An emoji or a link in it is refused, with what was typed still there. An account with no name shows A friend.
+- The link's page asks whether you can beat the sender's speed, and the test is their words in their combination. Restarting, a pause and a test left alone all keep the same words.
 - Finishing shows who won at once, both sides and both speeds, theirs dashed. Signed in, it saves in one request, kibble and a new best show as on any result, and the score so far shows from the pair's second challenge on. A guest sees the outcome too, with nothing sent.
 - A link someone else answered, one that ran out or one whose sender is gone while the test was typed says so under the card, and the test still counts. So does an account's second finish, which shows the first.
 - A save that fails, then goes through from Try again on the result or from the page's message, still answers the challenge, even after signing out and back in.
