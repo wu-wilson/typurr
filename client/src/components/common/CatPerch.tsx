@@ -4,8 +4,12 @@ import { useBreakpoint } from '../../hooks/useBreakpoint';
 
 const CORNER_PX = 8;
 
+type PerchAlign = 'start' | 'end' | 'center' | 'halves';
+
+const LAYOUTS: Record<PerchAlign, string> = { start: 'flex', end: 'flex', center: 'flex justify-center', halves: 'grid grid-cols-2' };
+
 interface CatPerchProps {
-  align?: 'start' | 'end' | 'center';
+  align?: PerchAlign;
   inset?: number;
   borderless?: boolean;
   gap?: number;
@@ -15,13 +19,17 @@ interface CatPerchProps {
 export const CatPerch: React.FC<CatPerchProps> = ({ align = 'end', inset, borderless = false, gap = 14, children }) => {
   const phone = useBreakpoint() === 'phone';
   const side = inset ?? (phone ? 16 : 32);
-  const place: React.CSSProperties =
-    align === 'center' ? { left: CORNER_PX, right: CORNER_PX } : align === 'start' ? { left: side } : { right: side };
+  const places: Record<PerchAlign, React.CSSProperties> = {
+    start: { left: side },
+    end: { right: side },
+    center: { left: CORNER_PX, right: CORNER_PX },
+    halves: { left: 0, right: 0 },
+  };
 
   return (
     <div
-      className={`absolute bottom-full z-perch flex items-end ${align === 'center' ? 'justify-center' : ''} ${borderless ? '' : 'border-b border-transparent'}`}
-      style={{ ...place, gap }}
+      className={`absolute bottom-full z-perch items-end ${LAYOUTS[align]} ${borderless ? '' : 'border-b border-transparent'}`}
+      style={{ ...places[align], gap }}
     >
       {children}
     </div>

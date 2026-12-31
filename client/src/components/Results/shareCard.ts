@@ -34,7 +34,7 @@ export interface ShareCard {
   kind: TestKind;
   best: boolean;
   catId: string | null;
-  finishedAt: string;
+  finishedAt: string | null;
 }
 
 function token(name: string): string {
@@ -118,6 +118,7 @@ function drawWords(context: CanvasRenderingContext2D, card: ShareCard, room: str
     context.fillText(`New best at ${formatLength(card.kind)}`, TEXT_LEFT, BASELINE.best);
     context.fillText(withExtras(card.kind).trim(), TEXT_LEFT, BASELINE.extras);
   }
+  if (card.finishedAt === null) return;
   fillDarker(context, roomColor(`${room} bg-room-skirting`), COLOR_KEPT.date);
   context.font = FONT.date;
   context.fillText(new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(new Date(card.finishedAt)), TEXT_LEFT, BASELINE.date);

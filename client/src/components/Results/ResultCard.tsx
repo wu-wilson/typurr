@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { ReactionLine } from './ReactionLine';
 import { ResultNumbers } from './ResultNumbers';
 import { ResultStats } from './ResultStats';
 import { SpeedChart } from './SpeedChart';
@@ -32,11 +33,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({ result, view, phone }) =
     <Card className="mt-[70px] px-4 pb-3 pt-4 md:mt-24 md:px-7 md:pb-[18px] md:pt-6">
       <CatPerch align="start">
         {worn ? <CatSprite id={worn} move={reaction.move} scale={scale} label={reaction.label} /> : <BoxRow count={STARTER_BOXES} />}
-        {reaction.line && lineFits && (
-          <span className="pb-4 text-balance text-small text-ink-2 md:text-ui" style={{ marginLeft: reaction.reach * scale }}>
-            {reaction.line}
-          </span>
-        )}
+        {lineFits && <ReactionLine reaction={reaction} />}
       </CatPerch>
       <ResultNumbers result={result} best={view.best} />
       <SpeedChart points={result.points} phone={phone} />

@@ -1,6 +1,8 @@
 import React from 'react';
 
 import { PRACTICE_LINE, UNSAVED_LINES, unsavedReason } from './kibble';
+import { outcomeOf } from '../Challenge/outcome';
+import { Headline, NOTE_TITLES, ScoreSoFar } from '../Challenge/OutcomeWords';
 import { LiveRegion } from '../common/LiveRegion';
 
 import { fromAnotherAccount, numbersOf, savedOf } from '../../hooks/useTestResult';
@@ -9,6 +11,7 @@ import { usePlayer } from '../../store/player';
 import { formatPercent, formatSpeed, modePhrase } from '../../lib/format';
 
 import type { TestResult } from '../../hooks/useTestResult';
+import type { Outcome } from '../Challenge/outcome';
 
 function summarize(result: TestResult, sub: string | null): string {
   const { input, save } = result;
@@ -24,6 +27,18 @@ function summarize(result: TestResult, sub: string | null): string {
   return lines.join(' ');
 }
 
+const OutcomeSummary: React.FC<{ outcome: Outcome }> = ({ outcome: { challenge, note } }) => (
+  <>
+    <Headline challenge={challenge} />{' '}
+    {challenge.wins && (
+      <>
+        <ScoreSoFar challenge={challenge} />.{' '}
+      </>
+    )}
+    {note && `${NOTE_TITLES[note]} `}
+  </>
+);
+
 interface ResultAnnouncerProps {
   result: TestResult | null;
 }
@@ -33,5 +48,13 @@ export const ResultAnnouncer: React.FC<ResultAnnouncerProps> = ({ result }) => {
   const save = result?.save;
   const settling = save?.status === 'saving' || (save?.status === 'failed' && save.retrying);
 
-  return <LiveRegion className="sr-only">{result && !settling ? summarize(result, sub) : ''}</LiveRegion>;
+  const settled = settling ? null : result;
+  const outcome = settled && outcomeOf(settled, sub);
+
+  return (
+    <LiveRegion className="sr-only">
+      {outcome && <OutcomeSummary outcome={outcome} />}
+      {settled && summarize(settled, sub)}
+    </LiveRegion>
+  );
 };

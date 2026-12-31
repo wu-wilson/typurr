@@ -2,8 +2,12 @@ import React, { useLayoutEffect, useRef } from 'react';
 
 import { GuestNote } from './GuestNote';
 import { KibbleNews } from './KibbleNews';
+import { NewBest } from './NewBest';
 import { ResultCard } from './ResultCard';
 import { ResultLayout } from './ResultLayout';
+import { AnswerStrip } from '../Challenge/AnswerStrip';
+import { outcomeOf } from '../Challenge/outcome';
+import { OutcomeCard } from '../Challenge/OutcomeCard';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useResultView } from '../../hooks/useResultView';
@@ -25,8 +29,10 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
   const headingRef = useRef<HTMLHeadingElement>(null);
   const view = useResultView(result);
   const worn = usePlayer((state) => state.worn);
-  const { input, finishedAt } = result;
-  const { wpm, accuracy } = numbersOf(result);
+  const sub = usePlayer((state) => state.sub);
+  const { input, finishedAt, save } = result;
+  const outcome = outcomeOf(result, sub);
+  const { wpm, accuracy } = outcome?.challenge.you ?? numbersOf(result);
   const { news } = view;
   const guest = news?.kind === 'guest';
   const showGuestNote = usePlayer((state) => guest && state.notice === null);
@@ -37,18 +43,35 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
     if (lineSaysSignedOut && sessionNoticeId !== null) usePlayer.getState().dismissNotice(sessionNoticeId);
   }, [lineSaysSignedOut, sessionNoticeId]);
 
+  let card = <ResultCard result={result} view={view} phone={phone} />;
+  let note: React.ReactNode = showGuestNote && <GuestNote />;
+  if (outcome) {
+    const { challenge, note: answerNote } = outcome;
+    const saving = save.status === 'saving';
+    card = (
+      <OutcomeCard
+        challenge={challenge}
+        settled={!saving}
+        scoreComing={saving && result.challenge?.rematch}
+        best={view.best}
+        newBest={<NewBest result={result} best={view.best} />}
+      />
+    );
+    note = answerNote && <AnswerStrip note={answerNote} name={challenge.them.name} />;
+  }
+
   return (
     <ResultLayout
       image={{ wpm, accuracy, kind: input, best: view.best, catId: worn, finishedAt }}
-      catPerched={worn !== null}
+      catPerched={outcome !== null || worn !== null}
       headingRef={headingRef}
-      note={showGuestNote && <GuestNote />}
+      note={note}
       line={news && news.kind !== 'guest' && <KibbleNews news={news} onMeetFirstCat={onMeetFirstCat} onRetry={onRetry} headingRef={headingRef} />}
       practice={news?.kind === 'practice'}
       onNext={onNext}
       onSameWords={onSameWords}
     >
-      <ResultCard result={result} view={view} phone={phone} />
+      {card}
     </ResultLayout>
   );
 };
