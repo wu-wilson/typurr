@@ -64,7 +64,7 @@ export const RematchStrip: React.FC<RematchStripProps> = ({ news }) => {
     <ResultStrip>
       <RematchLine kind={news.kind} name={news.name} />
       {news.kind === 'theirsFirst' && (
-        <ButtonLink to={`/c/${news.id}`} variant="secondary" full={phone} className="flex-none max-md:min-h-11 md:ml-auto">
+        <ButtonLink to={`/c/${news.id}`} variant="secondary" full={phone} className="max-md:min-h-11 md:-my-1.5 md:ml-auto">
           Start
         </ButtonLink>
       )}
