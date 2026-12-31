@@ -610,7 +610,11 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       set({ deletion: 'none' });
       if (!get().deleteUnanswered) return;
       readAt = UNREAD;
-      window.setTimeout(readWhenDue, DELETE_OVER_MS);
+      window.setTimeout(() => {
+        if (askedIn !== session) return;
+        readAt = UNREAD;
+        readWhenDue();
+      }, DELETE_OVER_MS);
       tabs?.postMessage({ kind: 'accountChanged' } satisfies TabEvent);
       return;
     }

@@ -20,7 +20,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 
 - `useState` is for local UI state, like a picked chart point, and for what a data hook has loaded. Derive the rest from the store and props.
 - `usePlayer` (`store/player.ts`) is the one copy of the account, and a guest gets the same shape, empty. Read each field through a narrow selector of its own (`usePlayer((state) => state.kibble)`), or several as one object through `useShallow`.
-- Only the store's actions change the account, and only the store imports `api()`. Hooks read the account's other data through `readAccount(path)`, so a 401 from either lands signed out with the `sessionEnded` notice.
+- Only the store's actions change the account, and only the store imports `api()`. Hooks read the account's other data through `readAccount(path)`, so a 401 from either lands signed out with the `sessionEnded` notice, or `accountGone` after a delete that got no answer.
 - `wear`, `setProfile`, `setOut` and `setSettings` show at once, laid over the account the server last confirmed, so one that fails takes back only itself. If that changes nothing on screen, as when a later change has already replaced it, no line says so.
 - The account on screen leaves out a box's cat and all it changed (`holdBoxCats`) until the reveal brings the cat out (`showBoxCat`) or closes, so nothing under the scrim shows the cat first.
 - A signed in page with state of its own renders keyed by `sub` (`<StatsPage key={sub} />`), so another account, signed in from another tab, gets it fresh. A delete outlives its page, so its progress stays in the store (`deletion`).
@@ -39,7 +39,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - A delete that went through counts as done even when another tab signed the account out before its answer came.
 - A delete reads the account first, so one pressed offline or after its session ended is never sent. That's why a 401 after a delete that got no answer (`deleteUnanswered`) means the account is gone, whichever request gets it.
 - Only a 4xx proves a change didn't land (`mayHaveLanded`). The server also answers 503 when it loses Postgres after a commit, so that counts as no answer too.
-- A read that finds the account settles such a delete only once it can't still be running. `DELETE_OVER_MS` is twice the server's 5s connect timeout and 10s `statement_timeout`, for the session's query and the delete's. The account is read again then, and Keep my account waits for it.
+- A read that finds the account settles such a delete only once it can't still be running. `DELETE_OVER_MS` is twice the server's 5s connect timeout and 10s `statement_timeout`, for the session's query and the delete's. The account is read again once that's up, even with an earlier read still on its way, and Keep my account waits for it. That wait holds up no change or other read.
 - Until it's settled, the delete's box says we couldn't tell and stays, even after the player leaves the page. One that surely failed closes with the page, so the next try asks for the typed word.
 - Meanwhile a sign in from another tab may have made the account again, with the same `sub`. So `follow` lands a guest first, and everything that starts over when `sub` changes does.
 - A test, a box, a gift, a change or a delete tells the other tabs even when it got no answer or a 5xx, since it may have landed. They read the account again, at once on screen or else as they come back.
