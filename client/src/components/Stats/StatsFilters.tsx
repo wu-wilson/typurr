@@ -2,11 +2,12 @@ import React from 'react';
 
 import { RangePicker } from './RangePicker';
 import { Checkbox } from '../common/Checkbox';
+import { lengthOptions } from '../common/lengthOptions';
 import { Segmented } from '../common/Segmented';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 
-import { LENGTHS, lengthOptions, MODE_OPTIONS } from '../../constants/typing';
+import { LENGTHS, MODE_OPTIONS } from '../../constants/typing';
 
 import type { Stats, StatsRange } from '../../types/api';
 import type { Mode, TestKind } from '../../types/test';

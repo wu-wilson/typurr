@@ -2,10 +2,9 @@ import { poseArt } from '../common/CatSprite';
 
 import { art } from '../../lib/art';
 import { mix } from '../../lib/color';
-import { formatPercent, formatSpeed } from '../../lib/format';
+import { formatLength, formatPercent, formatSpeed, withExtras } from '../../lib/format';
 
 import { API_TIMEOUT_MS } from '../../constants/config';
-import { formatLength, withExtras } from '../../constants/typing';
 
 import type { TestKind } from '../../types/test';
 

@@ -1,3 +1,5 @@
+import { MODE_NAMES } from '../constants/typing';
+
 import type { TestKind } from '../types/test';
 
 export function formatSpeed(wpm: number): string {
@@ -14,6 +16,19 @@ export function formatPercent(value: number): string {
 
 export function formatMode(kind: TestKind): string {
   return [kind.mode, kind.length, kind.punctuation && 'punctuation', kind.numbers && 'numbers'].filter(Boolean).join(' ');
+}
+
+export function formatLength({ mode, length }: Pick<TestKind, 'mode' | 'length'>): string {
+  return `${length} ${MODE_NAMES[mode].unit}`;
+}
+
+export function withExtras({ punctuation, numbers }: TestKind): string {
+  const extras = [punctuation && 'punctuation', numbers && 'numbers'].filter(Boolean).join(' and ');
+  return extras ? ` with ${extras}` : '';
+}
+
+export function modePhrase(kind: TestKind): string {
+  return `${formatLength(kind)}${withExtras(kind)}`;
 }
 
 export function counted(count: number, noun: string): string {

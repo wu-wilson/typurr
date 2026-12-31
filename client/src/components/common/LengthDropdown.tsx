@@ -2,7 +2,9 @@ import React from 'react';
 
 import { Dropdown } from './Dropdown';
 
-import { formatLength, LENGTHS, MODE_NAMES, MODES } from '../../constants/typing';
+import { formatLength } from '../../lib/format';
+
+import { LENGTHS, MODE_NAMES, MODES } from '../../constants/typing';
 
 import type { DropdownGroup } from './DropdownList';
 import type { TestKind } from '../../types/test';

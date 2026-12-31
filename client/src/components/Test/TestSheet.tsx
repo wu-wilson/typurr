@@ -1,12 +1,13 @@
 import React from 'react';
 
 import { Checkbox } from '../common/Checkbox';
+import { lengthOptions } from '../common/lengthOptions';
 import { Segmented } from '../common/Segmented';
 import { Sheet } from '../common/Sheet';
 
 import { useTestOptions } from '../../store/test';
 
-import { LENGTHS, lengthOptions, MODE_OPTIONS } from '../../constants/typing';
+import { LENGTHS, MODE_OPTIONS } from '../../constants/typing';
 
 import type { Mode, TestKind } from '../../types/test';
 
