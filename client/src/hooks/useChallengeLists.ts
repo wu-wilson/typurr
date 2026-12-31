@@ -5,7 +5,7 @@ import { readAccount, usePlayer } from '../store/player';
 
 import { toUserMessage } from '../lib/api';
 
-import type { Challenge, ChallengeLists, ListedChallenge } from '../types/challenge';
+import type { Challenge, ChallengeLists, DoneChallenge, FinishedChallenge, ListedChallenge } from '../types/challenge';
 
 interface KeptLists {
   sub: string | null;
@@ -27,14 +27,17 @@ usePlayer.subscribe((state, before) => {
   if (state.sub !== before.sub) kept = null;
 });
 
+function toFinished({ id, you, them }: DoneChallenge): FinishedChallenge {
+  return { id, name: them.name, catId: them.catId, wpm: { you: you.wpm, them: them.wpm } };
+}
+
 export function moveOnceClosed(challenge: Challenge): void {
   const { id, status } = challenge;
   if (!kept || status === 'open' || status === 'waiting') return;
   const { yourTurn, waiting, finished } = kept.lists;
   const isAnother = (listed: ListedChallenge): boolean => listed.id !== id;
   if ([...yourTurn, ...waiting].every(isAnother)) return;
-  const result = status === 'done' ? [{ id, name: challenge.them.name, catId: challenge.them.catId, wpm: { you: challenge.you.wpm, them: challenge.them.wpm } }] : [];
-  kept.lists = { yourTurn: yourTurn.filter(isAnother), waiting: waiting.filter(isAnother), finished: [...result, ...finished] };
+  kept.lists = { yourTurn: yourTurn.filter(isAnother), waiting: waiting.filter(isAnother), finished: status === 'done' ? [toFinished(challenge), ...finished] : finished };
 }
 
 export function useChallengeLists(): UseChallengeListsResult {

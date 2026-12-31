@@ -451,8 +451,8 @@ async function saveToAccount(input: TestInput, answer: ChallengeAnswer | undefin
   const catless = cats.length === 0;
   const maybeCountedAlready = result.status === 'duplicate';
   const changedElsewhere = kibble !== before + earned || (catless && earned > 0);
-  const turnMayBeOver = answer !== undefined;
-  const behind = !current || maybeCountedAlready || changedElsewhere || turnMayBeOver;
+  const turnsMayDiffer = answer !== undefined;
+  const behind = !current || maybeCountedAlready || changedElsewhere || turnsMayDiffer;
   if (behind && confirmed?.sub === typist.sub) void refresh();
   const record = { wpm, raw, accuracy, best };
   const beforeFirstCat = catless && earned === 0;
