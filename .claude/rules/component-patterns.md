@@ -33,8 +33,13 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 ## Requests, tabs and sign in
 
 - Whatever changes the account, the download and reads of `/api/me` go one at a time, in the order they were made, so a read never crosses a change. One made before a sign in or out is dropped, since it would carry the next session's cookie.
+- `call` names the account on screen in every change, as `sub`, so one sent after another tab has signed in someone else answers 412 and changes nothing. Neither a queued change nor a resend can name the wrong one, since a tab never sends what was asked before its account changed. Sign out doesn't go through `call` and names none.
+- An action that sends later than its press checks that the account is still the one pressed on, as `useWear` does once its wipe starts.
+- After a 412 the tab reads who's signed in and lands them, as when it hears of a sign in (`landWhoIsSignedIn`). Landing signed out would show a Sign in to someone who is signed in, and a tab that never hears would stay that way. A 412 says nothing about an earlier delete that got no answer, so it never means the account is gone.
+- A download has no body to name the account in, so it's saved only when the file's own `account.sub` is the one on screen. Any other ends as a 412 does.
 - `sendTwice` sends a request again when the network drops it, so it's only for one that lands once however often it's sent: a test, a box, a gift, a change, a sign out, a delete or the read after a sign in.
 - An answer that comes after its session ended changes nothing and resolves as `stale`, and so does an action made while another tab's sign in is still being read. Only a test says what became of it: a save the server answered still counts, and any other wasn't saved.
+- A test belongs to the account that started it, even when another lands before it ends. One a guest started goes to whoever is signed in as it ends.
 - Once its result has gone, a test that didn't save stays in the tab's memory beside its account's `sub`, through any sign in or out, until it saves, the server refuses it or a tab deletes that account. Read the list through `unsavedHere`, so no other account or guest sees, counts or saves it.
 - A delete that went through counts as done even when another tab signed the account out before its answer came.
 - A delete reads the account first, so one pressed offline or after its session ended is never sent. That's why a 401 after a delete that got no answer (`deleteUnanswered`) means the account is gone, whichever request gets it.
@@ -115,7 +120,7 @@ After a route change, each of these waits for the one before:
 
 ## Messages
 
-- A line says what happened, what's safe and at most one next step, in place, never in a popup or a toast. `sessionEnded` can't say what's safe, since another device may have deleted the account. `accountGone` tells a player who left the Account page before a delete went through, so the deleted page dismisses it.
+- A line says what happened, what's safe and at most one next step, in place, never in a popup or a toast. `sessionEnded` can't say what's safe, since another device may have deleted the account. `accountSwitched` shows whenever another account lands in place of the one on screen, however the tab found out, so it says only that what was just done may not have saved. `accountGone` tells a player who left the Account page before a delete went through, so the deleted page dismisses it.
 - Render it with `Message` inside a `LiveRegion` that stays mounted, since a screen reader reads only what comes to a region already there. One that comes with its region, or as a reveal lets go of the page, waits `ANNOUNCE_DELAY_MS`.
 - A line that a press brings up can land past a short window's end or under a phone's tab bar, so its region takes `useIntoView`'s ref, which leaves the page alone once the player has scrolled on.
 - `GiftReveal` keeps `announced` as state, set in an effect. Working it out in render looks simpler, but it reads the gift out before focus moves to the hint rather than after, and reads out a gift that never opened once that gift leaves the account.

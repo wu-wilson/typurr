@@ -114,12 +114,12 @@ export function useTestResult(): UseTestResult {
       const { sub } = account;
       let state: SaveState = { status: 'saving', likely: likelySave(input, account) };
       if (practiceLetters) state = { status: 'practice' };
-      else if (sub === null && startedBy !== null) state = { status: 'signedOut' };
+      else if (startedBy !== null && startedBy !== sub) state = { status: 'signedOut' };
       setResult({
         input,
         points,
         finishedAt: new Date().toISOString(),
-        sub: sub ?? startedBy,
+        sub: startedBy ?? sub,
         save: state,
       });
       if (state.status === 'saving') save(input, sub);
