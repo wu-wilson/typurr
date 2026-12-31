@@ -4,6 +4,7 @@ import { Route, Routes, useLocation } from 'react-router';
 import { AboutScreen } from './components/About/AboutScreen';
 import { AccountScreen } from './components/Account/AccountScreen';
 import { CafeRoute } from './components/Cafe/CafeRoute';
+import { ChallengeScreen } from './components/Challenge/ChallengeScreen';
 import { Broken } from './components/common/Broken';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { LoadingLine } from './components/common/LoadingLine';
@@ -74,6 +75,7 @@ export const App: React.FC = () => {
           <Routes>
             <Route path="/" element={<TestScreen />} />
             <Route path="/cafe/:cat?" element={<CafeRoute />} />
+            <Route path="/c/:id" element={<ChallengeScreen />} />
             <Route path="/shop" element={<ShopScreen />} />
             <Route path="/stats" element={<StatsScreen />} />
             <Route path="/settings" element={<SettingsScreen />} />

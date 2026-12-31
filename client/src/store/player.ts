@@ -696,7 +696,7 @@ export async function readAccount<T>(path: string): Promise<T> {
   const { sub } = usePlayer.getState();
   for (;;) {
     const askedIn = session;
-    if (confirmed) {
+    if (confirmed || sub === null) {
       try {
         const answer = await call<T>(path);
         if (askedIn === session) return answer;
