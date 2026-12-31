@@ -57,7 +57,7 @@ export const Results: React.FC<ResultsProps> = ({ result, outcome = null, onNext
         newBest={<NewBest result={result} best={view.best} className="max-md:mt-2" />}
       />
     );
-    note = answerNote && <AnswerStrip note={answerNote} name={challenge.them.name} />;
+    note = answerNote && <AnswerStrip note={answerNote} challenge={challenge} />;
   }
 
   return (

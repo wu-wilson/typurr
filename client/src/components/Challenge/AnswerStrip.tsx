@@ -2,22 +2,26 @@ import React from 'react';
 
 import { FriendName } from './FriendName';
 import { NoteTitle } from './OutcomeWords';
+import { SentStrip } from './SentStrip';
 import { ResultStrip } from '../Results/ResultStrip';
 import { SignInStrip } from '../Results/SignInStrip';
 
 import type { AnswerNote } from './outcome';
+import type { DoneChallenge } from '../../types/challenge';
 
-interface AnswerStripProps {
-  note: AnswerNote;
+interface NoteBodyProps {
+  note: Exclude<AnswerNote, 'sending' | 'sent'>;
   name: string | null;
 }
 
-const NoteBody: React.FC<AnswerStripProps> = ({ note, name }) => {
+const NoteBody: React.FC<NoteBodyProps> = ({ note, name }) => {
   switch (note) {
     case 'signIn':
       return "They'll see your first name.";
     case 'refused':
       return "That test didn't add up.";
+    case 'unsaved':
+      return 'It goes once this test saves.';
     case 'taken':
     case 'expired':
       return (
@@ -31,7 +35,14 @@ const NoteBody: React.FC<AnswerStripProps> = ({ note, name }) => {
   }
 };
 
-export const AnswerStrip: React.FC<AnswerStripProps> = ({ note, name }) => {
+interface AnswerStripProps {
+  note: AnswerNote;
+  challenge: DoneChallenge;
+}
+
+export const AnswerStrip: React.FC<AnswerStripProps> = ({ note, challenge: { id, them } }) => {
+  const { name } = them;
+  if (note === 'sending' || note === 'sent') return <SentStrip id={id} name={name} sending={note === 'sending'} />;
   const words = (
     <>
       <b className="font-medium text-ink">

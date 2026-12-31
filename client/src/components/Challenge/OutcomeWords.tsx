@@ -2,6 +2,8 @@ import React from 'react';
 
 import { FriendName } from './FriendName';
 
+import { usePlayer } from '../../store/player';
+
 import type { AnswerNote } from './outcome';
 import type { DoneChallenge } from '../../types/challenge';
 
@@ -46,6 +48,7 @@ interface NoteTitleProps {
 }
 
 export const NoteTitle: React.FC<NoteTitleProps> = ({ note, name }) => {
+  const yours = usePlayer((state) => state.challengeName);
   switch (note) {
     case 'signIn':
       return (
@@ -55,6 +58,19 @@ export const NoteTitle: React.FC<NoteTitleProps> = ({ note, name }) => {
       );
     case 'refused':
       return "This score can't be sent.";
+    case 'sending':
+    case 'sent':
+      return (
+        <>
+          Sent to <FriendName name={name} midSentence /> as <FriendName name={yours} />.
+        </>
+      );
+    case 'unsaved':
+      return (
+        <>
+          Not sent to <FriendName name={name} midSentence /> yet.
+        </>
+      );
     case 'taken':
       return 'Someone got here first.';
     case 'expired':

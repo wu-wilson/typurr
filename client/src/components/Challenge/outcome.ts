@@ -5,7 +5,7 @@ import { fromAnotherAccount, numbersOf, waitsForSignIn } from '../../hooks/useTe
 import type { TestResult } from '../../hooks/useTestResult';
 import type { DoneChallenge } from '../../types/challenge';
 
-export type AnswerNote = 'signIn' | 'refused' | 'taken' | 'expired' | 'unsent' | 'earlier';
+export type AnswerNote = 'signIn' | 'refused' | 'sending' | 'unsaved' | 'sent' | 'taken' | 'expired' | 'unsent' | 'earlier';
 
 export interface Outcome {
   challenge: DoneChallenge;
@@ -20,11 +20,13 @@ export function outcomeOf(result: TestResult, sub: string | null): Outcome | nul
   const you = { name: null, catId: null, wpm: Math.round(wpm), accuracy, speeds: wholeSpeeds(points) };
   const typed: DoneChallenge = { status: 'done', id, kind, you, them, wins: null };
   if (result.sub === null) return { challenge: typed, note: waitsForSignIn(result) ? 'signIn' : 'refused' };
-  const sent = save.status === 'saved' && !fromAnotherAccount(result, sub);
-  if (!sent) return { challenge: typed, note: null };
+  if (fromAnotherAccount(result, sub) || save.status === 'refused') return { challenge: typed, note: null };
+  if (save.status === 'saving') return { challenge: typed, note: 'sending' };
+  if (save.status !== 'saved') return { challenge: typed, note: 'unsaved' };
   const answer = save.challenge;
   if (answer?.status === 'taken' || answer?.status === 'expired') return { challenge: typed, note: answer.status };
   if (answer?.status !== 'done') return { challenge: typed, note: 'unsent' };
   const answeredBefore = answer.you.wpm !== you.wpm || answer.you.accuracy !== you.accuracy;
-  return { challenge: answer, note: answeredBefore ? 'earlier' : null };
+  if (answeredBefore) return { challenge: answer, note: 'earlier' };
+  return { challenge: answer, note: sub === null ? null : 'sent' };
 }
