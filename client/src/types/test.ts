@@ -2,9 +2,12 @@ export type Mode = 'time' | 'words';
 
 export type KeyCounts = Record<string, [presses: number, misses: number]>;
 
-export interface TestKind {
+export interface TestLength {
   mode: Mode;
   length: number;
+}
+
+export interface TestKind extends TestLength {
   punctuation: boolean;
   numbers: boolean;
 }

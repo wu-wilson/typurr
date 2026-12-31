@@ -1,9 +1,7 @@
 import { KEY_MAP_TESTS } from './keyHeat';
 
-import { counted } from '../../lib/format';
+import { counted, formatLength, modePhrase, withExtras } from '../../lib/format';
 import { localDay, spokenDate } from '../../lib/time';
-
-import { formatLength, modePhrase, withExtras } from '../../constants/typing';
 
 import type { StatsRange } from '../../types/api';
 import type { TestKind } from '../../types/test';

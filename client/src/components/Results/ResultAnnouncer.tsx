@@ -6,9 +6,7 @@ import { LiveRegion } from '../common/LiveRegion';
 import { fromAnotherAccount, numbersOf, savedOf } from '../../hooks/useTestResult';
 import { usePlayer } from '../../store/player';
 
-import { formatPercent, formatSpeed } from '../../lib/format';
-
-import { modePhrase } from '../../constants/typing';
+import { formatPercent, formatSpeed, modePhrase } from '../../lib/format';
 
 import type { TestResult } from '../../hooks/useTestResult';
 
