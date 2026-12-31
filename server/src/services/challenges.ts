@@ -232,8 +232,12 @@ async function sendRematch(
   }
   const { rows: rematches } = await query<{ id: string; sent: boolean }>(
     `SELECT c.id, c.challenger_id = $1 AS sent
-       FROM challenges c JOIN tests mine ON mine.user_id = $1 AND mine.client_id = $3
+       FROM challenges c
+       JOIN tests first ON first.user_id = c.challenger_id AND first.client_id = c.challenger_test
+                       AND first.finished_at = c.created_at
+       JOIN tests mine ON mine.user_id = $1 AND mine.client_id = $3
       WHERE ${BETWEEN_THE_TWO} AND (c.answered_at IS NULL OR c.answered_at > mine.finished_at)
+        AND c.created_at < mine.finished_at + interval '1 minute'
       ORDER BY c.challenger_test = $3 DESC, c.created_at LIMIT 1`,
     [userId, them.id, clientId],
   );
