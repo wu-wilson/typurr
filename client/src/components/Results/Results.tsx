@@ -8,6 +8,7 @@ import { ResultCard } from './ResultCard';
 import { ResultLayout } from './ResultLayout';
 import { AnswerStrip } from '../Challenge/AnswerStrip';
 import { OutcomeCard } from '../Challenge/OutcomeCard';
+import { RematchStrip } from '../Challenge/RematchStrip';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useResultView } from '../../hooks/useResultView';
@@ -16,17 +17,19 @@ import { usePlayer } from '../../store/player';
 
 import type { TestResult } from '../../hooks/useTestResult';
 import type { Outcome } from '../Challenge/outcome';
+import type { RematchNews } from '../Challenge/rematchNews';
 
 interface ResultsProps {
   result: TestResult;
   outcome?: Outcome | null;
+  rematch?: RematchNews | null;
   onNext: () => void;
   onSameWords?: () => void;
   onMeetFirstCat: () => void;
   onRetry: () => void;
 }
 
-export const Results: React.FC<ResultsProps> = ({ result, outcome = null, onNext, onSameWords, onMeetFirstCat, onRetry }) => {
+export const Results: React.FC<ResultsProps> = ({ result, outcome = null, rematch = null, onNext, onSameWords, onMeetFirstCat, onRetry }) => {
   const phone = useBreakpoint() === 'phone';
   const headingRef = useRef<HTMLHeadingElement>(null);
   const view = useResultView(result);
@@ -45,6 +48,7 @@ export const Results: React.FC<ResultsProps> = ({ result, outcome = null, onNext
 
   let card = <ResultCard result={result} view={view} phone={phone} />;
   let note: React.ReactNode = showGuestNote && <GuestNote />;
+  if (rematch) note = <RematchStrip news={rematch} />;
   if (outcome) {
     const { challenge, note: answerNote } = outcome;
     const saving = save.status === 'saving';
@@ -70,7 +74,7 @@ export const Results: React.FC<ResultsProps> = ({ result, outcome = null, onNext
       practice={news?.kind === 'practice'}
       onNext={onNext}
       onSameWords={onSameWords}
-      action={!result.challenge && <ChallengeButton result={result} phone={phone} />}
+      action={!result.challenge && !result.rematch && <ChallengeButton result={result} phone={phone} />}
     >
       {card}
     </ResultLayout>

@@ -50,10 +50,7 @@ export interface Rematch {
   kind: TestKind;
 }
 
-export interface ChallengeAnswer {
-  id: string;
-  speeds: number[];
-}
+export type ChallengeAnswer = { id: string; speeds: number[] } | { rematchOf: string; words: string[]; speeds: number[] };
 
 export interface LinkedTest {
   clientId: string;

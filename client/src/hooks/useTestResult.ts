@@ -3,9 +3,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { wholeSpeeds } from '../components/Test/speed';
 
 import { signInSettled, usePlayer } from '../store/player';
+import { useTestOptions } from '../store/test';
 
 import { bestFor } from '../lib/bests';
-import { testNumbers } from '../lib/typing';
+import { isPlausible, testNumbers } from '../lib/typing';
 
 import { KIBBLE_PER_TEST } from '../constants/economy';
 
@@ -13,7 +14,7 @@ import type { FinishedTest } from '../components/Test/engine';
 import type { Run } from '../components/Test/run';
 import type { SpeedPoint } from '../components/Test/speed';
 import type { TestNumbers } from '../lib/typing';
-import type { Challenge, ChallengeAnswer, OpenChallenge } from '../types/challenge';
+import type { Challenge, ChallengeAnswer, OpenChallenge, Rematch } from '../types/challenge';
 import type { PlayerState, SavedTest, SaveOutcome } from '../types/player';
 import type { TestInput } from '../types/test';
 
@@ -30,6 +31,7 @@ export interface TestResult {
   words: string[];
   points: SpeedPoint[];
   challenge: OpenChallenge | null;
+  rematch: Rematch | null;
   finishedAt: string;
   sub: string | null;
   save: SaveState;
@@ -54,8 +56,10 @@ export function waitsForSignIn({ challenge, sub, save }: TestResult): boolean {
   return challenge !== null && sub === null && save.status !== 'refused';
 }
 
-function answerOf({ challenge, points }: TestResult): ChallengeAnswer | undefined {
-  return challenge ? { id: challenge.id, speeds: wholeSpeeds(points) } : undefined;
+function answerOf({ challenge, rematch, words, points }: TestResult): ChallengeAnswer | undefined {
+  const speeds = wholeSpeeds(points);
+  if (challenge) return { id: challenge.id, speeds };
+  return rematch ? { rematchOf: rematch.of, words, speeds } : undefined;
 }
 
 function keepIfUnsaved(result: TestResult): void {
@@ -138,7 +142,7 @@ export function useTestResult(): UseTestResult {
   useEffect(() => clear, [clear]);
 
   const show = useCallback(
-    ({ kind, practiceLetters, challenge, engine }: Run, finished: FinishedTest, startedBy: string | null): boolean => {
+    ({ kind, practiceLetters, challenge, rematch, engine }: Run, finished: FinishedTest, startedBy: string | null): boolean => {
       const { counts, durationMs, consistency, keyCounts, points } = finished;
       const nothingTyped = counts.correctChars + counts.incorrectChars + counts.extraChars === 0;
       if (nothingTyped) return false;
@@ -153,11 +157,13 @@ export function useTestResult(): UseTestResult {
         words: engine.session.words,
         points,
         challenge,
+        rematch,
         finishedAt: new Date().toISOString(),
         sub: startedBy ?? sub,
         save: state,
       };
       setResult(typed);
+      if (rematch && isPlausible(input)) useTestOptions.getState().endRematch();
       if (state.status === 'saving') save(typed);
       return true;
     },

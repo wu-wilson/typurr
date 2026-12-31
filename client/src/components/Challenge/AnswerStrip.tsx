@@ -14,7 +14,7 @@ interface NoteBodyProps {
   name: string | null;
 }
 
-const NoteBody: React.FC<NoteBodyProps> = ({ note, name }) => {
+export const NoteBody: React.FC<NoteBodyProps> = ({ note, name }) => {
   switch (note) {
     case 'signIn':
       return "They'll see your first name.";

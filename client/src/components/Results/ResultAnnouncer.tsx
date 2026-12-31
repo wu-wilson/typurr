@@ -2,6 +2,7 @@ import React from 'react';
 
 import { PRACTICE_LINE, UNSAVED_LINES, unsavedReason } from './kibble';
 import { Headline, NoteTitle, ScoreSoFar } from '../Challenge/OutcomeWords';
+import { RematchTitle } from '../Challenge/RematchStrip';
 import { LiveRegion } from '../common/LiveRegion';
 
 import { fromAnotherAccount, numbersOf, savedOf } from '../../hooks/useTestResult';
@@ -11,6 +12,7 @@ import { formatPercent, formatSpeed, modePhrase } from '../../lib/format';
 
 import type { TestResult } from '../../hooks/useTestResult';
 import type { Outcome } from '../Challenge/outcome';
+import type { RematchNews } from '../Challenge/rematchNews';
 
 function summarize(result: TestResult, sub: string | null): string {
   const { input, save } = result;
@@ -45,9 +47,10 @@ const OutcomeSummary: React.FC<{ outcome: Outcome }> = ({ outcome: { challenge, 
 interface ResultAnnouncerProps {
   result: TestResult | null;
   outcome: Outcome | null;
+  rematch: RematchNews | null;
 }
 
-export const ResultAnnouncer: React.FC<ResultAnnouncerProps> = ({ result, outcome }) => {
+export const ResultAnnouncer: React.FC<ResultAnnouncerProps> = ({ result, outcome, rematch }) => {
   const sub = usePlayer((state) => state.sub);
   const save = result?.save;
   const settling = save?.status === 'saving' || (save?.status === 'failed' && save.retrying);
@@ -56,6 +59,12 @@ export const ResultAnnouncer: React.FC<ResultAnnouncerProps> = ({ result, outcom
     <LiveRegion className="sr-only">
       {!settling && outcome && <OutcomeSummary outcome={outcome} />}
       {!settling && result && summarize(result, sub)}
+      {!settling && rematch && rematch.kind !== 'sending' && (
+        <>
+          {' '}
+          <RematchTitle kind={rematch.kind} name={rematch.name} />
+        </>
+      )}
     </LiveRegion>
   );
 };
