@@ -12,9 +12,9 @@ export class ApiError extends Error {
   }
 }
 
-export type RequestOptions = { method?: 'GET'; body?: undefined } | { method: 'POST' | 'PUT' | 'DELETE'; body: unknown };
+export type RequestOptions = { method?: 'GET'; body?: undefined } | { method: 'POST' | 'PUT' | 'DELETE'; body: object };
 
-export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+export async function api<T>(path: string, options: RequestOptions = {}, sub?: string): Promise<T> {
   const hasBody = options.body !== undefined;
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), API_TIMEOUT_MS);
@@ -22,7 +22,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     const response = await fetch(`${API_URL}${path}`, {
       method: options.method ?? 'GET',
       headers: hasBody ? { 'Content-Type': 'application/json' } : {},
-      body: hasBody ? JSON.stringify(options.body) : undefined,
+      body: hasBody ? JSON.stringify({ ...options.body, sub }) : undefined,
       credentials: 'include',
       signal: controller.signal,
     });
@@ -39,6 +39,10 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 
 export function isNetworkDrop(err: unknown): boolean {
   return err instanceof TypeError;
+}
+
+export function mayHaveLanded(err: unknown): boolean {
+  return !(err instanceof ApiError && err.status < 500);
 }
 
 function isTimeout(err: unknown): boolean {

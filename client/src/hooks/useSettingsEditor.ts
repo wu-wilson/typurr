@@ -4,10 +4,12 @@ import { useShallow } from 'zustand/react/shallow';
 import { useChangeLine } from './useChangeLine';
 import { usePlayer } from '../store/player';
 
+import { choicesOf } from '../lib/settings';
+
 import { DEVICE_SETTING_DEFAULTS, SETTING_DEFAULTS } from '../constants/settings';
 
 import type { PlayerState } from '../types/player';
-import type { DeviceSettings, Settings } from '../types/settings';
+import type { DeviceSettings, Settings, SettingsPatch } from '../types/settings';
 
 export type SettingKey = keyof Settings | keyof DeviceSettings;
 
@@ -21,8 +23,11 @@ const GROUP_KEYS: Record<SettingGroup, SettingKey[]> = {
 const SAVED_MS = 2000;
 const FADE_MS = 200;
 
-function choicesOf(state: PlayerState): string {
-  return JSON.stringify(Object.entries(state.chosenSettings).sort(([a], [b]) => (a < b ? -1 : 1)));
+const isGroup = (at: string): at is SettingGroup => at in GROUP_KEYS;
+
+function choicesAt({ chosenSettings }: PlayerState, at: string): string {
+  const keys: string[] = isGroup(at) ? GROUP_KEYS[at] : [at];
+  return choicesOf(Object.fromEntries(Object.entries(chosenSettings).filter(([key]) => keys.includes(key))));
 }
 
 const isOnDevice = (key: SettingKey): key is keyof DeviceSettings => key in DEVICE_SETTING_DEFAULTS;
@@ -41,8 +46,8 @@ export interface SettingsEditor {
 export function useSettingsEditor(): SettingsEditor {
   const chosen = usePlayer((state) => state.chosenSettings);
   const device = usePlayer(useShallow(({ reduceMotion, sound }): DeviceSettings => ({ reduceMotion, sound })));
-  const { setSetting, setDeviceSetting } = usePlayer.getState();
-  const { failed, send } = useChangeLine(undefined, choicesOf);
+  const { setSettings, setDeviceSetting } = usePlayer.getState();
+  const { failed, send } = useChangeLine(undefined, choicesAt);
   const [saved, setSaved] = useState<SettingsEditor['saved']>(null);
   const [reset, setReset] = useState<SettingsEditor['reset']>(null);
   const timers = useRef<number[]>([]);
@@ -74,7 +79,7 @@ export function useSettingsEditor(): SettingsEditor {
   const set = <K extends keyof Settings>(key: K, value: Settings[K]): void => {
     if (usePlayer.getState().settings[key] === value) return;
     setReset(null);
-    void send(key, () => setSetting(key, value)).then((ok) => {
+    void send(key, () => setSettings({ [key]: value })).then((ok) => {
       if (ok && usePlayer.getState().chosenSettings[key] === value) mark(key);
     });
   };
@@ -86,19 +91,18 @@ export function useSettingsEditor(): SettingsEditor {
     mark(key);
   };
 
+  const setGroup = (group: SettingGroup, onDevice: DeviceSettings, inAccount: Partial<Settings>): void => {
+    GROUP_KEYS[group].filter(isOnDevice).forEach((key) => setDeviceSetting(key, onDevice[key]));
+    const accountKeys = GROUP_KEYS[group].filter((key) => !isOnDevice(key));
+    if (accountKeys.length === 0) return;
+    const patch: SettingsPatch = Object.fromEntries(accountKeys.map((key) => [key, inAccount[key] ?? null]));
+    void send(group, () => setSettings(patch));
+  };
+
   const resetGroup = (group: SettingGroup): void => {
-    const restores: (() => void)[] = [];
-    for (const key of GROUP_KEYS[group].filter(differs)) {
-      if (isOnDevice(key)) {
-        restores.push(() => setDeviceSetting(key, device[key]));
-        setDeviceSetting(key, DEVICE_SETTING_DEFAULTS[key]);
-        continue;
-      }
-      restores.push(() => void send(group, () => setSetting(key, chosen[key] ?? null)));
-      void send(group, () => setSetting(key, null));
-    }
+    setGroup(group, DEVICE_SETTING_DEFAULTS, {});
     unmark();
-    setReset({ group, restore: () => restores.forEach((restore) => restore()) });
+    setReset({ group, restore: () => setGroup(group, device, chosen) });
   };
 
   const undo = (): void => {

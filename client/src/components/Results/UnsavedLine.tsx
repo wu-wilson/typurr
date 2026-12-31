@@ -5,7 +5,7 @@ import { Button } from '../common/Button';
 import { Message } from '../common/Message';
 
 import { useRetryFocus } from '../../hooks/useRetryFocus';
-import { usePlayer } from '../../store/player';
+import { unsavedHere, usePlayer } from '../../store/player';
 import { useUi } from '../../store/ui';
 
 import type { UnsavedReason } from './kibble';
@@ -19,7 +19,7 @@ interface UnsavedLineProps {
 
 export const UnsavedLine: React.FC<UnsavedLineProps> = ({ reason, retrying, onRetry, headingRef }) => {
   const openSignIn = useUi((state) => state.openSignIn);
-  const othersSaved = usePlayer((state) => state.unsaved.length === 0);
+  const othersSaved = usePlayer((state) => state.sub !== null && unsavedHere(state).length === 0);
   useRetryFocus(retrying, headingRef);
   const { title, body } = UNSAVED_LINES[reason];
   let action: React.ReactNode = null;

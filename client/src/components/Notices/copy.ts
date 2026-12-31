@@ -4,6 +4,8 @@ export const CHANGE_FAILED = "That change didn't save, so it's back the way it w
 
 export const NOTICE_COPY: Record<NoticeKind, { title: string; body: string | null }> = {
   sessionEnded: { title: 'You were signed out.', body: null },
+  accountSwitched: { title: "You're signed in to another account now.", body: 'Anything you just did here may not have saved.' },
+  accountGone: { title: 'Your account is gone.', body: "Everything's deleted, for good." },
   signOutFailed: { title: "Signing out didn't finish.", body: 'This browser may still be signed in.' },
   changeFailed: { title: CHANGE_FAILED, body: null },
 };
