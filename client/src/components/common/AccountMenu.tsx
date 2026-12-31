@@ -40,8 +40,15 @@ interface AccountMenuProps {
 }
 
 export const AccountMenu: React.FC<AccountMenuProps> = ({ sheet = false }) => {
-  const { signedIn, name, email, profile, signOut } = usePlayer(
-    useShallow((state) => ({ signedIn: state.auth === 'signedIn', name: state.name, email: state.email, profile: state.profile, signOut: state.signOut })),
+  const { signedIn, name, email, profile, yourTurn, signOut } = usePlayer(
+    useShallow((state) => ({
+      signedIn: state.auth === 'signedIn',
+      name: state.name,
+      email: state.email,
+      profile: state.profile,
+      yourTurn: state.challengeTurns > 0,
+      signOut: state.signOut,
+    })),
   );
   const closeMenu = useUi((state) => state.closeMenu);
   const navigate = useNavigate();
@@ -66,6 +73,10 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ sheet = false }) => {
       </div>
       <Link to="/account" onClick={closeMenu} className={row}>
         Account
+      </Link>
+      <Link to="/challenges" onClick={closeMenu} className={row}>
+        Challenges
+        {yourTurn && <span className={`ml-auto text-acc-t ${sheet ? 'text-small' : 'text-caption'}`}>Your turn</span>}
       </Link>
       <Link to="/settings" onClick={closeMenu} className={row}>
         Settings
