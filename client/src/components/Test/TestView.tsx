@@ -4,6 +4,7 @@ import { useStore } from 'zustand';
 import { Practicing } from './Practicing';
 import { TestColumn } from './TestColumn';
 import { Invite } from '../Challenge/Invite';
+import { Rematching } from '../Challenge/Rematching';
 import { Onboarding } from '../Onboarding/Onboarding';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
@@ -38,9 +39,10 @@ export const TestView: React.FC<TestViewProps> = ({ test, stage, shown }) => {
 
   if (stage === 'pick') return <Onboarding />;
   const keyboardUp = phone && touch && focused && test.phase !== 'abandoned';
-  const { challenge, practiceLetters } = test.run;
+  const { challenge, practiceLetters, rematch } = test.run;
   let onShelf: React.ReactNode = null;
   if (!keyboardUp && challenge) onShelf = <Invite challenge={challenge} />;
+  else if (!keyboardUp && rematch) onShelf = <Rematching name={rematch.name} />;
   else if (!keyboardUp && practiceLetters) onShelf = <Practicing letters={practiceLetters} />;
   else if (!keyboardUp && stage !== null) onShelf = <Onboarding />;
   return (

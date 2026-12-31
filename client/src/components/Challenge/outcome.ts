@@ -18,7 +18,7 @@ export function outcomeOf(result: TestResult, sub: string | null, own: boolean):
   const { id, kind, them } = challenge;
   const { wpm, accuracy } = numbersOf(result);
   const you = { name: null, catId: null, wpm: Math.round(wpm), accuracy, speeds: wholeSpeeds(points) };
-  const typed: DoneChallenge = { status: 'done', id, kind, you, them, wins: null };
+  const typed: DoneChallenge = { status: 'done', id, kind, you, them, wins: null, rematch: null };
   if (result.sub === null) return { challenge: typed, note: waitsForSignIn(result) ? 'signIn' : 'refused' };
   if (fromAnotherAccount(result, sub) || save.status === 'refused') return { challenge: typed, note: null };
   if (save.status === 'saving') return { challenge: typed, note: 'sending' };

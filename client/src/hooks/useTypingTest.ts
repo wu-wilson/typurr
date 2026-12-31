@@ -3,6 +3,7 @@ import { createStore } from 'zustand';
 
 import { challengeRun, newRun, replayRun } from '../components/Test/run';
 
+import { useRematch } from './useRematch';
 import { useTestKind } from './useTestKind';
 import { useTestResult } from './useTestResult';
 import { usePlayer } from '../store/player';
@@ -43,11 +44,13 @@ export interface TypingTest {
 
 export function useTypingTest(challenge?: OpenChallenge): TypingTest {
   const kind = useTestKind();
+  const rematch = useRematch();
   const picks = useTestOptions();
   const picksRef = useRef(picks);
   const inputRef = useRef<HTMLInputElement>(null);
   const kindRef = useRef(kind);
-  const [run, setRun] = useState(() => (challenge ? challengeRun(challenge) : newRun(kind, picks.practiceLetters)));
+  const rematchRef = useRef(rematch);
+  const [run, setRun] = useState(() => (challenge ? challengeRun(challenge) : newRun(kind, picks.practiceLetters, rematch)));
   const runRef = useRef(run);
   const [phase, setPhaseState] = useState<TestPhase>('ready');
   const phaseRef = useRef<TestPhase>('ready');
@@ -70,21 +73,27 @@ export function useTypingTest(challenge?: OpenChallenge): TypingTest {
     [clear, setPhase],
   );
 
-  const replay = useCallback(() => start(replayRun(runRef.current)), [start]);
+  const replay = useCallback(() => {
+    const { current } = runRef;
+    start(replayRun({ ...current, rematch: current.rematch && rematchRef.current }));
+  }, [start]);
 
   const restart = useCallback(() => {
     if (runRef.current.challenge) replay();
-    else start(newRun(kindRef.current, picksRef.current.practiceLetters));
+    else start(newRun(kindRef.current, picksRef.current.practiceLetters, rematchRef.current));
   }, [replay, start]);
 
   useLayoutEffect(() => {
     kindRef.current = kind;
+    rematchRef.current = rematch;
     const picked = picksRef.current !== picks;
     picksRef.current = picks;
-    if (runRef.current.challenge) return;
-    const outdated = runRef.current.kind !== kind || runRef.current.practiceLetters !== picks.practiceLetters;
-    if (outdated && (picked || phaseRef.current === 'ready')) start(newRun(kind, picks.practiceLetters));
-  }, [kind, picks, start]);
+    const { current } = runRef;
+    const rematchTyped = current.rematch !== null && phaseRef.current === 'done';
+    if (current.challenge || rematchTyped) return;
+    const outdated = current.kind !== kind || current.practiceLetters !== picks.practiceLetters || current.rematch !== rematch;
+    if (outdated && (picked || phaseRef.current === 'ready')) start(newRun(kind, picks.practiceLetters, rematch));
+  }, [kind, picks, rematch, start]);
 
   const finish = useCallback(
     (now: number) => {

@@ -3,13 +3,14 @@ import { createEngine } from './engine';
 import { createWordStream, generateWords } from '../../lib/words';
 
 import type { Engine } from './engine';
-import type { OpenChallenge } from '../../types/challenge';
+import type { OpenChallenge, Rematch } from '../../types/challenge';
 import type { TestKind } from '../../types/test';
 
 interface RunSource {
   kind: TestKind;
   practiceLetters: readonly string[] | null;
   challenge: OpenChallenge | null;
+  rematch: Rematch | null;
   nextWord?: () => string;
 }
 
@@ -25,9 +26,9 @@ function startRun(source: RunSource, words: string[]): Run {
   return { ...source, id: runs, engine: createEngine(source.kind, words, source.nextWord) };
 }
 
-export function newRun(kind: TestKind, practiceLetters: Run['practiceLetters']): Run {
+export function newRun(kind: TestKind, practiceLetters: Run['practiceLetters'], rematch: Run['rematch']): Run {
   const options = { punctuation: kind.punctuation, numbers: kind.numbers, practiceLetters };
-  const source = { kind, practiceLetters, challenge: null };
+  const source = { kind, practiceLetters, challenge: null, rematch };
   if (kind.mode === 'words') return startRun(source, generateWords(kind.length, options));
   return startRun({ ...source, nextWord: createWordStream(options).next }, []);
 }
@@ -35,7 +36,7 @@ export function newRun(kind: TestKind, practiceLetters: Run['practiceLetters']):
 export function challengeRun(challenge: OpenChallenge): Run {
   const { kind, words } = challenge;
   const options = { punctuation: kind.punctuation, numbers: kind.numbers, practiceLetters: null };
-  const source = { kind, practiceLetters: null, challenge };
+  const source = { kind, practiceLetters: null, challenge, rematch: null };
   if (kind.mode === 'words') return startRun(source, [...words]);
   return startRun({ ...source, nextWord: createWordStream(options, words).next }, [...words]);
 }

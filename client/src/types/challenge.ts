@@ -30,6 +30,7 @@ export interface DoneChallenge {
   you: Side;
   them: Side;
   wins: { you: number; them: number } | null;
+  rematch: { id: string; turn: 'you' | 'them' } | null;
   unseen?: boolean;
 }
 
@@ -41,6 +42,13 @@ interface ClosedChallenge {
 }
 
 export type Challenge = OpenChallenge | DoneChallenge | { status: 'waiting'; id: string } | ClosedChallenge;
+
+export interface Rematch {
+  sub: string;
+  of: string;
+  name: string | null;
+  kind: TestKind;
+}
 
 export interface ChallengeAnswer {
   id: string;

@@ -13,13 +13,13 @@ export function useTestKeys(test: TypingTest, shown: boolean): void {
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
   const touch = useTouch();
   const done = test.phase === 'done';
-  const practicing = test.run.practiceLetters !== null;
-  const wasPracticing = useRef(practicing);
+  const normal = test.run.practiceLetters === null && test.run.rematch === null;
+  const wasNormal = useRef(normal);
 
   useEffect(() => {
-    const practiceEnded = wasPracticing.current && !practicing;
-    wasPracticing.current = practicing;
-    if (!practiceEnded && !(touch && done)) return;
+    const backToNormal = !wasNormal.current && normal;
+    wasNormal.current = normal;
+    if (!backToNormal && !(touch && done)) return;
     const drop = (event: MouseEvent): void => {
       event.preventDefault();
       event.stopPropagation();
@@ -31,7 +31,7 @@ export function useTestKeys(test: TypingTest, shown: boolean): void {
       window.clearTimeout(timer);
       stop();
     };
-  }, [touch, done, practicing]);
+  }, [touch, done, normal]);
 
   const handleKeyDown = useEffectEvent((event: KeyboardEvent): void => {
     const phase = test.phaseRef.current;

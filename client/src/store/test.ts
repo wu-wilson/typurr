@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import { usePlayer } from './player';
 
+import type { Rematch } from '../types/challenge';
 import type { Mode, TestKind, TestLength } from '../types/test';
 
 interface TestState {
@@ -9,11 +10,14 @@ interface TestState {
   punctuation: boolean;
   numbers: boolean;
   practiceLetters: readonly string[] | null;
+  rematch: Rematch | null;
   pickTest: (kind: TestKind, practiceLetters: readonly string[] | null) => void;
   pickLength: (mode: Mode, length: number) => void;
   setPunctuation: (on: boolean) => void;
   setNumbers: (on: boolean) => void;
   endPractice: () => void;
+  startRematch: (rematch: Rematch) => void;
+  endRematch: () => void;
 }
 
 export const useTestOptions = create<TestState>((set) => ({
@@ -21,11 +25,14 @@ export const useTestOptions = create<TestState>((set) => ({
   punctuation: false,
   numbers: false,
   practiceLetters: null,
-  pickTest: ({ mode, length, punctuation, numbers }, practiceLetters) => set({ picked: { mode, length }, punctuation, numbers, practiceLetters }),
+  rematch: null,
+  pickTest: ({ mode, length, punctuation, numbers }, practiceLetters) => set({ picked: { mode, length }, punctuation, numbers, practiceLetters, rematch: null }),
   pickLength: (mode, length) => set({ picked: { mode, length } }),
   setPunctuation: (punctuation) => set({ punctuation }),
   setNumbers: (numbers) => set({ numbers }),
   endPractice: () => set((state) => (state.practiceLetters ? { practiceLetters: null } : state)),
+  startRematch: (rematch) => set({ rematch, practiceLetters: null }),
+  endRematch: () => set((state) => (state.rematch ? { rematch: null } : state)),
 }));
 
 usePlayer.subscribe((state, before) => {
