@@ -8,6 +8,7 @@ import { ResultCard } from './ResultCard';
 import { ResultLayout } from './ResultLayout';
 import { AnswerStrip } from '../Challenge/AnswerStrip';
 import { OutcomeCard } from '../Challenge/OutcomeCard';
+import { RematchButton } from '../Challenge/RematchButton';
 import { RematchStrip } from '../Challenge/RematchStrip';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
@@ -48,6 +49,7 @@ export const Results: React.FC<ResultsProps> = ({ result, outcome = null, rematc
 
   let card = <ResultCard result={result} view={view} phone={phone} />;
   let note: React.ReactNode = showGuestNote && <GuestNote />;
+  let action: React.ReactNode = !result.rematch && <ChallengeButton result={result} phone={phone} />;
   if (rematch) note = <RematchStrip news={rematch} />;
   if (outcome) {
     const { challenge, note: answerNote } = outcome;
@@ -62,6 +64,8 @@ export const Results: React.FC<ResultsProps> = ({ result, outcome = null, rematc
       />
     );
     note = answerNote && <AnswerStrip note={answerNote} challenge={challenge} />;
+    const answered = answerNote === 'sent' || answerNote === 'earlier';
+    action = (answered || saving) && <RematchButton challenge={challenge} coming={saving} />;
   }
 
   return (
@@ -74,7 +78,7 @@ export const Results: React.FC<ResultsProps> = ({ result, outcome = null, rematc
       practice={news?.kind === 'practice'}
       onNext={onNext}
       onSameWords={onSameWords}
-      action={!result.challenge && !result.rematch && <ChallengeButton result={result} phone={phone} />}
+      action={action}
     >
       {card}
     </ResultLayout>

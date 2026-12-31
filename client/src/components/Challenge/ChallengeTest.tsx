@@ -1,5 +1,4 @@
 import React from 'react';
-import { useNavigate } from 'react-router';
 
 import { outcomeOf } from './outcome';
 import { Results } from '../Results/Results';
@@ -7,6 +6,7 @@ import { TestPage } from '../Test/TestPage';
 import { TestView } from '../Test/TestView';
 
 import { useMarkSeen } from '../../hooks/useChallengeNews';
+import { useNextTest } from '../../hooks/useNextTest';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { useTypingTest } from '../../hooks/useTypingTest';
 import { usePlayer } from '../../store/player';
@@ -24,7 +24,7 @@ export const ChallengeTest: React.FC<ChallengeTestProps> = ({ challenge, own, in
   useMarkSeen(challenge.rematch ? challenge.id : null);
   const sub = usePlayer((state) => state.sub);
   const meet = useOnboarding((state) => state.meet);
-  const navigate = useNavigate();
+  const nextTest = useNextTest();
   const { phase, result, retrySave } = test;
   if (insteadOfReady && phase === 'ready') return insteadOfReady;
   const outcome = result && outcomeOf(result, sub, own);
@@ -32,7 +32,7 @@ export const ChallengeTest: React.FC<ChallengeTestProps> = ({ challenge, own, in
   return (
     <TestPage name="Challenge" test={test} outcome={outcome} shown view={result ? 'results' : 'test'}>
       {result ? (
-        <Results result={result} outcome={outcome} onNext={() => navigate('/')} onMeetFirstCat={meet} onRetry={retrySave} />
+        <Results result={result} outcome={outcome} onNext={nextTest} onMeetFirstCat={meet} onRetry={retrySave} />
       ) : (
         <TestView test={test} stage={null} shown />
       )}
