@@ -22,10 +22,11 @@ interface ResultLayoutProps {
   practice?: boolean;
   onNext: () => void;
   onSameWords?: () => void;
+  action?: React.ReactNode;
   children: React.ReactNode;
 }
 
-export const ResultLayout: React.FC<ResultLayoutProps> = ({ image, catPerched, headingRef, note, line, practice = false, onNext, onSameWords, children }) => {
+export const ResultLayout: React.FC<ResultLayoutProps> = ({ image, catPerched, headingRef, note, line, practice = false, onNext, onSameWords, action, children }) => {
   const phone = useBreakpoint() === 'phone';
   const share = useShareImage(image);
   useNextTestKeys(onNext);
@@ -38,7 +39,7 @@ export const ResultLayout: React.FC<ResultLayoutProps> = ({ image, catPerched, h
     if (isFocusLost()) headingRef.current?.focus({ preventScroll: true });
   }, [phone, headingRef]);
 
-  const actions = <ResultActions share={share} phone={phone} practice={practice} onNext={onNext} onSameWords={onSameWords} headingRef={headingRef} />;
+  const actions = <ResultActions share={share} phone={phone} practice={practice} onNext={onNext} onSameWords={onSameWords} action={action} headingRef={headingRef} />;
   const centered = `md:flex-1 md:before:flex-1 md:after:flex-1 ${catPerched ? CLEAR_OF_HEART : ''}`;
 
   return (

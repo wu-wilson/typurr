@@ -27,6 +27,7 @@ type SaveState =
 
 export interface TestResult {
   input: TestInput;
+  words: string[];
   points: SpeedPoint[];
   challenge: OpenChallenge | null;
   finishedAt: string;
@@ -114,7 +115,7 @@ export function useTestResult(): UseTestResult {
   );
 
   const show = useCallback(
-    ({ kind, practiceLetters, challenge }: Run, finished: FinishedTest, startedBy: string | null): boolean => {
+    ({ kind, practiceLetters, challenge, engine }: Run, finished: FinishedTest, startedBy: string | null): boolean => {
       const { counts, durationMs, consistency, keyCounts, points } = finished;
       const nothingTyped = counts.correctChars + counts.incorrectChars + counts.extraChars === 0;
       if (nothingTyped) return false;
@@ -126,6 +127,7 @@ export function useTestResult(): UseTestResult {
       else if (startedBy !== null && startedBy !== sub) state = { status: 'signedOut' };
       const typed: TestResult = {
         input,
+        words: engine.session.words,
         points,
         challenge,
         finishedAt: new Date().toISOString(),
