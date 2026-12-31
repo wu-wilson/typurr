@@ -22,7 +22,7 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, span }) => {
 
   return (
     <div ref={boxRef} className="w-full contain-inline-size" style={{ height }}>
-      <ChartPlot shape={chartGeometry(points, width, height, maxSteps)} label={`Speed ${trend(points)} ${span}`} />
+      <ChartPlot shape={chartGeometry(points, width, height, maxSteps)} points={points} label={`Speed ${trend(points)} ${span}`} />
     </div>
   );
 };

@@ -1,6 +1,6 @@
 import { chartShape } from '../common/chartShape';
 
-import type { ChartPoint, ChartShape } from '../common/chartShape';
+import type { ChartShape } from '../common/chartShape';
 
 const SPEED_STEPS = [5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 150, 200, 250];
 const SECOND_STEPS = [5, 10, 15, 20, 30, 60, 120, 300];
@@ -23,8 +23,9 @@ function secondTicks(last: number, phone: boolean): number[] {
   return [1, ...between, last];
 }
 
-export function chartGeometry(points: readonly ChartPoint[], width: number, height: number, phone: boolean): ChartShape {
-  const speeds = points.flatMap((point) => [point.wpm, point.raw]);
+export function chartGeometry(lines: readonly (readonly number[])[], width: number, height: number, phone: boolean): ChartShape {
+  const speeds = lines.flat();
+  const seconds = Math.max(...lines.map((line) => line.length));
   const ticks = speedTicks(Math.min(...speeds), Math.max(...speeds), phone ? 3 : 4);
-  return chartShape(points, width, height, ticks, secondTicks(points.length, phone));
+  return chartShape(seconds, width, height, ticks, secondTicks(seconds, phone));
 }
