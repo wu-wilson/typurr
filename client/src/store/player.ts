@@ -150,6 +150,9 @@ function endSession(): void {
 }
 
 function land(me: Me | null, notice: NoticeKind | null = null): void {
+  const { sub: shown } = usePlayer.getState();
+  const switched = me !== null && shown !== null && me.sub !== shown;
+  const raised = switched ? 'accountSwitched' : notice;
   endSession();
   confirmed = me;
   usePlayer.setState((state) => ({
@@ -158,7 +161,7 @@ function land(me: Me | null, notice: NoticeKind | null = null): void {
     deletion: 'none',
     deleteUnanswered: false,
     resending: false,
-    notice: notice && { kind: notice, id: ++noticeId },
+    notice: raised && { kind: raised, id: ++noticeId },
   }));
   for (const resume of readsAwaitingSession.splice(0)) resume();
   readWhenDue();
@@ -194,10 +197,13 @@ async function call<T>(path: string, options?: RequestOptions): Promise<T> {
   try {
     return await api<T>(path, options, confirmed?.sub);
   } catch (err) {
-    if (err instanceof ApiError && err.status === 401 && askedIn === session && confirmed) {
+    const cookieRefused = err instanceof ApiError && (err.status === 401 || err.status === 412);
+    if (cookieRefused && askedIn === session && confirmed) {
       const sentWithOldCookie = renewalsWhenSent !== cookieRenewals;
       if (sentWithOldCookie) return call(path, options);
-      if (usePlayer.getState().deleteUnanswered) accountGone(confirmed.sub, askedIn);
+      const switchedElsewhere = err.status === 412;
+      if (switchedElsewhere) void landWhoIsSignedIn();
+      else if (usePlayer.getState().deleteUnanswered) accountGone(confirmed.sub, askedIn);
       else land(GUEST, 'sessionEnded');
     }
     throw err;
@@ -278,6 +284,16 @@ function readWhenDue(): void {
   if (document.visibilityState === 'visible' && confirmed && due) void refresh();
 }
 
+async function landWhoIsSignedIn(): Promise<void> {
+  endSession();
+  const askedIn = session;
+  readAt = Date.now();
+  const me = await inTurn(askedIn, () => sendTwice(askedIn, () => api<Me>('/api/me'))).catch(() => GUEST);
+  if (askedIn !== session) return;
+  const signedOut = me === GUEST && usePlayer.getState().sub !== null;
+  land(me, signedOut ? 'sessionEnded' : null);
+}
+
 async function follow(sub: string): Promise<void> {
   if (usePlayer.getState().deleteUnanswered) land(GUEST);
   if (confirmed?.sub === sub) {
@@ -285,11 +301,7 @@ async function follow(sub: string): Promise<void> {
     await refresh();
     return;
   }
-  endSession();
-  const askedIn = session;
-  readAt = Date.now();
-  const me = await inTurn(askedIn, () => sendTwice(askedIn, () => api<Me>('/api/me'))).catch(() => GUEST);
-  if (askedIn === session) land(me);
+  await landWhoIsSignedIn();
 }
 
 async function signInDone(sub: string | null): Promise<void> {
