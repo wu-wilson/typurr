@@ -18,7 +18,7 @@ const ChallengePage: React.FC<{ id: string }> = ({ id }) => {
     if (load.status !== 'loading' && isFocusLost()) focusMain();
   }, [load.status]);
 
-  const state = open ? null : <ChallengeState load={load} onRetry={retry} />;
+  const state = open ? null : <ChallengeState id={id} load={load} onRetry={retry} />;
   return opened ? <ChallengeTest challenge={opened} insteadOfReady={state} /> : state;
 };
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { useIsNews } from './useChallengeNews';
 import { readAccount, unsavedHere, usePlayer } from '../store/player';
 
 import { ApiError, toUserMessage } from '../lib/api';
@@ -35,6 +36,9 @@ export function useChallenge(id: string): UseChallengeResult {
   const answerUnsaved = usePlayer((state) => unsavedHere(state).some((test) => test.answer?.id === id));
   const [attempt, setAttempt] = useState(0);
   const [last, setLast] = useState<Reading | null>(null);
+  const isNews = useIsNews(id);
+  const [wasNews, setWasNews] = useState(isNews);
+  if (isNews && !wasNews) setWasNews(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -47,7 +51,7 @@ export function useChallenge(id: string): UseChallengeResult {
     return () => {
       cancelled = true;
     };
-  }, [id, sub, answerUnsaved, attempt]);
+  }, [id, sub, answerUnsaved, wasNews, attempt]);
 
   let load: ChallengeLoad = last?.sub === sub ? last.load : { status: 'loading' };
   if (load.status === 'failed' && last?.attempt !== attempt) load = { ...load, retrying: true };
