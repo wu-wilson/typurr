@@ -39,6 +39,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - A download has no body to name the account in, so it's saved only when the file's own `account.sub` is the one on screen. Any other ends as a 412 does.
 - `sendTwice` sends a request again when the network drops it, so it's only for one that lands once however often it's sent: a test, a box, a gift, a change, a sign out, a delete or the read after a sign in.
 - An answer that comes after its session ended changes nothing and resolves as `stale`, and so does an action made while another tab's sign in is still being read. Only a test says what became of it: a save the server answered still counts, and any other wasn't saved.
+- A test belongs to the account that started it, even when another lands before it ends. One a guest started goes to whoever is signed in as it ends.
 - Once its result has gone, a test that didn't save stays in the tab's memory beside its account's `sub`, through any sign in or out, until it saves, the server refuses it or a tab deletes that account. Read the list through `unsavedHere`, so no other account or guest sees, counts or saves it.
 - A delete that went through counts as done even when another tab signed the account out before its answer came.
 - A delete reads the account first, so one pressed offline or after its session ended is never sent. That's why a 401 after a delete that got no answer (`deleteUnanswered`) means the account is gone, whichever request gets it.
