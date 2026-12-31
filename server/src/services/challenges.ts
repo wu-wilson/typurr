@@ -248,3 +248,12 @@ export async function settleChallenge(
     ? answerChallenge(userId, clientId, challenge, retry)
     : sendRematch(userId, clientId, challenge, retry);
 }
+
+export async function markSeen(userId: number, id: string): Promise<boolean> {
+  const { rowCount } = await query(
+    `UPDATE challenges SET seen = true
+      WHERE id = $2 AND $1 = CASE WHEN answered_at IS NULL THEN opponent_id ELSE challenger_id END`,
+    [userId, id],
+  );
+  return rowCount === 1;
+}
