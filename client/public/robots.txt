@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /cafe
+Disallow: /challenges
 Disallow: /shop
 Disallow: /stats
 Disallow: /settings

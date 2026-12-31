@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { moveOnceClosed } from './useChallengeLists';
 import { useIsNews } from './useChallengeNews';
 import { readAccount, unsavedHere, usePlayer } from '../store/player';
 
@@ -46,7 +47,10 @@ export function useChallenge(id: string): UseChallengeResult {
       if (!cancelled) setLast({ sub, attempt, load });
     };
     readAccount<Challenge>(`/api/challenges/${encodeURIComponent(id)}`)
-      .then((challenge) => settle({ status: 'loaded', challenge }))
+      .then((challenge) => {
+        moveOnceClosed(challenge);
+        settle({ status: 'loaded', challenge });
+      })
       .catch((err: unknown) => settle(whyNotLoaded(err)));
     return () => {
       cancelled = true;

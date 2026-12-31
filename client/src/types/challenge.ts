@@ -43,6 +43,27 @@ interface ClosedChallenge {
 
 export type Challenge = OpenChallenge | DoneChallenge | { status: 'waiting'; id: string } | ClosedChallenge;
 
+export interface ListedChallenge {
+  id: string;
+  name: string | null;
+  catId: string | null;
+}
+
+export interface WaitingChallenge extends ListedChallenge {
+  rematch: boolean;
+  expiresAt: string;
+}
+
+export interface FinishedChallenge extends ListedChallenge {
+  wpm: { you: number; them: number };
+}
+
+export interface ChallengeLists {
+  yourTurn: ListedChallenge[];
+  waiting: WaitingChallenge[];
+  finished: FinishedChallenge[];
+}
+
 export interface Rematch {
   sub: string;
   of: string;
