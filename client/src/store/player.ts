@@ -15,7 +15,7 @@ import { DEVICE_SETTING_DEFAULTS, SETTING_DEFAULTS } from '../constants/settings
 import { DESKTOP_DEFAULT_TEST, PHONE_DEFAULT_TEST } from '../constants/typing';
 
 import type { RequestOptions } from '../lib/api';
-import type { BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
+import type { AccountFile, BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
 import type { OwnedCat } from '../types/cat';
 import type { Notice, NoticeKind } from '../types/notice';
 import type { ChangeOutcome, PlayerActions, PlayerState, SaveOutcome, UnsavedTest } from '../types/player';
@@ -645,9 +645,14 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   download: async () => {
     const askedIn = session;
     if (!confirmed) return { ok: false, reason: 'stale' };
+    const { sub } = confirmed;
     try {
-      const file = await inTurn(askedIn, () => call('/api/account/export'));
+      const file = await inTurn(askedIn, () => call<AccountFile>('/api/account/export'));
       if (askedIn !== session) return { ok: false, reason: 'stale' };
+      if (file.account.sub !== sub) {
+        void landWhoIsSignedIn();
+        return { ok: false, reason: 'stale' };
+      }
       return { ok: true, name: saveFile(file) };
     } catch (err) {
       if (askedIn !== session) return { ok: false, reason: 'stale' };
