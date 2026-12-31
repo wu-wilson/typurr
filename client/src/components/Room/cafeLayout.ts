@@ -88,7 +88,13 @@ export const BED: Place = { left: 47, bottom: -11 };
 
 export const CUDDLE: Place = { left: 55, bottom: -4 };
 
-export const PAN_START = 94;
+const BED_START = 94;
+
+const TOWER_CAT_END = 288;
+
+export function panStart(available: number): number {
+  return Math.max(BED_START, TOWER_CAT_END - available);
+}
 
 export interface CatPlace extends Place {
   left: number;

@@ -1,6 +1,6 @@
 import React, { useContext, useRef } from 'react';
 
-import { BARE_CAFE, BED, BOX_SPOTS, CUDDLE, fitCafe, LEAST_ROOM_FOR_SHELF_AND_BOXES, PAIR, PAN_START, seatCafe, stirsAt, walkPlace } from './cafeLayout';
+import { BARE_CAFE, BED, BOX_SPOTS, CUDDLE, fitCafe, LEAST_ROOM_FOR_SHELF_AND_BOXES, PAIR, panStart, seatCafe, stirsAt, walkPlace } from './cafeLayout';
 import { placeStyle, RoomContext } from './place';
 import { Prop } from './Prop';
 import { Room } from './Room';
@@ -174,7 +174,7 @@ export const CafeRoom: React.FC<CafeRoomProps> = ({ notices, cats, boxes = 0 }) 
             </div>
           )}
         </div>
-        {pans && <ScrollMarks scroller={scrollerRef} start={PAN_START * scale} />}
+        {pans && <ScrollMarks scroller={scrollerRef} start={panStart(available) * scale} />}
       </div>
       {phone && notices}
     </>
