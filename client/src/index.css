@@ -536,7 +536,7 @@
   animation: notice-in 240ms ease-out;
 }
 
-.invisible > .notice-in {
+.notice-in.invisible {
   animation: none;
 }
 
