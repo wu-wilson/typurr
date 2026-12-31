@@ -9,6 +9,7 @@ import { CHALLENGE_DAYS } from '../constants';
 
 import type { TestKind } from '../lib/challengeInput';
 import type { ChallengeInput } from '../schemas/challengeBody';
+import type { AnswerInput, RematchInput } from '../schemas/testBody';
 
 interface Side {
   name: string | null;
@@ -18,15 +19,45 @@ interface Side {
   speeds: number[];
 }
 
-type Challenge =
+interface Standing {
+  wins: { you: number; them: number } | null;
+  rematch: { id: string; turn: 'you' | 'them' } | null;
+}
+
+export type Challenge =
   | { status: 'open'; id: string; kind: TestKind; words: string[]; rematch: boolean; them: Side }
   | { status: 'waiting'; id: string }
+  | ({ status: 'done'; id: string; kind: TestKind; you: Side; them: Side } & Standing)
   | { status: 'taken' | 'expired'; id: string; name: string | null };
+
+interface SideRow extends TestKind {
+  player_id: number;
+  challenge_name: string | null;
+  google_name: string | null;
+  cat_id: string | null;
+  wpm: number;
+  accuracy: number;
+  speeds: number[];
+  challenger_id: number;
+  words: string[];
+  rematch: boolean;
+  in_time: boolean;
+}
+
+interface Sides {
+  challenger: SideRow;
+  opponent: SideRow | undefined;
+}
 
 type LinkOutcome = { status: 'made'; id: string } | { status: 'noTest' } | { status: 'refused' };
 
 const IN_TIME = `c.created_at > now() - interval '${CHALLENGE_DAYS} days'`;
 const OPEN_REMATCH = 'c.opponent_id IS NOT NULL AND c.answered_at IS NULL';
+const BETWEEN_THE_TWO = '(c.challenger_id, c.opponent_id) IN (($1::integer, $2::integer), ($2, $1))';
+const OF_THE_SAME_KIND = `challenges c
+  JOIN tests first ON first.user_id = c.challenger_id AND first.client_id = c.challenger_test
+  JOIN tests mine ON mine.user_id = $1 AND mine.client_id = $2
+   AND (mine.mode, mine.length, mine.punctuation, mine.numbers) = (first.mode, first.length, first.punctuation, first.numbers)`;
 
 export async function makeLink(userId: number, { clientId, words, speeds }: ChallengeInput): Promise<LinkOutcome> {
   const { rows: tests } = await query<TestKind & { duration_ms: number }>(
@@ -53,45 +84,176 @@ export async function makeLink(userId: number, { clientId, words, speeds }: Chal
   }
 }
 
-export async function getChallenge(viewerId: number | null, id: string): Promise<Challenge | null> {
-  const { rows } = await query<
-    TestKind & {
-      challenger_id: number;
-      challenge_name: string | null;
-      google_name: string | null;
-      cat_id: string | null;
-      wpm: number;
-      accuracy: number;
-      challenger_speeds: number[];
-      words: string[];
-      rematch: boolean;
-      answered: boolean;
-      in_time: boolean;
-    }
-  >(
-    `SELECT c.challenger_id, u.challenge_name, u.name AS google_name, COALESCE(t.cat_id, u.worn_cat_id) AS cat_id,
-            t.mode, t.length, t.punctuation, t.numbers, t.wpm, t.accuracy, c.challenger_speeds, c.words,
-            ${OPEN_REMATCH} AS rematch, c.answered_at IS NOT NULL AS answered, ${IN_TIME} AS in_time
+async function loadSides(viewerId: number | null, id: string): Promise<Sides | null> {
+  const { rows } = await query<SideRow>(
+    `SELECT side.player_id, u.challenge_name, u.name AS google_name, COALESCE(t.cat_id, u.worn_cat_id) AS cat_id,
+            round(t.wpm) AS wpm, t.accuracy, side.speeds, t.mode, t.length, t.punctuation, t.numbers,
+            c.challenger_id, c.words, ${OPEN_REMATCH} AS rematch, ${IN_TIME} AS in_time
        FROM challenges c
-       JOIN users u ON u.id = c.challenger_id
-       JOIN tests t ON t.user_id = c.challenger_id AND t.client_id = c.challenger_test
+      CROSS JOIN LATERAL (VALUES (c.challenger_id, c.challenger_test, c.challenger_speeds),
+                                 (c.opponent_id, c.opponent_test, c.opponent_speeds)) AS side (player_id, test, speeds)
+       JOIN users u ON u.id = side.player_id
+       JOIN tests t ON t.user_id = side.player_id AND t.client_id = side.test
       WHERE c.id = $2 AND (NOT (${OPEN_REMATCH}) OR $1::integer IS NULL OR $1 IN (c.challenger_id, c.opponent_id))`,
     [viewerId, id],
   );
-  const row = rows.at(0);
-  if (!row) return null;
-  if (row.rematch && viewerId === null) throw new HttpError(401, 'Not signed in');
+  const challenger = rows.find((row) => row.player_id === row.challenger_id);
+  if (!challenger) return null;
+  return { challenger, opponent: rows.find((row) => row.player_id !== row.challenger_id) };
+}
 
-  const name = shownName(row.challenge_name, row.google_name);
-  if (row.answered) return { status: 'taken', id, name };
-  if (!row.in_time) return { status: 'expired', id, name };
-  if (viewerId === row.challenger_id) return { status: 'waiting', id };
+async function loadStanding(youId: number, themId: number, id: string): Promise<Standing> {
+  const { rows } = await query<{
+    played: number;
+    you: number;
+    them: number;
+    rematch_id: string | null;
+    your_turn: boolean | null;
+  }>(
+    `SELECT score.played, score.you, score.them, rematch.id AS rematch_id, rematch.opponent_id = $1 AS your_turn
+       FROM (SELECT count(*) AS played, count(*) FILTER (WHERE winner = $1) AS you, count(*) FILTER (WHERE winner = $2) AS them
+               FROM (SELECT CASE WHEN round(sent.wpm) > round(answer.wpm) THEN c.challenger_id
+                                 WHEN round(sent.wpm) < round(answer.wpm) THEN c.opponent_id END AS winner
+                       FROM challenges c
+                       JOIN tests sent ON sent.user_id = c.challenger_id AND sent.client_id = c.challenger_test
+                       JOIN tests answer ON answer.user_id = c.opponent_id AND answer.client_id = c.opponent_test
+                      WHERE ${BETWEEN_THE_TWO}
+                        AND c.answered_at <= (SELECT answered_at FROM challenges WHERE id = $3)) AS results) AS score
+       LEFT JOIN (SELECT c.id, c.opponent_id FROM challenges c
+                   WHERE ${BETWEEN_THE_TWO} AND ${OPEN_REMATCH} AND ${IN_TIME}) AS rematch ON true`,
+    [youId, themId, id],
+  );
+  const { played, you, them, rematch_id, your_turn } = rows[0];
   return {
-    status: 'open',
-    id,
-    kind: { mode: row.mode, length: row.length, punctuation: row.punctuation, numbers: row.numbers },
-    words: row.words,
-    rematch: row.rematch,
-    them: { name, catId: row.cat_id, wpm: row.wpm, accuracy: row.accuracy, speeds: row.challenger_speeds },
+    wins: played > 1 ? { you, them } : null,
+    rematch: rematch_id === null ? null : { id: rematch_id, turn: your_turn ? 'you' : 'them' },
   };
+}
+
+function toKind({ mode, length, punctuation, numbers }: SideRow): TestKind {
+  return { mode, length, punctuation, numbers };
+}
+
+function toSide(row: SideRow): Side {
+  return {
+    name: shownName(row.challenge_name, row.google_name),
+    catId: row.cat_id,
+    wpm: row.wpm,
+    accuracy: row.accuracy,
+    speeds: row.speeds,
+  };
+}
+
+function toOpen(id: string, challenger: SideRow): Challenge {
+  const { words, rematch } = challenger;
+  return { status: 'open', id, kind: toKind(challenger), words, rematch, them: toSide(challenger) };
+}
+
+export async function getChallenge(viewerId: number | null, id: string): Promise<Challenge | null> {
+  const sides = await loadSides(viewerId, id);
+  if (!sides) return null;
+  const { challenger, opponent } = sides;
+  if (challenger.rematch && viewerId === null) throw new HttpError(401, 'Not signed in');
+
+  const sent = viewerId === challenger.player_id;
+  if (opponent && (sent || viewerId === opponent.player_id)) {
+    const [you, them] = sent ? [challenger, opponent] : [opponent, challenger];
+    const standing = await loadStanding(you.player_id, them.player_id, id);
+    return { status: 'done', id, kind: toKind(challenger), you: toSide(you), them: toSide(them), ...standing };
+  }
+  const name = shownName(challenger.challenge_name, challenger.google_name);
+  if (opponent) return { status: 'taken', id, name };
+  if (!challenger.in_time) return { status: 'expired', id, name };
+  return sent ? { status: 'waiting', id } : toOpen(id, challenger);
+}
+
+async function answerChallenge(
+  userId: number,
+  clientId: string,
+  { id, speeds }: AnswerInput,
+  retry: boolean,
+): Promise<Challenge | null> {
+  const { rows } = await query(
+    `SELECT 1 FROM ${OF_THE_SAME_KIND}
+      WHERE c.id = $3 AND c.challenger_id <> $1 AND (NOT (${OPEN_REMATCH}) OR c.opponent_id = $1)`,
+    [userId, clientId, id],
+  );
+  if (rows.length === 0) {
+    console.warn(`Answer ignored for account ${userId}: no challenge of that kind for it to answer`);
+    return null;
+  }
+  if (!retry) {
+    await query(
+      `UPDATE challenges c SET opponent_id = $1, opponent_test = $2, opponent_speeds = $4, seen = false, answered_at = now()
+        WHERE c.id = $3 AND c.answered_at IS NULL AND ${IN_TIME}`,
+      [userId, clientId, id, speeds],
+    );
+  }
+  const challenge = await getChallenge(userId, id);
+  return challenge?.status === 'open' ? { status: 'expired', id, name: challenge.them.name } : challenge;
+}
+
+async function sendRematch(
+  userId: number,
+  clientId: string,
+  { rematchOf, words, speeds }: RematchInput,
+  retry: boolean,
+): Promise<Challenge | null> {
+  const { rows: players } = await query<{ id: number }>(
+    `SELECT them.id FROM ${OF_THE_SAME_KIND}
+       JOIN users them ON them.id = CASE WHEN c.challenger_id = $1 THEN c.opponent_id ELSE c.challenger_id END
+      WHERE c.id = $3 AND c.answered_at IS NOT NULL AND $1 IN (c.challenger_id, c.opponent_id)
+        FOR KEY SHARE OF them`,
+    [userId, clientId, rematchOf],
+  );
+  const them = players.at(0);
+  if (!them) {
+    console.warn(`Rematch ignored for account ${userId}: no finished challenge of that kind for it to follow`);
+    return null;
+  }
+  if (!retry) {
+    await query(
+      `INSERT INTO challenges AS c (id, challenger_id, challenger_test, challenger_speeds, words, opponent_id)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (LEAST(challenger_id, opponent_id), GREATEST(challenger_id, opponent_id))
+             WHERE opponent_id IS NOT NULL AND answered_at IS NULL
+       DO UPDATE SET (id, challenger_id, challenger_test, challenger_speeds, words, opponent_id, seen, created_at)
+                   = (EXCLUDED.id, EXCLUDED.challenger_id, EXCLUDED.challenger_test, EXCLUDED.challenger_speeds,
+                      EXCLUDED.words, EXCLUDED.opponent_id, EXCLUDED.seen, EXCLUDED.created_at)
+        WHERE NOT (${IN_TIME})`,
+      [makeChallengeId(), userId, clientId, speeds, words, them.id],
+    );
+  }
+  const { rows: rematches } = await query<{ id: string; sent: boolean }>(
+    `SELECT c.id, c.challenger_id = $1 AS sent
+       FROM challenges c JOIN tests mine ON mine.user_id = $1 AND mine.client_id = $3
+      WHERE ${BETWEEN_THE_TWO} AND (c.answered_at IS NULL OR c.answered_at > mine.finished_at)
+      ORDER BY c.challenger_test = $3 DESC, c.created_at LIMIT 1`,
+    [userId, them.id, clientId],
+  );
+  const rematch = rematches.at(0);
+  if (!rematch) return null;
+  if (rematch.sent) return { status: 'waiting', id: rematch.id };
+  const sides = await loadSides(userId, rematch.id);
+  return sides && toOpen(rematch.id, { ...sides.challenger, rematch: true });
+}
+
+export async function settleChallenge(
+  userId: number,
+  clientId: string,
+  challenge: AnswerInput | RematchInput,
+  retry: boolean,
+): Promise<Challenge | null> {
+  return 'id' in challenge
+    ? answerChallenge(userId, clientId, challenge, retry)
+    : sendRematch(userId, clientId, challenge, retry);
+}
+
+export async function markSeen(userId: number, id: string): Promise<boolean> {
+  const { rowCount } = await query(
+    `UPDATE challenges SET seen = true
+      WHERE id = $2 AND $1 = CASE WHEN answered_at IS NULL THEN opponent_id ELSE challenger_id END`,
+    [userId, id],
+  );
+  return rowCount === 1;
 }

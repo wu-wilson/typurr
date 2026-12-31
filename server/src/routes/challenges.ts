@@ -4,7 +4,7 @@ import { accountLimiter, readLimiter } from '../middleware/rateLimiter';
 import { sessionOf } from '../middleware/session';
 import { ChallengeBodySchema } from '../schemas/challengeBody';
 import { ChallengeParamsSchema } from '../schemas/challengeParams';
-import { getChallenge, makeLink } from '../services/challenges';
+import { getChallenge, makeLink, markSeen } from '../services/challenges';
 
 import { parseInput } from '../lib/parseInput';
 
@@ -35,4 +35,14 @@ challengesRouter.get('/challenges/:id', readLimiter, async (req, res) => {
     return;
   }
   res.json(challenge);
+});
+
+challengesRouter.put('/challenges/:id/seen', accountLimiter, async (req, res) => {
+  const { userId } = sessionOf(res);
+  const { id } = parseInput(ChallengeParamsSchema, req.params, 'challenge');
+  if (!(await markSeen(userId, id))) {
+    res.status(404).json({ error: 'Challenge not found' });
+    return;
+  }
+  res.status(204).end();
 });

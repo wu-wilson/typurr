@@ -16,7 +16,7 @@ description: The eight tables and the JSON contract for every endpoint. Read bef
 - **tests** `(user_id, client_id) PK`, the mode, length, punctuation, numbers, word list, the cat worn, `finished_at`, `duration_ms`, the four character counts, `wpm`, `raw_wpm`, `accuracy`, `consistency`, `key_counts`, `earn_date` and `earn_slot` (both NULL when it earned nothing), `was_best`. `(user_id, cat_id)` is a foreign key to `user_cats`.
 - **challenges** `(id PK, challenger_id, challenger_test, challenger_speeds, words, opponent_id FK, opponent_test, opponent_speeds, seen, created_at, answered_at)`: one test's words, sent to one other player. Each player with their test is a foreign key to `tests`, where the speed, accuracy, cat and kind of test live, so deleting either account deletes the challenge. The speeds are the wpm so far at each second. It's in one of three states:
   - an open link has no opponent, and a test has one at most (`challenges_open_link_idx`). Asking for it again starts its week over.
-  - an open rematch, sent straight to the other player's account, has only `opponent_id`, and a pair has one at most, whoever sent it (`challenges_open_rematch_idx`). One that ran out still holds that place, so it has to be deleted before the pair's next.
+  - an open rematch, sent straight to the other player's account, has only `opponent_id`, and a pair has one at most, whoever sent it (`challenges_open_rematch_idx`). One that ran out holds that place until the pair's next replaces it.
   - an answered one has every opponent column and `answered_at`, and nothing says whether it was a link or a rematch. A test answers one challenge at most.
 
   An open one runs out `CHALLENGE_DAYS` (7) after `created_at`, and `challenges_in_time_check` holds an answer to the same week. `seen` is whether the player it's news for has opened it: a rematch's opponent, then the challenger once it's answered, so an answer sets it back to false.
@@ -74,14 +74,22 @@ interface TestKind { mode: Mode; length: number; punctuation: boolean; numbers: 
 interface Side {                          // one player's half of a challenge
   name: string | null;                    // the only name another player is told: the one they chose, or the first word of Google's, null for neither
   catId: string | null;                   // the cat worn for that test, or the one worn now, null for neither
-  wpm: number; accuracy: number;
+  wpm: number;                            // whole, as it's shown, so the higher one wins and equal ones tie
+  accuracy: number;
   speeds: number[];                       // the wpm so far at each second, whole
 }
 
 type Challenge =
   | { status: 'open'; id: string; kind: TestKind; words: string[]; rematch: boolean; them: Side }   // for the visitor to type
   | { status: 'waiting'; id: string }     // their own, not answered yet
-  | { status: 'taken' | 'expired'; id: string; name: string | null };   // the challenger's name
+  | { status: 'done'; id: string; kind: TestKind; you: Side; them: Side;   // answered, for its two players
+      wins: { you: number; them: number } | null;            // between the two up to this one, null on their first
+      rematch: { id: string; turn: 'you' | 'them' } | null } // the one open between the two now, and who types it
+  | { status: 'taken' | 'expired'; id: string; name: string | null };   // the challenger's name. taken is for anyone but its players
+
+type TestChallenge =                      // what a test was typed for, sent and saved with it
+  | { id: string; speeds: number[] }      // answers a challenge
+  | { rematchOf: string; words: string[]; speeds: number[] };   // sends the other player of a finished one a rematch
 
 interface ServerResult {
   status: 'saved' | 'refused' | 'duplicate';   // refused saves nothing and zeroes the rest. duplicate returns the first result
@@ -104,7 +112,7 @@ Any change can carry `sub: string` beside the fields below, the `Me.sub` of the 
 | `GET /api/auth/google/callback?code&state` | | Google's answer. Signs in and sets the session cookie, then a 303 to the app's `signed-in.html#ok=` and the account's `sub`, or `#error` on any failure |
 | `POST /api/auth/sign-out` | `{}` | 204 and clears the cookie, even with no session |
 | `GET /api/me` | | `Me`, or 401 |
-| `POST /api/tests` | `{ test: TestInput, timeZone }` | `{ result: ServerResult, kibble, earnsLeftToday }`. A refused test answers 200 with `status: 'refused'` |
+| `POST /api/tests` | `{ test: TestInput, timeZone, challenge?: TestChallenge }` | `{ result: ServerResult, kibble, earnsLeftToday, challenge: Challenge \| null }`, below. A refused test answers 200 with `status: 'refused'` |
 | `GET /api/stats?mode&length&punctuation&numbers&range` | | `Stats`, below |
 | `GET /api/cats/:id` | | `{ testsTogether, bestTogether }`, 404 for any id the account hasn't met, a malformed one included |
 | `GET /api/shop` | | `{ cost: 100, odds: { common, rare, legendary }, left: { common, rare, legendary } }` |
@@ -112,6 +120,7 @@ Any change can carry `sub: string` beside the fields below, the `Me.sub` of the 
 | `POST /api/gifts/:id/claim` | `{}` | `{ gift: Gift, kibble }`, the same again for a gift already claimed. 404 for a gift that isn't the account's own or one to everyone since it was made, and 400 for an id that isn't a positive `integer` |
 | `POST /api/challenges` | `{ clientId, words, speeds }` | `{ id }`, a link for one of the account's saved tests. Until someone answers it, asking again gives the same one with a new week. 404 when the account has no such test, and 400 when the words don't fit its kind or the speeds aren't one for each second |
 | `GET /api/challenges/:id` | | `Challenge`, signed out too. 404 for an unknown or malformed id and for an unanswered rematch between two other players, and 401 for an unanswered rematch opened signed out |
+| `PUT /api/challenges/:id/seen` | `{}` | 204. 404 when it isn't news for the account, as `seen` in the table has it, and 400 for a malformed id |
 | `PUT /api/me/worn` | `{ catId }` | 204, 404 when not owned |
 | `PUT /api/me/profile` | `{ catId }` | 204, 404 when not owned |
 | `PUT /api/me/out` | `{ out: string[] }`, eight at most, each once, seat order | 204, 404 when one isn't owned |
@@ -134,6 +143,16 @@ interface Stats {                         // one mode, length, punctuation and n
 ```
 
 A challenge's `words` are the ones its test dealt, exactly its length in a words test and up to 2,600 in a time test, which is more than a minute can deal within the raw speed limit.
+
+A test saves whatever becomes of its `challenge`, which the answer gives back as:
+
+- `done` once answered. An account's first finish counts, so a later one gets that first result back.
+- `waiting` for a rematch sent, or for the one already waiting for that player.
+- `open` when the other player's rematch came first, for the account to type.
+- `taken` or `expired` when it closed meanwhile.
+- `null` without one, when the test was refused, or when the test can't go with it: the challenge is gone, the account's own, another player's or of another kind, or the rematch follows one that isn't finished.
+
+A retry gets the same status and id again, even once a rematch it sent is answered or a link it was too late for has a new week. Speeds that aren't one for each second, or words that don't fit the test's kind, answer 400 and save nothing.
 
 On a cat page, `testsTogether` counts tests worn with that cat across every mode, and `bestTogether` is their highest wpm.
 
