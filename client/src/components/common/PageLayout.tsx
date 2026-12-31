@@ -34,7 +34,7 @@ export const PageLayout: React.FC<PageLayoutProps> = ({ title, phoneBar = 'title
   }, [view]);
 
   return (
-    <div className="flex min-h-dvh flex-col pt-[calc(var(--pbar-h)+1px+env(safe-area-inset-top))] max-md:pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] md:pt-[calc(var(--header-h)+1px+env(safe-area-inset-top))]">
+    <div className="flex min-h-dvh flex-col border-t border-transparent pt-[calc(var(--pbar-h)+env(safe-area-inset-top))] max-md:pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] md:pt-[calc(var(--header-h)+env(safe-area-inset-top))]">
       <header
         key={phone ? 'phone' : 'desktop'}
         ref={barRef}
