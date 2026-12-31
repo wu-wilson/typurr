@@ -15,7 +15,7 @@ export const DownloadRow: React.FC = () => {
 
   return (
     <>
-      <SettingRow title="Download my data" help="Your cats, tests and kibble, as one file to keep.">
+      <SettingRow title="Download my data" help="Your cats, tests, kibble and challenges, as one file to keep.">
         <Button size="sm" variant="secondary" aria-disabled={working} onClick={start}>
           {working ? 'Getting it ready' : 'Download'}
         </Button>
