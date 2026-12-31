@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Route, Routes, useLocation } from 'react-router';
+import { Route, Routes, useLocation, useMatch } from 'react-router';
 
 import { AboutScreen } from './components/About/AboutScreen';
 import { AccountScreen } from './components/Account/AccountScreen';
@@ -10,6 +10,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { LoadingLine } from './components/common/LoadingLine';
 import { NotFound } from './components/common/NotFound';
 import { PageLayout } from './components/common/PageLayout';
+import { CHALLENGE_PATH } from './components/common/places';
 import { Unreachable } from './components/common/Unreachable';
 import { GiftReveal } from './components/Reveal/GiftReveal';
 import { SettingsScreen } from './components/Settings/SettingsScreen';
@@ -33,6 +34,7 @@ import { focusMain, isFocusLost } from './lib/focus';
 
 export const App: React.FC = () => {
   const { key, pathname } = useLocation();
+  const onChallenge = useMatch(CHALLENGE_PATH) !== null;
   const auth = usePlayer((state) => state.auth);
   const ready = auth === 'signedIn' || auth === 'signedOut';
   const closeMenu = useUi((state) => state.closeMenu);
@@ -61,6 +63,7 @@ export const App: React.FC = () => {
 
   return (
     <>
+      {onChallenge && <meta name="robots" content="noindex" />}
       {auth === 'loading' && <LoadingLine className="flex min-h-dvh items-center justify-center">Waking everyone up</LoadingLine>}
       {auth === 'unreachable' && <Unreachable />}
       {ready && !launching && (
@@ -75,7 +78,7 @@ export const App: React.FC = () => {
           <Routes>
             <Route path="/" element={<TestScreen />} />
             <Route path="/cafe/:cat?" element={<CafeRoute />} />
-            <Route path="/c/:id" element={<ChallengeScreen />} />
+            <Route path={CHALLENGE_PATH} element={<ChallengeScreen />} />
             <Route path="/shop" element={<ShopScreen />} />
             <Route path="/stats" element={<StatsScreen />} />
             <Route path="/settings" element={<SettingsScreen />} />

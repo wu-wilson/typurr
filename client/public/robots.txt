@@ -1,5 +1,4 @@
 User-agent: *
-Disallow: /c/
 Disallow: /cafe
 Disallow: /shop
 Disallow: /stats

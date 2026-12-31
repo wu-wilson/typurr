@@ -6,6 +6,8 @@ interface Place {
   icon: IconName;
 }
 
+export const CHALLENGE_PATH = '/c/:id';
+
 export const PLACES: readonly Place[] = [
   { to: '/', label: 'Type', icon: 'type' },
   { to: '/cafe', label: 'Cafe', icon: 'cafe' },

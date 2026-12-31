@@ -25,7 +25,8 @@ Look and feel come first: clean, calm, dense and professional, on a white page, 
 - **The server is the only copy.** A failed save offers Try again, on the result or, once that has gone, in the page's message.
 - **The browser keeps almost nothing.** Reduce motion and Sound belong to the device and live in `localStorage`. The account lives in memory.
 - **Unmet cats stay a surprise.** A box only ever shows the same gray cat peeking over its rim, the cafe's grid shows an unmet cat's name under its silhouette, `/cafe/:cat` sends the id of a cat the account hasn't met to the cafe, and the cat appears in color at the reveal. Only a challenge shows one sooner, since it's the other player's cat.
-- **Only the open pages are crawled.** `sitemap.xml` lists `/` and `/about`, and `robots.txt` keeps crawlers off every page that asks a guest to sign in and every challenge, whose link is its only secret. A search engine can still list the bare address of one it finds a link to.
+- **Only the open pages are crawled.** `sitemap.xml` lists `/` and `/about`, and `robots.txt` keeps crawlers off every page that asks a guest to sign in. A search engine can still list the bare address of one it finds a link to.
+- **A challenge has a preview but isn't in search.** People share its link in chats, so `robots.txt` leaves `/c/` open, and `App` adds a `noindex` tag there, which a search engine sees once the page has run.
 
 ## Do NOT
 
