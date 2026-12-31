@@ -75,6 +75,8 @@ interface TestResult {
 
 Every error body has an `error` string. Every `/api` route but sign in and sign out answers 401 without a session. Input that fails its schema answers 400, a body over the cap 413, a rate limit 429, and Postgres out of reach 503.
 
+Any change can carry `sub: string` beside the fields below, the `Me.sub` of the account it's meant for, so one made as another tab switches accounts can't land on the wrong one. When the session is another account's, it answers 412 `{ error }` and changes nothing. That's not a 401, which means there's no session or its account is gone. Without a `sub`, a change applies to the session's account. Sign out doesn't need one.
+
 | Method and path | Body | Answers |
 |---|---|---|
 | `GET /` | | `{ status: 'ok' }` |
