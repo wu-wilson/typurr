@@ -1,22 +1,16 @@
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 
 import { GuestNote } from './GuestNote';
 import { KibbleNews } from './KibbleNews';
-import { ResultActions } from './ResultActions';
 import { ResultCard } from './ResultCard';
-import { Notices } from '../Notices/Notices';
+import { ResultLayout } from './ResultLayout';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useResultView } from '../../hooks/useResultView';
-import { useShareImage } from '../../hooks/useShareImage';
 import { numbersOf } from '../../hooks/useTestResult';
 import { usePlayer } from '../../store/player';
 
-import { isFocusLost } from '../../lib/focus';
-
 import type { TestResult } from '../../hooks/useTestResult';
-
-const CLEAR_OF_HEART = 'md:not-has-[.notice-in]:before:min-h-[21px]';
 
 interface ResultsProps {
   result: TestResult;
@@ -33,7 +27,6 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
   const worn = usePlayer((state) => state.worn);
   const { input, finishedAt } = result;
   const { wpm, accuracy } = numbersOf(result);
-  const share = useShareImage({ wpm, accuracy, kind: input, best: view.best, catId: worn, finishedAt });
   const { news } = view;
   const guest = news?.kind === 'guest';
   const showGuestNote = usePlayer((state) => guest && state.notice === null);
@@ -41,41 +34,21 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
   const sessionNoticeId = usePlayer((state) => (state.notice?.kind === 'sessionEnded' ? state.notice.id : null));
 
   useLayoutEffect(() => {
-    headingRef.current?.focus({ preventScroll: true });
-  }, []);
-
-  useLayoutEffect(() => {
     if (lineSaysSignedOut && sessionNoticeId !== null) usePlayer.getState().dismissNotice(sessionNoticeId);
   }, [lineSaysSignedOut, sessionNoticeId]);
 
-  useEffect(() => {
-    if (isFocusLost()) headingRef.current?.focus({ preventScroll: true });
-  }, [phone]);
-
-  const line = news && news.kind !== 'guest' && <KibbleNews news={news} onMeetFirstCat={onMeetFirstCat} onRetry={onRetry} headingRef={headingRef} />;
-  const actions = <ResultActions share={share} phone={phone} practice={news?.kind === 'practice'} onNext={onNext} onSameWords={onSameWords} headingRef={headingRef} />;
-
-  const centered = `md:flex-1 md:before:flex-1 md:after:flex-1 ${worn ? CLEAR_OF_HEART : ''}`;
-
   return (
-    <section aria-labelledby="result-heading" className={`flex w-full flex-col max-md:mb-auto max-md:pt-5 ${centered}`}>
-      <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="sr-only">
-        Your result
-      </h2>
-      <Notices spacing="relative z-tip pb-3 md:pb-6 md:pt-3" />
+    <ResultLayout
+      image={{ wpm, accuracy, kind: input, best: view.best, catId: worn, finishedAt }}
+      catPerched={worn !== null}
+      headingRef={headingRef}
+      note={showGuestNote && <GuestNote />}
+      line={news && news.kind !== 'guest' && <KibbleNews news={news} onMeetFirstCat={onMeetFirstCat} onRetry={onRetry} headingRef={headingRef} />}
+      practice={news?.kind === 'practice'}
+      onNext={onNext}
+      onSameWords={onSameWords}
+    >
       <ResultCard result={result} view={view} phone={phone} />
-      {showGuestNote && <GuestNote />}
-      {phone ? (
-        <>
-          {line && <div className="mt-3 text-small">{line}</div>}
-          {actions}
-        </>
-      ) : (
-        <div className="relative mt-4 flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2.5">
-          {line && <div className="-my-px min-w-0 grow basis-96 text-small">{line}</div>}
-          {actions}
-        </div>
-      )}
-    </section>
+    </ResultLayout>
   );
 };

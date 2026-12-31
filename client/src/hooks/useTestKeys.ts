@@ -3,13 +3,11 @@ import { useEffect, useEffectEvent, useRef } from 'react';
 import { useTouch } from './useTouch';
 import { usePlayer } from '../store/player';
 
-import { appInert, isCharacterKey, isInputMethodKey, keepsKeys } from '../lib/focus';
+import { isCharacterKey, reachesPage } from '../lib/focus';
 
 import type { TypingTest } from './useTypingTest';
 
 const LATE_TAP_MS = 500;
-
-const PRESSED = 'a[href], button, input[type="checkbox"]';
 
 export function useTestKeys(test: TypingTest, shown: boolean): void {
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
@@ -36,22 +34,13 @@ export function useTestKeys(test: TypingTest, shown: boolean): void {
   }, [touch, done, practicing]);
 
   const handleKeyDown = useEffectEvent((event: KeyboardEvent): void => {
-    const focused = document.activeElement;
-    const plain = isCharacterKey(event);
-    const isLetterOnControl = plain && event.key !== ' ' && focused?.matches(PRESSED);
-    const kept = isLetterOnControl ? appInert() : keepsKeys(focused);
-    if (!shown || event.defaultPrevented || isInputMethodKey(event) || kept) return;
     const phase = test.phaseRef.current;
+    if (!shown || phase === 'done' || phase === 'abandoned' || !reachesPage(event)) return;
     const tab = event.key === 'Tab' && !event.shiftKey && quickRestart === 'tab';
-    if (phase === 'done' || phase === 'abandoned') {
-      if (plain) event.preventDefault();
-      if (!tab && event.key !== 'Enter') return;
+    if (tab && phase === 'paused') {
       event.preventDefault();
       test.restart();
-    } else if (tab && phase === 'paused') {
-      event.preventDefault();
-      test.restart();
-    } else if (plain) {
+    } else if (isCharacterKey(event)) {
       event.preventDefault();
       if (phase === 'paused') {
         test.resume();
