@@ -92,7 +92,7 @@ type Challenge =
   | { status: 'done'; id: string; kind: TestKind; you: Side; them: Side;   // answered, for its two players
       wins: { you: number; them: number } | null;            // between the two up to this one, null on their first
       rematch: { id: string; turn: 'you' | 'them' } | null } // the one open between the two now, and who types it
-  | { status: 'taken' | 'expired'; id: string; name: string | null };   // the challenger's name. taken is for anyone but its players
+  | { status: 'taken' | 'expired'; id: string; name: string | null; catId: string | null };   // the challenger's. taken is for anyone but its players
 
 type TestChallenge =                      // what a test was typed for, sent and saved with it
   | { id: string; speeds: number[] }      // answers a challenge
