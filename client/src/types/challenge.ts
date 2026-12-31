@@ -26,7 +26,14 @@ export interface DoneChallenge {
   wins: { you: number; them: number } | null;
 }
 
-export type Challenge = OpenChallenge | DoneChallenge | { status: 'waiting'; id: string } | { status: 'taken' | 'expired'; id: string; name: string | null };
+interface ClosedChallenge {
+  status: 'taken' | 'expired';
+  id: string;
+  name: string | null;
+  catId: string | null;
+}
+
+export type Challenge = OpenChallenge | DoneChallenge | { status: 'waiting'; id: string } | ClosedChallenge;
 
 export interface ChallengeAnswer {
   id: string;

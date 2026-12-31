@@ -18,6 +18,7 @@ import type { CatPose } from '../common/CatSprite';
 
 interface ChallengeMessageProps {
   title: string;
+  catId?: string | null;
   pose?: CatPose;
   action?: React.ReactNode;
   children: React.ReactNode;
@@ -29,13 +30,13 @@ const START_A_TEST = (
   </ButtonLink>
 );
 
-const ChallengeMessage: React.FC<ChallengeMessageProps> = ({ title, pose = 'walk', action = START_A_TEST, children }) => {
-  const cat = usePlayer((state) => state.worn) ?? 'miso';
+const ChallengeMessage: React.FC<ChallengeMessageProps> = ({ title, catId = null, pose = 'walk', action = START_A_TEST, children }) => {
+  const worn = usePlayer((state) => state.worn);
   const scale = usePerchScale();
 
   return (
     <PageLayout title="Challenge" phoneBar="brand" showNotices>
-      <PageState art={<CatSprite id={cat} pose={pose} scale={scale} />} title={title} swapsIn actions={action}>
+      <PageState art={<CatSprite id={catId ?? worn ?? 'miso'} pose={pose} scale={scale} />} title={title} swapsIn actions={action}>
         {children}
       </PageState>
     </PageLayout>
@@ -69,13 +70,17 @@ export const ChallengeState: React.FC<ChallengeStateProps> = ({ load, onRetry })
   }
   if (challenge?.status === 'taken') {
     return (
-      <ChallengeMessage title="Someone got here first">
+      <ChallengeMessage title="Someone got here first" catId={challenge.catId}>
         <FriendName name={challenge.name} />'s challenge only works once.
       </ChallengeMessage>
     );
   }
   if (challenge?.status === 'expired') {
-    return <ChallengeMessage title="This challenge ran out">They last a week.</ChallengeMessage>;
+    return (
+      <ChallengeMessage title="This challenge ran out" catId={challenge.catId}>
+        They last a week.
+      </ChallengeMessage>
+    );
   }
   return (
     <PageLayout title="Challenge" phoneBar="brand">
