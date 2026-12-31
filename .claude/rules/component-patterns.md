@@ -38,7 +38,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - Once its result has gone, a test that didn't save stays in the tab's memory beside its account's `sub`, through any sign in or out, until it saves, the server refuses it or a tab deletes that account. Read the list through `unsavedHere`, so no other account or guest sees, counts or saves it.
 - A delete that went through counts as done even when another tab signed the account out before its answer came.
 - A test, a box, a gift or a change tells the other tabs even when it got no answer, since it may have landed. They read the account again, at once on screen or else as they come back.
-- A tab whose own change failed reads the account again at once too, so one that landed shows even when its answer was lost.
+- A tab whose own change failed reads the account again too, so one that landed shows even when its answer was lost. It waits until no change is on its way, so a run of failures takes one read.
 - A tab that hears while it's still reading an account reads it again once that lands, since the answer may be from before the change. That's why `land` ends with `readWhenDue`.
 - A tab also reads the account again as it comes back after 10 minutes unread or a failed change, when Back or Forward restores it from the browser's cache, and when an answer doesn't add up, as after a box on another device.
 - The Shop reads it again on a new day (`readNewDay`), but not while a box that failed may still have brought its cat.
@@ -118,7 +118,7 @@ After a route change, each of these waits for the one before:
 - A page shows one message at a time (`usePageMessage`): a notice, then tests still unsaved once their result has gone, then gifts. None shows while a test runs, so nothing moves the words.
 - A new page has to ask for its message, with `PageLayout`'s `showNotices` or a `Notices` of its own.
 - A control that shows its own line for a failed change (like a Settings row) sends it through `useChangeLine`, which claims the `changeFailed` notice so the line never shows twice. If the control has gone by then, or shows another cat, the page keeps the line.
-- That line says things are back the way they were, so it goes once what it's about changes from anywhere.
+- That line says things are back the way they were, so it goes once what it's about changes from anywhere. That's as narrow as the control, like one setting or whether one cat is out, so news of anything else leaves the line up. For a reset or its Undo, it's every setting in the group. That can take the line away early, but it never leaves it up once a read shows that the reset or Undo landed, even after another pick.
 
 ## Limits
 
