@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { Button } from '../common/Button';
+import { Button, ButtonLink } from '../common/Button';
 import { LiveRegion } from '../common/LiveRegion';
 
 import { useAfterDelay } from '../../hooks/useAfterDelay';
@@ -9,9 +9,24 @@ import { appInert, focusMain, isFocusLost } from '../../lib/focus';
 
 import { ANNOUNCE_DELAY_MS } from '../../constants/config';
 
-import type { PageMessage } from '../../hooks/usePageMessage';
+import type { MessageStep, PageMessage } from '../../hooks/usePageMessage';
 
 let lastRead: PageMessage['key'] = null;
+
+const StepButton: React.FC<{ step: MessageStep }> = ({ step }) => {
+  if ('to' in step) {
+    return (
+      <ButtonLink variant="secondary" size="sm" to={step.to}>
+        {step.label}
+      </ButtonLink>
+    );
+  }
+  return (
+    <Button variant="secondary" size="sm" data-sign-in={step.signIn} aria-disabled={step.waiting} onClick={step.press}>
+      {step.label}
+    </Button>
+  );
+};
 
 interface MessageBoxProps {
   message: PageMessage;
@@ -36,11 +51,7 @@ const MessageBox: React.FC<MessageBoxProps> = ({ message, late }) => {
         <b className="font-medium text-ink">{title}</b>
         {body && ` ${body}`}
       </p>
-      {step && (
-        <Button variant="secondary" size="sm" data-sign-in={step.signIn} aria-disabled={step.waiting} onClick={step.press}>
-          {step.label}
-        </Button>
-      )}
+      {step && <StepButton step={step} />}
     </div>
   );
 };

@@ -1,3 +1,8 @@
+import React from 'react';
+
+import { FriendName } from '../Challenge/FriendName';
+
+import type { ChallengeNews } from '../../types/challenge';
 import type { NoticeKind } from '../../types/notice';
 
 export const CHANGE_FAILED = "That change didn't save, so it's back the way it was.";
@@ -14,6 +19,15 @@ export const GIFT_FAILED = { title: "The gift didn't open.", body: "It's still y
 
 export function unsavedCopy(count: number): { title: string; body: null } {
   return { title: `${count === 1 ? 'An earlier test' : `${count} earlier tests`} didn't save.`, body: null };
+}
+
+export function newsCopy({ kind, name }: ChallengeNews): { title: React.ReactNode; body: null } {
+  const title = (
+    <>
+      <FriendName name={name} /> {kind === 'finished' ? 'finished your challenge.' : 'wants a rematch.'}
+    </>
+  );
+  return { title, body: null };
 }
 
 export function giftCopy(count: number): { title: string; body: string | null } {
