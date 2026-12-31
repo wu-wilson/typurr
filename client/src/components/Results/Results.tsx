@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 
 import { GuestNote } from './GuestNote';
 import { KibbleNews } from './KibbleNews';
@@ -14,7 +14,6 @@ import { usePlayer } from '../../store/player';
 
 import { isFocusLost } from '../../lib/focus';
 
-import type { ShareCard } from './shareCard';
 import type { TestResult } from '../../hooks/useTestResult';
 
 const CLEAR_OF_HEART = 'md:not-has-[.notice-in]:before:min-h-[21px]';
@@ -34,8 +33,7 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
   const worn = usePlayer((state) => state.worn);
   const { input, finishedAt } = result;
   const { wpm, accuracy } = numbersOf(result);
-  const card = useMemo<ShareCard>(() => ({ wpm, accuracy, kind: input, best: view.best, catId: worn, finishedAt }), [wpm, accuracy, input, view.best, worn, finishedAt]);
-  const share = useShareImage(card);
+  const share = useShareImage({ wpm, accuracy, kind: input, best: view.best, catId: worn, finishedAt });
   const { news } = view;
   const guest = news?.kind === 'guest';
   const showGuestNote = usePlayer((state) => guest && state.notice === null);

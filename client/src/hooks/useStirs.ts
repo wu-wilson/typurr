@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 
 import type { CatMove } from '../components/common/catMoves';
 
@@ -37,6 +37,5 @@ export function useStirs(candidates: StirCandidate[], quiet: boolean, every: Sti
     return () => window.clearTimeout(timer);
   }, [stir, turn, least, most]);
 
-  const settle = useCallback(() => setStir(null), []);
-  return { stir, settle };
+  return { stir, settle: () => setStir(null) };
 }

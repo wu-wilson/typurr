@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router';
 
 import { routerEntryIndex } from './useBack';
@@ -85,33 +85,28 @@ export function useCafeNav(): UseCafeNavResult {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  return useMemo(
-    () => ({
-      open: (catId, { replace = false, byRoom = false } = {}) => {
-        const path = `/cafe/${catId}`;
-        pending = placeNow(null);
-        navigate(path, { replace: replace || path === pathname, state: { byRoom } });
-      },
-      close: () => {
-        pending = placeNow(openedBy);
-        navigate('/cafe');
-      },
-    }),
-    [navigate, pathname],
-  );
+  return {
+    open: (catId, { replace = false, byRoom = false } = {}) => {
+      const path = `/cafe/${catId}`;
+      pending = placeNow(null);
+      navigate(path, { replace: replace || path === pathname, state: { byRoom } });
+    },
+    close: () => {
+      pending = placeNow(openedBy);
+      navigate('/cafe');
+    },
+  };
 }
 
 export function useCafeReturn(open: string | null): void {
   const { key } = useLocation();
   const back = useNavigationType() === 'POP';
   const drawn = useRef(false);
-  const entry = useRef(key);
   const openerNow = useOpener(open);
 
   useLayoutEffect(() => {
     const fresh = !drawn.current;
     drawn.current = true;
-    entry.current = key;
     const closedThroughHistory = back && !fresh && !open;
     const place = pending ?? (closedThroughHistory && openedBy && isFocusLost() ? placeNow(openedBy) : null);
     pending = null;
@@ -124,15 +119,14 @@ export function useCafeReturn(open: string | null): void {
     restore({ scroll, focus: open || choosing ? null : place.focus });
   }, [key]);
 
-  useLayoutEffect(
-    () => () => {
-      const scroll = roomFrame() ? scrollNow() : unmetPlace?.scroll;
-      if (!scroll) return;
-      lastLeft = entry.current;
-      leftAt.set(lastLeft, scroll);
-    },
-    [],
-  );
+  const keepScroll = useEffectEvent(() => {
+    const scroll = roomFrame() ? scrollNow() : unmetPlace?.scroll;
+    if (!scroll) return;
+    lastLeft = key;
+    leftAt.set(key, scroll);
+  });
+
+  useLayoutEffect(() => () => keepScroll(), []);
 }
 
 export function useCatReturn(catId: string): void {

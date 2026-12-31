@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect } from 'react';
 
 import { AllMet } from './AllMet';
 import { ShopOffer } from './ShopOffer';
@@ -31,7 +31,7 @@ const ShopMain: React.FC = () => {
   const { shop, left: shopLeft, error, retry } = useShop();
   const { box, open, close } = useShopBox();
   const cats = usePlayer((state) => state.cats);
-  const left = useMemo(() => shopLeft ?? countUnmet(cats), [shopLeft, cats]);
+  const left = shopLeft ?? countUnmet(cats);
   const allMet = left.common + left.rare + left.legendary === 0;
   const today = useToday();
 

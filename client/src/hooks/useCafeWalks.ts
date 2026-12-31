@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import type { Offset } from '../components/common/catMoves';
 import type { CafeSpot } from '../components/Room/cafeLayout';
@@ -40,6 +40,5 @@ export function useCafeWalks(cats: string[], seated: { id: string; spot: CafeSpo
     setWalks([]);
   }
 
-  const end = useCallback((id: string, way: CafeWalk['way']) => setWalks((now) => now.filter((walk) => walk.id !== id || walk.way !== way)), []);
-  return { walks, end };
+  return { walks, end: (id, way) => setWalks((now) => now.filter((walk) => walk.id !== id || walk.way !== way)) };
 }

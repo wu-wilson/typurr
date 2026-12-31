@@ -71,7 +71,7 @@ export function useTypingTest(): TypingTest {
 
   const restart = useCallback(() => start(newRun(kindRef.current, picksRef.current.practiceLetters)), [start]);
 
-  const replay = useCallback(() => start(replayRun(runRef.current)), [start]);
+  const replay = (): void => start(replayRun(runRef.current));
 
   useLayoutEffect(() => {
     kindRef.current = kind;
@@ -119,44 +119,41 @@ export function useTypingTest(): TypingTest {
     return () => window.clearInterval(timer);
   }, [phase, endAtLimit]);
 
-  const type = useCallback(
-    (text: string) => {
-      if (phaseRef.current !== 'ready' && phaseRef.current !== 'running') return;
-      const now = performance.now();
-      const { engine } = runRef.current;
-      let changed = false;
-      for (const char of text.replace(SPACES, ' ')) {
-        const fitsOneLetter = char.length === 1 && !UNTYPED.test(char);
-        if (fitsOneLetter) changed = engine.type(char, now) || changed;
-      }
-      if (changed && phaseRef.current === 'ready') {
-        startedByRef.current = usePlayer.getState().sub;
-        setPhase('running');
-      }
-      if (!endAtLimit(now) && changed) keystrokes.setState((count) => count + 1);
-    },
-    [endAtLimit, keystrokes, setPhase],
-  );
+  const type = (text: string): void => {
+    if (phaseRef.current !== 'ready' && phaseRef.current !== 'running') return;
+    const now = performance.now();
+    const { engine } = runRef.current;
+    let changed = false;
+    for (const char of text.replace(SPACES, ' ')) {
+      const fitsOneLetter = char.length === 1 && !UNTYPED.test(char);
+      if (fitsOneLetter) changed = engine.type(char, now) || changed;
+    }
+    if (changed && phaseRef.current === 'ready') {
+      startedByRef.current = usePlayer.getState().sub;
+      setPhase('running');
+    }
+    if (!endAtLimit(now) && changed) keystrokes.setState((count) => count + 1);
+  };
 
-  const back = useCallback((whole: boolean) => {
+  const back = (whole: boolean): void => {
     if (phaseRef.current !== 'ready' && phaseRef.current !== 'running') return;
     if (runRef.current.engine.back(whole, performance.now())) keystrokes.setState((count) => count + 1);
-  }, [keystrokes]);
+  };
 
-  const touch = useCallback(() => {
+  const touch = (): void => {
     const now = performance.now();
     if (!endAtLimit(now)) runRef.current.engine.touch(now);
-  }, [endAtLimit]);
+  };
 
-  const pause = useCallback(() => {
+  const pause = (): void => {
     if (phaseRef.current !== 'running') return;
     const now = performance.now();
     if (endAtLimit(now)) return;
     runRef.current.engine.pause(now);
     setPhase('paused');
-  }, [endAtLimit, setPhase]);
+  };
 
-  const resume = useCallback(() => {
+  const resume = (): void => {
     if (phaseRef.current !== 'paused') return;
     const now = performance.now();
     const { engine } = runRef.current;
@@ -164,12 +161,12 @@ export function useTypingTest(): TypingTest {
     engine.touch(now);
     setPhase('running');
     inputRef.current?.focus({ preventScroll: true });
-  }, [setPhase]);
+  };
 
-  const focusWords = useCallback(() => {
+  const focusWords = (): void => {
     if (phaseRef.current === 'paused') resume();
     else if (phaseRef.current === 'ready' || phaseRef.current === 'running') inputRef.current?.focus({ preventScroll: true });
-  }, [resume]);
+  };
 
   return { phase, phaseRef, run, result, inputRef, type, back, touch, pause, resume, restart, replay, retrySave, focusWords, keystrokes };
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { readAccount, usePlayer } from '../store/player';
 
@@ -27,10 +27,8 @@ export function useCatPage(id: string): UseCatPageResult {
   const [load, setLoad] = useState<CatLoad | null>(null);
   const [attempt, setAttempt] = useState(0);
 
-  const met = useMemo(() => {
-    const box = cats.findIndex((cat) => cat.id === id);
-    return box < 0 ? null : { metAt: cats[box].metAt, box: box + 1 };
-  }, [cats, id]);
+  const box = cats.findIndex((cat) => cat.id === id);
+  const met = box < 0 ? null : { metAt: cats[box].metAt, box: box + 1 };
   const isMet = met !== null;
 
   useEffect(() => {
@@ -50,8 +48,7 @@ export function useCatPage(id: string): UseCatPageResult {
     };
   }, [id, isMet, testCount, attempt]);
 
-  const retry = useCallback(() => setAttempt((count) => count + 1), []);
   const mine = isMet && load?.id === id ? load : null;
 
-  return { met, together: mine?.together ?? null, error: mine?.error ?? null, retry };
+  return { met, together: mine?.together ?? null, error: mine?.error ?? null, retry: () => setAttempt((count) => count + 1) };
 }

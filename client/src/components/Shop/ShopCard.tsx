@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 
 import { Card } from '../common/Card';
 import { CatPerch } from '../common/CatPerch';
@@ -34,14 +34,13 @@ const ShopPerch: React.FC<ShopPerchProps> = ({ allMet }) => {
   const scale = useMediaQuery('(max-width: 359px)') ? 2 : 3;
   const worn = usePlayer((state) => state.worn);
   const cats = usePlayer((state) => state.cats);
-  const group = useMemo(() => (allMet ? trio(worn, cats) : []), [allMet, worn, cats]);
   let gap = 14;
   if (phone) gap = allMet ? 8 : 20;
 
   return (
     <CatPerch align={phone ? 'center' : 'start'} inset={30} gap={gap}>
       {allMet ? (
-        group.map((id) => <CatSprite key={id} id={id} scale={scale} label={`${catName(id)}, sitting`} />)
+        trio(worn, cats).map((id) => <CatSprite key={id} id={id} scale={scale} label={`${catName(id)}, sitting`} />)
       ) : (
         <>
           <MysteryBox scale={scale} />
