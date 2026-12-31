@@ -17,6 +17,7 @@ export interface Me {
   sub: string;
   name: string | null;
   email: string;
+  challengeName: string | null;
   kibble: number;
   cats: OwnedCat[];
   worn: string | null;
@@ -78,6 +79,10 @@ export interface Shop {
 export interface GiftClaim {
   gift: Gift;
   kibble: number;
+}
+
+export interface ChallengeLink {
+  id: string;
 }
 
 export interface BoxResult {

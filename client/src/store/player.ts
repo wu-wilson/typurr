@@ -15,7 +15,7 @@ import { DEVICE_SETTING_DEFAULTS, SETTING_DEFAULTS } from '../constants/settings
 import { DESKTOP_DEFAULT_TEST, PHONE_DEFAULT_TEST } from '../constants/typing';
 
 import type { RequestOptions } from '../lib/api';
-import type { AccountFile, BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
+import type { AccountFile, BoxResult, ChallengeLink, GiftClaim, Me, SaveTestResult } from '../types/api';
 import type { OwnedCat } from '../types/cat';
 import type { ChallengeAnswer } from '../types/challenge';
 import type { Notice, NoticeKind } from '../types/notice';
@@ -85,6 +85,7 @@ function guestView(): AccountView {
     sub: null,
     name: null,
     email: null,
+    challengeName: null,
     kibble: 0,
     cats: [],
     worn: null,
@@ -384,7 +385,7 @@ async function change(apply: Change, path: string, body: object): Promise<Change
   show();
   try {
     await write(askedIn, path, { method: 'PUT', body });
-  } catch {
+  } catch (err) {
     if (askedIn !== session) return { ok: false, reason: 'stale' };
     const before = onScreen();
     pending = pending.filter((item) => item !== apply);
@@ -393,7 +394,7 @@ async function change(apply: Change, path: string, body: object): Promise<Change
     void readAfterChanges();
     if (replaced) return { ok: false, reason: 'replaced' };
     raiseChangeFailed();
-    return { ok: false, reason: 'failed' };
+    return { ok: false, reason: err instanceof ApiError && err.status === 400 ? 'refused' : 'failed' };
   }
   if (askedIn !== session) return { ok: false, reason: 'stale' };
   pending = pending.filter((item) => item !== apply);
@@ -552,6 +553,19 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     if (changedElsewhere) void refresh();
     return { ok: true, gift: claim.gift };
   },
+
+  makeLink: async (test) => {
+    const askedIn = session;
+    if (!confirmed) return { ok: false, reason: 'stale' };
+    try {
+      const { id } = await write<ChallengeLink>(askedIn, '/api/challenges', { method: 'POST', body: test });
+      return askedIn === session ? { ok: true, id } : { ok: false, reason: 'stale' };
+    } catch {
+      return { ok: false, reason: askedIn === session ? 'failed' : 'stale' };
+    }
+  },
+
+  setChallengeName: (name) => change((me) => ({ ...me, challengeName: name }), '/api/me/challenge-name', { name }),
 
   wear: (catId) => change((me) => ({ ...me, worn: catId }), '/api/me/worn', { catId }),
 

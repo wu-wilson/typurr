@@ -20,6 +20,12 @@ export interface SavedTest {
   previousBest: number | null;
 }
 
+export interface ChallengeTest {
+  clientId: string;
+  words: string[];
+  speeds: number[];
+}
+
 export interface UnsavedTest {
   sub: string;
   input: TestInput;
@@ -35,7 +41,9 @@ export type SaveOutcome = { ok: true; saved: SavedTest; challenge: Challenge | n
 
 type DownloadOutcome = { ok: true; name: string } | { ok: false; reason: 'limited' } | Failed;
 
-export type ChangeOutcome = { ok: true } | { ok: false; reason: 'replaced' } | Failed;
+export type ChangeOutcome = { ok: true } | { ok: false; reason: 'replaced' | 'refused' } | Failed;
+
+export type LinkOutcome = { ok: true; id: string } | Failed;
 
 type GiftOutcome = { ok: true; gift: Gift } | Failed;
 
@@ -63,6 +71,8 @@ export interface PlayerActions {
   resendUnsaved: () => Promise<void>;
   openBox: (kind: 'starter' | 'shop') => Promise<BoxOutcome>;
   claimGift: (id: number) => Promise<GiftOutcome>;
+  makeLink: (test: ChallengeTest) => Promise<LinkOutcome>;
+  setChallengeName: (name: string) => Promise<ChangeOutcome>;
   wear: (catId: string) => Promise<ChangeOutcome>;
   setProfile: (catId: string) => Promise<ChangeOutcome>;
   setOut: (catIds: string[]) => Promise<ChangeOutcome>;
