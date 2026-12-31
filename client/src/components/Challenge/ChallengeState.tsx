@@ -1,4 +1,5 @@
 import React from 'react';
+import { Navigate } from 'react-router';
 
 import { ChallengeResult } from './ChallengeResult';
 import { FriendName } from './FriendName';
@@ -72,9 +73,6 @@ export const ChallengeState: React.FC<ChallengeStateProps> = ({ id, load, onRetr
     );
   }
   if (challenge?.status === 'done') return <ChallengeResult challenge={challenge} />;
-  if (challenge?.status === 'waiting') {
-    return <ChallengeMessage title="Your challenge is waiting">Nobody has typed it yet.</ChallengeMessage>;
-  }
   if (challenge?.status === 'taken') {
     return (
       <ChallengeMessage title="Someone got here first" catId={challenge.catId}>
@@ -91,6 +89,7 @@ export const ChallengeState: React.FC<ChallengeStateProps> = ({ id, load, onRetr
   }
   return (
     <PageLayout title="Challenge" phoneBar="brand">
+      {challenge?.status === 'waiting' && <Navigate to="/challenges" replace />}
       <LoadingLine className="flex flex-1 items-center justify-center pb-12">Getting the challenge ready</LoadingLine>
     </PageLayout>
   );
