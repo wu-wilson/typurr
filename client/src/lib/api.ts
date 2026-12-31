@@ -41,6 +41,10 @@ export function isNetworkDrop(err: unknown): boolean {
   return err instanceof TypeError;
 }
 
+export function mayHaveLanded(err: unknown): boolean {
+  return !(err instanceof ApiError && err.status < 500);
+}
+
 function isTimeout(err: unknown): boolean {
   return err instanceof DOMException && err.name === 'AbortError';
 }

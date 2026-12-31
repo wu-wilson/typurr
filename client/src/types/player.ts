@@ -8,6 +8,8 @@ type AuthStatus = 'loading' | 'unreachable' | 'signedOut' | 'signedIn';
 
 type SignInStatus = 'idle' | 'waiting' | 'signingIn' | 'failed';
 
+type Deletion = 'none' | 'working' | 'gone';
+
 export interface SavedTest {
   record: { wpm: number; raw: number; accuracy: number; best: boolean };
   earned: number;
@@ -29,11 +31,9 @@ type Failed = {
 
 export type SaveOutcome = { ok: true; saved: SavedTest } | { ok: false; reason: 'refused' } | Failed;
 
-type ServerOutcome = { ok: true } | Failed;
-
 type DownloadOutcome = { ok: true; name: string } | { ok: false; reason: 'limited' } | Failed;
 
-export type ChangeOutcome = ServerOutcome | { ok: false; reason: 'replaced' };
+export type ChangeOutcome = { ok: true } | { ok: false; reason: 'replaced' } | Failed;
 
 type GiftOutcome = { ok: true; gift: Gift } | Failed;
 
@@ -42,6 +42,8 @@ export type BoxOutcome = { ok: true; cat: OwnedCat } | { ok: false; reason: 'sho
 export interface PlayerState extends DeviceSettings, Omit<Me, 'sub' | 'email' | 'settings'> {
   auth: AuthStatus;
   signInStatus: SignInStatus;
+  deletion: Deletion;
+  deleteUnanswered: boolean;
   sub: string | null;
   email: string | null;
   settings: Settings;
@@ -68,7 +70,8 @@ export interface PlayerActions {
   cancelSignIn: () => void;
   signOut: () => Promise<void>;
   retrySignOut: () => Promise<void>;
-  deleteAccount: () => Promise<ServerOutcome>;
+  deleteAccount: () => Promise<void>;
+  checkAccount: () => Promise<boolean>;
   download: () => Promise<DownloadOutcome>;
   dismissNotice: (id: number) => void;
   claimNotice: (id: number) => void;
