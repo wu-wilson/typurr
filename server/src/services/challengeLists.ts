@@ -1,4 +1,4 @@
-import { IN_TIME, OPEN_REMATCH, PLAYER_COLUMNS, shownWpm, toPlayer } from './challenges';
+import { IN_TIME, OPEN_REMATCH, PLAYER_COLUMNS, toPlayer } from './challenges';
 import { query, snapshot } from './db';
 
 import { shownName } from '../lib/shownName';
@@ -72,7 +72,7 @@ export async function listChallenges(userId: number): Promise<ChallengeLists> {
       params,
     );
     const { rows: finished } = await query<ListedRow & { your_wpm: number; their_wpm: number }>(
-      `SELECT c.id, ${PLAYER_COLUMNS}, ${shownWpm('yours')} AS your_wpm, ${shownWpm('t')} AS their_wpm
+      `SELECT c.id, ${PLAYER_COLUMNS}, round(yours.wpm) AS your_wpm, round(t.wpm) AS their_wpm
          FROM ((SELECT id, answered_at, challenger_test AS your_test, opponent_id AS their_id, opponent_test AS their_test
                   FROM challenges WHERE challenger_id = $1 AND answered_at IS NOT NULL ORDER BY answered_at DESC LIMIT $2)
                UNION ALL

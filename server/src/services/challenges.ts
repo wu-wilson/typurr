@@ -66,10 +66,6 @@ const OF_THE_SAME_KIND = `challenges c
   JOIN tests mine ON mine.user_id = $1 AND mine.client_id = $2
    AND (mine.mode, mine.length, mine.punctuation, mine.numbers) = (first.mode, first.length, first.punctuation, first.numbers)`;
 
-export function shownWpm(test: string): string {
-  return `round(${test}.wpm)`;
-}
-
 export async function makeLink(userId: number, { clientId, words, speeds }: ChallengeInput): Promise<LinkOutcome> {
   const { rows: tests } = await query<TestKind & { duration_ms: number }>(
     'SELECT mode, length, punctuation, numbers, duration_ms FROM tests WHERE user_id = $1 AND client_id = $2',
@@ -97,7 +93,7 @@ export async function makeLink(userId: number, { clientId, words, speeds }: Chal
 
 async function loadSides(viewerId: number | null, id: string): Promise<Sides | null> {
   const { rows } = await query<SideRow>(
-    `SELECT side.player_id, ${PLAYER_COLUMNS}, ${shownWpm('t')} AS wpm, t.accuracy, side.speeds,
+    `SELECT side.player_id, ${PLAYER_COLUMNS}, round(t.wpm) AS wpm, t.accuracy, side.speeds,
             t.mode, t.length, t.punctuation, t.numbers,
             c.challenger_id, c.words, ${OPEN_REMATCH} AS rematch, ${IN_TIME} AS in_time
        FROM challenges c
@@ -123,8 +119,8 @@ async function loadStanding(youId: number, themId: number, id: string): Promise<
   }>(
     `SELECT score.played, score.you, score.them, rematch.id AS rematch_id, rematch.opponent_id = $1 AS your_turn
        FROM (SELECT count(*) AS played, count(*) FILTER (WHERE winner = $1) AS you, count(*) FILTER (WHERE winner = $2) AS them
-               FROM (SELECT CASE WHEN ${shownWpm('sent')} > ${shownWpm('answer')} THEN c.challenger_id
-                                 WHEN ${shownWpm('sent')} < ${shownWpm('answer')} THEN c.opponent_id END AS winner
+               FROM (SELECT CASE WHEN round(sent.wpm) > round(answer.wpm) THEN c.challenger_id
+                                 WHEN round(sent.wpm) < round(answer.wpm) THEN c.opponent_id END AS winner
                        FROM challenges c
                        JOIN tests sent ON sent.user_id = c.challenger_id AND sent.client_id = c.challenger_test
                        JOIN tests answer ON answer.user_id = c.opponent_id AND answer.client_id = c.opponent_test
