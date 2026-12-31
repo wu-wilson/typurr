@@ -56,8 +56,13 @@ interface Best { mode: Mode; length: number; punctuation: boolean; numbers: bool
 
 interface Gift { id: number; amount: number; message: string | null }   // message is null when there's none
 
+interface ChallengeNews {                 // name is the other player's, null for none
+  id: string; kind: 'finished' | 'rematch'; name: string | null;   // their challenge was answered, or another player's rematch waits for them
+}
+
 interface Me {
   sub: string; name: string | null; email: string;   // name is Google's given_name, or its name
+  challengeName: string | null;           // what other players see: the name they chose, or the first word of Google's, null for neither
   kibble: number;
   cats: OwnedCat[];                       // oldest first
   worn: string | null; profile: string | null;
@@ -67,6 +72,8 @@ interface Me {
   bests: Best[];                          // one per combination with a test
   testCount: number; timeTypedMs: number;
   gifts: Gift[];                          // not claimed yet, oldest given first: its own, and everyone's since it was made
+  challengeNews: ChallengeNews[];         // the latest 20 the player hasn't opened, oldest first
+  challengeTurns: number;                 // open rematches for them to type, opened or not, 50 at most like the list
 }
 
 interface TestKind { mode: Mode; length: number; punctuation: boolean; numbers: boolean }
@@ -90,6 +97,19 @@ type Challenge =
 type TestChallenge =                      // what a test was typed for, sent and saved with it
   | { id: string; speeds: number[] }      // answers a challenge
   | { rematchOf: string; words: string[]; speeds: number[] };   // sends the other player of a finished one a rematch
+
+interface ListedChallenge {               // name and catId are the other player's, as in a Side
+  id: string; name: string | null; catId: string | null;
+}
+
+interface ChallengeLists {                // each list newest first, 50 at most
+  yourTurn: ListedChallenge[];            // open rematches for them to type
+  waiting: (ListedChallenge & {           // their own open ones
+    rematch: boolean;                     // false for a link, which has no other player yet, so no name or cat
+    expiresAt: string;
+  })[];
+  finished: (ListedChallenge & { wpm: { you: number; them: number } })[];   // whole, so the higher one wins and equal ones tie
+}
 
 interface ServerResult {
   status: 'saved' | 'refused' | 'duplicate';   // refused saves nothing and zeroes the rest. duplicate returns the first result
@@ -119,11 +139,13 @@ Any change can carry `sub: string` beside the fields below, the `Me.sub` of the 
 | `POST /api/boxes` | `{ requestId, kind: 'starter' \| 'shop' }` | `{ cat: OwnedCat, kibble, worn }`. 409 `{ error, kibble }` when kibble is short, 409 when no starter box is left or every cat is met |
 | `POST /api/gifts/:id/claim` | `{}` | `{ gift: Gift, kibble }`, the same again for a gift already claimed. 404 for a gift that isn't the account's own or one to everyone since it was made, and 400 for an id that isn't a positive `integer` |
 | `POST /api/challenges` | `{ clientId, words, speeds }` | `{ id }`, a link for one of the account's saved tests. Until someone answers it, asking again gives the same one with a new week. 404 when the account has no such test, and 400 when the words don't fit its kind or the speeds aren't one for each second |
+| `GET /api/challenges` | | `ChallengeLists` |
 | `GET /api/challenges/:id` | | `Challenge`, signed out too. 404 for an unknown or malformed id and for an unanswered rematch between two other players, and 401 for an unanswered rematch opened signed out |
 | `PUT /api/challenges/:id/seen` | `{}` | 204. 404 when it isn't news for the account, as `seen` in the table has it, and 400 for a malformed id |
 | `PUT /api/me/worn` | `{ catId }` | 204, 404 when not owned |
 | `PUT /api/me/profile` | `{ catId }` | 204, 404 when not owned |
 | `PUT /api/me/out` | `{ out: string[] }`, eight at most, each once, seat order | 204, 404 when one isn't owned |
+| `PUT /api/me/challenge-name` | `{ name }`, 1 to 24 characters once tidied | 204, and other players see it at once, on old challenges too. 400 for one that isn't a name, like a link, markup, an emoji or only spaces |
 | `PUT /api/me/settings` | `{ settings: Partial<Record<keyof Settings, value \| null>> }` | 204. A null removes a key |
 | `GET /api/account/export` | | the file, below |
 | `DELETE /api/account` | `{}` | 204 and clears the cookie. Its sessions, cats, tests, challenges, own gifts and claims go with it |
@@ -158,4 +180,4 @@ On a cat page, `testsTogether` counts tests worn with that cat across every mode
 
 ## The file
 
-`Download my data` writes `{ format: 'typurr', version: 1, account, tests, cats, kibble, worn, profile, seats, settings, gifts }`. `account` is `{ sub, name, email, timeZone, createdAt }`, `tests` are the saved tests with their results and `finishedAt`, `cats` are `OwnedCat`s and `seats` lists cat ids in seat order. `gifts` are every gift the account received, oldest given first, each `{ amount, message, givenAt, claimedAt }` with `claimedAt` null while it waits. Nothing reads a file back in.
+`Download my data` writes `{ format: 'typurr', version: 1, account, tests, cats, kibble, worn, profile, seats, settings, gifts, challenges }`. `account` is `{ sub, name, email, chosenName, timeZone, createdAt }`, with `chosenName` null until the player chooses one, `tests` are the saved tests with their results and `finishedAt`, `cats` are `OwnedCat`s and `seats` lists cat ids in seat order. `gifts` are every gift the account received, oldest given first, each `{ amount, message, givenAt, claimedAt }` with `claimedAt` null while it waits. `challenges` are every challenge it sent, and every one it answered or was sent as a rematch, oldest first, each `{ sent, name, clientId, speeds, createdAt, answered }`. `name` is all it says of the other player, `clientId` is the account's own test in `tests`, and that and its `speeds` are null until it types. The words are left out, since they're random picks from the app's own list, and so is the `id`, which would let anyone with the file open an unused link. Nothing reads a file back in.

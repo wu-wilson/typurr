@@ -3,11 +3,13 @@ import { Router } from 'express';
 import { accountLimiter, readLimiter, settingsLimiter } from '../middleware/rateLimiter';
 import { sessionOf } from '../middleware/session';
 import { CatChoiceBodySchema } from '../schemas/catChoiceBody';
+import { ChallengeNameBodySchema } from '../schemas/challengeNameBody';
 import { SeatsBodySchema } from '../schemas/seatsBody';
 import { SettingsPatchBodySchema } from '../schemas/settingsPatchBody';
 import { chooseCat, seatCats } from '../services/cats';
 import { getMe } from '../services/me';
 import { patchSettings } from '../services/settings';
+import { chooseName } from '../services/users';
 
 import { parseInput } from '../lib/parseInput';
 
@@ -43,6 +45,13 @@ meRouter.put('/me/out', accountLimiter, async (req, res) => {
     res.status(404).json({ error: 'Cat not found' });
     return;
   }
+  res.status(204).end();
+});
+
+meRouter.put('/me/challenge-name', accountLimiter, async (req, res) => {
+  const { userId } = sessionOf(res);
+  const { name } = parseInput(ChallengeNameBodySchema, req.body, 'name');
+  await chooseName(userId, name);
   res.status(204).end();
 });
 

@@ -1,9 +1,11 @@
 import { loadOwnedCats, toOwnedCat } from './cats';
+import { loadChallengeRecords } from './challengeLists';
 import { query, snapshot } from './db';
 import { loadReceivedGifts } from './gifts';
 import { countKibble, loadAccount } from './users';
 
 import type { OwnedCat } from './cats';
+import type { ChallengeRecord } from './challengeLists';
 import type { GiftRecord } from './gifts';
 import type { Mode } from '../constants';
 
@@ -34,7 +36,7 @@ interface TestRecord {
 interface AccountFile {
   format: 'typurr';
   version: 1;
-  account: { sub: string; name: string | null; email: string; timeZone: string; createdAt: string };
+  account: { sub: string; name: string | null; email: string; chosenName: string | null; timeZone: string; createdAt: string };
   tests: TestRecord[];
   cats: OwnedCat[];
   kibble: number;
@@ -43,6 +45,7 @@ interface AccountFile {
   seats: string[];
   settings: Record<string, unknown>;
   gifts: GiftRecord[];
+  challenges: ChallengeRecord[];
 }
 
 export async function exportAccount(userId: number): Promise<AccountFile> {
@@ -67,6 +70,7 @@ export async function exportAccount(userId: number): Promise<AccountFile> {
         sub: account.sub,
         name: account.name,
         email: account.email,
+        chosenName: account.chosenName,
         timeZone: account.timeZone,
         createdAt: account.createdAt,
       },
@@ -81,6 +85,7 @@ export async function exportAccount(userId: number): Promise<AccountFile> {
         .map((cat) => cat.id),
       settings: account.settings,
       gifts: await loadReceivedGifts(userId),
+      challenges: await loadChallengeRecords(userId),
     };
   });
 }

@@ -1,12 +1,16 @@
 import { loadOwnedCats, toOwnedCat } from './cats';
+import { loadChallengeNews } from './challengeLists';
 import { query, snapshot } from './db';
 import { loadUnclaimedGifts } from './gifts';
 import { earnsLeftToday } from './tests';
 import { countKibble, loadAccount } from './users';
 
+import { shownName } from '../lib/shownName';
+
 import { STARTER_BOXES } from '../constants';
 
 import type { OwnedCat } from './cats';
+import type { ChallengeNews } from './challengeLists';
 import type { Gift } from './gifts';
 import type { Account } from './users';
 import type { Mode } from '../constants';
@@ -19,7 +23,8 @@ interface Best {
   wpm: number;
 }
 
-interface Me extends Omit<Account, 'timeZone' | 'createdAt'> {
+interface Me extends Omit<Account, 'chosenName' | 'timeZone' | 'createdAt'>, ChallengeNews {
+  challengeName: string | null;
   kibble: number;
   cats: OwnedCat[];
   startersLeft: number;
@@ -32,7 +37,7 @@ interface Me extends Omit<Account, 'timeZone' | 'createdAt'> {
 
 export async function getMe(userId: number): Promise<Me> {
   return snapshot(async () => {
-    const { timeZone, createdAt, ...account } = await loadAccount(userId);
+    const { chosenName, timeZone, createdAt, ...account } = await loadAccount(userId);
     const cats = await loadOwnedCats(userId);
     const { rows: combos } = await query<{
       mode: Mode;
@@ -50,6 +55,7 @@ export async function getMe(userId: number): Promise<Me> {
     );
     return {
       ...account,
+      challengeName: shownName(chosenName, account.name),
       kibble: await countKibble(userId),
       cats: cats.map(toOwnedCat),
       startersLeft: STARTER_BOXES.length - cats.filter((cat) => cat.starter_slot !== null).length,
@@ -58,6 +64,7 @@ export async function getMe(userId: number): Promise<Me> {
       testCount: combos.reduce((sum, combo) => sum + combo.tests, 0),
       timeTypedMs: combos.reduce((sum, combo) => sum + combo.typed_ms, 0),
       gifts: await loadUnclaimedGifts(userId),
+      ...(await loadChallengeNews(userId)),
     };
   });
 }

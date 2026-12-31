@@ -11,9 +11,12 @@ import type { TestKind } from '../lib/challengeInput';
 import type { ChallengeInput } from '../schemas/challengeBody';
 import type { AnswerInput, RematchInput } from '../schemas/testBody';
 
-interface Side {
+export interface Player {
   name: string | null;
   catId: string | null;
+}
+
+interface Side extends Player {
   wpm: number;
   accuracy: number;
   speeds: number[];
@@ -30,11 +33,14 @@ export type Challenge =
   | ({ status: 'done'; id: string; kind: TestKind; you: Side; them: Side } & Standing)
   | { status: 'taken' | 'expired'; id: string; name: string | null };
 
-interface SideRow extends TestKind {
-  player_id: number;
+export interface PlayerRow {
   challenge_name: string | null;
   google_name: string | null;
   cat_id: string | null;
+}
+
+interface SideRow extends PlayerRow, TestKind {
+  player_id: number;
   wpm: number;
   accuracy: number;
   speeds: number[];
@@ -51,8 +57,9 @@ interface Sides {
 
 type LinkOutcome = { status: 'made'; id: string } | { status: 'noTest' } | { status: 'refused' };
 
-const IN_TIME = `c.created_at > now() - interval '${CHALLENGE_DAYS} days'`;
-const OPEN_REMATCH = 'c.opponent_id IS NOT NULL AND c.answered_at IS NULL';
+export const IN_TIME = `c.created_at > now() - interval '${CHALLENGE_DAYS} days'`;
+export const OPEN_REMATCH = 'c.opponent_id IS NOT NULL AND c.answered_at IS NULL';
+export const PLAYER_COLUMNS = 'u.challenge_name, u.name AS google_name, COALESCE(t.cat_id, u.worn_cat_id) AS cat_id';
 const BETWEEN_THE_TWO = '(c.challenger_id, c.opponent_id) IN (($1::integer, $2::integer), ($2, $1))';
 const OF_THE_SAME_KIND = `challenges c
   JOIN tests first ON first.user_id = c.challenger_id AND first.client_id = c.challenger_test
@@ -86,8 +93,8 @@ export async function makeLink(userId: number, { clientId, words, speeds }: Chal
 
 async function loadSides(viewerId: number | null, id: string): Promise<Sides | null> {
   const { rows } = await query<SideRow>(
-    `SELECT side.player_id, u.challenge_name, u.name AS google_name, COALESCE(t.cat_id, u.worn_cat_id) AS cat_id,
-            round(t.wpm) AS wpm, t.accuracy, side.speeds, t.mode, t.length, t.punctuation, t.numbers,
+    `SELECT side.player_id, ${PLAYER_COLUMNS}, round(t.wpm) AS wpm, t.accuracy, side.speeds,
+            t.mode, t.length, t.punctuation, t.numbers,
             c.challenger_id, c.words, ${OPEN_REMATCH} AS rematch, ${IN_TIME} AS in_time
        FROM challenges c
       CROSS JOIN LATERAL (VALUES (c.challenger_id, c.challenger_test, c.challenger_speeds),
@@ -134,14 +141,12 @@ function toKind({ mode, length, punctuation, numbers }: SideRow): TestKind {
   return { mode, length, punctuation, numbers };
 }
 
+export function toPlayer(row: PlayerRow): Player {
+  return { name: shownName(row.challenge_name, row.google_name), catId: row.cat_id };
+}
+
 function toSide(row: SideRow): Side {
-  return {
-    name: shownName(row.challenge_name, row.google_name),
-    catId: row.cat_id,
-    wpm: row.wpm,
-    accuracy: row.accuracy,
-    speeds: row.speeds,
-  };
+  return { ...toPlayer(row), wpm: row.wpm, accuracy: row.accuracy, speeds: row.speeds };
 }
 
 function toOpen(id: string, challenger: SideRow): Challenge {

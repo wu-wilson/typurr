@@ -14,6 +14,7 @@ export interface Account {
   sub: string;
   name: string | null;
   email: string;
+  chosenName: string | null;
   timeZone: string;
   createdAt: string;
   settings: Record<string, unknown>;
@@ -53,13 +54,14 @@ export async function loadAccount(userId: number): Promise<Account> {
     google_sub: string;
     name: string | null;
     email: string;
+    challenge_name: string | null;
     time_zone: string;
     created_at: Date;
     settings: Record<string, unknown>;
     worn_cat_id: string | null;
     profile_cat_id: string | null;
   }>(
-    `SELECT google_sub, name, email, time_zone, created_at, settings, worn_cat_id, profile_cat_id
+    `SELECT google_sub, name, email, challenge_name, time_zone, created_at, settings, worn_cat_id, profile_cat_id
        FROM users WHERE id = $1`,
     [userId],
   );
@@ -69,12 +71,18 @@ export async function loadAccount(userId: number): Promise<Account> {
     sub: row.google_sub,
     name: row.name,
     email: row.email,
+    chosenName: row.challenge_name,
     timeZone: row.time_zone,
     createdAt: row.created_at.toISOString(),
     settings: Object.fromEntries(Object.entries(row.settings).filter(([key]) => SETTING_KEYS.has(key))),
     worn: row.worn_cat_id,
     profile: row.profile_cat_id,
   };
+}
+
+export async function chooseName(userId: number, name: string): Promise<void> {
+  const { rowCount } = await query('UPDATE users SET challenge_name = $2 WHERE id = $1', [userId, name]);
+  if (rowCount === 0) throw new HttpError(401, 'Not signed in');
 }
 
 export async function updateTimeZone(userId: number, zone: string): Promise<void> {
