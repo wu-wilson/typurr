@@ -52,6 +52,7 @@ For kibble, run `INSERT INTO kibble_gifts (amount) VALUES (500);` in the same `p
 - Resetting a group of settings, or undoing that, saves all of it or puts all of it back with a line.
 - A 401 on any call after the first load lands signed out with "You were signed out.", or "Your account is gone." after a delete that got no answer, and the result of a test it caught says it wasn't saved instead.
 - Sign out lands on a guest's Type screen, Delete my account on the deleted page with three boxes waiting, and other open tabs sign out too.
-- A delete the server refuses, or one pressed offline, says the account wasn't deleted. One whose answer is lost says we couldn't tell, even after leaving the page and coming back, until Try again deletes it, Keep my account finds it still there, or either shows the deleted page because it's gone.
+- A delete the server refuses with a 4xx, or one pressed offline, says the account wasn't deleted, and after leaving the page asks for the typed word again.
+- A delete that gets a 5xx or no answer says we couldn't tell, even after leaving the page and coming back. Try again deletes the account or finds it gone, and Keep my account closes the box once it's sure, up to 30 seconds after the delete. Left alone, the box settles by itself then.
 - An account whose `time_zone` Postgres doesn't know, like `US/Pacific-New`, still opens, its day in UTC until a test or a sign in sends a zone Postgres knows.
 - Download my data saves the account's file, up to 5 times an hour, and past that says to try again in an hour. Reduce motion and Sound stay on the device.

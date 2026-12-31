@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { api, ApiError, isNetworkDrop } from '../lib/api';
+import { api, ApiError, isNetworkDrop, mayHaveLanded } from '../lib/api';
 import { bestFor, withBest } from '../lib/bests';
 import { saveFile } from '../lib/file';
 import { choicesOf } from '../lib/settings';
@@ -33,6 +33,7 @@ const COOKIE_LOCK = 'typurr:cookie';
 const AFTER_ANY_SIGN_IN: LockOptions = { mode: 'shared' };
 const NEVER_DURING_SIGN_IN: LockOptions = { mode: 'shared', ifAvailable: true };
 const REFRESH_AFTER_MS = 10 * 60_000;
+const DELETE_OVER_MS = 30_000;
 const GUEST = null;
 const UNREAD = 0;
 
@@ -46,6 +47,7 @@ let pending: Change[] = [];
 let queue: Promise<unknown> = Promise.resolve();
 let boxRequestIds: Partial<Record<'starter' | 'shop', string>> = {};
 let readAt = UNREAD;
+let deleteOverAt = 0;
 let noticeId = 0;
 let displaced: { by: number; notice: Notice } | null = null;
 let boxReveals = 0;
@@ -143,6 +145,7 @@ function endSession(): void {
   pending = [];
   queue = Promise.resolve();
   boxRequestIds = {};
+  deleteOverAt = 0;
   unrevealedCat = null;
 }
 
@@ -224,8 +227,7 @@ function write<T>(askedIn: number, path: string, options: RequestOptions): Promi
       },
       (err: unknown) => {
         if (askedIn === session) readAt = UNREAD;
-        const mayHaveLanded = !(err instanceof ApiError);
-        if (mayHaveLanded) tellTabs();
+        if (mayHaveLanded(err)) tellTabs();
         throw err;
       },
     ),
@@ -249,6 +251,7 @@ async function withCookieLock<T>(options: LockOptions, send: (cookieFree: boolea
 
 async function refresh(): Promise<boolean> {
   const askedIn = session;
+  const askedAt = performance.now();
   readAt = Date.now();
   let me: Me;
   try {
@@ -263,7 +266,8 @@ async function refresh(): Promise<boolean> {
     return false;
   }
   updateMe(() => me);
-  usePlayer.setState({ deleteUnanswered: false });
+  if (askedAt < deleteOverAt) readAt = UNREAD;
+  else usePlayer.setState({ deleteUnanswered: false });
   return true;
 }
 
@@ -316,8 +320,10 @@ async function sendDelete(askedIn: number): Promise<void> {
   try {
     await call('/api/account', { method: 'DELETE', body: {} });
   } catch (err) {
-    const mayHaveLanded = !(err instanceof ApiError);
-    if (mayHaveLanded && askedIn === session) usePlayer.setState({ deleteUnanswered: true });
+    if (mayHaveLanded(err) && askedIn === session) {
+      deleteOverAt = performance.now() + DELETE_OVER_MS;
+      usePlayer.setState({ deleteUnanswered: true });
+    }
     throw err;
   }
 }
@@ -596,18 +602,23 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       });
     } catch {
       if (askedIn !== session) return;
-      set({ deletion: 'failed' });
+      set({ deletion: 'none' });
       if (!get().deleteUnanswered) return;
       readAt = UNREAD;
+      window.setTimeout(readWhenDue, DELETE_OVER_MS);
       tabs?.postMessage({ kind: 'accountChanged' } satisfies TabEvent);
       return;
     }
     accountGone(sub, askedIn);
   },
 
-  keepAccount: async () => {
-    const stillHere = !get().deleteUnanswered || (await refresh());
-    if (stillHere) set({ deletion: 'none' });
+  checkAccount: async () => {
+    const askedIn = session;
+    while (askedIn === session && (await refresh())) {
+      if (!get().deleteUnanswered) return true;
+      await new Promise((resume) => setTimeout(resume, deleteOverAt - performance.now()));
+    }
+    return false;
   },
 
   download: async () => {

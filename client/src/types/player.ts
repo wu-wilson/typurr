@@ -8,7 +8,7 @@ type AuthStatus = 'loading' | 'unreachable' | 'signedOut' | 'signedIn';
 
 type SignInStatus = 'idle' | 'waiting' | 'signingIn' | 'failed';
 
-type Deletion = 'none' | 'working' | 'failed' | 'gone';
+type Deletion = 'none' | 'working' | 'gone';
 
 export interface SavedTest {
   record: { wpm: number; raw: number; accuracy: number; best: boolean };
@@ -71,7 +71,7 @@ export interface PlayerActions {
   signOut: () => Promise<void>;
   retrySignOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
-  keepAccount: () => Promise<void>;
+  checkAccount: () => Promise<boolean>;
   download: () => Promise<DownloadOutcome>;
   dismissNotice: (id: number) => void;
   claimNotice: (id: number) => void;

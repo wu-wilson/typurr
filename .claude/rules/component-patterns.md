@@ -38,9 +38,11 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - Once its result has gone, a test that didn't save stays in the tab's memory beside its account's `sub`, through any sign in or out, until it saves, the server refuses it or a tab deletes that account. Read the list through `unsavedHere`, so no other account or guest sees, counts or saves it.
 - A delete that went through counts as done even when another tab signed the account out before its answer came.
 - A delete reads the account first, so one pressed offline or after its session ended is never sent. That's why a 401 after a delete that got no answer (`deleteUnanswered`) means the account is gone, whichever request gets it.
-- Until a read answers, nothing says what became of that delete. Its box says so and stays, even after the player leaves the page, and Keep my account closes it only once the account has been read.
+- Only a 4xx proves a change didn't land (`mayHaveLanded`). The server also answers 503 when it loses Postgres after a commit, so that counts as no answer too.
+- A read that finds the account settles such a delete only once it can't still be running. `DELETE_OVER_MS` is twice the server's 5s connect timeout and 10s `statement_timeout`, for the session's query and the delete's. The account is read again then, and Keep my account waits for it.
+- Until it's settled, the delete's box says we couldn't tell and stays, even after the player leaves the page. One that surely failed closes with the page, so the next try asks for the typed word.
 - Meanwhile a sign in from another tab may have made the account again, with the same `sub`. So `follow` lands a guest first, and everything that starts over when `sub` changes does.
-- A test, a box, a gift, a change or a delete tells the other tabs even when it got no answer, since it may have landed. They read the account again, at once on screen or else as they come back.
+- A test, a box, a gift, a change or a delete tells the other tabs even when it got no answer or a 5xx, since it may have landed. They read the account again, at once on screen or else as they come back.
 - A tab whose own change failed reads the account again at once too, so one that landed shows even when its answer was lost.
 - A tab that hears while it's still reading an account reads it again once that lands, since the answer may be from before the change. That's why `land` ends with `readWhenDue`.
 - A tab also reads the account again as it comes back after 10 minutes unread or a failed change, when Back or Forward restores it from the browser's cache, and when an answer doesn't add up, as after a box on another device.

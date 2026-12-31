@@ -17,6 +17,8 @@ import { counted, listed } from '../../lib/format';
 
 import { ANNOUNCE_DELAY_MS, FIREFOX } from '../../constants/config';
 
+type Stage = 'closed' | 'confirming' | 'asked';
+
 function useDeleteCopy(): string {
   const { name, cats, kibble, tests } = usePlayer(
     useShallow((state) => ({ name: state.name, cats: state.cats.length, kibble: state.kibble, tests: state.testCount })),
@@ -29,11 +31,11 @@ function useDeleteCopy(): string {
 }
 
 export const DeleteAccount: React.FC = () => {
-  const deletion = usePlayer((state) => state.deletion);
+  const working = usePlayer((state) => state.deletion === 'working');
   const unanswered = usePlayer((state) => state.deleteUnanswered);
   const deleteAccount = usePlayer((state) => state.deleteAccount);
-  const keepAccount = usePlayer((state) => state.keepAccount);
-  const [confirming, setConfirming] = useState(false);
+  const checkAccount = usePlayer((state) => state.checkAccount);
+  const [stage, setStage] = useState<Stage>('closed');
   const [checking, setChecking] = useState(false);
   const [checks, setChecks] = useState(0);
   const readable = useAfterDelay(true, ANNOUNCE_DELAY_MS);
@@ -41,11 +43,11 @@ export const DeleteAccount: React.FC = () => {
   const boxRef = useRef<HTMLDivElement>(null);
   const copy = useDeleteCopy();
   const copyId = useId();
-  const boxed = confirming || deletion !== 'none';
-  const working = deletion === 'working';
+  if (stage === 'closed' && (working || unanswered)) setStage('asked');
+  const boxed = stage !== 'closed';
   const busy = working || checking;
-  const failed = deletion === 'failed';
-  if (failed && confirming) setConfirming(false);
+  const failed = stage === 'asked' && !working;
+  const unsure = unanswered || checking;
 
   const focusBox = (): void => {
     boxRef.current?.focus();
@@ -62,11 +64,19 @@ export const DeleteAccount: React.FC = () => {
 
   const handleKeep = async (): Promise<void> => {
     if (busy) return;
-    setConfirming(false);
-    setChecking(unanswered);
-    await keepAccount();
-    setChecking(false);
-    setChecks((count) => count + 1);
+    if (unanswered) {
+      setChecking(true);
+      const stillHere = await checkAccount();
+      setChecking(false);
+      setChecks((count) => count + 1);
+      if (!stillHere) return;
+    }
+    setStage('closed');
+  };
+
+  const handleDelete = async (): Promise<void> => {
+    await deleteAccount();
+    setStage('asked');
   };
 
   useEscape(handleKeep, boxed);
@@ -75,7 +85,7 @@ export const DeleteAccount: React.FC = () => {
   if (!boxed) {
     return (
       <SettingRow title="Delete my account" help="Everything in your account, for good.">
-        <Button ref={buttonRef} variant="danger" size="sm" onClick={() => setConfirming(true)}>
+        <Button ref={buttonRef} variant="danger" size="sm" onClick={() => setStage('confirming')}>
           Delete my account
         </Button>
       </SettingRow>
@@ -98,12 +108,12 @@ export const DeleteAccount: React.FC = () => {
       <p className="text-body font-medium text-err">Delete my account</p>
       <div className="text-ui text-ink-2 wrap-anywhere">
         <LiveRegion>
-          {failed && unanswered && (
+          {failed && unsure && (
             <Message key={checks} title="We couldn't tell if your account was deleted." className={readable ? '' : 'invisible'}>
               Check your connection and try again.
             </Message>
           )}
-          {failed && !unanswered && (
+          {failed && !unsure && (
             <Message title="Your account wasn't deleted." className={readable ? '' : 'invisible'}>
               Nothing changed, everything's still here. Try again in a moment.
             </Message>
@@ -111,11 +121,11 @@ export const DeleteAccount: React.FC = () => {
         </LiveRegion>
         {!failed && <p id={copyId} className="text-pretty">{copy}</p>}
       </div>
-      {confirming ? (
-        <DeleteForm working={working} onDelete={deleteAccount} keep={keep} />
+      {stage === 'confirming' ? (
+        <DeleteForm working={working} onDelete={handleDelete} keep={keep} />
       ) : (
         <div className="mt-1.5 flex flex-wrap items-center gap-3.5">
-          <Button variant="danger" size="sm" aria-disabled={busy} onClick={deleteAccount}>
+          <Button variant="danger" size="sm" aria-disabled={busy} onClick={handleDelete}>
             {working ? 'Deleting' : 'Try again'}
           </Button>
           {keep}

@@ -25,7 +25,7 @@ paths:
 ## Database
 
 - Parameterized SQL only (`$1`, `$2`) through `query` in `services/db.ts`, with no ORM. Pass lists as arrays (`= ANY($2::text[])`, `array_position($2::text[], cat_id)`).
-- The pool is `max: 10`, with a 5s connect timeout, a 10s `statement_timeout`, a 15s client `query_timeout`, a 10s `idle_in_transaction_session_timeout` so a lost connection can't keep an account locked, and every session in UTC. Its type parsers return `bigint` and `numeric` as numbers and `date` as its `YYYY-MM-DD` text.
+- The pool is `max: 10`, with a 5s connect timeout, a 10s `statement_timeout`, a 15s client `query_timeout`, a 10s `idle_in_transaction_session_timeout` so a lost connection can't keep an account locked, and every session in UTC. The client's `DELETE_OVER_MS` is worked out from the first two. Its type parsers return `bigint` and `numeric` as numbers and `date` as its `YYYY-MM-DD` text.
 - `transaction(work)` runs writes in one read committed transaction, and `snapshot(read)` runs a request's reads in one read-only repeatable read snapshot so separate queries agree. Every `query` inside joins it through `AsyncLocalStorage`.
 - A write that saves a test, opens a box, claims a gift or changes an account's seats calls `lockUser` first (`SELECT ... FOR NO KEY UPDATE`, which a sign in's foreign key check needn't wait for), so writers take turns. Wearing a cat, picking the profile cat and patching settings are one `UPDATE` each, which takes the same row lock.
 - `countKibble` counts the balance from indexes (tests with an earning slot, claimed gifts by the claims' key, cats with no starter slot), inside the caller's transaction or snapshot.
