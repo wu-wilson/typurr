@@ -58,6 +58,7 @@ interface Gift { id: number; amount: number; message: string | null }   // messa
 
 interface Me {
   sub: string; name: string | null; email: string;   // name is Google's given_name, or its name
+  challengeName: string | null;           // what other players see: the name they chose, or the first word of Google's, null for neither
   kibble: number;
   cats: OwnedCat[];                       // oldest first
   worn: string | null; profile: string | null;
@@ -124,6 +125,7 @@ Any change can carry `sub: string` beside the fields below, the `Me.sub` of the 
 | `PUT /api/me/worn` | `{ catId }` | 204, 404 when not owned |
 | `PUT /api/me/profile` | `{ catId }` | 204, 404 when not owned |
 | `PUT /api/me/out` | `{ out: string[] }`, eight at most, each once, seat order | 204, 404 when one isn't owned |
+| `PUT /api/me/challenge-name` | `{ name }`, 1 to 24 characters once tidied | 204, and other players see it at once, on old challenges too. 400 for one that isn't a name, like a link, markup, an emoji or only spaces |
 | `PUT /api/me/settings` | `{ settings: Partial<Record<keyof Settings, value \| null>> }` | 204. A null removes a key |
 | `GET /api/account/export` | | the file, below |
 | `DELETE /api/account` | `{}` | 204 and clears the cookie. Its sessions, cats, tests, challenges, own gifts and claims go with it |

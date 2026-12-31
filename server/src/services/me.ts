@@ -4,6 +4,8 @@ import { loadUnclaimedGifts } from './gifts';
 import { earnsLeftToday } from './tests';
 import { countKibble, loadAccount } from './users';
 
+import { shownName } from '../lib/shownName';
+
 import { STARTER_BOXES } from '../constants';
 
 import type { OwnedCat } from './cats';
@@ -19,7 +21,8 @@ interface Best {
   wpm: number;
 }
 
-interface Me extends Omit<Account, 'timeZone' | 'createdAt'> {
+interface Me extends Omit<Account, 'chosenName' | 'timeZone' | 'createdAt'> {
+  challengeName: string | null;
   kibble: number;
   cats: OwnedCat[];
   startersLeft: number;
@@ -32,7 +35,7 @@ interface Me extends Omit<Account, 'timeZone' | 'createdAt'> {
 
 export async function getMe(userId: number): Promise<Me> {
   return snapshot(async () => {
-    const { timeZone, createdAt, ...account } = await loadAccount(userId);
+    const { chosenName, timeZone, createdAt, ...account } = await loadAccount(userId);
     const cats = await loadOwnedCats(userId);
     const { rows: combos } = await query<{
       mode: Mode;
@@ -50,6 +53,7 @@ export async function getMe(userId: number): Promise<Me> {
     );
     return {
       ...account,
+      challengeName: shownName(chosenName, account.name),
       kibble: await countKibble(userId),
       cats: cats.map(toOwnedCat),
       startersLeft: STARTER_BOXES.length - cats.filter((cat) => cat.starter_slot !== null).length,
