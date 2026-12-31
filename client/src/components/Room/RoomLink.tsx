@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { Link } from 'react-router';
 
 import { openInPlace } from '../../hooks/useCafeNav';
+import { usePressOutside } from '../../hooks/usePressOutside';
 
 import { focusMain, isFocusLost } from '../../lib/focus';
 
@@ -75,12 +76,7 @@ export const RoomLink: React.FC<RoomLinkProps> = ({ to, label, tag, style, child
     return () => view.removeEventListener('scroll', handleScroll);
   }, [fitTag]);
 
-  useEffect(() => {
-    if (!named) return;
-    const clear = (): void => setNamed(false);
-    document.addEventListener('pointerdown', clear);
-    return () => document.removeEventListener('pointerdown', clear);
-  }, [named]);
+  usePressOutside(() => setNamed(false), (target) => linkRef.current?.contains(target), named);
 
   const handlePointerDown = (event: React.PointerEvent): void => {
     tapped.current = event.pointerType !== 'mouse';

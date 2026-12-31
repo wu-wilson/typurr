@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
 import { Keyboard } from './Keyboard';
 import { KEY_MAP_TESTS, trickyKeys, worstKeys } from './keyHeat';
@@ -9,6 +9,7 @@ import { Card } from '../common/Card';
 import { Message } from '../common/Message';
 
 import { useEscape } from '../../hooks/useEscape';
+import { usePressOutside } from '../../hooks/usePressOutside';
 import { useTouch } from '../../hooks/useTouch';
 
 import type { Stats, StatsRange } from '../../types/api';
@@ -51,15 +52,7 @@ export const KeyMap: React.FC<KeyMapProps> = ({ kind, range, stats, empty = fals
     setHovered(null);
     setPicked(null);
   }, hovered !== null || picked !== null);
-
-  useEffect(() => {
-    if (picked === null) return;
-    const close = (event: PointerEvent): void => {
-      if (!(event.target instanceof Element) || !event.target.closest('[aria-expanded="true"]')) setPicked(null);
-    };
-    document.addEventListener('pointerdown', close);
-    return () => document.removeEventListener('pointerdown', close);
-  }, [picked]);
+  usePressOutside(() => setPicked(null), (target) => target.closest('[aria-expanded="true"]') !== null, picked !== null);
 
   return (
     <Card className="min-w-0">

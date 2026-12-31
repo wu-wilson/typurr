@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { DropdownList } from './DropdownList';
@@ -7,6 +7,7 @@ import { Sheet } from './Sheet';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useEscape } from '../../hooks/useEscape';
+import { usePressOutside } from '../../hooks/usePressOutside';
 
 import { isFocusLost } from '../../lib/focus';
 
@@ -42,15 +43,7 @@ export const Dropdown: React.FC<DropdownProps> = ({ label, spoken, groups, value
     buttonRef.current?.focus();
   };
   useEscape(close, menu);
-
-  useEffect(() => {
-    if (!menu) return;
-    const handlePointerDown = (event: PointerEvent): void => {
-      if (event.target instanceof Node && !boxRef.current?.contains(event.target)) setOpenedOnPhone(null);
-    };
-    document.addEventListener('pointerdown', handlePointerDown);
-    return () => document.removeEventListener('pointerdown', handlePointerDown);
-  }, [menu]);
+  usePressOutside(() => setOpenedOnPhone(null), (target) => boxRef.current?.contains(target), menu);
 
   const handlePick = (picked: string): void => {
     close();
