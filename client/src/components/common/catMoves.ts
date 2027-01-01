@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { loadImage } from '../../hooks/useImageStatus';
-
 import { art } from '../../lib/art';
+import { loadImage } from '../../lib/image';
 
 import { GIFT_BEATS } from '../../constants/animations';
 import { API_TIMEOUT_MS } from '../../constants/config';
@@ -97,17 +96,6 @@ function readSheet(data: unknown, neededRows: string[]): SheetLayout | null {
   return sheet.width > 0 && sheet.height > 0 && neededRows.every(whole) ? sheet : null;
 }
 
-function loadMask(src: string, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.crossOrigin = 'anonymous';
-    image.onload = () => resolve();
-    image.onerror = () => reject(new Error(`Couldn't load ${src}`));
-    signal.addEventListener('abort', () => reject(new Error(`Gave up on ${src}`)));
-    image.src = src;
-  });
-}
-
 function loadSheet(name: SheetName): Promise<void> {
   let load = LOADS.get(name);
   if (!load) {
@@ -116,7 +104,7 @@ function loadSheet(name: SheetName): Promise<void> {
       .then((response) => (response.ok ? response.json() : null))
       .then(async (data: unknown) => {
         const sheet = readSheet(data, name === 'fx' ? FX_ROWS : CAT_ROWS);
-        if (sheet && name === 'fx') await loadMask(sheetArt(name), signal);
+        if (sheet && name === 'fx') await loadImage(sheetArt(name), { asMask: true, signal });
         SHEETS.set(name, sheet);
       })
       .catch(() => SHEETS.set(name, null))

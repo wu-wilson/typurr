@@ -10,10 +10,11 @@ import { CapsLockNote } from '../Test/CapsLockNote';
 import { Shelf, ShelfMessage } from '../Test/Shelf';
 
 import { useCapsLock } from '../../hooks/useCapsLock';
-import { loadImage, useImageStatus } from '../../hooks/useImageStatus';
+import { useImageStatus } from '../../hooks/useImageStatus';
 import { useOnboarding } from '../../hooks/useOnboarding';
 
 import { isFocusLost } from '../../lib/focus';
+import { loadImage } from '../../lib/image';
 
 import { STARTER_BOXES } from '../../constants/economy';
 

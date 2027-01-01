@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { accountView, beforeBox, guestView, seatCats } from '../lib/account';
+import { accountView, beforeBox, guestView, seatCats, startersOf } from '../lib/account';
 import { api, ApiError, isNetworkDrop, mayHaveLanded } from '../lib/api';
 import { bestFor, withBest } from '../lib/bests';
 import { AFTER_ANY_SIGN_IN, NEVER_DURING_SIGN_IN, withCookieLock } from '../lib/cookieLock';
@@ -12,9 +12,9 @@ import { deviceTimeZone, localDay } from '../lib/time';
 import { isPlausible } from '../lib/typing';
 
 import { PRESS_OVER_MS } from '../constants/config';
-import { BOX_COST, KIBBLE_PER_TEST, SEATS, STARTER_BOXES } from '../constants/economy';
+import { BOX_COST, KIBBLE_PER_TEST, SEATS } from '../constants/economy';
 
-import type { RequestOptions } from '../lib/api';
+import type { RequestOptions, Whose } from '../lib/api';
 import type { TabEvent } from '../lib/tabs';
 import type { BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
 import type { ChallengeAnswer, ChallengeLink } from '../types/challenge';
@@ -27,7 +27,6 @@ type Change = (me: Me) => Me;
 const REFRESH_AFTER_MS = 60_000;
 const DELETE_OVER_MS = 30_000;
 const GUEST = null;
-const ANYONE = null;
 const UNREAD = 0;
 
 let session = 0;
@@ -107,16 +106,16 @@ function raiseChangeFailed(): void {
   usePlayer.setState({ notice: raised });
 }
 
-async function call<T>(path: string, options?: RequestOptions, sub: string | null = confirmed?.sub ?? ANYONE): Promise<T> {
+async function call<T>(path: string, options?: RequestOptions, whose: Whose = confirmed ?? 'guest'): Promise<T> {
   const askedIn = session;
   const renewalsWhenSent = cookieRenewals;
   try {
-    return await api<T>(path, options, sub);
+    return await api<T>(path, options, whose);
   } catch (err) {
     const cookieRefused = err instanceof ApiError && (err.status === 401 || err.status === 412);
     if (cookieRefused && askedIn === session && confirmed) {
       const sentWithOldCookie = renewalsWhenSent !== cookieRenewals;
-      if (sentWithOldCookie) return call(path, options, sub);
+      if (sentWithOldCookie) return call(path, options, whose);
       const switchedElsewhere = err.status === 412;
       if (switchedElsewhere) void landWhoIsSignedIn();
       else if (usePlayer.getState().deleteUnanswered) accountGone(confirmed.sub, askedIn);
@@ -161,7 +160,7 @@ async function refresh(): Promise<boolean> {
   readAt = Date.now();
   let me: Me;
   try {
-    me = await inTurn(askedIn, () => call<Me>('/api/me', {}, ANYONE));
+    me = await inTurn(askedIn, () => call<Me>('/api/me', {}, 'anyone'));
   } catch {
     if (askedIn === session) readAt = UNREAD;
     return false;
@@ -345,7 +344,7 @@ async function sendBox(kind: BoxKind, requestId: string): Promise<BoxOutcome> {
   }
   if (askedIn !== session || !confirmed) return { ok: false, reason: 'stale' };
   if (boxRequestIds[kind] === requestId) delete boxRequestIds[kind];
-  const { cats, kibble, startersLeft } = confirmed;
+  const { cats, kibble } = confirmed;
   const isNew = !cats.some((cat) => cat.id === box.cat.id);
   if (boxReveals > 0 && isNew) unrevealedCat = box.cat.id;
   updateMe((me) => ({
@@ -353,11 +352,10 @@ async function sendBox(kind: BoxKind, requestId: string): Promise<BoxOutcome> {
     kibble: box.kibble,
     worn: box.worn,
     cats: isNew ? [...me.cats, box.cat] : me.cats,
-    startersLeft: isNew && kind === 'starter' ? me.startersLeft - 1 : me.startersLeft,
   }));
   const seated = cats.filter((cat) => cat.out !== null).length;
   const nextSeat = seated < SEATS ? seated + 1 : null;
-  const nextStarter = kind === 'starter' ? STARTER_BOXES - startersLeft + 1 : null;
+  const nextStarter = kind === 'starter' ? startersOf(cats).length + 1 : null;
   const spent = isNew && kind === 'shop' ? BOX_COST : 0;
   const changedElsewhere = (isNew && (box.cat.out !== nextSeat || box.cat.starterSlot !== nextStarter)) || box.kibble !== kibble - spent;
   if (changedElsewhere) void refresh();
@@ -658,7 +656,7 @@ tabs?.addEventListener('message', (event: MessageEvent<TabEvent>) => {
       dropUnsavedOf(event.data.sub);
       return confirmed?.sub === event.data.sub ? land(GUEST) : undefined;
     }
-    cookieCleared();
+    if (event.data.kind === 'signedOut') cookieCleared();
   });
 });
 
