@@ -45,14 +45,8 @@ export const GoogleButton: React.FC<GoogleButtonProps> = ({ ref, className }) =>
   else if (status === 'signingIn') label = 'Signing in';
 
   return (
-    <button
-      ref={ref}
-      type="button"
-      onClick={waiting ? undefined : signIn}
-      aria-disabled={waiting}
-      className={`gbtn tap relative ${waiting ? 'gbtn-wait' : ''} ${className}`}
-    >
-      <i className={`gbtn-g ${waiting ? 'opacity-[0.38]' : ''}`} aria-hidden="true" />
+    <button ref={ref} type="button" onClick={waiting ? undefined : signIn} aria-disabled={waiting} className={`gbtn tap relative ${className}`}>
+      <i className="gbtn-g" aria-hidden="true" />
       <span className="flex-1 text-center">{label}</span>
     </button>
   );

@@ -23,12 +23,7 @@ const ImageFailed: React.FC<ImageFailedProps> = ({ retrying, onRetry, headingRef
   return (
     <Message title="The image didn't save." className="mt-2 justify-center md:justify-end">
       It's only the picture, not your result.{' '}
-      <button
-        type="button"
-        aria-disabled={retrying}
-        onClick={retrying ? undefined : onRetry}
-        className={`tap relative ${retrying ? 'font-medium text-ink-3' : 'lnk'}`}
-      >
+      <button type="button" aria-disabled={retrying} onClick={retrying ? undefined : onRetry} className="lnk tap relative">
         {retrying ? 'Saving' : 'Try again'}
       </button>
     </Message>
@@ -75,7 +70,7 @@ export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, prac
             </button>
           )}
           {action}
-          <button type="button" aria-disabled={saving} onClick={saving ? undefined : share.save} className={`min-h-11 ${saving ? 'font-medium text-ink-3' : 'lnk'}`}>
+          <button type="button" aria-disabled={saving} onClick={saving ? undefined : share.save} className="lnk min-h-11">
             {SAVE_LABEL[share.state]}
           </button>
         </div>
