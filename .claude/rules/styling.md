@@ -2,8 +2,9 @@
 paths:
   - "client/src/**/*.{tsx,css}"
   - "client/index.html"
-  - "client/src/components/Results/shareCard.ts"
-  - "client/src/hooks/{useLookWipe,useMotion}.ts"
+  - "client/src/components/**/*.ts"
+  - "client/src/constants/animations.ts"
+  - "client/src/hooks/{useCaret,useGiftCard,useLookWipe,useMotion,useRevealPhase,useSheetDrag}.ts"
 ---
 
 # Styling
@@ -85,6 +86,8 @@ Start with these, most of them in `components/common/`. They carry their own siz
 
 - Pixel art moves in steps and never eases, as the `pixel-art` skill says.
 - Interface motion is a fade (`.fade`) or a small move, in about 200ms. A page's message comes in that way and goes at once.
+- A message held `invisible` plays its entrance (`.notice-in`) only once it shows, or nobody would see it.
 - A gift's card plays its own beats (`GIFT_BEATS`), and a press skips to the whole card. Everywhere else, kibble changes at once.
 - A new look repaints the page in a stepped wipe (`useLookWipe`). It ignores presses, Enter, Space and Esc until it lands, so one meant to hurry a box never chooses before its cat shows.
-- Reduce motion stops or shortens all of it. CSS uses the `still` variant, and Web Animations and counts check `useReducedMotion()`. What follows a finger still follows it.
+- Reduce motion stops or shortens all of it, though what follows a finger still does. CSS uses the `still` variant, and Web Animations and counts check `useReducedMotion()`.
+- Those two work out the setting separately, `still` from the `data-motion` that `useMotionSetting` writes on `<html>`, so change them together.

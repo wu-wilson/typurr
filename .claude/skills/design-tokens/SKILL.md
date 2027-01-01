@@ -36,7 +36,7 @@ These never change with the worn cat. A token's class drops the dashes, like `te
 
 ## The worn cat's look
 
-A look is ten custom properties that `useTheme` sets on `:root` before paint. A guest, or a player with no cat yet, wears the gray `GUEST_LOOK`. `useUi().previewCat` wears a cat's look for a moment.
+A look is ten custom properties that `useTheme` sets on `:root` before paint. A guest, or a player with no cat yet, wears the gray `GUEST_LOOK`, whose `rail` is also `index.html`'s `theme-color`. `useUi().previewCat` wears a cat's look for a moment.
 
 | Token | For |
 |---|---|

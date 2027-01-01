@@ -27,7 +27,7 @@ description: The art files and their layout, the scale each place draws at, and 
 
 ## Drawing it
 
-- Name a file with `art()` (`lib/art.ts`). Its URL carries a hash of the whole folder, so art can be cached for a year and still change with the next deploy.
+- Name a file with `art()` (`lib/art.ts`). Its URL carries a hash of the whole folder, so `client/serve.json` can have it cached for a year and a change still arrives with the next deploy.
 - That long cache matters. Without it, Safari on an iPhone asks the server again at each change of frame and blanks the cat until it hears back.
 - An `<img>` of art takes `hideBroken`, which hides a broken picture and keeps its name for a screen reader. It needs a `key` if its picture can change, or the next one stays hidden.
 - `CatSprite` draws every cat that breathes. Sit and nap play the loop sheet, and fall back to the still pose if it fails.
@@ -50,27 +50,37 @@ Always a whole number, with `image-rendering: pixelated`. Everything in the room
 ## How cats move
 
 - Frames step with `step-end` and never tween. Each cat gets a random delay (`--d`), so a room doesn't breathe in unison.
-- `CAT_IDLE_MS` and `CAT_NAP_MS` repeat the durations in `index.css`, so change both.
 - The head always faces you. Walking right has its own row, and nothing is ever flipped.
 - A walk moves one art pixel a frame, so the paws never skate.
 - Under Reduce motion every cat holds its first frame, plays no move and changes places in one step.
-- A stretch reaches `BODY_REACH` past the sitting cat's box, so text and cats beside it stay clear. Cats up on the furniture never stir, since it's longer than the tower's or the counter's top.
+- Text and cats beside a stretch stay `BODY_REACH` clear of it. Cats up on the furniture never stir, since a stretch is longer than the tower's or the counter's top.
+- The worn cat skips its stroll while anything is on the words card's shelf, or it would walk into it.
+
+## Numbers that follow the art
+
+Change these along with what they measure.
+
+- `cat-idle` in `index.css` is `cat.json`'s timing as percentages: 1100 and 800ms three times, then a blink of 60, 100 and 60ms. `CAT_IDLE_MS` and `CAT_NAP_MS` repeat the loops' totals.
+- `BODY_REACH` is how far a stretch goes past the sitting cat's box, and `HOP_HEIGHT` (`RevealShell`) how high a hop goes. `POOF_COVER_FRAME` is the frame of the poof that hides the cat.
+- `Zzz` in `RoomCat` repeats the size and timing in `fx.json`.
+- In `cafeLayout.ts`, `BED_START` and `TOWER_CAT_END` follow where the bed and the tower stand, so a phone's room opens with a whole cat in view. `LEAST_ROOM_FOR_SHELF_AND_BOXES` follows the bare room's bookshelf and boxes.
 
 ## Adding or changing a move
 
 A move plays over a cat's pose through `MovingCat`, and `planMove` (`common/catMoves.ts`) lists its frames.
 
 - It ends where the pose rests, so nothing jumps as it finishes. Start its frames with `walkBack`, since the last move may have been cut short anywhere.
-- `LET_GO` hands a cat's spot and timing from one `MovingCat` to the next. So a move sets off from where the cat stands, and a new scale, seat or layout carries it on and never starts it over.
+- `LET_GO` hands a cat's spot and timing from one `MovingCat` to the next. So a move sets off from where the cat stands, measured from `data-room`, and a new scale, seat or layout carries it on and never starts it over.
 - In a room the walk moves the `carrier`, the cat's link, so its name tag and focus ring go along.
 - The same move never plays twice running. Take it away for a moment first, as `GiftReveal` does with a timer.
 - A cat whose sheet fails plays no move but the poof, which needs only the loops and `fx.png`.
-- `warm` loads a cat's sheet once the cat itself is in, so its first move starts at once. Leave it off a grid of cats.
+- `warm` loads a cat's sheet only once the cat itself is in, so its first move starts at once and no picture on screen waits for it. Leave it off a grid of cats.
+- `Reveal` warms its cat while the box still shakes, or the hop would start late.
 - The effects are masks, which load in CORS mode. So `loadMask` asks for `fx.png` that way too, or WebKit loads it again for every effect.
 
 ## Who sits where
 
-- A cat coming out takes the next free spot (`CAFE_SPOTS`). When one goes home, the last cat with a spot walks over to its place, unless a waiting cat takes it.
+- `CAFE_SPOTS` has a spot for each of the eight seats (`SEATS`), and a cat coming out takes the next one. When one goes home, the last cat with a spot walks over to its place, unless a waiting cat takes it.
 - Naru and Sasu nap in the bed for two, and cuddle once both are in. Nobody takes their places, and whoever has the bed's own spot sits under the window meanwhile (`seatCafe`).
 - The room draws its cats in order of id, outside the groups of furniture, so a change of seats never moves an element. A moved element would restart its breath.
 - A wider room gains furniture, but never a second window or bookshelf.
