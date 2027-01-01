@@ -15,7 +15,6 @@ export interface UnmetCat {
 interface Shop {
   cost: number;
   odds: ByRarity;
-  left: ByRarity;
 }
 
 export async function loadUnmetCats(userId: number): Promise<UnmetCat[]> {
@@ -35,5 +34,5 @@ export function countByRarity(cats: UnmetCat[]): ByRarity {
 
 export async function getShop(userId: number): Promise<Shop> {
   const left = countByRarity(await loadUnmetCats(userId));
-  return { cost: BOX_COST, odds: oddsFor(left), left };
+  return { cost: BOX_COST, odds: oddsFor(left) };
 }
