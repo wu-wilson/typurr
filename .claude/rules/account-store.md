@@ -44,7 +44,7 @@ paths:
 
 - `readWhenDue` reads the account as the tab comes back or takes focus, if it's a minute old or `UNREAD`, as one back from bfcache always is. That's how a friend's rematch reaches the page's message, the menu and the lists.
 - Focus waits `PRESS_OVER_MS` first, since the press that brought the window forward may be on a button that a new message would move.
-- `land` and `show` build the view before they change anything, so an answer that isn't an account counts as a failed read. `land` ends with `readWhenDue`, since another tab may have changed the account while it was being read.
+- `land` ends with `readWhenDue`, since another tab may have changed the account while it was being read.
 - A failed change is followed by a read once none is pending (`readAfterChanges`), so a run of failures takes one.
 - An answer that doesn't add up takes a read too (`changedElsewhere`). So does a test that answers a challenge, since its answer leaves out `challengeTurns`.
 - `readNewDay` skips an `UNREAD` account, since a box that failed may still have brought its cat.
