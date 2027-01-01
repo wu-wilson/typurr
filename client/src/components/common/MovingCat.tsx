@@ -1,4 +1,4 @@
-import React, { useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 
 import { CELL, moveArt, moveStart, planMove, stepped, timeOf, useCatSheet } from './catMoves';
 
@@ -92,19 +92,16 @@ interface MovingCatProps {
   onDone?: () => void;
 }
 
-export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, napping, scale, from, label, still, carrier = null, onDone }) => {
+export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, napping, scale, from = null, label, still, carrier = null, onDone }) => {
   const reduced = useReducedMotion();
   const sheet = useCatSheet('cat');
   const fx = useCatSheet('fx');
   const [random] = useState(Math.random);
-  const fromX = from?.x;
-  const fromY = from?.y;
-  const asked = useMemo<Offset | null>(() => (fromX === undefined || fromY === undefined ? null : { x: fromX, y: fromY }), [fromX, fromY]);
-  const fromKey = asked ? `${asked.x} ${asked.y}` : '';
+  const fromKey = from ? `${from.x} ${from.y}` : '';
   const [played, setPlayed] = useState<string | null>(null);
   const moveKey = `${move} ${fromKey}`;
   const rests = played === moveKey;
-  const plan = sheet === undefined || fx === undefined ? undefined : planMove(move, id, sheet, fx, asked, random, napping);
+  const plan = sheet === undefined || fx === undefined ? undefined : planMove(move, id, sheet, fx, from, random, napping);
   const sources = !plan || reduced || rests ? '' : moveArt(plan).join(' ');
   const { status } = useImageStatus(sources);
   const boxRef = useRef<HTMLSpanElement>(null);
@@ -139,7 +136,7 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
     const ready = !reduced && status === 'loaded';
     const isThisMove = (setOff: SetOff | null | undefined): setOff is SetOff => setOff?.id === id && setOff.move === move && setOff.fromKey === fromKey;
     const carriedOn = reduced ? null : isThisMove(setOffRef.current) ? setOffRef.current : isThisMove(last?.setOff) ? last.setOff : null;
-    const here = carriedOn ? carriedOn.here : (stand ?? asked);
+    const here = carriedOn ? carriedOn.here : (stand ?? from);
     const run = sheet === undefined || fx === undefined ? undefined : planMove(move, id, sheet, fx, here, carriedOn ? carriedOn.random : random, napping);
     const waitingForArt = !reduced && (run === undefined || (run !== null && status === 'loading'));
     setOffRef.current = carriedOn ?? (run && ready ? { id, move, fromKey, here, startedAt: performance.now(), random } : null);
@@ -179,7 +176,7 @@ export const MovingCat: React.FC<MovingCatProps> = ({ id, move, width, height, n
       letGo(id, { stand: gone ? null : standOf(walker, scale), point: gone ? null : pointOf(walker, scale), move, fromKey, setOff: ended ? null : setOff, played: ended });
       animations.forEach((animation) => animation?.cancel());
     };
-  }, [id, move, asked, fromKey, sheet, fx, reduced, status, scale, random, napping, carrier, rests]);
+  }, [id, move, fromKey, sheet, fx, reduced, status, scale, random, napping, carrier, rests]);
 
   if (!playing) {
     return (
