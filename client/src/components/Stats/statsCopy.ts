@@ -3,6 +3,7 @@ import { KEY_MAP_TESTS } from './keyHeat';
 import { counted, formatLength, modePhrase, withExtras } from '../../lib/format';
 import { localDay, spokenDate } from '../../lib/time';
 
+import type { LENGTHS } from '../../constants/typing';
 import type { StatsRange } from '../../types/api';
 import type { TestKind } from '../../types/test';
 
@@ -14,7 +15,12 @@ export const RANGE_SHORT: Record<StatsRange, string> = { today: 'Today', '7d': '
 
 const RANGE_ENDINGS: Record<StatsRange, string> = { today: ' today', '7d': ' in the last 7 days', '30d': ' in the last 30 days', all: '' };
 
-const WORDS_TEST_TIME: Record<number, string> = { 10: 'about 10 seconds', 25: 'about 30 seconds', 50: 'about a minute', 100: 'about two minutes' };
+const WORDS_TEST_TIME: Record<number, string> = {
+  10: 'about 10 seconds',
+  25: 'about 30 seconds',
+  50: 'about a minute',
+  100: 'about two minutes',
+} satisfies Record<(typeof LENGTHS.words)[number], string>;
 
 const DAY_MS = 86_400_000;
 
