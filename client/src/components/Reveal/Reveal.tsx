@@ -54,6 +54,7 @@ export const Reveal: React.FC<RevealProps> = ({ cat, stuck: stuckLine, step, lin
   const outCat = phase === 'out' ? cat : null;
   const out = outCat !== null;
   const info = cat ? CAST_BY_ID.get(cat) : undefined;
+  const details = info ? `, ${info.coat}, ${info.rarity}. ${info.bio}` : '';
   const [outFromStart] = useState(cat !== null);
 
   const handleOut = useEffectEvent(onOut);
@@ -94,7 +95,7 @@ export const Reveal: React.FC<RevealProps> = ({ cat, stuck: stuckLine, step, lin
       labelledBy={out ? headingId : undefined}
       onPress={out || stuck ? undefined : skip}
       onEscape={() => (out || stuck ? onEscape() : skip())}
-      announce={out && info ? `${info.name}, ${info.coat}, ${info.rarity}. ${info.bio}` : ''}
+      announce={outCat ? `${catName(outCat)}${details}` : ''}
     >
       <CatPerch align="center" borderless>
         {outCat ? (
