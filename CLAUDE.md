@@ -25,6 +25,7 @@ Look and feel come first: clean, calm, dense and professional, on a white page, 
 - **The server is the only copy.** A failed save offers Try again, on the result or, once that has gone, in the page's message.
 - **The browser keeps almost nothing.** Reduce motion and Sound belong to the device and live in `localStorage`. The account lives in memory.
 - **Unmet cats stay a surprise.** A box only ever shows the same gray cat peeking over its rim, the cafe's grid shows an unmet cat's name under its silhouette, `/cafe/:cat` sends the id of a cat the account hasn't met to the cafe, and the cat appears in color at the reveal. Only a challenge shows one sooner, since it's the other player's cat.
+- **`/about` can't move.** Google's sign in links to it as the privacy policy.
 - **Only the open pages are crawled.** `sitemap.xml` lists `/` and `/about`, and `robots.txt` keeps crawlers off every page that asks a guest to sign in. A search engine can still list the bare address of one it finds a link to.
 - **A challenge has a preview but isn't in search.** People share its link in chats, so `robots.txt` leaves `/c/` open, and `App` adds a `noindex` tag there, which a search engine sees once the page has run.
 
@@ -40,13 +41,15 @@ Look and feel come first: clean, calm, dense and professional, on a white page, 
 
 ## Rules (each loads when a file its `paths` match is read or edited)
 
+A new file matches no narrow path, so first read the rules for what it does.
+
 - `.claude/rules/code-style.md`: TypeScript, imports, naming, error handling and what earns a place in these docs.
 - `.claude/rules/component-patterns.md`: the account, state, loading data, screens, menus, presses, sound and messages, for any client file.
 - `.claude/rules/account-store.md`: requests, other tabs, sign in and deleting an account, on the client.
 - `.claude/rules/challenges.md`: a challenge's state, loading, names, links and news, on the client.
 - `.claude/rules/focus-and-scroll.md`: how scroll and focus move after Back, a route change or a layout switch.
-- `.claude/rules/styling.md`: the visual language, tokens and the look, the shared components and their sizes, corners and shadows, type, interactive states and motion.
-- `.claude/rules/responsive.md`: breakpoints, the column, the header and a phone's bars, the room, tap targets and safe areas.
+- `.claude/rules/styling.md`: the look, which shared component to use, type, states, forced colors and motion.
+- `.claude/rules/responsive.md`: breakpoints, the column, touch and the viewport.
 - `.claude/rules/server-patterns.md`: routes, validation, security, errors, logging and config, for the server and the cron.
 - `.claude/rules/database.md`: queries, locks, retries, `schema.sql` and time zones.
 - `.claude/rules/sign-in.md`: Google sign in, sessions and their cookies.
