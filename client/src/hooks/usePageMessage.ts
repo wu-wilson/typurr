@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { useMatch } from 'react-router';
 
-import { giftCopy, NOTICE_COPY, unsavedCopy } from '../components/Notices/copy';
+import { CHALLENGE_PATH } from '../components/common/places';
+import { giftCopy, newsCopy, NOTICE_COPY, unsavedCopy } from '../components/Notices/copy';
 
+import { useNextNews } from './useChallengeNews';
 import { useGiftReveal } from './useGiftReveal';
 import { useShownNotice } from './useShownNotice';
 import { unsavedHere, usePlayer } from '../store/player';
@@ -9,18 +12,27 @@ import { useUi } from '../store/ui';
 
 import type { TestPhase } from './useTypingTest';
 
-interface MessageStep {
+interface MessagePress {
   label: string;
   press: () => void;
   signIn?: boolean;
   waiting?: boolean;
 }
 
+interface MessageLink {
+  label: string;
+  to: string;
+  waiting?: never;
+}
+
+export type MessageStep = MessagePress | MessageLink;
+
 export interface PageMessage {
-  key: number | 'unsaved' | 'gifts' | null;
-  title: string;
+  key: string | number | null;
+  title: React.ReactNode;
   body: string | null;
   step: MessageStep | null;
+  readOnce?: boolean;
 }
 
 export function usePageMessage(signInStep: boolean, phase?: TestPhase): PageMessage | null {
@@ -30,6 +42,8 @@ export function usePageMessage(signInStep: boolean, phase?: TestPhase): PageMess
   const unsaved = usePlayer((state) => unsavedHere(state).length);
   const resending = usePlayer((state) => state.resending);
   const resendUnsaved = usePlayer((state) => state.resendUnsaved);
+  const onChallenge = useMatch(CHALLENGE_PATH) !== null;
+  const news = useNextNews();
   const openGift = useGiftReveal((state) => state.start);
   const gifts = usePlayer((state) => (state.auth === 'signedIn' && state.cats.length > 0 ? state.gifts.length : 0));
   const failed = usePlayer((state) => (state.notice?.kind === 'changeFailed' ? state.notice.id : null));
@@ -40,7 +54,7 @@ export function usePageMessage(signInStep: boolean, phase?: TestPhase): PageMess
 
   if (notice) {
     const key = claimable ? lineBeforeChange : notice.id;
-    let step: MessageStep | null = null;
+    let step: MessagePress | null = null;
     if (notice.kind === 'sessionEnded' && signInStep) step = { label: 'Sign in', press: openSignIn, signIn: true };
     if (notice.kind === 'signOutFailed') step = { label: notice.retrying ? 'Signing out' : 'Try again', press: () => void retrySignOut(), waiting: notice.retrying };
     return { key, ...NOTICE_COPY[notice.kind], step };
@@ -48,6 +62,10 @@ export function usePageMessage(signInStep: boolean, phase?: TestPhase): PageMess
   if (unsaved > 0 && phase !== 'running') {
     return { key: 'unsaved', ...unsavedCopy(unsaved), step: { label: resending ? 'Saving' : 'Try again', press: () => void resendUnsaved(), waiting: resending } };
   }
-  if (gifts === 0 || (phase && phase !== 'ready')) return null;
+  if (phase && phase !== 'ready') return null;
+  if (news && !onChallenge) {
+    return { key: news.id, ...newsCopy(news), step: { label: news.kind === 'finished' ? 'See who won' : 'Start', to: `/c/${news.id}` }, readOnce: true };
+  }
+  if (gifts === 0) return null;
   return { key: 'gifts', ...giftCopy(gifts), step: { label: 'Open', press: openGift } };
 }

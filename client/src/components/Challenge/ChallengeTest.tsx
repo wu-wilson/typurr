@@ -5,6 +5,7 @@ import { Results } from '../Results/Results';
 import { TestPage } from '../Test/TestPage';
 import { TestView } from '../Test/TestView';
 
+import { useMarkSeen } from '../../hooks/useChallengeNews';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { useTypingTest } from '../../hooks/useTypingTest';
 
@@ -17,6 +18,7 @@ interface ChallengeTestProps {
 
 export const ChallengeTest: React.FC<ChallengeTestProps> = ({ challenge, insteadOfReady }) => {
   const test = useTypingTest(challenge);
+  useMarkSeen(challenge.rematch ? challenge.id : null);
   const meet = useOnboarding((state) => state.meet);
   const navigate = useNavigate();
   const { phase, result, retrySave } = test;

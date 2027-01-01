@@ -8,6 +8,7 @@ import { Message } from '../common/Message';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useChallengeLink } from '../../hooks/useChallengeLink';
+import { useHoldNews } from '../../hooks/useChallengeNews';
 import { useNameEditor } from '../../hooks/useNameEditor';
 import { useShareLink } from '../../hooks/useShareLink';
 
@@ -35,6 +36,7 @@ export const ChallengePanel: React.FC<ChallengePanelProps> = ({ result }) => {
   const { link, failed, retry } = useChallengeLink(result);
   const { label, state, share } = useShareLink();
   const nameEditor = useNameEditor();
+  useHoldNews();
 
   const handleRetry = (event: React.MouseEvent): void => {
     event.currentTarget.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true });

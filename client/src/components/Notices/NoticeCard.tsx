@@ -1,37 +1,74 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { Button } from '../common/Button';
+import { Button, ButtonLink } from '../common/Button';
 import { LiveRegion } from '../common/LiveRegion';
 
-import { focusMain, isFocusLost } from '../../lib/focus';
+import { useAfterDelay } from '../../hooks/useAfterDelay';
 
-import type { PageMessage } from '../../hooks/usePageMessage';
+import { appInert, focusMain, isFocusLost } from '../../lib/focus';
 
-interface MessageCardProps {
+import { ANNOUNCE_DELAY_MS } from '../../constants/config';
+
+import type { MessageStep, PageMessage } from '../../hooks/usePageMessage';
+
+let lastReadOnce: PageMessage['key'] = null;
+
+const StepButton: React.FC<{ step: MessageStep }> = ({ step }) => {
+  if ('to' in step) {
+    return (
+      <ButtonLink variant="secondary" size="sm" to={step.to}>
+        {step.label}
+      </ButtonLink>
+    );
+  }
+  return (
+    <Button variant="secondary" size="sm" data-sign-in={step.signIn} aria-disabled={step.waiting} onClick={step.press}>
+      {step.label}
+    </Button>
+  );
+};
+
+interface MessageBoxProps {
   message: PageMessage;
   late: boolean;
+}
+
+const MessageBox: React.FC<MessageBoxProps> = ({ message, late }) => {
+  const { key, title, body, step, readOnce = false } = message;
+  const [readBefore] = useState(readOnce && !late && key === lastReadOnce);
+  const unread = readOnce && !readBefore;
+  const readable = useAfterDelay(unread, ANNOUNCE_DELAY_MS);
+
+  useEffect(() => {
+    if (readable && !appInert()) lastReadOnce = key;
+  }, [readable, key]);
+
+  return (
+    <div
+      aria-live={readBefore ? 'off' : undefined}
+      className={`notice-in flex min-h-11 w-fit flex-wrap items-center gap-x-[18px] gap-y-2 rounded border border-line-strong bg-surface py-2.5 pl-4 text-ui text-ink-2 shadow-card ${step ? 'pr-3 md:py-1.5 md:pr-2' : 'pr-4'} ${unread && !readable ? 'invisible' : ''}`}
+    >
+      <p className="min-w-0 flex-[1_1_9em] text-pretty">
+        <b className="font-medium text-ink">{title}</b>
+        {body && ` ${body}`}
+      </p>
+      {step && <StepButton step={step} />}
+    </div>
+  );
+};
+
+interface MessageCardProps extends MessageBoxProps {
   className: string;
 }
 
 const MessageCard: React.FC<MessageCardProps> = ({ message, late, className }) => {
   const [lateAsMounted] = useState(late);
-  const { key, title, body, step } = message;
 
   return (
     <div className={`grid ${lateAsMounted ? 'notice-room' : ''}`}>
       <div className="min-h-0">
         <div className={className}>
-          <div key={key} className={`notice-in flex min-h-11 w-fit flex-wrap items-center gap-x-[18px] gap-y-2 rounded border border-line-strong bg-surface py-2.5 pl-4 text-ui text-ink-2 shadow-card ${step ? 'pr-3 md:py-1.5 md:pr-2' : 'pr-4'}`}>
-            <p className="min-w-0 flex-[1_1_9em] text-pretty">
-              <b className="font-medium text-ink">{title}</b>
-              {body && ` ${body}`}
-            </p>
-            {step && (
-              <Button variant="secondary" size="sm" data-sign-in={step.signIn} aria-disabled={step.waiting} onClick={step.press}>
-                {step.label}
-              </Button>
-            )}
-          </div>
+          <MessageBox key={message.key} message={message} late={late} />
         </div>
       </div>
     </div>

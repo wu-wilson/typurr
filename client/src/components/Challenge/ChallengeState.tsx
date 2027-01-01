@@ -10,6 +10,7 @@ import { PageLayout } from '../common/PageLayout';
 import { PageState } from '../common/PageState';
 import { SignInPage } from '../SignIn/SignInPage';
 
+import { useIsNews, useMarkSeen } from '../../hooks/useChallengeNews';
 import { usePerchScale } from '../../hooks/usePerchScale';
 import { usePlayer } from '../../store/player';
 
@@ -44,11 +45,18 @@ const ChallengeMessage: React.FC<ChallengeMessageProps> = ({ title, catId = null
 };
 
 interface ChallengeStateProps {
+  id: string;
   load: ChallengeLoad;
   onRetry: () => void;
 }
 
-export const ChallengeState: React.FC<ChallengeStateProps> = ({ load, onRetry }) => {
+export const ChallengeState: React.FC<ChallengeStateProps> = ({ id, load, onRetry }) => {
+  const challenge = load.status === 'loaded' ? load.challenge : null;
+  const settled = load.status === 'notFound' || (challenge !== null && challenge.status !== 'waiting');
+  const toldHere = useIsNews(id) && settled;
+  const unseen = challenge?.status === 'done' && challenge.unseen;
+  useMarkSeen(toldHere || unseen ? id : null);
+
   if (load.status === 'notFound') return <NotFound />;
   if (load.status === 'signIn') return <SignInPage title="Challenge" line="This challenge was sent to an account. Sign in to type it." />;
   if (load.status === 'failed') {
@@ -63,7 +71,6 @@ export const ChallengeState: React.FC<ChallengeStateProps> = ({ load, onRetry })
       </ChallengeMessage>
     );
   }
-  const challenge = load.status === 'loaded' ? load.challenge : null;
   if (challenge?.status === 'done') return <ChallengeResult challenge={challenge} />;
   if (challenge?.status === 'waiting') {
     return <ChallengeMessage title="Your challenge is waiting">Nobody has typed it yet.</ChallengeMessage>;

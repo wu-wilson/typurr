@@ -30,7 +30,7 @@ interface Standing {
 export type Challenge =
   | { status: 'open'; id: string; kind: TestKind; words: string[]; rematch: boolean; them: Side }
   | { status: 'waiting'; id: string }
-  | ({ status: 'done'; id: string; kind: TestKind; you: Side; them: Side } & Standing)
+  | ({ status: 'done'; id: string; kind: TestKind; you: Side; them: Side; unseen: boolean } & Standing)
   | ({ status: 'taken' | 'expired'; id: string } & Player);
 
 export interface PlayerRow {
@@ -48,6 +48,7 @@ interface SideRow extends PlayerRow, TestKind {
   words: string[];
   rematch: boolean;
   in_time: boolean;
+  seen: boolean;
 }
 
 interface Sides {
@@ -95,7 +96,7 @@ async function loadSides(viewerId: number | null, id: string): Promise<Sides | n
   const { rows } = await query<SideRow>(
     `SELECT side.player_id, ${PLAYER_COLUMNS}, round(t.wpm) AS wpm, t.accuracy, side.speeds,
             t.mode, t.length, t.punctuation, t.numbers,
-            c.challenger_id, c.words, ${OPEN_REMATCH} AS rematch, ${IN_TIME} AS in_time
+            c.challenger_id, c.words, ${OPEN_REMATCH} AS rematch, ${IN_TIME} AS in_time, c.seen
        FROM challenges c
       CROSS JOIN LATERAL (VALUES (c.challenger_id, c.challenger_test, c.challenger_speeds),
                                  (c.opponent_id, c.opponent_test, c.opponent_speeds)) AS side (player_id, test, speeds)
@@ -164,7 +165,7 @@ export async function getChallenge(viewerId: number | null, id: string): Promise
   if (opponent && (sent || viewerId === opponent.player_id)) {
     const [you, them] = sent ? [challenger, opponent] : [opponent, challenger];
     const standing = await loadStanding(you.player_id, them.player_id, id);
-    return { status: 'done', id, kind: toKind(challenger), you: toSide(you), them: toSide(them), ...standing };
+    return { status: 'done', id, kind: toKind(challenger), you: toSide(you), them: toSide(them), unseen: sent && !challenger.seen, ...standing };
   }
   if (opponent) return { status: 'taken', id, ...toPlayer(challenger) };
   if (!challenger.in_time) return { status: 'expired', id, ...toPlayer(challenger) };

@@ -8,6 +8,12 @@ export interface Side {
   speeds: number[];
 }
 
+export interface ChallengeNews {
+  id: string;
+  kind: 'finished' | 'rematch';
+  name: string | null;
+}
+
 export interface OpenChallenge {
   status: 'open';
   id: string;
@@ -24,6 +30,7 @@ export interface DoneChallenge {
   you: Side;
   them: Side;
   wins: { you: number; them: number } | null;
+  unseen?: boolean;
 }
 
 interface ClosedChallenge {

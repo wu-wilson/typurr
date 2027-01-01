@@ -90,6 +90,7 @@ type Challenge =
   | { status: 'open'; id: string; kind: TestKind; words: string[]; rematch: boolean; them: Side }   // for the visitor to type
   | { status: 'waiting'; id: string }     // their own, not answered yet
   | { status: 'done'; id: string; kind: TestKind; you: Side; them: Side;   // answered, for its two players
+      unseen: boolean;                                       // true until the challenger has opened it, never for the one who answered
       wins: { you: number; them: number } | null;            // between the two up to this one, null on their first
       rematch: { id: string; turn: 'you' | 'them' } | null } // the one open between the two now, and who types it
   | { status: 'taken' | 'expired'; id: string; name: string | null; catId: string | null };   // the challenger's. taken is for anyone but its players

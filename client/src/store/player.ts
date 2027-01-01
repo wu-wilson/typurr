@@ -9,6 +9,7 @@ import { deviceTimeZone, localDay } from '../lib/time';
 import { isPlausible, testNumbers } from '../lib/typing';
 
 import { CAST } from '../constants/cats';
+import { PRESS_OVER_MS } from '../constants/config';
 import { BOX_COST, KIBBLE_PER_TEST, SEATS, STARTER_BOXES } from '../constants/economy';
 import { DESKTOP_QUERY } from '../constants/layout';
 import { DEVICE_SETTING_DEFAULTS, SETTING_DEFAULTS } from '../constants/settings';
@@ -33,7 +34,7 @@ const DEVICE_PREFIX = 'typurr:';
 const COOKIE_LOCK = 'typurr:cookie';
 const AFTER_ANY_SIGN_IN: LockOptions = { mode: 'shared' };
 const NEVER_DURING_SIGN_IN: LockOptions = { mode: 'shared', ifAvailable: true };
-const REFRESH_AFTER_MS = 10 * 60_000;
+const REFRESH_AFTER_MS = 60_000;
 const DELETE_OVER_MS = 30_000;
 const GUEST = null;
 const UNREAD = 0;
@@ -98,6 +99,7 @@ function guestView(): AccountView {
     testCount: 0,
     timeTypedMs: 0,
     gifts: [],
+    challengeNews: [],
   };
 }
 
@@ -575,6 +577,18 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
 
   setSettings: (patch) => change((me) => ({ ...me, settings: withSettings(me.settings, patch) }), '/api/me/settings', { settings: patch }),
 
+  markSeen: async (challengeId) => {
+    const askedIn = session;
+    if (!confirmed) return;
+    const seen: Change = (me) => ({ ...me, challengeNews: me.challengeNews.filter((news) => news.id !== challengeId) });
+    pending = [...pending, seen];
+    show();
+    await write(askedIn, `/api/challenges/${challengeId}/seen`, { method: 'PUT', body: {} }).catch(() => undefined);
+    if (askedIn !== session) return;
+    pending = pending.filter((item) => item !== seen);
+    updateMe(seen);
+  },
+
   setDeviceSetting: (key, value) => {
     set((state) => ({ ...state, [key]: value }));
     writeDeviceSetting(key, value);
@@ -762,6 +776,8 @@ tabs?.addEventListener('message', (event: MessageEvent<TabEvent>) => {
 });
 
 document.addEventListener('visibilitychange', readWhenDue);
+
+window.addEventListener('focus', () => window.setTimeout(readWhenDue, PRESS_OVER_MS));
 
 window.addEventListener('pagehide', (event) => {
   if (event.persisted) readAt = UNREAD;
