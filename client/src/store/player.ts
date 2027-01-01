@@ -16,7 +16,7 @@ import { SETTING_DEFAULTS } from '../constants/settings';
 import { DESKTOP_DEFAULT_TEST, PHONE_DEFAULT_TEST } from '../constants/typing';
 
 import type { RequestOptions } from '../lib/api';
-import type { AccountFile, BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
+import type { BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
 import type { OwnedCat } from '../types/cat';
 import type { ChallengeAnswer, ChallengeLink } from '../types/challenge';
 import type { Notice, NoticeKind } from '../types/notice';
@@ -36,6 +36,7 @@ const NEVER_DURING_SIGN_IN: LockOptions = { mode: 'shared', ifAvailable: true };
 const REFRESH_AFTER_MS = 60_000;
 const DELETE_OVER_MS = 30_000;
 const GUEST = null;
+const ANYONE = null;
 const UNREAD = 0;
 
 const desktop = window.matchMedia(DESKTOP_QUERY);
@@ -179,16 +180,16 @@ function raiseChangeFailed(): void {
   usePlayer.setState({ notice: raised });
 }
 
-async function call<T>(path: string, options?: RequestOptions): Promise<T> {
+async function call<T>(path: string, options?: RequestOptions, sub: string | null = confirmed?.sub ?? ANYONE): Promise<T> {
   const askedIn = session;
   const renewalsWhenSent = cookieRenewals;
   try {
-    return await api<T>(path, options, confirmed?.sub);
+    return await api<T>(path, options, sub);
   } catch (err) {
     const cookieRefused = err instanceof ApiError && (err.status === 401 || err.status === 412);
     if (cookieRefused && askedIn === session && confirmed) {
       const sentWithOldCookie = renewalsWhenSent !== cookieRenewals;
-      if (sentWithOldCookie) return call(path, options);
+      if (sentWithOldCookie) return call(path, options, sub);
       const switchedElsewhere = err.status === 412;
       if (switchedElsewhere) void landWhoIsSignedIn();
       else if (usePlayer.getState().deleteUnanswered) accountGone(confirmed.sub, askedIn);
@@ -249,7 +250,7 @@ async function refresh(): Promise<boolean> {
   readAt = Date.now();
   let me: Me;
   try {
-    me = await inTurn(askedIn, () => call<Me>('/api/me'));
+    me = await inTurn(askedIn, () => call<Me>('/api/me', {}, ANYONE));
   } catch {
     if (askedIn === session) readAt = UNREAD;
     return false;
@@ -669,14 +670,9 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   download: async () => {
     const askedIn = session;
     if (!confirmed) return { ok: false, reason: 'stale' };
-    const { sub } = confirmed;
     try {
-      const file = await inTurn(askedIn, () => call<AccountFile>('/api/account/export'));
+      const file = await inTurn(askedIn, () => call<unknown>('/api/account/export'));
       if (askedIn !== session) return { ok: false, reason: 'stale' };
-      if (file.account.sub !== sub) {
-        void landWhoIsSignedIn();
-        return { ok: false, reason: 'stale' };
-      }
       return { ok: true, name: saveFile(file) };
     } catch (err) {
       if (askedIn !== session) return { ok: false, reason: 'stale' };

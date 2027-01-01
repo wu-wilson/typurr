@@ -87,7 +87,3 @@ export interface BoxResult {
   kibble: number;
   worn: string | null;
 }
-
-export interface AccountFile {
-  account: { sub: string };
-}
