@@ -1,11 +1,11 @@
 ---
 name: economy
-description: Earning, gifts, the balance, the starter boxes, and the shop's odds and roll. Read before changing anything that gives or spends kibble.
+description: How kibble is earned, given and spent, and what boxes hold. Read before changing any of it.
 ---
 
 # Economy
 
-The economy runs only on the server, for signed in players. The numbers live in `server/src/constants.ts`, the client mirrors the few it shows in `client/src/constants/economy.ts`, and `schema.sql` checks the slots, seats, lengths and top speeds. Keep them in step.
+The server decides everything, from `server/src/constants.ts`. `client/src/constants/economy.ts` repeats the few numbers the client shows, and `schema.sql` checks the slots, seats, lengths and top speeds. Change them together.
 
 | Constant | Value |
 |---|---|
@@ -18,25 +18,27 @@ The economy runs only on the server, for signed in players. The numbers live in 
 
 ## Earning
 
-A test saves the moment it ends, under the account's lock, so two tests saving at once each get their own slot. It earns in the lowest free slot of its local day's five, once the account wears a cat, which it does from its first cat on. The day resets at local midnight. Practice is never saved, so it earns nothing. A test finished before the first cat saves but earns nothing, and the client's result marks it (`beforeFirstCat`) so it can say why. An earning day must sit within a day of the finish's UTC date, so changing time zones can't earn more than a day or two of extra kibble over an account's life.
+- A test takes the lowest free earning slot of its local day's five. Once they're gone it saves and earns nothing.
+- Nothing earns before the account wears a cat, which it does from its first one on. The client marks such a test (`beforeFirstCat`) so its result can say why.
+- `tests_earn_date_earn_slot_check` keeps an earning day within a day of UTC's, so changing time zones gains a day or two of kibble at most over an account's life.
 
 ## Gifts
 
-There's no admin screen. Typurr's owner gives kibble by inserting a row in production's database, with an amount from 1 to 10000 and an optional message of 200 characters at most:
+There's no admin screen. Typurr's owner gives kibble by inserting a row in production's database, with an amount from 1 to 10000 and an optional message of up to 200 characters:
 
 ```sql
 INSERT INTO kibble_gifts (user_id, amount, message) VALUES (12, 100, 'Thanks for the bug report');   -- one account
 INSERT INTO kibble_gifts (amount) VALUES (50);                                                      -- every account made by now
 ```
 
-A gift counts once it's claimed. A gift not claimed yet can be deleted, and a claimed one can't, since its kibble may be spent.
+A gift counts once it's claimed. Until then it can be deleted, but not after, since its kibble may be spent.
 
 ## The balance
 
-The balance is counted, never stored: 20 for each test with an earning slot, plus the gifts claimed, less 100 for each cat with no starter slot. It can't drift from the rows it comes from, and it's never below 0, since a box only opens when it covers the cost. A test's save, a box and a gift's claim all answer with the balance after them, which the client shows as it is.
+`countKibble` counts it from the rows each time, and it's never stored, so it can't drift from them: 20 for each earning test, plus the gifts claimed, less 100 for each cat with no starter slot. It can't go below 0, since a box only opens when the balance covers it.
 
 ## Boxes
 
-- **Starter boxes** are free and take the lowest free starter slot, holding, in order, a common with a light look, a common with a dark look, and a rare. When every cat that fits is met, the roll falls back to any unmet cat of that rarity, then any unmet cat. The first cat ever met is worn at once.
-- **The shop** rolls a rarity at the odds that apply, then an unmet cat of that rarity. Once a rarity is all met, its share is split among the rest in proportion, rounded to whole percentages that add up to 100. The shop prints exactly the odds the roll uses. A box never holds a cat you already have.
-- **Opening a box** locks the user row, returns the same cat for a repeated idempotency key, checks the balance or a free starter slot, rolls, inserts the cat, wears it if nothing is worn, and seats it in the lowest free seat when one is free.
+- The starter boxes are free and hold, in order, a common cat with a light look, a common one with a dark look, and a rare, or any unmet cat once none fits. The first cat is worn at once.
+- A shop box rolls a rarity, then a cat of it the account hasn't met. A rarity that's all met shares its odds among the rest in proportion.
+- The shop prints exactly the odds the roll uses, which is why `oddsFor` rounds them to whole percentages that add up to 100.
