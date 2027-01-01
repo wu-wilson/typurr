@@ -45,8 +45,7 @@ export function useChallenge(id: string): UseChallengeResult {
     };
     answerSettled(id)
       .then(() => readAccount<Challenge>(`/api/challenges/${encodeURIComponent(id)}`))
-      .then(async (challenge) => {
-        if (sub !== null && challenge.status === 'taken') await readAccount('/api/me').catch(() => undefined);
+      .then((challenge) => {
         moveOnceClosed(challenge);
         settle({ status: 'loaded', challenge });
       })
