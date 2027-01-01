@@ -96,7 +96,7 @@ The server refuses a test that breaks one of these. The client's `isPlausible` c
 | The counts | whole numbers from 0, with something typed |
 | `keyCounts` | no key has more misses than presses, and the presses cover the correct and incorrect characters |
 
-The limits are in `constants.ts` on the server, and the client's `constants/typing.ts` has the ones it uses. `schema.sql` checks the lengths and top speeds too, and `WORDS_TEST_TIME` says how long each words test takes, so change a limit everywhere it's set. A challenge's `MAX_SPEED` follows the top wpm and the longest time test, and has to fit a `smallint`. It covers a words test only because 100 words can't hold as many characters, so check it before adding a longer one.
+The limits are in `constants.ts` on the server, and the client's `constants/typing.ts` has the ones it uses. `schema.sql` checks the lengths and top speeds too, so change a limit everywhere it's set. A challenge's `MAX_SPEED` follows the top wpm and the longest time test, and has to fit a `smallint`. It covers a words test only because 100 words can't hold as many characters, so check it before adding a longer one.
 
 ## Keys and focus
 
