@@ -1,8 +1,7 @@
 import React from 'react';
 
 import { PRACTICE_LINE, UNSAVED_LINES, unsavedReason } from './kibble';
-import { outcomeOf } from '../Challenge/outcome';
-import { Headline, NOTE_TITLES, ScoreSoFar } from '../Challenge/OutcomeWords';
+import { Headline, NoteTitle, ScoreSoFar } from '../Challenge/OutcomeWords';
 import { LiveRegion } from '../common/LiveRegion';
 
 import { fromAnotherAccount, numbersOf, savedOf } from '../../hooks/useTestResult';
@@ -35,26 +34,28 @@ const OutcomeSummary: React.FC<{ outcome: Outcome }> = ({ outcome: { challenge, 
         <ScoreSoFar challenge={challenge} />.{' '}
       </>
     )}
-    {note && `${NOTE_TITLES[note]} `}
+    {note && (
+      <>
+        <NoteTitle note={note} name={challenge.them.name} />{' '}
+      </>
+    )}
   </>
 );
 
 interface ResultAnnouncerProps {
   result: TestResult | null;
+  outcome: Outcome | null;
 }
 
-export const ResultAnnouncer: React.FC<ResultAnnouncerProps> = ({ result }) => {
+export const ResultAnnouncer: React.FC<ResultAnnouncerProps> = ({ result, outcome }) => {
   const sub = usePlayer((state) => state.sub);
   const save = result?.save;
   const settling = save?.status === 'saving' || (save?.status === 'failed' && save.retrying);
 
-  const settled = settling ? null : result;
-  const outcome = settled && outcomeOf(settled, sub);
-
   return (
     <LiveRegion className="sr-only">
-      {outcome && <OutcomeSummary outcome={outcome} />}
-      {settled && summarize(settled, sub)}
+      {!settling && outcome && <OutcomeSummary outcome={outcome} />}
+      {!settling && result && summarize(result, sub)}
     </LiveRegion>
   );
 };

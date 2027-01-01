@@ -25,7 +25,7 @@ For kibble, run `INSERT INTO kibble_gifts (amount) VALUES (500);` in the same `p
 
 ## A guest
 
-- Any test shows its whole result (wpm, accuracy, raw, the chart, and from desktop up the characters), with nothing sent or kept.
+- Any test shows its whole result (wpm, accuracy, raw, the chart, and from desktop up the characters), with nothing sent or kept, unless it's a challenge they sign in to send.
 - Three boxes stand on the words card's shelf. Unlock your first cat asks for a sign in, which opens the boxes the account has left.
 - Cafe, Shop, Stats, Settings, Account, a cat's page and a rematch show the gray room, one line and Continue with Google.
 
@@ -47,7 +47,12 @@ Make a link under a result as one account, and open it as a guest or another acc
 - Change turns the name into a field, and Enter, Save, Copy link or closing the panel keeps what's typed. Esc and an empty field keep the old name. An emoji or a link in it is refused, with what was typed still there. An account with no name shows A friend.
 - The link's page asks whether you can beat the sender's speed, and the test is their words in their combination. Restarting, a pause and a test left alone all keep the same words.
 - Finishing shows who won at once, both sides and both speeds, theirs dashed. Signed in, it saves in one request, kibble and a new best show as on any result, and the score so far shows from the pair's second challenge on. A guest sees the outcome too, with nothing sent.
-- A link someone else answered, one that ran out or one whose sender is gone while the test was typed says so under the card, and the test still counts. So does an account's second finish, which shows the first.
+- Under a guest's, Sign in to show Robin your score sends it as soon as any account signs in, with nothing more to press: from there, the header or another tab, and even after leaving the page while the sign in is still going. A sign in that's cancelled or fails sends nothing and can be tried again. A reload, or leaving before signing in, loses it.
+- A new account sees its score was sent before any box opens. The test earned nothing, and Unlock your first cat sits right there. The friend sees that cat from then on.
+- Someone who signs in to the account that sent the challenge is told it's their own, and the test still counts.
+- Once sent, by a guest who signed in or a player who already was, it says Sent to Robin as Sam, with Change name and Copy link (Share link on a phone) for the same challenge. An account with no name just reads Sent to Robin. Another account signing in, a sign out or opening the result later doesn't show it.
+- Change name swaps that line for the name box with nothing moving, and works as it does in the panel. A name that didn't save says so in the line.
+- A link that someone else answered, that ran out or whose sender is gone by the time the test saves says so under the card, and the test still counts. So does an account's second finish, which shows the first.
 - A save that fails, then goes through from Try again on the result or from the page's message, still answers the challenge, even after signing out and back in.
 - Opened later, a link shows the result to its two players, Someone got here first to anyone else, This challenge ran out after a week, and Your challenge is waiting to its sender until someone answers. An unknown id is the not found page, a rematch opened signed out asks for a sign in, and a failed load offers Try again.
 - An answer that comes late never shows on another challenge or to another account.

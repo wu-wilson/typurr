@@ -27,7 +27,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - The account on screen leaves out a box's cat and all it changed (`holdBoxCats`) until the reveal brings the cat out (`showBoxCat`) or closes, so nothing under the scrim shows the cat first.
 - A signed in page with state of its own renders keyed by `sub` (`<StatsPage key={sub} />`), so another account, signed in from another tab, gets it fresh. A delete outlives its page, so its progress stays in the store (`deletion`).
 - A challenge's page is keyed by its id alone, since a test under way or its result outlives a sign in or out. The challenge is read again for whoever lands, and that answer takes the page only while no test is under way (`insteadOfReady`), so an account never sees another's.
-- A challenge being typed belongs to its run (`Test/run.ts`), and the one being saved to the test's result. What the page shows of it is worked out from that result (`Challenge/outcome.ts`): the browser's numbers until the save answers, then the server's.
+- A challenge being typed belongs to its run (`Test/run.ts`), and the one being saved to the test's result. What the page shows of it is worked out from that result (`Challenge/outcome.ts`): the browser's numbers until the save answers, then the server's, and what the strip under it says (`AnswerNote`).
 - A store that a few components share lives beside its hook and starts over when `sub` changes, like `useCafeView`.
 - `App` shows no route until `GET /api/me` says who's here, so a signed in player never sees a guest's page flash by.
 - The router moves at once (`useTransitions={false}`), so signing out and its move to Type land in one frame.
@@ -44,6 +44,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - `sendTwice` sends a request again when the network drops it, so it's only for one that lands once however often it's sent: a test, a box, a gift, a challenge's link, a change, a sign out, a delete or the read after a sign in.
 - An answer that comes after its session ended changes nothing and resolves as `stale`, and so does an action made while another tab's sign in is still being read. Only a test says what became of it: a save the server answered still counts, and any other wasn't saved.
 - A test belongs to the account that started it, even when another lands before it ends. One a guest started goes to whoever is signed in as it ends.
+- A challenge a guest finished waits for a sign in (`waitsForSignIn`), and no other test of a guest's is ever sent. It saves at once to the account that lands while its result is up, however it signed in, and is that account's from then on. Once the result has gone, only a sign in already under way still sends it.
 - Once its result has gone, a test that didn't save stays in the tab's memory beside its account's `sub` and its answer to a challenge, through any sign in or out, until it saves, the server refuses it or a tab deletes that account. Read the list through `unsavedHere`, so no other account or guest sees, counts or saves it.
 - A delete that went through counts as done even when another tab signed the account out before its answer came.
 - A delete reads the account first, so one pressed offline or after its session ended is never sent. That's why a 401 after a delete that got no answer (`deleteUnanswered`) means the account is gone, whichever request gets it.
@@ -110,6 +111,8 @@ After a route change, each of these waits for the one before:
 - Safari never focuses a pressed button, so the account button focuses itself. A press on an open dropdown or a sheet's Done leaves focus where it is, or the dropdown would close and the click open it again, and the account sheet's Done would hide before the click lands.
 - Firefox doesn't scroll to a box that takes focus while part of it is in view, so Delete my account also scrolls its box into view there.
 - Only the reveals and a phone's `Sheet` are modal. They portal to `document.body` and make the app inert, so neither Tab nor a screen reader wanders under the scrim. `holdAppUnder` lets go only once none is open, as when a sign in from a sheet opens the starter boxes.
+- `NameBox` hands focus back to its own button as it closes, or to the one that opened it where it stands in for a line (`openerRef`).
+- Two controls that take each other's place in a press share `useSecondPress`, so the second half of a double click or tap never presses the new one.
 - An inert app can't take focus, so `Dropdown` closes its sheet in `flushSync` before it focuses its trigger.
 - A layout switch closes an open menu, sheet or dropdown, so none opens again on the way back. `AccountSlot` shows the menu only in the bar it opened in, so the next page's or the other layout's never opens it on the way to closing.
 - A control that goes as it's used leaves focus somewhere that stays. Move focus in its press, or once it's gone only while focus has fallen to the page (`isFocusLost`), never from where the player put it. `useRetryFocus` does this for a Try again that a retry takes away.

@@ -25,13 +25,16 @@ export const OutcomeCard: React.FC<OutcomeCardProps> = ({ challenge, settled = t
   const worn = usePlayer((state) => state.worn);
   const { them, wins } = challenge;
   const you = { ...challenge.you, catId: challenge.you.catId ?? worn };
+  const youWon = you.wpm > them.wpm;
+  const theyWon = them.wpm > you.wpm;
+  const cheersForYou = youWon && you.catId === null;
   const legend = <OutcomeLegend name={them.name} className={phone ? 'mt-3' : '-mb-1.5 ml-auto'} />;
 
   return (
     <Card className="mt-[70px] px-4 pb-3 pt-4 md:mt-24 md:px-7 md:pb-[18px] md:pt-6">
       <CatPerch align="halves" gap={0}>
-        <SideCat side={you} cheers={settled ? best || you.wpm > them.wpm : null} phone={phone} />
-        <SideCat side={them} cheers={settled ? them.wpm > you.wpm : null} phone={phone} />
+        <SideCat side={you} cheers={settled ? best || youWon : null} phone={phone} />
+        <SideCat side={them} cheers={settled ? theyWon || cheersForYou : null} phone={phone} />
       </CatPerch>
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5">
         <h3 className="text-balance text-headline max-md:text-[20px]">

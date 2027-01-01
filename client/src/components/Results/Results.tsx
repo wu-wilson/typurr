@@ -7,7 +7,6 @@ import { NewBest } from './NewBest';
 import { ResultCard } from './ResultCard';
 import { ResultLayout } from './ResultLayout';
 import { AnswerStrip } from '../Challenge/AnswerStrip';
-import { outcomeOf } from '../Challenge/outcome';
 import { OutcomeCard } from '../Challenge/OutcomeCard';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
@@ -16,23 +15,23 @@ import { numbersOf } from '../../hooks/useTestResult';
 import { usePlayer } from '../../store/player';
 
 import type { TestResult } from '../../hooks/useTestResult';
+import type { Outcome } from '../Challenge/outcome';
 
 interface ResultsProps {
   result: TestResult;
+  outcome?: Outcome | null;
   onNext: () => void;
   onSameWords?: () => void;
   onMeetFirstCat: () => void;
   onRetry: () => void;
 }
 
-export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, onMeetFirstCat, onRetry }) => {
+export const Results: React.FC<ResultsProps> = ({ result, outcome = null, onNext, onSameWords, onMeetFirstCat, onRetry }) => {
   const phone = useBreakpoint() === 'phone';
   const headingRef = useRef<HTMLHeadingElement>(null);
   const view = useResultView(result);
   const worn = usePlayer((state) => state.worn);
-  const sub = usePlayer((state) => state.sub);
   const { input, finishedAt, save } = result;
-  const outcome = outcomeOf(result, sub);
   const { wpm, accuracy } = outcome?.challenge.you ?? numbersOf(result);
   const { news } = view;
   const guest = news?.kind === 'guest';
@@ -58,7 +57,7 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
         newBest={<NewBest result={result} best={view.best} className="max-md:mt-2" />}
       />
     );
-    note = answerNote && <AnswerStrip note={answerNote} name={challenge.them.name} />;
+    note = answerNote && <AnswerStrip note={answerNote} challenge={challenge} />;
   }
 
   return (

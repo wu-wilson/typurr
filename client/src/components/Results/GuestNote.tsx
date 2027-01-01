@@ -1,44 +1,10 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 
-import { ResultStrip } from './ResultStrip';
-import { GoogleButton, useSignInLines } from '../common/GoogleButton';
+import { SignInStrip } from './SignInStrip';
 import { KibbleIcon } from '../common/Kibble';
-import { LiveRegion } from '../common/LiveRegion';
 
-import { useIntoView } from '../../hooks/useIntoView';
-import { useOnboarding } from '../../hooks/useOnboarding';
-import { usePlayer } from '../../store/player';
-
-export const GuestNote: React.FC = () => {
-  const ask = useOnboarding((state) => state.ask);
-  const { line, cancel } = useSignInLines();
-  const cancelRef = useIntoView(line ? 'line' : Boolean(cancel));
-
-  useEffect(() => {
-    const askedBefore = useOnboarding.getState().asking;
-    ask(true);
-    return () => ask(askedBefore && usePlayer.getState().auth !== 'signedIn');
-  }, [ask]);
-
-  return (
-    <ResultStrip>
-      <div className="flex items-center gap-3">
-        <KibbleIcon />
-        <div className="grid">
-          <p className={`col-start-1 row-start-1 text-pretty ${line ? 'invisible' : ''}`}>
-            <b className="font-medium text-ink">Your cats live in your account.</b> Sign in and the boxes open.
-          </p>
-          <LiveRegion className="col-start-1 row-start-1 self-center">{line}</LiveRegion>
-        </div>
-      </div>
-      <div className="flex flex-col items-start gap-3 md:ml-auto md:flex-none md:flex-row-reverse md:items-center md:gap-4">
-        <GoogleButton className="w-full md:w-60" />
-        {cancel && (
-          <div ref={cancelRef} className="flex">
-            {cancel}
-          </div>
-        )}
-      </div>
-    </ResultStrip>
-  );
-};
+export const GuestNote: React.FC = () => (
+  <SignInStrip opensBoxes icon={<KibbleIcon />}>
+    <b className="font-medium text-ink">Your cats live in your account.</b> Sign in and the boxes open.
+  </SignInStrip>
+);

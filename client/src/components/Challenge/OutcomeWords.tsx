@@ -2,6 +2,8 @@ import React from 'react';
 
 import { FriendName } from './FriendName';
 
+import { usePlayer } from '../../store/player';
+
 import type { AnswerNote } from './outcome';
 import type { DoneChallenge } from '../../types/challenge';
 
@@ -40,9 +42,51 @@ export const ScoreSoFar: React.FC<OutcomeWordsProps> = ({ challenge: { them, win
   return wins.you === 1 ? 'One win each' : `${wins.you} wins each`;
 };
 
-export const NOTE_TITLES: Record<AnswerNote, string> = {
-  taken: 'Someone got here first.',
-  expired: 'This challenge ran out.',
-  unsent: "Your score couldn't be sent.",
-  earlier: 'Only your first finish counts.',
+interface NoteTitleProps {
+  note: AnswerNote;
+  name: string | null;
+}
+
+export const NoteTitle: React.FC<NoteTitleProps> = ({ note, name }) => {
+  const yours = usePlayer((state) => state.challengeName);
+  switch (note) {
+    case 'signIn':
+      return (
+        <>
+          Sign in to show <FriendName name={name} midSentence /> your score.
+        </>
+      );
+    case 'refused':
+      return "This score can't be sent.";
+    case 'sending':
+    case 'sent':
+      return (
+        <>
+          Sent to <FriendName name={name} midSentence />
+          {yours !== null && (
+            <>
+              {' '}
+              as <FriendName name={yours} />
+            </>
+          )}
+          .
+        </>
+      );
+    case 'unsaved':
+      return (
+        <>
+          Not sent to <FriendName name={name} midSentence /> yet.
+        </>
+      );
+    case 'taken':
+      return 'Someone got here first.';
+    case 'expired':
+      return 'This challenge ran out.';
+    case 'own':
+      return 'This is your own challenge.';
+    case 'unsent':
+      return "Your score couldn't be sent.";
+    case 'earlier':
+      return 'Only your first finish counts.';
+  }
 };

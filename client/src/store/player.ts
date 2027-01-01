@@ -320,7 +320,7 @@ async function signInDone(sub: string | null): Promise<void> {
   usePlayer.setState({ signInStatus: confirmed?.sub === sub ? 'idle' : 'failed' });
 }
 
-function signInSettled(): Promise<void> {
+export function signInSettled(): Promise<void> {
   const settled = (): boolean => !['waiting', 'signingIn'].includes(usePlayer.getState().signInStatus);
   return new Promise((resolve) => {
     if (settled()) return resolve();

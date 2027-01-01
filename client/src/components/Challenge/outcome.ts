@@ -1,29 +1,32 @@
 import { wholeSpeeds } from '../Test/speed';
 
-import { fromAnotherAccount, numbersOf } from '../../hooks/useTestResult';
+import { fromAnotherAccount, numbersOf, waitsForSignIn } from '../../hooks/useTestResult';
 
 import type { TestResult } from '../../hooks/useTestResult';
 import type { DoneChallenge } from '../../types/challenge';
 
-export type AnswerNote = 'taken' | 'expired' | 'unsent' | 'earlier';
+export type AnswerNote = 'signIn' | 'refused' | 'sending' | 'unsaved' | 'sent' | 'taken' | 'expired' | 'own' | 'unsent' | 'earlier';
 
 export interface Outcome {
   challenge: DoneChallenge;
   note: AnswerNote | null;
 }
 
-export function outcomeOf(result: TestResult, sub: string | null): Outcome | null {
+export function outcomeOf(result: TestResult, sub: string | null, own: boolean): Outcome | null {
   const { challenge, points, save } = result;
   if (!challenge) return null;
   const { id, kind, them } = challenge;
   const { wpm, accuracy } = numbersOf(result);
   const you = { name: null, catId: null, wpm: Math.round(wpm), accuracy, speeds: wholeSpeeds(points) };
   const typed: DoneChallenge = { status: 'done', id, kind, you, them, wins: null };
-  const sent = save.status === 'saved' && result.sub !== null && !fromAnotherAccount(result, sub);
-  if (!sent) return { challenge: typed, note: null };
+  if (result.sub === null) return { challenge: typed, note: waitsForSignIn(result) ? 'signIn' : 'refused' };
+  if (fromAnotherAccount(result, sub) || save.status === 'refused') return { challenge: typed, note: null };
+  if (save.status === 'saving') return { challenge: typed, note: 'sending' };
+  if (save.status !== 'saved') return { challenge: typed, note: 'unsaved' };
   const answer = save.challenge;
   if (answer?.status === 'taken' || answer?.status === 'expired') return { challenge: typed, note: answer.status };
-  if (answer?.status !== 'done') return { challenge: typed, note: 'unsent' };
+  if (answer?.status !== 'done') return { challenge: typed, note: own ? 'own' : 'unsent' };
   const answeredBefore = answer.you.wpm !== you.wpm || answer.you.accuracy !== you.accuracy;
-  return { challenge: answer, note: answeredBefore ? 'earlier' : null };
+  if (answeredBefore) return { challenge: answer, note: 'earlier' };
+  return { challenge: answer, note: sub === null ? null : 'sent' };
 }
