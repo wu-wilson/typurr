@@ -42,6 +42,6 @@ paths:
 
 ## Config and shutdown
 
-- Env vars are read once at startup in `config.ts`, each with a working local default. A malformed number stops the start, and so does a missing required one in production.
+- Env vars are read once at startup in `config.ts`, each with a working local default. A missing required one stops the start in production, and a malformed number stops it anywhere.
 - On `SIGTERM`, `maxRequestsPerSocket = 1` closes each connection after one more answer, since the edge's never fall idle. `drainingSeconds` in `.railway/railway.ts` has to match the app's `API_TIMEOUT_MS`.
 - The cron's grace timer forces the exit when a half-closed socket would keep the process alive.
