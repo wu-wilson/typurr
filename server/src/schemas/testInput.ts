@@ -28,3 +28,4 @@ export const TestInputSchema = z
   .refine(lengthFitsMode);
 
 export type TestInput = z.infer<typeof TestInputSchema>;
+export type TestKind = Pick<TestInput, 'mode' | 'length' | 'punctuation' | 'numbers'>;
