@@ -4,10 +4,10 @@ import { flushSync } from 'react-dom';
 import { FriendName } from '../Challenge/FriendName';
 
 import { useEscape } from '../../hooks/useEscape';
-import { useSecondPress } from '../../hooks/useSecondPress';
 
 import { caretToEnd, isInputMethodKey } from '../../lib/focus';
 import { shownName } from '../../lib/format';
+import { isSecondPress } from '../../lib/secondPress';
 
 import type { NameEditor } from '../../hooks/useNameEditor';
 
@@ -29,7 +29,6 @@ export const NameBox: React.FC<NameBoxProps> = ({ editor, openerRef, className =
   const editing = draft !== null;
   const countedTwice = draft === null ? 0 : draft.length - Array.from(draft).length;
   const opener = openerRef ?? buttonRef;
-  const isSecondPress = useSecondPress(editing);
 
   useLayoutEffect(() => {
     const field = fieldRef.current;

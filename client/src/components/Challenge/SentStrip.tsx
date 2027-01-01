@@ -12,8 +12,9 @@ import { ResultStrip } from '../Results/ResultStrip';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useNameEditor } from '../../hooks/useNameEditor';
-import { useSecondPress } from '../../hooks/useSecondPress';
 import { useShareLink } from '../../hooks/useShareLink';
+
+import { isSecondPress } from '../../lib/secondPress';
 
 const STACKED = 'col-start-1 row-start-1';
 
@@ -33,7 +34,6 @@ export const SentStrip: React.FC<SentStripProps> = ({ id, name, sending }) => {
   const editing = editor.draft !== null;
   let showing: Layer = editing ? 'box' : 'line';
   if (sending) showing = 'loading';
-  const isSecondPress = useSecondPress(showing);
   const problem = editor.problem ?? (state === 'failed' ? "The link didn't copy. It's in your address bar." : null);
   const layer = (which: Layer): string => `${STACKED} ${showing === which ? '' : 'invisible'}`;
 

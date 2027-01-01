@@ -7,10 +7,12 @@ import { Broken } from './components/common/Broken';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 import { guardHeldKeys } from './lib/heldKeys';
+import { watchDoubleTaps } from './lib/secondPress';
 
 import './index.css';
 
 guardHeldKeys();
+watchDoubleTaps();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
