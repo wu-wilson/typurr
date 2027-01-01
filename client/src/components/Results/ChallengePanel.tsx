@@ -10,6 +10,7 @@ import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useChallengeLink } from '../../hooks/useChallengeLink';
 import { useHoldNews } from '../../hooks/useChallengeNews';
 import { useNameEditor } from '../../hooks/useNameEditor';
+import { useSecondPress } from '../../hooks/useSecondPress';
 import { useShareLink } from '../../hooks/useShareLink';
 
 import type { TestResult } from '../../hooks/useTestResult';
@@ -36,13 +37,15 @@ export const ChallengePanel: React.FC<ChallengePanelProps> = ({ result }) => {
   const { link, failed, retry } = useChallengeLink(result);
   const { label, state, share } = useShareLink();
   const nameEditor = useNameEditor();
+  const isSecondPress = useSecondPress();
   useHoldNews();
 
   const handleRetry = (event: React.MouseEvent): void => {
     event.currentTarget.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true });
     retry();
   };
-  const handleShare = (): void => {
+  const handleShare = (event: React.MouseEvent): void => {
+    if (isSecondPress(event)) return;
     nameEditor.keep();
     if (link) share(link);
   };
