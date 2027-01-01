@@ -91,7 +91,7 @@ interface Side {                          // one player's half of a challenge
   catId: string | null;                   // the cat worn for that test, or the one worn now
   wpm: number;                            // whole, and the higher one wins
   accuracy: number;
-  speeds: number[];                       // the wpm so far at each second, whole
+  speeds: number[];                       // the wpm so far at each second, whole, and in the thousands after a burst
 }
 
 type Challenge =
