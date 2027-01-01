@@ -56,14 +56,14 @@ Make a link under a result as one account, and open it as a guest or another acc
 - A save that fails, then goes through from Try again on the result or from the page's message, still answers the challenge, even after signing out and back in.
 - Opened later, a link shows the result to its two players, Someone got here first to anyone else, and This challenge ran out after a week. Until someone answers, it takes its sender to Challenges. An unknown id is the not found page, a rematch opened signed out asks for a sign in, and a failed load offers Try again.
 - Challenges, in the account menu, lists the rematches to type (Your turn), then what waits on someone else (Waiting), then the last 50 results (Finished), and hides a part with nothing in it. With none at all it says how to start one, and a failed load offers Try again.
-- The menu says Your turn beside Challenges until the last rematch is typed, on this device or another, or runs out.
+- The menu says Your turn beside Challenges while a rematch waits, and always agrees with the page. One typed on another device, a new one or one that ran out shows in both as the tab comes back after a minute, or once Challenges opens.
 - A rematch typed from Challenges is already in Finished on the way back, and Back from a result returns to the same place in the list.
 - An unused link says how many days are left, and Less than a day left on its last. Copy link there works like the panel's.
 - An answer that comes late never shows on another challenge or to another account.
 - Rematch on a result deals new words of the same kind on Type, under Rematch with Sam. It lasts through Tab, a test left alone, Settings and Back, and ends with Not now, a reload or opening a rematch a friend sent. Finishing says Sent to Sam, the next test is a normal one, and the challenge's result then reads Rematch sent.
 - The other player's Rematch then opens the one waiting. When they send theirs while yours is being typed, the result says theirs came first with Start, and your test still counts.
 - A rematch whose test doesn't save says it isn't sent yet, and Try again on the result or in the page's message sends it, even after signing out and back in. One to a deleted account says it couldn't be sent.
-- The sender's next visit says who finished, with See who won, and a rematch says who wants it, with Start. They come one at a time, oldest first, on every page but a challenge's own, and stay through a reload until that challenge shows, from the message or its link. Other open tabs drop the message too. One that comes while the challenge panel is open waits until it closes.
+- The sender's next visit says who finished, with See who won, and a rematch says who wants it, with Start. They come one at a time, oldest first, on every page but a challenge's own and Challenges, and stay through a reload until that challenge shows, from the message or its link. Other open tabs drop the message too. One that comes while the challenge panel is open waits until it closes.
 - A message for a challenge that ran out or has gone goes once it's pressed, and one whose challenge couldn't be marked as seen comes back on a later visit, with nothing said.
 
 ## Kibble and boxes

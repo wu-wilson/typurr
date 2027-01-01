@@ -1,6 +1,6 @@
 ## ⚡ Overview
 
-[**Typurr**](https://typurr.dev) is a typing test where you collect cats. Sign in with Google and your daily tests earn kibble, which unlocks cats in the shop, and the cat you wear themes the site.
+[**Typurr**](https://typurr.dev) is a typing test where you collect cats. Sign in with Google and your daily tests earn kibble, which unlocks cats in the shop, and the cat you wear themes the site. You can also challenge a friend to type the same words.
 
 ## 🔭 Architecture
 
