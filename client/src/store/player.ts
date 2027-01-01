@@ -12,7 +12,7 @@ import { CAST } from '../constants/cats';
 import { PRESS_OVER_MS } from '../constants/config';
 import { BOX_COST, KIBBLE_PER_TEST, SEATS, STARTER_BOXES } from '../constants/economy';
 import { DESKTOP_QUERY } from '../constants/layout';
-import { DEVICE_SETTING_DEFAULTS, SETTING_DEFAULTS } from '../constants/settings';
+import { SETTING_DEFAULTS } from '../constants/settings';
 import { DESKTOP_DEFAULT_TEST, PHONE_DEFAULT_TEST } from '../constants/typing';
 
 import type { RequestOptions } from '../lib/api';
@@ -21,16 +21,15 @@ import type { OwnedCat } from '../types/cat';
 import type { ChallengeAnswer, ChallengeLink } from '../types/challenge';
 import type { Notice, NoticeKind } from '../types/notice';
 import type { ChangeOutcome, PlayerActions, PlayerState, SaveOutcome, UnsavedTest } from '../types/player';
-import type { DeviceSettings, Settings, SettingsPatch } from '../types/settings';
+import type { Settings, SettingsPatch } from '../types/settings';
 import type { TestInput } from '../types/test';
 
-type AccountView = Omit<PlayerState, 'signInStatus' | keyof DeviceSettings | 'deletion' | 'deleteUnanswered' | 'unsaved' | 'resending' | 'notice'>;
+type AccountView = Omit<PlayerState, 'signInStatus' | 'deletion' | 'deleteUnanswered' | 'unsaved' | 'resending' | 'notice'>;
 
 type Change = (me: Me) => Me;
 
 type TabEvent = { kind: 'signInStarted' } | { kind: 'signInDone'; sub: string | null } | { kind: 'signedOut' } | { kind: 'deleted'; sub: string } | { kind: 'accountChanged' };
 
-const DEVICE_PREFIX = 'typurr:';
 const COOKIE_LOCK = 'typurr:cookie';
 const AFTER_ANY_SIGN_IN: LockOptions = { mode: 'shared' };
 const NEVER_DURING_SIGN_IN: LockOptions = { mode: 'shared', ifAvailable: true };
@@ -69,18 +68,6 @@ function withDefaults(chosen: Partial<Settings>): Settings {
   return { ...SETTING_DEFAULTS, defaultTest: desktop.matches ? DESKTOP_DEFAULT_TEST : PHONE_DEFAULT_TEST, ...chosen };
 }
 
-function readDeviceSettings(): DeviceSettings {
-  try {
-    const motion = localStorage.getItem(`${DEVICE_PREFIX}reduceMotion`);
-    return {
-      reduceMotion: motion === 'on' || motion === 'off' ? motion : 'device',
-      sound: localStorage.getItem(`${DEVICE_PREFIX}sound`) !== 'false',
-    };
-  } catch {
-    return DEVICE_SETTING_DEFAULTS;
-  }
-}
-
 function guestView(): AccountView {
   return {
     auth: 'signedOut',
@@ -103,15 +90,6 @@ function guestView(): AccountView {
     challengeNews: [],
     challengeTurns: 0,
   };
-}
-
-function writeDeviceSetting(key: keyof DeviceSettings, value: DeviceSettings[keyof DeviceSettings]): void {
-  try {
-    if (value === DEVICE_SETTING_DEFAULTS[key]) localStorage.removeItem(DEVICE_PREFIX + key);
-    else localStorage.setItem(DEVICE_PREFIX + key, String(value));
-  } catch {
-    return;
-  }
 }
 
 function accountView(me: Me, current: PlayerState): AccountView {
@@ -466,7 +444,6 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   signInStatus: 'idle',
   deletion: 'none',
   deleteUnanswered: false,
-  ...readDeviceSettings(),
   unsaved: [],
   resending: false,
   notice: null,
@@ -597,11 +574,6 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
 
   countTurns: (sub, turns) => {
     if (confirmed?.sub === sub && confirmed.challengeTurns !== turns) updateMe((me) => ({ ...me, challengeTurns: turns }));
-  },
-
-  setDeviceSetting: (key, value) => {
-    set((state) => ({ ...state, [key]: value }));
-    writeDeviceSetting(key, value);
   },
 
   signIn: () => {
@@ -771,8 +743,6 @@ async function start(): Promise<void> {
 const firstRead = start();
 
 desktop.addEventListener('change', () => usePlayer.setState((state) => ({ settings: withDefaults(state.chosenSettings) })));
-
-window.addEventListener('storage', () => usePlayer.setState(readDeviceSettings()));
 
 tabs?.addEventListener('message', (event: MessageEvent<TabEvent>) => {
   void firstRead.then(() => {

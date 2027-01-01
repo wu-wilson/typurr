@@ -7,6 +7,7 @@ import { LengthDropdown } from '../common/LengthDropdown';
 import { Segmented } from '../common/Segmented';
 import { Swatches } from '../common/Swatches';
 
+import { useDevice } from '../../store/device';
 import { usePlayer } from '../../store/player';
 
 import { catName } from '../../constants/cats';
@@ -56,8 +57,7 @@ export const TestGroup: React.FC<GroupProps> = ({ editor }) => {
 
 export const LookGroup: React.FC<GroupProps> = ({ editor }) => {
   const worn = usePlayer((state) => state.worn);
-  const reduceMotion = usePlayer((state) => state.reduceMotion);
-  const sound = usePlayer((state) => state.sound);
+  const { reduceMotion, sound } = useDevice();
 
   return (
     <ResettableSection id="settings-look" title="Look and sound" group="look" editor={editor}>
