@@ -85,7 +85,7 @@ consistency = max(0, 100 × (1 − stddev / mean)) over the per second raw speed
 
 ## Plausibility
 
-The server refuses a test that breaks one of these. The client's `isPlausible` checks them first, with what the server's schema checks, so such a test is never sent.
+The server refuses a test that breaks one of these. The client's `isPlausible` checks only what its own engine can break, a words test's `durationMs` and the speeds, so such a test is never sent.
 
 | What | Limit |
 |---|---|
@@ -96,7 +96,7 @@ The server refuses a test that breaks one of these. The client's `isPlausible` c
 | The counts | whole numbers from 0, with something typed |
 | `keyCounts` | no key has more misses than presses, and the presses cover the correct and incorrect characters |
 
-The limits are in `constants.ts` on the server and `constants/typing.ts` on the client. `schema.sql` checks the lengths and top speeds too, so change all three.
+The limits are in `constants.ts` on the server, and the client's `constants/typing.ts` has the ones it uses. `schema.sql` checks the lengths and top speeds too, so change a limit everywhere it's set. A challenge's `MAX_SPEED` follows the top wpm and the longest time test, and has to fit a `smallint`. It covers a words test only because 100 words can't hold as many characters, so check it before adding a longer one.
 
 ## Keys and focus
 
