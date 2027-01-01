@@ -14,14 +14,14 @@ export function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-export function computeResults(counts: TestInput): TypingResults {
-  const minutes = counts.durationMs / 60000;
-  const typed = counts.correctChars + counts.incorrectChars + counts.extraChars;
-  const attempted = typed + counts.missedChars;
+export function computeResults(test: TestInput): TypingResults {
+  const minutes = test.durationMs / 60000;
+  const typed = test.correctChars + test.incorrectChars + test.extraChars;
+  const attempted = typed + test.missedChars;
   return {
-    wpm: round2(counts.correctChars / 5 / minutes),
+    wpm: round2(test.correctChars / 5 / minutes),
     raw: round2(typed / 5 / minutes),
-    accuracy: attempted > 0 ? round2((100 * counts.correctChars) / attempted) : 0,
+    accuracy: attempted > 0 ? round2((100 * test.correctChars) / attempted) : 0,
   };
 }
 
