@@ -11,6 +11,7 @@ import { getMe } from '../services/me';
 import { patchSettings } from '../services/settings';
 import { chooseName } from '../services/users';
 
+import { HttpError } from '../lib/httpError';
 import { parseInput } from '../lib/parseInput';
 
 import type { CatChoice } from '../services/cats';
@@ -27,10 +28,7 @@ function chooseRoute(choice: CatChoice): RequestHandler {
   return async (req, res) => {
     const { userId } = sessionOf(res);
     const { catId } = parseInput(CatChoiceBodySchema, req.body, 'cat');
-    if (!(await chooseCat(userId, catId, choice))) {
-      res.status(404).json({ error: 'Cat not found' });
-      return;
-    }
+    if (!(await chooseCat(userId, catId, choice))) throw new HttpError(404, 'Cat not found');
     res.status(204).end();
   };
 }
@@ -41,10 +39,7 @@ meRouter.put('/me/profile', accountLimiter, chooseRoute('profile'));
 meRouter.put('/me/out', accountLimiter, async (req, res) => {
   const { userId } = sessionOf(res);
   const { out } = parseInput(SeatsBodySchema, req.body, 'seats');
-  if (!(await seatCats(userId, out))) {
-    res.status(404).json({ error: 'Cat not found' });
-    return;
-  }
+  if (!(await seatCats(userId, out))) throw new HttpError(404, 'Cat not found');
   res.status(204).end();
 });
 

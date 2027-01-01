@@ -1,10 +1,12 @@
 import { config } from '../config';
 
+import { HttpError } from '../lib/httpError';
+
 import type { NextFunction, Request, Response } from 'express';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-export function checkOrigin(req: Request, res: Response, next: NextFunction): void {
+export function checkOrigin(req: Request, _res: Response, next: NextFunction): void {
   if (SAFE_METHODS.has(req.method)) {
     next();
     return;
@@ -14,5 +16,5 @@ export function checkOrigin(req: Request, res: Response, next: NextFunction): vo
     next();
     return;
   }
-  res.status(403).json({ error: 'Forbidden' });
+  throw new HttpError(403, 'Forbidden');
 }
