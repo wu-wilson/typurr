@@ -41,6 +41,8 @@ type LinkOutcome = { ok: true; id: string } | Failed;
 
 type GiftOutcome = { ok: true; gift: Gift } | Failed;
 
+export type BoxKind = 'starter' | 'shop';
+
 export type BoxOutcome = { ok: true; cat: OwnedCat } | { ok: false; reason: 'short' } | Failed;
 
 export interface PlayerState extends DeviceSettings, Omit<Me, 'sub' | 'email' | 'settings'> {
@@ -63,7 +65,7 @@ export interface PlayerActions {
   saveTest: (input: TestInput, answer?: ChallengeAnswer) => Promise<SaveOutcome>;
   keepUnsaved: (test: UnsavedTest) => void;
   resendUnsaved: () => Promise<void>;
-  openBox: (kind: 'starter' | 'shop') => Promise<BoxOutcome>;
+  openBox: (kind: BoxKind) => Promise<BoxOutcome>;
   claimGift: (id: number) => Promise<GiftOutcome>;
   makeLink: (test: LinkedTest) => Promise<LinkOutcome>;
   setChallengeName: (name: string) => Promise<ChangeOutcome>;
