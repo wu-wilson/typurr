@@ -32,9 +32,8 @@ paths:
 - An answer or a rematch settles in its test's transaction, after the test, which saves even when the challenge can't take it.
 - The first answer to update the row wins, and `challenges_open_rematch_idx` picks between two players who send a rematch at once.
 - `sendRematch` takes `FOR KEY SHARE` on the other player before it touches a challenge, so it waits for their delete and not for their tests. With a stronger lock, two players who send a rematch at once deadlock.
-- `deleteAccount` takes `FOR UPDATE` on the account, since `lockUser`'s weaker lock lets that `FOR KEY SHARE` through, and then the delete and the rematch can deadlock.
-- It locks the account's challenges next, in id order. Two players who challenged each other can delete at once, and the cascades alone could deadlock.
-- Keep the whole delete in one statement, since the client's `DELETE_OVER_MS` allows for no more. Its `count(*) >= 0` is what makes Postgres take the locks.
+- Account deletes take turns on an advisory lock. Two players who challenged each other can delete at once, and their cascades would deadlock. Locking their challenges in order isn't enough, since the delete's snapshot misses one saved while it waits for the account.
+- Keep the whole delete in one statement, since the client's `DELETE_OVER_MS` allows for no more.
 - A test's retry changes no challenge, only finds the one its first save used. When both players send a rematch at once, that can be one created just after the test, hence the minute in `sendRematch`'s last query.
 
 ## `schema.sql`
@@ -45,7 +44,7 @@ paths:
 
 ## Time
 
-- Work out a local day in Postgres with the zone from `DAY_ZONE`. It falls back to UTC while Postgres doesn't know the stored zone, as after an upgrade that dropped it.
+- Take a player's local day from `LOCAL_DAY`, whose zone is `DAY_ZONE`. That falls back to UTC while Postgres doesn't know the stored zone, as after an upgrade that dropped it.
 - Where clocks fall back over midnight, a day has two midnights. The stats start it at the first (`firstMidnight`).
 - Call `updateTimeZone` outside any transaction, since a zone the table's check refuses raises an error that would end it. It knows that error by the check's default name, `users_time_zone_check`, so the check has to keep it.
 - `Intl` has to check a zone before Postgres does, since Postgres reads an unknown name with an offset, like `Abc/Def+100`, as a POSIX rule.

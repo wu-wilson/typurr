@@ -4,6 +4,7 @@ import { Pool, types } from 'pg';
 import { config } from '../config';
 
 import { describeError } from '../lib/describeError';
+import { HttpError } from '../lib/httpError';
 
 import type { PoolClient, QueryResult, QueryResultRow } from 'pg';
 
@@ -42,12 +43,9 @@ const QUERY_CANCELED = '57014';
 
 export const FOREIGN_KEY_VIOLATION = '23503';
 
-export class DatabaseUnavailableError extends Error {
-  readonly status = 503;
-  readonly isPublic = true;
-
+export class DatabaseUnavailableError extends HttpError {
   constructor(cause: unknown) {
-    super('Service temporarily unavailable', { cause });
+    super(503, 'Service temporarily unavailable', { cause });
     this.name = 'DatabaseUnavailableError';
   }
 }
