@@ -14,7 +14,7 @@ import type { Mode, TestKind } from '../../types/test';
 
 function switchMode(kind: TestKind, mode: Mode): TestKind {
   const lengths = LENGTHS[mode];
-  const place = LENGTHS[kind.mode].indexOf(kind.length);
+  const place = LENGTHS[kind.mode].findIndex((length) => length === kind.length);
   return { ...kind, mode, length: lengths[Math.min(place, lengths.length - 1)] };
 }
 

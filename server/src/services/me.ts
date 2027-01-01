@@ -19,7 +19,7 @@ interface Best extends TestKind {
   wpm: number;
 }
 
-interface Me extends Omit<Account, 'chosenName' | 'timeZone' | 'createdAt'>, ChallengeNews {
+interface Me extends Omit<Account, 'chosenName' | 'timeZone' | 'createdAt'> {
   challengeName: string | null;
   kibble: number;
   cats: OwnedCat[];
@@ -29,6 +29,8 @@ interface Me extends Omit<Account, 'chosenName' | 'timeZone' | 'createdAt'>, Cha
   testCount: number;
   timeTypedMs: number;
   gifts: Gift[];
+  challengeNews: ChallengeNews[];
+  challengeTurns: number;
 }
 
 export async function getMe(userId: number): Promise<Me> {

@@ -18,8 +18,9 @@ interface OddsProps {
 }
 
 export const Odds: React.FC<OddsProps> = ({ odds, left }) => {
-  const rarities = RARITIES.filter((rarity) => left[rarity] > 0);
-  const ready = odds !== null && areCurrent(odds, rarities);
+  const unmet = RARITIES.filter((rarity) => left[rarity] > 0);
+  const ready = odds !== null && areCurrent(odds, unmet);
+  const rarities = ready ? unmet.filter((rarity) => odds[rarity] > 0) : unmet;
   const note = <p className="mt-3 text-pretty text-label text-ink-3">Never a cat you already have. {left.common + left.rare + left.legendary} still out there.</p>;
 
   return (

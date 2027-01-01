@@ -28,10 +28,10 @@ function countUnmet(cats: readonly OwnedCat[]): ByRarity {
 }
 
 const ShopMain: React.FC = () => {
-  const { shop, left: shopLeft, error, retry } = useShop();
+  const { shop, error, retry } = useShop();
   const { box, open, close } = useShopBox();
   const cats = usePlayer((state) => state.cats);
-  const left = shopLeft ?? countUnmet(cats);
+  const left = countUnmet(cats);
   const allMet = left.common + left.rare + left.legendary === 0;
   const today = useToday();
 
