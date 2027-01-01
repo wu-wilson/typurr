@@ -9,6 +9,8 @@ import { useTestResult } from './useTestResult';
 import { usePlayer } from '../store/player';
 import { useTestOptions } from '../store/test';
 
+import { sameKind } from '../lib/bests';
+
 import { IDLE_END_MS } from '../constants/typing';
 
 import type { TestResult } from './useTestResult';
@@ -75,7 +77,9 @@ export function useTypingTest(challenge?: OpenChallenge): TypingTest {
 
   const replay = useCallback(() => {
     const { current } = runRef;
-    start(replayRun({ ...current, rematch: current.rematch && rematchRef.current }));
+    const rematchLeft = current.rematch && rematchRef.current;
+    if (current.rematch && !rematchLeft) picksRef.current.pickTest(current.kind, null);
+    start(replayRun({ ...current, rematch: rematchLeft }));
   }, [start]);
 
   const restart = useCallback(() => {
@@ -91,7 +95,7 @@ export function useTypingTest(challenge?: OpenChallenge): TypingTest {
     const { current } = runRef;
     const rematchTyped = current.rematch !== null && phaseRef.current === 'done';
     if (current.challenge || rematchTyped) return;
-    const outdated = current.kind !== kind || current.practiceLetters !== picks.practiceLetters || current.rematch !== rematch;
+    const outdated = !sameKind(current.kind, kind) || current.practiceLetters !== picks.practiceLetters || current.rematch !== rematch;
     if (outdated && (picked || phaseRef.current === 'ready')) start(newRun(kind, picks.practiceLetters, rematch));
   }, [kind, picks, rematch, start]);
 

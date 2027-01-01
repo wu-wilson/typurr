@@ -37,7 +37,7 @@ A challenge's page (`/c/:id`) is a normal test of its own words and kind, saved 
 Rematch deals new words of the finished challenge's kind on Type. Whoever presses it types first, and their test takes the rematch to the other player's account.
 
 - **How long it lasts.** It sits in `store/test.ts` where practice does, and starting either one ends the other. So it goes on through Tab, a test left alone, Back and visits to other pages, each time with new words. Not now, a reload, opening a rematch a friend sent and Next test on a challenge's result end it.
-- **One finish.** It leaves the store as its test ends, so Next test goes back to the player's own kind and Same words types the same words as a normal test. Only a test that didn't add up leaves it there.
+- **One finish.** It leaves the store as its test ends, so Next test goes back to the player's own kind. Same words types the same words as a normal test and picks their kind, so the options on show are the ones a change starts from. Only a test that didn't add up leaves it there.
 - **Whose it is.** It names the account that pressed Rematch, and no other account or guest sees it. A test under way when that account signs out still goes with the rematch, once it saves.
 - **On screen.** Rematch with Sam and Not now take the shelf above the words, in place of the starter boxes, and the kind shows as plain words, as on a challenge. The result is a normal one with a strip that says where the rematch is: on its way, sent, still waiting for the test to save, or not sent. When the other player's came first the test still counts, and Start opens theirs.
 
