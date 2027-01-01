@@ -11,7 +11,7 @@ interface Reading<T> {
   error: string | null;
 }
 
-interface UseAccountReadResult<T> extends Reading<T> {
+interface UseAccountReadResult<T> extends Omit<Reading<T>, 'path'> {
   retry: () => void;
 }
 
@@ -46,5 +46,6 @@ export function useAccountRead<T>(
     };
   }, [path, ...follows, attempt]);
 
-  return { ...readingOf(path, last), retry: () => setAttempt((count) => count + 1) };
+  const { answer, loading, error } = readingOf(path, last);
+  return { answer, loading, error, retry: () => setAttempt((count) => count + 1) };
 }
