@@ -7,6 +7,7 @@ import { AFTER_ANY_SIGN_IN, NEVER_DURING_SIGN_IN, withCookieLock } from '../lib/
 import { saveFile } from '../lib/file';
 import { choicesOf, desktop, withDefaults, withSettings } from '../lib/settings';
 import { closeSignInWindow, openSignInWindow, sendSignInWindow, watchFocusDuringSignIn } from '../lib/signInWindow';
+import { tabs, tellTabs } from '../lib/tabs';
 import { deviceTimeZone, localDay } from '../lib/time';
 import { isPlausible } from '../lib/typing';
 
@@ -14,6 +15,7 @@ import { PRESS_OVER_MS } from '../constants/config';
 import { BOX_COST, KIBBLE_PER_TEST, SEATS, STARTER_BOXES } from '../constants/economy';
 
 import type { RequestOptions } from '../lib/api';
+import type { TabEvent } from '../lib/tabs';
 import type { BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
 import type { ChallengeAnswer, ChallengeLink } from '../types/challenge';
 import type { Notice, NoticeKind } from '../types/notice';
@@ -22,15 +24,11 @@ import type { TestInput } from '../types/test';
 
 type Change = (me: Me) => Me;
 
-type TabEvent = { kind: 'signInStarted' } | { kind: 'signInDone'; sub: string | null } | { kind: 'signedOut' } | { kind: 'deleted'; sub: string } | { kind: 'accountChanged' };
-
 const REFRESH_AFTER_MS = 60_000;
 const DELETE_OVER_MS = 30_000;
 const GUEST = null;
 const ANYONE = null;
 const UNREAD = 0;
-
-const tabs = openTabs();
 
 let session = 0;
 let cookieRenewals = 0;
@@ -46,14 +44,6 @@ let boxReveals = 0;
 let unrevealedCat: string | null = null;
 const awaitingLanding: (() => void)[] = [];
 const answersSent = new Map<string, Promise<SaveOutcome>>();
-
-function openTabs(): BroadcastChannel | null {
-  try {
-    return new BroadcastChannel('typurr');
-  } catch {
-    return null;
-  }
-}
 
 function show(): void {
   if (!confirmed) return;
@@ -99,7 +89,7 @@ function dropUnsavedOf(sub: string): void {
 
 function accountGone(sub: string, askedIn: number): void {
   dropUnsavedOf(sub);
-  tabs?.postMessage({ kind: 'deleted', sub } satisfies TabEvent);
+  tellTabs({ kind: 'deleted', sub });
   if (askedIn === session) land(GUEST, 'accountGone');
   if (usePlayer.getState().auth === 'signedOut') usePlayer.setState({ deletion: 'gone' });
 }
@@ -150,16 +140,15 @@ function sendTwice<T>(askedIn: number, send: () => Promise<T>): Promise<T> {
 }
 
 function write<T>(askedIn: number, path: string, options: RequestOptions): Promise<T> {
-  const tellTabs = (): void => tabs?.postMessage({ kind: 'accountChanged' } satisfies TabEvent);
   return inTurn(askedIn, () =>
     sendTwice(askedIn, () => call<T>(path, options)).then(
       (answer) => {
-        tellTabs();
+        tellTabs({ kind: 'accountChanged' });
         return answer;
       },
       (err: unknown) => {
         if (askedIn === session) readAt = UNREAD;
-        if (mayHaveLanded(err)) tellTabs();
+        if (mayHaveLanded(err)) tellTabs({ kind: 'accountChanged' });
         throw err;
       },
     ),
@@ -266,7 +255,7 @@ async function sendSignOut(options: LockOptions): Promise<void> {
       if (!cookieFree) throw new Error('The cookie is changing');
       await sendTwice(session, () => api('/api/auth/sign-out', { method: 'POST', body: {} }));
       cookieCleared();
-      tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
+      tellTabs({ kind: 'signedOut' });
     });
   } catch {
     usePlayer.setState((state) => {
@@ -505,7 +494,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       () => get().signInStatus === 'waiting',
       () => set({ signInStatus: 'failed' }),
     );
-    tabs.postMessage({ kind: 'signInStarted' } satisfies TabEvent);
+    tellTabs({ kind: 'signInStarted' });
     void withCookieLock({ mode: 'exclusive' }, async () => {
       if (get().signInStatus !== 'waiting') {
         closeSignInWindow();
@@ -524,7 +513,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   signOut: async () => {
     if (get().auth !== 'signedIn') return;
     land(GUEST);
-    tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
+    tellTabs({ kind: 'signedOut' });
     await sendSignOut(AFTER_ANY_SIGN_IN);
   },
 
@@ -543,7 +532,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
         if (!cookieFree) throw new Error('The cookie is changing');
         if (!(await refresh())) throw new Error('The account is out of reach');
         await inTurn(askedIn, () => sendTwice(askedIn, () => sendDelete(askedIn)));
-        if (askedIn === session) tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
+        if (askedIn === session) tellTabs({ kind: 'signedOut' });
       });
     } catch {
       if (askedIn !== session) return;
@@ -555,7 +544,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
         readAt = UNREAD;
         readWhenDue();
       }, DELETE_OVER_MS);
-      tabs?.postMessage({ kind: 'accountChanged' } satisfies TabEvent);
+      tellTabs({ kind: 'accountChanged' });
       return;
     }
     accountGone(sub, askedIn);
