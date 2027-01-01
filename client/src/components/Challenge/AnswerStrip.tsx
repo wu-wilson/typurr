@@ -10,14 +10,12 @@ import type { AnswerNote } from './outcome';
 import type { DoneChallenge } from '../../types/challenge';
 
 interface NoteBodyProps {
-  note: Exclude<AnswerNote, 'sending' | 'sent'>;
+  note: Exclude<AnswerNote, 'signIn' | 'sending' | 'sent'>;
   name: string | null;
 }
 
 export const NoteBody: React.FC<NoteBodyProps> = ({ note, name }) => {
   switch (note) {
-    case 'signIn':
-      return "They'll see your first name.";
     case 'refused':
       return "That test didn't add up.";
     case 'unsaved':
@@ -44,19 +42,18 @@ interface AnswerStripProps {
 export const AnswerStrip: React.FC<AnswerStripProps> = ({ note, challenge: { id, them } }) => {
   const { name } = them;
   if (note === 'sending' || note === 'sent') return <SentStrip id={id} name={name} sending={note === 'sending'} />;
-  const words = (
-    <>
-      <b className="font-medium text-ink">
-        <NoteTitle note={note} name={name} />
-      </b>{' '}
-      <NoteBody note={note} name={name} />
-    </>
+  const title = (
+    <b className="font-medium text-ink">
+      <NoteTitle note={note} name={name} />
+    </b>
   );
-  if (note === 'signIn') return <SignInStrip>{words}</SignInStrip>;
+  if (note === 'signIn') return <SignInStrip>{title}</SignInStrip>;
 
   return (
     <ResultStrip>
-      <p className="text-pretty">{words}</p>
+      <p className="text-pretty">
+        {title} <NoteBody note={note} name={name} />
+      </p>
     </ResultStrip>
   );
 };
