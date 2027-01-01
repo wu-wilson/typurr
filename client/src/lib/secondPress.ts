@@ -19,7 +19,5 @@ export function watchDoubleTaps(): void {
 }
 
 export function isSecondPress(event: Pick<MouseEvent, 'detail'>): boolean {
-  const byKeyOrScreenReader = event.detail === 0;
-  if (byKeyOrScreenReader) return false;
-  return event.detail > 1 || (touch.matches && secondOfTwo);
+  return event.detail > 1 || (event.detail === 1 && touch.matches && secondOfTwo);
 }
