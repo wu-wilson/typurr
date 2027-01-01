@@ -5,7 +5,7 @@ description: The art files and their layout, the scale each place draws at, and 
 
 # Pixel art
 
-`client/public/art/` holds pixel art for the cats, the mystery box and the logo, and flat SVG for the room. To change a piece, replace its file whole and keep its path. A new cat needs every `<id>` file below, a line in `cats.ts` and in `themes.ts`, and a row in `schema.sql` with the same rarity and its look, which is `dark` if `deriveLook` gives it a dark header. `tsc` can't see the art or `schema.sql`, so check those two by hand.
+`client/public/art/` holds pixel art for the cats, the mystery box and the logo, and flat SVG for the room. To change a piece, replace its file whole and keep its path. A new cat needs an id of lowercase letters only, every `<id>` file below, a line in `cats.ts` and in `themes.ts`, and a row in `schema.sql` with the same rarity and its look, which is `dark` if `deriveLook` gives it a dark header. `tsc` can't see the art or `schema.sql`, so check those two by hand.
 
 ## Files
 
