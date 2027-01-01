@@ -4,7 +4,8 @@ paths:
   - "client/src/types/{player,notice}.ts"
   - "client/src/lib/{api,signInWindow}.ts"
   - "client/public/signed-in.html"
-  - "client/src/hooks/use{ChangeLine,NameEditor,PageMessage,SignInFlow,TestResult,TypingTest,Wear}.ts"
+  - "client/src/hooks/use{Challenge,ChangeLine,Download,NameEditor,Onboarding,PageMessage,ShopBox,SignInFlow,TestResult,TypingTest,Wear}.ts"
+  - "client/src/constants/config.ts"
   - "client/src/components/Account/{AccountGone,AccountScreen,DeleteAccount}.tsx"
   - "client/src/components/Notices/copy.tsx"
   - "client/src/components/Results/UnsavedLine.tsx"
@@ -21,7 +22,7 @@ paths:
 - Account changes are optimistic. Each is a pure function layered over the last confirmed account, so a failed one rolls back alone.
 - A rollback that changes nothing on screen says nothing (`replaced`), as when a later change to the same thing is still on its way.
 - `markSeen` stays applied when it fails, so its message comes back only with the next read.
-- Changes, the download and reads of `/api/me` run one at a time (`inTurn`), so a read never crosses a change. One still queued at a sign in or out is dropped, or it would carry the next session's cookie.
+- Changes, the download and reads of `/api/me` run one at a time and in order (`inTurn`), so a read never crosses a change. One still queued at a sign in or out is dropped, or it would carry the next session's cookie.
 - An answer that outlives its `session` changes nothing and resolves as `stale`, as does an action made while another tab's sign in is being read. Only a test the server saved still counts.
 - `sendTwice` retries a dropped request, so use it only for idempotent ones.
 - Only a 4xx proves a change didn't land (`mayHaveLanded`). A 503 can follow a commit, so the other tabs hear about it, as they do when no answer came.
@@ -30,7 +31,7 @@ paths:
 ## Whose it is
 
 - `call` names the account on screen in every change (`sub`), so one made after another tab switched accounts answers 412 and changes nothing. A sign out goes around `call` and names none.
-- After a 412, land whoever is signed in (`landWhoIsSignedIn`), never a guest. It doesn't mean the account is gone, even after a delete that got no answer.
+- After a 412, land whoever is signed in (`landWhoIsSignedIn`), never a guest, or someone signed in would be asked to sign in. It doesn't mean the account is gone, even after a delete that got no answer.
 - An action that sends later than its press checks `sub` again first, like `useWear` after its wipe or a name typed before another account landed.
 - A download can't name its account, so it's saved only when the file's `account.sub` is the one on screen.
 - A test belongs to the account that started it, even if another lands before it ends. One a guest started goes to whoever is signed in as it ends.
@@ -39,7 +40,7 @@ paths:
 
 ## Reading it again
 
-- `readWhenDue` reads the account as the tab comes back or takes focus, if it's a minute old or `UNREAD`. That's how a friend's rematch reaches the page's message, the menu and the lists.
+- `readWhenDue` reads the account as the tab comes back or takes focus, if it's a minute old or `UNREAD`, as one back from bfcache always is. That's how a friend's rematch reaches the page's message, the menu and the lists.
 - Focus waits `PRESS_OVER_MS` first, since the press that brought the window forward may be on a button that a new message would move.
 - `land` ends with `readWhenDue`, since another tab may have changed the account while it was being read.
 - A failed change is followed by a read once none is pending (`readAfterChanges`), so a run of failures takes one.
@@ -48,18 +49,21 @@ paths:
 
 ## Signing in and out
 
-- The tabs share one cookie, so a sign in holds a Web Lock (`typurr:cookie`) until it settles. Without it, an answer that clears the cookie could land on the new session.
-- A sign out waits for that lock. A delete, or a sign out's Try again, fails instead, since waiting would delete or sign out the account being signed in.
+- The tabs share one cookie, so a sign in holds an exclusive Web Lock (`typurr:cookie`) until it settles. Without it, an answer that clears the cookie could land on the new session.
+- Sign outs and deletes take that lock as shared, since they only have to keep clear of a sign in. If it were exclusive, a Try again would fail on another tab's sign out.
+- A sign out waits for a sign in to settle. A delete, or a sign out's Try again, fails instead, since waiting would delete or sign out the account being signed in.
 - A sign in started in another tab cancels the one waiting here, which holds the lock.
 - A sign out tells the tabs at once and again once the cookie is cleared, since one may land a sign in's account in between.
 - The window opens blank in the press, ahead of the lock, or a pop up blocker stops it.
-- `signed-in.html` answers on the tabs' `BroadcastChannel`, so a browser without one can't sign in.
+- A browser that refuses the lock signs in without it. One with no `BroadcastChannel` can't sign in, since `signed-in.html` answers on it.
+- `tsc` doesn't check `signed-in.html`, so change it together with the store's `TabEvent` and the server's `#ok=`.
 - The window's `closed` reads true on some of Google's pages while it's open. So focus coming back to the page stands in for it (`watchFocusDuringSignIn`).
 
 ## Deleting
 
 - A delete reads the account first, so one pressed offline or after its session ended is never sent. That's why a 401 after a delete that got no answer (`deleteUnanswered`) means the account is gone.
-- A read that finds the account settles such a delete only after `DELETE_OVER_MS` (`database.md` has the sum), when it can't still be running. The store takes that read itself, so the delete's box never waits on the player.
+- A read that finds the account settles such a delete only after `DELETE_OVER_MS`, when it can't still be running. That adds up the server's timeouts, so change them together (`database.md`).
+- The store takes that read itself, even with an earlier one still on its way, so the box settles alone. Keep my account waits for it outside `inTurn`, so it holds up no change.
 - An account made again has the same `sub`. So `follow` lands a guest first after such a delete, and everything that resets when `sub` changes does.
 - A delete that went through counts even if another tab signed the account out before its answer came.
-- A delete outlives its page, so its progress is in the store (`deletion`).
+- A delete outlives its page, so its progress is in the store (`deletion`). One that surely failed goes with the page, so the next try asks for the typed word again.

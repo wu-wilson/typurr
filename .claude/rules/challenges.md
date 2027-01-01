@@ -1,11 +1,14 @@
 ---
 paths:
   - "client/src/components/{Challenge,Challenges}/*.{ts,tsx}"
-  - "client/src/components/Results/{ChallengeButton,ChallengePanel,NameBox,ResultAnnouncer,Results}.tsx"
-  - "client/src/components/Notices/{NoticeCard,copy}.tsx"
+  - "client/src/components/Results/{ChallengeButton,ChallengePanel,NameBox,ResultAnnouncer,ResultLayout,Results}.tsx"
+  - "client/src/components/Notices/*.tsx"
+  - "client/src/components/Test/{TestPage,TestScreen}.tsx"
   - "client/src/components/Test/run.ts"
   - "client/src/hooks/use{Challenge,ChallengeLink,ChallengeLists,ChallengeNews,NameEditor,PageMessage,Rematch,ShareLink,TestKind,TestResult,TypingTest}.ts"
-  - "client/src/store/test.ts"
+  - "client/src/store/{player,test}.ts"
+  - "client/src/lib/format.ts"
+  - "client/src/constants/config.ts"
   - "client/src/types/challenge.ts"
 ---
 
@@ -22,7 +25,7 @@ How the client keeps, loads and shows a challenge. The `typing-engine` skill has
 
 ## Loading
 
-- `GET /api/challenges/:id` answers an ended session as a guest. So a signed in player told `taken` has `/api/me` read first, only to see if it answers 401.
+- `GET /api/challenges/:id` answers an ended session as a guest. So a signed in player told `taken` has `/api/me` read first. Only a 401 matters there, so that read takes no turn behind a slow change.
 - `useChallenge` waits for its own answer still on its way (`answerSettled`), so Back during a slow save shows what came of it. It waits for no other change, since one could be stuck.
 - `useChallengeLists` follows `challengeNews`, a new array with each read of the account, so its lists are never the older of the two. They set the menu's count as they land (`countTurns`), so both agree.
 - Move a challenge that closes to Finished in the kept lists (`moveOnceClosed`), or Back shows it where it was.
@@ -31,7 +34,8 @@ How the client keeps, loads and shows a challenge. The `typing-engine` skill has
 ## Names and links
 
 - Another player's name goes in as text through `FriendName`, whose `bdi` keeps a right to left name from reordering the sentence. Use `shownName` where only a string fits, like a label.
-- `maxLength` stops a name, since cutting it in `onChange` would move the caret and break what an input method is composing. It counts UTF-16 units and the server code points, so `useNameEditor` adds back one for each astral character.
+- A name stops at 24 characters in `useNameEditor`, the server's `shownName.ts` and `schema.sql`, so change all three.
+- `maxLength` stops it, since cutting in `onChange` would move the caret and break what an input method is composing. It counts UTF-16 units and the server code points, so `useNameEditor` adds back one for each astral character.
 - An input method can run past `maxLength`, so `keep` cuts the name too, its accents composed first as the server counts them.
 - Anything that closes the name's field keeps what was typed, apart from Esc.
 - Safari copies a link or opens the share menu only straight from a press. So the link is there before it, and `useShareLink` awaits nothing first.

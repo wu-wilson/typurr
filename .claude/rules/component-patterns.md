@@ -28,7 +28,8 @@ paths:
 - Guard each loading effect against a stale response with a `cancelled` flag its cleanup sets. An answer kept outside React also goes under the `sub` it was asked for, since another account can land before the cleanup runs.
 - Load again when what an answer follows changes, like `testCount` or the local day (`useToday`).
 - Keep the last answer while the next one loads, and drop it when a load fails. What the account has already made wrong goes at once, like the shop's count of cats left once a cat is met.
-- Back's scroll is cut short when a page opens shorter than it was left. So keep its last answer outside React (`useStats`, `useChallengeLists`), or hold the place of the rows that load (`CatFacts`).
+- Back's scroll is cut short when a page opens shorter than it was left. So keep its last answer outside React (`useStats`, `useChallengeLists`), or hold the place of the rows that load.
+- Put those rows last, as `CatFacts` does, so a failed load's line takes their place and moves nothing else.
 - Clear a kept answer when `sub` changes, since an account deleted and made again has the same one.
 - `LoadingLine` waits `LOADING_DELAY_MS`, so a fast load never flashes it. An error shows at once with a way to retry, in words from `toUserMessage`, never a status or a URL.
 
@@ -39,6 +40,7 @@ paths:
 - `PageLayout`'s `title` is read aloud when the route changes. The browser's tab reads Typurr on every screen.
 - A screen that needs an account renders `SignInPage` for a guest. A Sign in elsewhere calls `useUi().openSignIn` and carries `data-sign-in`, so pressing it leaves desktop's open menu open.
 - A new page has to ask for its message, with `PageLayout`'s `showNotices` or a `Notices` of its own.
+- One `ErrorBoundary` wraps the routes, so a screen that throws keeps its header and any link recovers. Another wraps the app, for when the header or the shell throws.
 - `Broken` can't trust anything that may have broken. So it reads no store, router or worn look, its cat is a still image, and both its ways out load the page afresh.
 
 ## Presses and focus
@@ -54,7 +56,7 @@ paths:
 
 - A line says what happened, what's safe and at most one next step, in place, never in a popup or a toast.
 - Render it with `Message` in a `LiveRegion` that stays mounted, since a screen reader reads only what comes to a region already there. One that mounts with its region, or as a reveal closes, waits `ANNOUNCE_DELAY_MS`.
-- A line that a press brings up can land off screen, so its region takes `useIntoView`'s ref.
+- A line that a press brings up can land off screen, so its region takes `useIntoView`'s ref, which leaves the page alone once the player has scrolled on.
 - A page shows one message at a time (`usePageMessage`): a notice, then tests still unsaved, then news of a challenge, oldest first, then gifts.
 - None shows while a test runs, so nothing moves the words. News and gifts also wait out a test that's paused or left alone.
-- A control with its own line for a failed change sends it through `useChangeLine`, which claims the `changeFailed` notice so it never shows twice. Keep `about` as narrow as the control, since the line goes once that changes.
+- A control with its own line for a failed change sends it through `useChangeLine`, which claims the `changeFailed` notice so it never shows twice. The line goes once `about` changes, so keep that as narrow as the control, or the whole group for a reset.
