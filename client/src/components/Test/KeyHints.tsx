@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React from 'react';
 
 import { usePlayer } from '../../store/player';
 
@@ -6,7 +6,7 @@ interface KeyHintsProps {
   faded: boolean;
 }
 
-const KeyHintsView: React.FC<KeyHintsProps> = ({ faded }) => {
+export const KeyHints: React.FC<KeyHintsProps> = ({ faded }) => {
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
 
   return (
@@ -22,5 +22,3 @@ const KeyHintsView: React.FC<KeyHintsProps> = ({ faded }) => {
     </p>
   );
 };
-
-export const KeyHints = memo(KeyHintsView);

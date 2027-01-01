@@ -25,7 +25,7 @@ paths:
 
 - Derive what you can from the store and props. `useState` is for the rest, like a picked chart point or what a data hook loaded.
 - An effect reads the latest props or state through `useEffectEvent`, never a ref kept for it. A ref can still hold what a press or a request reads, what has to be current before the next render, or a value to compare with a later one.
-- Memoize only when a dependency array, a `memo` component or a ref needs the same value, or the work is costly.
+- Memoize only when a dependency array or a ref needs the same value, or the work is costly. To save redraws, subscribe lower down first, as `TypingInput` and `TypingArea` do to `keystrokes`.
 - State that a few components share is a store beside its hook that resets when `sub` changes, like `useCafeView`.
 
 ## Loading data

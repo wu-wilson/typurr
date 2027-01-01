@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React from 'react';
 
 import { Countdown } from './Countdown';
 import { TestSheet } from './TestSheet';
@@ -38,7 +38,7 @@ interface TestHeaderProps {
   onSheetOpen: (open: boolean) => void;
 }
 
-const TestHeaderView: React.FC<TestHeaderProps> = ({ run, phase, phone, restart, sheetOpen, onSheetOpen }) => {
+export const TestHeader: React.FC<TestHeaderProps> = ({ run, phase, phone, restart, sheetOpen, onSheetOpen }) => {
   const pickLength = useTestOptions((state) => state.pickLength);
   const setPunctuation = useTestOptions((state) => state.setPunctuation);
   const setNumbers = useTestOptions((state) => state.setNumbers);
@@ -89,5 +89,3 @@ const TestHeaderView: React.FC<TestHeaderProps> = ({ run, phase, phone, restart,
     </div>
   );
 };
-
-export const TestHeader = memo(TestHeaderView);
