@@ -5,6 +5,7 @@ import { useDevice } from '../store/device';
 import { usePlayer } from '../store/player';
 
 import { CAST } from '../constants/cats';
+import { API_TIMEOUT_MS } from '../constants/config';
 import { BOX_COST } from '../constants/economy';
 
 import boxShake from '../sounds/box-shake.m4a';
@@ -26,13 +27,18 @@ let loadStarted = false;
 let audio: AudioContext | null = null;
 let restTimer = 0;
 
+async function loadClip(file: string, decoder: OfflineAudioContext): Promise<void> {
+  const response = await fetch(file, { signal: AbortSignal.timeout(API_TIMEOUT_MS) });
+  clips.set(file, await decoder.decodeAudioData(await response.arrayBuffer()));
+}
+
 async function load(): Promise<void> {
   if (loadStarted) return;
   loadStarted = true;
   try {
     const decoder = new OfflineAudioContext(1, 1, 44_100);
     const missing = Object.values(FILES).filter((file) => !clips.has(file));
-    await Promise.all(missing.map(async (file) => clips.set(file, await decoder.decodeAudioData(await (await fetch(file)).arrayBuffer()))));
+    await Promise.all(missing.map((file) => loadClip(file, decoder)));
   } catch {
     loadStarted = false;
   }
