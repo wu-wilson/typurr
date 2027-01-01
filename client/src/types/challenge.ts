@@ -30,6 +30,7 @@ export interface DoneChallenge {
   you: Side;
   them: Side;
   wins: { you: number; them: number } | null;
+  unseen?: boolean;
 }
 
 interface ClosedChallenge {

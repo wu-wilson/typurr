@@ -52,9 +52,10 @@ interface ChallengeStateProps {
 
 export const ChallengeState: React.FC<ChallengeStateProps> = ({ id, load, onRetry }) => {
   const challenge = load.status === 'loaded' ? load.challenge : null;
-  const closed = load.status === 'notFound' || challenge?.status === 'taken' || challenge?.status === 'expired';
-  const outdatedNews = useIsNews(id) && closed;
-  useMarkSeen(challenge?.status === 'done' || outdatedNews ? id : null);
+  const settled = load.status === 'notFound' || (challenge !== null && challenge.status !== 'waiting');
+  const toldHere = useIsNews(id) && settled;
+  const unseen = challenge?.status === 'done' && challenge.unseen;
+  useMarkSeen(toldHere || unseen ? id : null);
 
   if (load.status === 'notFound') return <NotFound />;
   if (load.status === 'signIn') return <SignInPage title="Challenge" line="This challenge was sent to an account. Sign in to type it." />;
