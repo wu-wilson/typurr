@@ -51,7 +51,7 @@ export const SentStrip: React.FC<SentStripProps> = ({ id, name, sending }) => {
 
   return (
     <ResultStrip>
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-center">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-center md:flex-1">
         {sending && <LoadingLine className={STACKED}>Sending your score</LoadingLine>}
         <p className={`text-pretty ${layer('line')}`}>
           <b className="font-medium text-ink">
