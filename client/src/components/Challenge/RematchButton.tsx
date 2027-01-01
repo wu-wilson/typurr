@@ -1,9 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router';
 
-import { Button } from '../common/Button';
+import { ResultAction } from '../Results/ResultAction';
 
-import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { usePlayer } from '../../store/player';
 import { useTestOptions } from '../../store/test';
 
@@ -15,7 +14,6 @@ interface RematchButtonProps {
 }
 
 export const RematchButton: React.FC<RematchButtonProps> = ({ challenge: { id, kind, them, rematch }, coming = false }) => {
-  const phone = useBreakpoint() === 'phone';
   const sub = usePlayer((state) => state.sub);
   const startRematch = useTestOptions((state) => state.startRematch);
   const navigate = useNavigate();
@@ -26,18 +24,10 @@ export const RematchButton: React.FC<RematchButtonProps> = ({ challenge: { id, k
     if (!rematch) startRematch({ sub, of: id, name: them.name, kind });
     navigate(rematch ? `/c/${rematch.id}` : '/');
   };
-  const held = coming ? 'invisible' : '';
 
-  if (phone) {
-    return (
-      <button type="button" onClick={handleClick} className={`lnk min-h-11 ${held}`}>
-        Rematch
-      </button>
-    );
-  }
   return (
-    <Button variant="secondary" onClick={handleClick} className={held}>
+    <ResultAction onClick={handleClick} className={coming ? 'invisible' : ''}>
       Rematch
-    </Button>
+    </ResultAction>
   );
 };

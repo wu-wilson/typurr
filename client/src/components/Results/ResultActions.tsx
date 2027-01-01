@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { ResultAction } from './ResultAction';
 import { Button } from '../common/Button';
 import { LiveRegion } from '../common/LiveRegion';
 import { Message } from '../common/Message';
@@ -57,6 +58,16 @@ export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, prac
     </LiveRegion>
   );
 
+  const others = (
+    <>
+      {onSameWords && <ResultAction onClick={onSameWords}>Same words</ResultAction>}
+      {action}
+      <ResultAction variant="ghost" aria-disabled={saving} onClick={share.save}>
+        {SAVE_LABEL[share.state]}
+      </ResultAction>
+    </>
+  );
+
   if (phone) {
     return (
       <div className="mt-3.5 flex flex-col">
@@ -64,15 +75,7 @@ export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, prac
           {next}
         </Button>
         <div className="mt-1.5 flex flex-wrap justify-center gap-x-7 text-body has-[>:nth-child(3)]:gap-x-[clamp(6px,50vw-174px,20px)]">
-          {onSameWords && (
-            <button type="button" onClick={onSameWords} className="lnk min-h-11">
-              Same words
-            </button>
-          )}
-          {action}
-          <button type="button" aria-disabled={saving} onClick={saving ? undefined : share.save} className="lnk min-h-11">
-            {SAVE_LABEL[share.state]}
-          </button>
+          {others}
         </div>
         {status}
       </div>
@@ -84,15 +87,7 @@ export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, prac
         {next}
         {quickRestart === 'tab' && <kbd className="pointer-coarse:hidden">tab</kbd>}
       </Button>
-      {onSameWords && (
-        <Button variant="secondary" onClick={onSameWords}>
-          Same words
-        </Button>
-      )}
-      {action}
-      <Button variant="ghost" aria-disabled={saving} onClick={share.save}>
-        {SAVE_LABEL[share.state]}
-      </Button>
+      {others}
       {status}
     </div>
   );

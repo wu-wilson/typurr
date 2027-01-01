@@ -35,7 +35,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({ result, view, phone }) =
         {worn ? <CatSprite id={worn} move={reaction.move} scale={scale} label={reaction.label} /> : <BoxRow count={STARTER_BOXES} />}
         {lineFits && <ReactionLine reaction={reaction} />}
       </CatPerch>
-      <ResultNumbers result={result} best={view.best} />
+      <ResultNumbers result={result} view={view} />
       <SpeedChart points={result.points} phone={phone} />
       <ResultStats result={result} phone={phone} />
     </Card>

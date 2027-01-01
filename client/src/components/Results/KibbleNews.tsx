@@ -9,16 +9,18 @@ import { LoadingLine } from '../common/LoadingLine';
 import { Message } from '../common/Message';
 import { EndPractice } from '../Test/EndPractice';
 
+import { useOnboarding } from '../../hooks/useOnboarding';
+
 import type { ResultNews } from './kibble';
 
 interface KibbleNewsProps {
   news: Exclude<ResultNews, { kind: 'guest' }>;
-  onMeetFirstCat: () => void;
   onRetry: () => void;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
 }
 
-export const KibbleNews: React.FC<KibbleNewsProps> = ({ news, onMeetFirstCat, onRetry, headingRef }) => {
+export const KibbleNews: React.FC<KibbleNewsProps> = ({ news, onRetry, headingRef }) => {
+  const meet = useOnboarding((state) => state.meet);
   if (news.kind === 'saving') {
     const { likely } = news;
     return (
@@ -26,7 +28,7 @@ export const KibbleNews: React.FC<KibbleNewsProps> = ({ news, onMeetFirstCat, on
         <LoadingLine className="col-start-1 row-start-1">Saving</LoadingLine>
         {likely && likely.kind !== 'guest' && (
           <div className="invisible col-start-1 row-start-1">
-            <KibbleNews news={likely} onMeetFirstCat={onMeetFirstCat} onRetry={onRetry} headingRef={headingRef} />
+            <KibbleNews news={likely} onRetry={onRetry} headingRef={headingRef} />
           </div>
         )}
       </div>
@@ -46,7 +48,7 @@ export const KibbleNews: React.FC<KibbleNewsProps> = ({ news, onMeetFirstCat, on
         tone="news"
         title="No kibble yet (it starts with your first cat)."
         action={
-          <Button variant="secondary" size="sm" onClick={onMeetFirstCat}>
+          <Button variant="secondary" size="sm" onClick={meet}>
             Unlock your first cat
           </Button>
         }
