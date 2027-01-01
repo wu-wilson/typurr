@@ -5,6 +5,7 @@ paths:
   - "server/src/services/sessions.ts"
   - "server/src/middleware/session.ts"
   - "server/src/middleware/rateLimiter.ts"
+  - "server/src/lib/cookies.ts"
   - "server/src/index.ts"
 ---
 
@@ -21,7 +22,7 @@ paths:
 
 ## Cookies, sessions and limits
 
-- Keep the `sign-in` cookie `SameSite=Lax`. Google sends the window back from another site, and a browser leaves a `Strict` cookie out of that request.
+- Keep both cookies `SameSite=Lax`. Google sends the window back from another site, and a browser leaves a `Strict` cookie out of that request.
 - Each sign in counts twice against its limit, which is by IP and leaves room for a classroom behind one address.
 - The cookies are `Secure` and `__Host-` only in production, since Safari drops a `Secure` cookie on localhost.
 - The database keeps only a token's SHA-256, so a copy of it can't sign anyone in.
