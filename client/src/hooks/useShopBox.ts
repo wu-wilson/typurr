@@ -27,7 +27,7 @@ export function useShopBox(): UseShopBoxResult {
       .openBox('shop')
       .then((outcome) => {
         if (outcome.ok) setBox({ status: 'opening', cat: outcome.cat.id });
-        else if (outcome.reason !== 'stale') setBox(outcome.reason === 'short' ? IDLE : { status: 'failed' });
+        else setBox(outcome.reason === 'failed' ? { status: 'failed' } : IDLE);
       });
   };
 
