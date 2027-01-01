@@ -21,6 +21,7 @@ declare global {
   }
 }
 
+export const ACCOUNT_HEADER = 'Account-Sub';
 const COOKIE_NAME = config.production ? '__Host-session' : 'session';
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
@@ -48,6 +49,7 @@ export async function loadSession(req: Request, res: Response, next: NextFunctio
   const found = token === null ? null : await findSession(token, sub);
   if (token !== null && found !== null) {
     res.locals.session = { userId: found.userId };
+    res.set(ACCOUNT_HEADER, found.sub);
     if (!found.matches) throw new HttpError(412, 'Signed in to another account');
     if (found.slid) setSessionCookie(res, token);
   }
