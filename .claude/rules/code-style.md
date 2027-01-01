@@ -26,14 +26,14 @@ Split groups with a blank line, and sort each by path with the file's own folder
 ## Naming
 
 - Event handlers are `handle{Event}`. Booleans are plain words (`ready`, `phone`), with `is` or `has` only where the bare word would be unclear (`hasCats`).
-- Components are PascalCase files in one folder per screen (`Shop/ShopOffer.tsx`), plus `common/`. Every other file is camelCase, helpers beside components included.
+- Components are PascalCase files in one folder per screen (`Shop/ShopOffer.tsx`), plus `common/`. Hooks, `lib`, helpers beside components and every server file are camelCase.
 - Constants are `SCREAMING_SNAKE_CASE`, and Zod schemas end in `Schema`.
 - Use the product's words: kibble, a box, the cafe, a cat that's out, the worn cat and its look, and a combination (mode, length, punctuation and numbers).
 
 ## Patterns
 
 - Pure functions, early returns, no deep nesting. 2-space indent, semicolons, single quotes in code and double quotes in JSX attributes.
-- Catch only what you can turn into an answer, like a service's foreign key violation for a cat the account hasn't met.
+- A service catches only what it turns into an answer, like the foreign key violation for a cat the account hasn't met.
 - The client catches every failed request. A store action returns `{ ok: false, reason }` for its screen to put into words, and a data hook uses `toUserMessage`.
 - No dead code, unused exports or speculative abstractions.
 - No `console.*` in the client. The server and cron use `console.log` for lifecycle and outcomes, `console.warn` for refused input or Postgres out of reach at start, and `console.error` for failures.
