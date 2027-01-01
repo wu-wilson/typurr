@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { readAccount } from '../store/player';
+import { usePlayer } from '../store/player';
 
 import { toUserMessage } from '../lib/api';
 
@@ -30,6 +30,7 @@ export function useAccountRead<T>(
 
   useEffect(() => {
     if (path === null) return;
+    const { readAccount } = usePlayer.getState();
     let cancelled = false;
     const settle = (answer: T | null, error: string | null): void => {
       if (cancelled) return;

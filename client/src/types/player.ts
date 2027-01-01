@@ -62,10 +62,15 @@ export interface PlayerState extends Omit<Me, 'sub' | 'email' | 'settings'> {
 export interface PlayerActions {
   connect: () => Promise<void>;
   typeAsGuest: () => void;
+  readAccount: <T>(path: string) => Promise<T>;
+  readNewDay: () => void;
   saveTest: (input: TestInput, answer?: ChallengeAnswer) => Promise<SaveOutcome>;
+  answerSettled: (challengeId: string) => Promise<void>;
   keepUnsaved: (test: UnsavedTest) => void;
   resendUnsaved: () => Promise<void>;
   openBox: (kind: BoxKind) => Promise<BoxOutcome>;
+  holdBoxCats: () => () => void;
+  showBoxCat: () => void;
   claimGift: (id: number) => Promise<GiftOutcome>;
   makeLink: (test: LinkedTest) => Promise<LinkOutcome>;
   setChallengeName: (name: string) => Promise<ChangeOutcome>;
@@ -77,6 +82,7 @@ export interface PlayerActions {
   countTurns: (sub: string | null, turns: number) => void;
   signIn: () => void;
   cancelSignIn: () => void;
+  signInSettled: () => Promise<void>;
   signOut: () => Promise<void>;
   retrySignOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
