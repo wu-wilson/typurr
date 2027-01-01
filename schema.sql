@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS users (
   google_sub      text NOT NULL UNIQUE,
   email           text NOT NULL,
   name            text,
+  challenge_name  text CHECK (char_length(challenge_name) BETWEEN 1 AND 24 AND challenge_name = btrim(challenge_name)),
   time_zone       text NOT NULL DEFAULT 'UTC'
                     -- Postgres reads offsets the opposite way to JavaScript, so a zone has to be a name.
                     CHECK (time_zone ~ '^(UTC|GMT|EST5EDT|CST6CDT|MST7MDT|PST8PDT|[A-Z][A-Za-z_]*(/[A-Za-z0-9_+-]+)+)$'),
@@ -43,16 +44,11 @@ CREATE TABLE IF NOT EXISTS user_cats (
   UNIQUE (user_id, out_slot)
 );
 
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'users_worn_cat_fkey') THEN
-    ALTER TABLE users ADD CONSTRAINT users_worn_cat_fkey FOREIGN KEY (id, worn_cat_id) REFERENCES user_cats (user_id, cat_id);
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'users_profile_cat_fkey') THEN
-    ALTER TABLE users ADD CONSTRAINT users_profile_cat_fkey FOREIGN KEY (id, profile_cat_id) REFERENCES user_cats (user_id, cat_id);
-  END IF;
-END
-$$;
+ALTER TABLE users
+  DROP CONSTRAINT IF EXISTS users_worn_cat_fkey,
+  DROP CONSTRAINT IF EXISTS users_profile_cat_fkey,
+  ADD CONSTRAINT users_worn_cat_fkey FOREIGN KEY (id, worn_cat_id) REFERENCES user_cats (user_id, cat_id),
+  ADD CONSTRAINT users_profile_cat_fkey FOREIGN KEY (id, profile_cat_id) REFERENCES user_cats (user_id, cat_id);
 
 CREATE TABLE IF NOT EXISTS tests (
   user_id          integer NOT NULL REFERENCES users (id) ON DELETE CASCADE,
@@ -108,9 +104,6 @@ CREATE TABLE IF NOT EXISTS kibble_gift_claims (
   PRIMARY KEY (user_id, gift_id)
 );
 CREATE INDEX IF NOT EXISTS kibble_gift_claims_gift_id_idx ON kibble_gift_claims (gift_id);
-
-ALTER TABLE users ADD COLUMN IF NOT EXISTS challenge_name text
-  CHECK (char_length(challenge_name) BETWEEN 1 AND 24 AND challenge_name = btrim(challenge_name));
 
 CREATE TABLE IF NOT EXISTS challenges (
   id                  text PRIMARY KEY CHECK (id ~ '^[a-hjkmnp-z2-9]{10}$'),
