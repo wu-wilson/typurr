@@ -60,21 +60,20 @@ function kibbleNews(saved: SavedTest, balance: number, catsLeft: boolean): Resul
   };
 }
 
+function savedNews(saved: SavedTest, balance: number, catsLeft: boolean, hasCat: boolean, signedIn: boolean): ResultNews | null {
+  if (!saved.beforeFirstCat) return kibbleNews(saved, balance, catsLeft);
+  if (!signedIn) return { kind: 'guest' };
+  return hasCat ? null : { kind: 'boxes' };
+}
+
 export function resultNews(result: TestResult, sub: string | null, kibble: number, catsLeft: boolean, hasCat: boolean): ResultNews | null {
   const { save } = result;
   if (save.status === 'practice') return { kind: 'practice' };
   const signedIn = sub !== null;
-  if (result.sub === null) return signedIn ? null : { kind: 'guest' };
+  if (save.status === 'guest') return signedIn ? null : { kind: 'guest' };
   if (fromAnotherAccount(result, sub)) return null;
-  if (save.status === 'saving') {
-    const { likely } = save;
-    return { kind: 'saving', likely: resultNews({ ...result, save: { status: 'saved', saved: likely, challenge: null } }, sub, likely.kibble, catsLeft, hasCat) };
-  }
-  if (save.status === 'saved') {
-    if (!save.saved.beforeFirstCat) return kibbleNews(save.saved, signedIn ? kibble : save.saved.kibble, catsLeft);
-    if (!signedIn) return { kind: 'guest' };
-    return hasCat ? null : { kind: 'boxes' };
-  }
+  if (save.status === 'saving') return { kind: 'saving', likely: savedNews(save.likely, save.likely.kibble, catsLeft, hasCat, signedIn) };
+  if (save.status === 'saved') return savedNews(save.saved, signedIn ? kibble : save.saved.kibble, catsLeft, hasCat, signedIn);
   const reason = unsavedReason(save.status, signedIn);
   return { kind: 'unsaved', reason, retrying: reason === 'failed' && save.status === 'failed' && save.retrying };
 }

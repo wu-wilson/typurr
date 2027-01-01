@@ -25,7 +25,8 @@ type SaveState =
   | { status: 'refused' }
   | { status: 'failed'; retrying: boolean }
   | { status: 'signedOut' }
-  | { status: 'practice' };
+  | { status: 'practice' }
+  | { status: 'guest' };
 
 export interface TestResult {
   input: TestInput;
@@ -53,8 +54,8 @@ export function fromAnotherAccount(result: TestResult, sub: string | null): bool
   return result.sub !== null && sub !== null && result.sub !== sub;
 }
 
-export function waitsForSignIn({ challenge, sub, save }: TestResult): boolean {
-  return challenge !== null && sub === null && save.status !== 'refused';
+export function waitsForSignIn({ challenge, input, save }: TestResult): boolean {
+  return challenge !== null && save.status === 'guest' && isPlausible(input);
 }
 
 function answerOf({ challenge, rematch, words, points }: TestResult): ChallengeAnswer | undefined {
@@ -154,6 +155,7 @@ export function useTestResult(): UseTestResult {
       let state: SaveState = { status: 'saving', likely: likelySave(input, account) };
       if (practiceLetters) state = { status: 'practice' };
       else if (startedBy !== null && startedBy !== sub) state = { status: 'signedOut' };
+      else if (sub === null) state = { status: 'guest' };
       const typed: TestResult = {
         input,
         words: engine.session.words,
