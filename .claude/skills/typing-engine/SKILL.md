@@ -20,9 +20,8 @@ description: Modes, words, practice, challenges, rematches, counting, the speed 
 ## Words
 
 - `lib/words.ts` deals 1,000 common English words at random, never the same one twice in a row.
-- A new word is lowercase a to z, 11 letters at most and spelled the US way. No names, short forms or fragments, and nothing crude, violent or grim, even beside another word.
+- A new word is lowercase a to z and spelled the US way. No names, short forms or fragments, and nothing crude, violent or grim, even beside another word.
 - Every letter is in at least 41 of them, so each key gets practice. Keep it that way.
-- The server takes only words this file can deal (`WordSchema` in `schemas/challengeBody.ts`), so change the two together.
 
 ## Practice
 
