@@ -111,18 +111,16 @@ function loadMask(src: string, signal: AbortSignal): Promise<void> {
 function loadSheet(name: SheetName): Promise<void> {
   let load = LOADS.get(name);
   if (!load) {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), API_TIMEOUT_MS);
-    load = fetch(art(`cats/sheets/${name}.json`), { signal: controller.signal, priority: 'low' })
+    const signal = AbortSignal.timeout(API_TIMEOUT_MS);
+    load = fetch(art(`cats/sheets/${name}.json`), { signal, priority: 'low' })
       .then((response) => (response.ok ? response.json() : null))
       .then(async (data: unknown) => {
         const sheet = readSheet(data, name === 'fx' ? FX_ROWS : CAT_ROWS);
-        if (sheet && name === 'fx') await loadMask(sheetArt(name), controller.signal);
+        if (sheet && name === 'fx') await loadMask(sheetArt(name), signal);
         SHEETS.set(name, sheet);
       })
       .catch(() => SHEETS.set(name, null))
       .then(() => {
-        window.clearTimeout(timer);
         if (!SHEETS.get(name)) LOADS.delete(name);
       });
     LOADS.set(name, load);
