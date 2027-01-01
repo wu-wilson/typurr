@@ -14,7 +14,7 @@ import { isPlausible } from '../lib/typing';
 import { PRESS_OVER_MS } from '../constants/config';
 import { BOX_COST, KIBBLE_PER_TEST, SEATS, STARTER_BOXES } from '../constants/economy';
 
-import type { RequestOptions } from '../lib/api';
+import type { RequestOptions, Whose } from '../lib/api';
 import type { TabEvent } from '../lib/tabs';
 import type { BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
 import type { ChallengeAnswer, ChallengeLink } from '../types/challenge';
@@ -27,7 +27,6 @@ type Change = (me: Me) => Me;
 const REFRESH_AFTER_MS = 60_000;
 const DELETE_OVER_MS = 30_000;
 const GUEST = null;
-const ANYONE = null;
 const UNREAD = 0;
 
 let session = 0;
@@ -107,16 +106,16 @@ function raiseChangeFailed(): void {
   usePlayer.setState({ notice: raised });
 }
 
-async function call<T>(path: string, options?: RequestOptions, sub: string | null = confirmed?.sub ?? ANYONE): Promise<T> {
+async function call<T>(path: string, options?: RequestOptions, whose: Whose = confirmed ?? 'guest'): Promise<T> {
   const askedIn = session;
   const renewalsWhenSent = cookieRenewals;
   try {
-    return await api<T>(path, options, sub);
+    return await api<T>(path, options, whose);
   } catch (err) {
     const cookieRefused = err instanceof ApiError && (err.status === 401 || err.status === 412);
     if (cookieRefused && askedIn === session && confirmed) {
       const sentWithOldCookie = renewalsWhenSent !== cookieRenewals;
-      if (sentWithOldCookie) return call(path, options, sub);
+      if (sentWithOldCookie) return call(path, options, whose);
       const switchedElsewhere = err.status === 412;
       if (switchedElsewhere) void landWhoIsSignedIn();
       else if (usePlayer.getState().deleteUnanswered) accountGone(confirmed.sub, askedIn);
@@ -161,7 +160,7 @@ async function refresh(): Promise<boolean> {
   readAt = Date.now();
   let me: Me;
   try {
-    me = await inTurn(askedIn, () => call<Me>('/api/me', {}, ANYONE));
+    me = await inTurn(askedIn, () => call<Me>('/api/me', {}, 'anyone'));
   } catch {
     if (askedIn === session) readAt = UNREAD;
     return false;
