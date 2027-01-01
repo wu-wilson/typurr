@@ -85,7 +85,7 @@ Lexend is `font-sans`, the default, and Chivo Mono is `font-mono`. A role sets t
 | `text-small` | 13 | Meta lines, the kibble line, notes |
 | `text-label` | 12.5 | Figure labels, help text |
 | `text-caption` | 12 | Legends, tips, fine print |
-| `text-eyebrow` | 12.5/500 | `Section`'s title, with `uppercase` |
+| `text-eyebrow` | 12.5/500 | Settings' section labels, with `uppercase` |
 | `text-wordmark` | 18/600 | typurr, 17 in a phone's top bar |
 | `text-result` | 64/300 | wpm and accuracy, 52 on a phone |
 | `text-price` | 36/300 | The shop's price, 32 on a phone |
