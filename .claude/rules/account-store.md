@@ -33,9 +33,9 @@ paths:
 
 ## Whose it is
 
-- `call` names the account on screen in every change (`sub`), so one made after another tab switched accounts answers 412 and changes nothing. A sign out goes around `call` and names none.
+- `call` names the account on screen in every request (`sub`), so one sent after another tab switched accounts ends in a 412: the server refuses a change, and `api` refuses a read's answer that names someone else (`Account-Sub`).
+- `refresh` names `ANYONE`, since `/api/me` says whose it is and another account can land from that one answer. A sign out goes around `call` and names none.
 - After a 412, read who's signed in before landing anyone (`landWhoIsSignedIn`), or someone signed in would be asked to sign in. It doesn't mean the account is gone, even after a delete that got no answer.
-- A download can't name its account, so it's saved only when the file's `account.sub` is the one on screen.
 - A test belongs to the account that started it, even if another lands before it ends. One a guest started goes to whoever is signed in as it ends.
 - A test that didn't save stays in memory under its account's `sub`, through any sign in or out, until it saves, the server refuses it or that account is deleted.
 - `sessionEnded` can't promise anything is safe, since another device may have deleted the account. `accountSwitched` shows however the tab found out, so it says only that what was just done may not have saved.
