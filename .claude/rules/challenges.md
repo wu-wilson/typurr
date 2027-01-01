@@ -5,7 +5,7 @@ paths:
   - "client/src/components/Notices/*.tsx"
   - "client/src/components/Test/{TestPage,TestScreen}.tsx"
   - "client/src/components/Test/run.ts"
-  - "client/src/hooks/use{Challenge,ChallengeLink,ChallengeLists,ChallengeNews,NameEditor,PageMessage,Rematch,ShareLink,TestKind,TestResult,TypingTest}.ts"
+  - "client/src/hooks/use{Challenge,ChallengeLink,ChallengeLists,ChallengeNews,NameEditor,PageMessage,Rematch,ResultView,ShareLink,TestKind,TestResult,TypingTest}.ts"
   - "client/src/store/{player,test}.ts"
   - "client/src/lib/format.ts"
   - "client/src/constants/config.ts"
@@ -20,12 +20,13 @@ How the client keeps, loads and shows a challenge. The `typing-engine` skill has
 
 - A rematch waiting to be typed is in `store/test.ts` under the `sub` that asked for it.
 - Once typed, a challenge or a rematch belongs to its run, then to its `TestResult`. Work out what the result says of it from there (`outcomeOf`, `rematchNews`), since the store drops a rematch as its test ends.
+- Only `TestPage` calls `useResultView`, for both the announcer and the result. It remembers whether the typist had cats left, which a second call that mounts after they sign out would get wrong.
 - Of the tests a guest finishes, only a challenge is ever sent. It goes to the account that lands while its result is up, or after that if the sign in had already started (`signInSettled`).
 - `ChallengeScreen` reads the challenge again for whoever lands, and shows that answer only until a test starts (`insteadOfReady`), so it never replaces one or its result.
 
 ## Loading
 
-- `GET /api/challenges/:id` answers an ended session as a guest. So a signed in player told `taken` has `/api/me` read first. Only a 401 matters there, so that read takes no turn behind a slow change.
+- `GET /api/challenges/:id` answers an ended session as a guest. So a signed in player told `taken` has `/api/me` read first. Only a 401 or a 412 matters there, so that read takes no turn behind a slow change.
 - `useChallenge` waits for its own answer still on its way (`answerSettled`), so Back during a slow save shows what came of it, and reads again once an unsaved one saves (`answerUnsaved`). It waits for no other change, since one could be stuck.
 - `useChallengeLists` follows `challengeNews`, a new array with each read of the account, so its lists are never the older of the two. They set the menu's count as they land (`countTurns`), so both agree.
 - Move a challenge that closes to Finished in the kept lists (`moveOnceClosed`), or Back shows it where it was.

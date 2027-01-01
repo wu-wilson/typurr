@@ -25,7 +25,7 @@ paths:
 - A rollback that changes nothing on screen says nothing (`replaced`), as when a later change to the same thing is still on its way.
 - `markSeen` stays applied when it fails, so its message comes back only with the next read.
 - Changes, the download and the store's own reads of `/api/me` run one at a time and in order (`inTurn`), so a read never crosses a change. One still queued at a sign in or out is dropped, or it would carry the next session's cookie.
-- An answer that outlives its `session` changes nothing and resolves as `stale`, as does an action made while another tab's sign in is being read. Only a test the server saved still counts.
+- An answer that outlives its `session` changes nothing and resolves as `stale`, as does an action made while another tab's sign in is being read. Only a test the server saved still counts, and a box goes again once the same account lands. Its request id lasts until another account or a guest lands, so that never opens a second box.
 - `sendTwice` retries a dropped request, so use it only for idempotent ones.
 - Only a 4xx proves a change didn't land (`mayHaveLanded`). A 503 can follow a commit, so the other tabs hear about it, as they do when no answer came.
 - `isTimeout` takes an `AbortError` too, since Safari gives every timed out request that name, and Firefox does once the body has started.
@@ -33,9 +33,9 @@ paths:
 
 ## Whose it is
 
-- `call` names the account on screen in every change (`sub`), so one made after another tab switched accounts answers 412 and changes nothing. A sign out goes around `call` and names none.
+- `call` names the account on screen in every request (`sub`), so one sent after another tab switched accounts ends in a 412: the server refuses a change, and `api` refuses a read's answer that names someone else (`Account-Sub`).
+- `refresh` names `ANYONE`, since `/api/me` says whose it is and another account can land from that one answer. A sign out goes around `call` and names none.
 - After a 412, read who's signed in before landing anyone (`landWhoIsSignedIn`), or someone signed in would be asked to sign in. It doesn't mean the account is gone, even after a delete that got no answer.
-- A download can't name its account, so it's saved only when the file's `account.sub` is the one on screen.
 - A test belongs to the account that started it, even if another lands before it ends. One a guest started goes to whoever is signed in as it ends.
 - A test that didn't save stays in memory under its account's `sub`, through any sign in or out, until it saves, the server refuses it or that account is deleted.
 - `sessionEnded` can't promise anything is safe, since another device may have deleted the account. `accountSwitched` shows however the tab found out, so it says only that what was just done may not have saved.

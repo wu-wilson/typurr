@@ -1,5 +1,7 @@
 import { API_TIMEOUT_MS, API_URL } from '../constants/config';
 
+const ACCOUNT_HEADER = 'Account-Sub';
+
 export class ApiError extends Error {
   readonly status: number;
   readonly body: unknown;
@@ -14,7 +16,7 @@ export class ApiError extends Error {
 
 export type RequestOptions = { method?: 'GET'; body?: undefined } | { method: 'POST' | 'PUT' | 'DELETE'; body: object };
 
-export async function api<T>(path: string, options: RequestOptions = {}, sub?: string): Promise<T> {
+export async function api<T>(path: string, options: RequestOptions = {}, sub?: string | null): Promise<T> {
   const hasBody = options.body !== undefined;
   const response = await fetch(`${API_URL}${path}`, {
     method: options.method ?? 'GET',
@@ -23,6 +25,8 @@ export async function api<T>(path: string, options: RequestOptions = {}, sub?: s
     credentials: 'include',
     signal: AbortSignal.timeout(API_TIMEOUT_MS),
   });
+  const answeredFor = response.headers.get(ACCOUNT_HEADER);
+  if (sub && answeredFor && answeredFor !== sub) throw new ApiError(412, `Request to ${path} reached another account`, null);
   if (response.status === 204) return undefined as T;
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
