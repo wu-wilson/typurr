@@ -41,10 +41,11 @@ interface ResultActionsProps {
   practice: boolean;
   onNext: () => void;
   onSameWords?: () => void;
+  action?: React.ReactNode;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
 }
 
-export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, practice, onNext, onSameWords, headingRef }) => {
+export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, practice, onNext, onSameWords, action, headingRef }) => {
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
   const next = practice ? 'Practice again' : 'Next test';
   const retrying = share.state === 'retrying';
@@ -67,12 +68,13 @@ export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, prac
         <Button size="lg" full onClick={onNext}>
           {next}
         </Button>
-        <div className="mt-1.5 flex justify-center gap-7 text-body">
+        <div className="mt-1.5 flex flex-wrap justify-center gap-x-7 text-body has-[>:nth-child(3)]:gap-x-[clamp(6px,50vw-174px,20px)]">
           {onSameWords && (
             <button type="button" onClick={onSameWords} className="lnk min-h-11">
               Same words
             </button>
           )}
+          {action}
           <button type="button" aria-disabled={saving} onClick={saving ? undefined : share.save} className={`min-h-11 ${saving ? 'font-medium text-ink-3' : 'lnk'}`}>
             {SAVE_LABEL[share.state]}
           </button>
@@ -92,6 +94,7 @@ export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, prac
           Same words
         </Button>
       )}
+      {action}
       <Button variant="ghost" aria-disabled={saving} onClick={share.save}>
         {SAVE_LABEL[share.state]}
       </Button>

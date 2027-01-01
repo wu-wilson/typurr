@@ -23,7 +23,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - Memoize only when a dependency array, a `memo` component or a ref needs the same value, or the work is costly.
 - `usePlayer` (`store/player.ts`) is the one copy of the account, and a guest gets the same shape, empty. Read each field through a narrow selector of its own (`usePlayer((state) => state.kibble)`), or several as one object through `useShallow`.
 - Only the store's actions change the account, and only the store imports `api()`. Hooks read the account's other data through `readAccount(path)`, so a 401 from either lands signed out with the `sessionEnded` notice, or `accountGone` after a delete that got no answer. A guest reads a challenge through it too, where a 401 is only the page's to answer, with a sign in page.
-- `wear`, `setProfile`, `setOut` and `setSettings` show at once, laid over the account the server last confirmed, so one that fails takes back only itself. If that changes nothing on screen, as when a later change has already replaced it, no line says so.
+- `wear`, `setProfile`, `setOut`, `setSettings` and `setChallengeName` show at once, laid over the account the server last confirmed, so one that fails takes back only itself. If that changes nothing on screen, as when a later change has already replaced it, no line says so.
 - The account on screen leaves out a box's cat and all it changed (`holdBoxCats`) until the reveal brings the cat out (`showBoxCat`) or closes, so nothing under the scrim shows the cat first.
 - A signed in page with state of its own renders keyed by `sub` (`<StatsPage key={sub} />`), so another account, signed in from another tab, gets it fresh. A delete outlives its page, so its progress stays in the store (`deletion`).
 - A challenge's page is keyed by its id alone, since a test under way or its result outlives a sign in or out. The challenge is read again for whoever lands, and that answer takes the page only while no test is under way (`insteadOfReady`), so an account never sees another's.
@@ -41,7 +41,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - An action that sends later than its press checks that the account is still the one pressed on, as `useWear` does once its wipe starts.
 - After a 412 the tab reads who's signed in and lands them, as when it hears of a sign in (`landWhoIsSignedIn`). Landing signed out would show a Sign in to someone who is signed in, and a tab that never hears would stay that way. A 412 says nothing about an earlier delete that got no answer, so it never means the account is gone.
 - A download has no body to name the account in, so it's saved only when the file's own `account.sub` is the one on screen. Any other ends as a 412 does.
-- `sendTwice` sends a request again when the network drops it, so it's only for one that lands once however often it's sent: a test, a box, a gift, a change, a sign out, a delete or the read after a sign in.
+- `sendTwice` sends a request again when the network drops it, so it's only for one that lands once however often it's sent: a test, a box, a gift, a challenge's link, a change, a sign out, a delete or the read after a sign in.
 - An answer that comes after its session ended changes nothing and resolves as `stale`, and so does an action made while another tab's sign in is still being read. Only a test says what became of it: a save the server answered still counts, and any other wasn't saved.
 - A test belongs to the account that started it, even when another lands before it ends. One a guest started goes to whoever is signed in as it ends.
 - Once its result has gone, a test that didn't save stays in the tab's memory beside its account's `sub` and its answer to a challenge, through any sign in or out, until it saves, the server refuses it or a tab deletes that account. Read the list through `unsavedHere`, so no other account or guest sees, counts or saves it.
@@ -51,7 +51,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - A read that finds the account settles such a delete only once it can't still be running. `DELETE_OVER_MS` is twice the server's 5s connect timeout and 10s `statement_timeout`, for the session's query and the delete's. The account is read again once that's up, even with an earlier read still on its way, and Keep my account waits for it. That wait holds up no change or other read.
 - Until it's settled, the delete's box says we couldn't tell and stays, even after the player leaves the page. One that surely failed closes with the page, so the next try asks for the typed word.
 - Meanwhile a sign in from another tab may have made the account again, with the same `sub`. So `follow` lands a guest first, and everything that starts over when `sub` changes does.
-- A test, a box, a gift, a change or a delete tells the other tabs even when it got no answer or a 5xx, since it may have landed. They read the account again, at once on screen or else as they come back.
+- A test, a box, a gift, a challenge's link, a change or a delete tells the other tabs even when it got no answer or a 5xx, since it may have landed. They read the account again, at once on screen or else as they come back.
 - A tab whose own change failed reads the account again too, so one that landed shows even when its answer was lost. It waits until no change is on its way, so a run of failures takes one read.
 - A tab that hears while it's still reading an account reads it again once that lands, since the answer may be from before the change. That's why `land` ends with `readWhenDue`.
 - A tab also reads the account again as it comes back after 10 minutes unread or a failed change, when Back or Forward restores it from the browser's cache, and when an answer doesn't add up, as after a box on another device.
@@ -71,6 +71,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - The last answer stays while the next one loads, and goes when a load fails, since it may no longer hold. What the change behind a load has already made wrong goes at once, like the shop's count of cats left once a cat is met.
 - A load that follows the account lists what it follows in its dependencies, like `testCount` and the local day (`useToday`) for stats, or whether an answer to the challenge is still unsaved.
 - Once a load is slow, Stats' old numbers give way to its loading line, unless they still hold: all time ones for the combination on screen, with no test saved since.
+- The challenge panel asks for its link each time it opens, once the test has saved. It gets the same link with a new week, or a new one once a friend has used it.
 - `useStats` keeps its answers, since the browser cuts short the scroll Back restores when a page opens shorter than it was left. They go when `sub` changes, or an account deleted and made again, which has the same `sub`, would open on its old numbers. It keeps none with no tests, which the account's bests already show.
 - On a cat's page the two rows that load hold their place from the start, so Back lands where the page was left. They come last, so a failed load's line takes their place and moves nothing else.
 - A `LoadingLine` shows its words only after `LOADING_DELAY_MS`, so a fast load never flashes it. An error shows at once with a way to retry, in words from `toUserMessage`, never a status or a URL.
@@ -103,7 +104,9 @@ After a route change, each of these waits for the one before:
 
 - Anything that opens registers with `useEscape(close, open)`, and the most recent closes first.
 - Anything a press outside closes uses `usePressOutside(close, isInside, open)`. The button that opened it counts as inside, or its click would open it again. `Tooltip` has a listener of its own, since a mouse press leaves it open.
-- Desktop's account menu and a dropdown's menu close as focus moves on past them, so neither covers what has focus.
+- Desktop's account menu, a dropdown's menu and the challenge panel close as focus moves on past them, so none covers what has focus (`useFocusOutside`, or a dropdown's own blur).
+- The challenge panel takes focus as it opens and `keepsKeys` counts it as a control, so Enter there never starts the next test.
+- Safari copies a link or opens the share menu only straight from a press, so the panel asks for its link as it opens and `useShareLink` runs before anything is awaited.
 - Safari never focuses a pressed button, so the account button focuses itself. A press on an open dropdown or a sheet's Done leaves focus where it is, or the dropdown would close and the click open it again, and the account sheet's Done would hide before the click lands.
 - Firefox doesn't scroll to a box that takes focus while part of it is in view, so Delete my account also scrolls its box into view there.
 - Only the reveals and a phone's `Sheet` are modal. They portal to `document.body` and make the app inert, so neither Tab nor a screen reader wanders under the scrim. `holdAppUnder` lets go only once none is open, as when a sign in from a sheet opens the starter boxes.
@@ -134,6 +137,8 @@ After a route change, each of these waits for the one before:
 - A page shows one message at a time (`usePageMessage`): a notice, then tests still unsaved once their result has gone, then gifts. None shows while a test runs, so nothing moves the words.
 - A new page has to ask for its message, with `PageLayout`'s `showNotices` or a `Notices` of its own.
 - A control that shows its own line for a failed change (like a Settings row) sends it through `useChangeLine`, which claims the `changeFailed` notice so the line never shows twice. If the control has gone by then, or shows another cat, the page keeps the line.
+- A name the server refuses (`refused`, from a 400) goes back to its field as it was typed, and the line says what to try instead.
+- Whatever closes the name's field keeps what was typed, apart from Esc. `useNameEditor` notes whose name it is as the field opens, so one typed before another account lands goes to neither.
 - That line says things are back the way they were, so it goes once what it's about changes from anywhere. That's as narrow as the control, like one setting or whether one cat is out, so news of anything else leaves the line up. For a reset or its Undo, it's every setting in the group. That can take the line away early, but it never leaves it up once a read shows that the reset or Undo landed, even after another pick.
 
 ## Limits

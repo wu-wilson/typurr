@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef } from 'react';
 
+import { ChallengeButton } from './ChallengeButton';
 import { GuestNote } from './GuestNote';
 import { KibbleNews } from './KibbleNews';
 import { NewBest } from './NewBest';
@@ -70,6 +71,7 @@ export const Results: React.FC<ResultsProps> = ({ result, onNext, onSameWords, o
       practice={news?.kind === 'practice'}
       onNext={onNext}
       onSameWords={onSameWords}
+      action={!result.challenge && <ChallengeButton result={result} phone={phone} />}
     >
       {card}
     </ResultLayout>

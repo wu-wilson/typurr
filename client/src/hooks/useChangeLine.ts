@@ -15,6 +15,7 @@ interface FailedChange {
 interface UseChangeLineResult {
   failed: string | null;
   send: (at: string, change: () => Promise<ChangeOutcome>) => Promise<boolean>;
+  clear: () => void;
 }
 
 function changeFailedLine(): number | undefined {
@@ -29,7 +30,8 @@ async function sendChange(change: () => Promise<ChangeOutcome>, present: () => b
     const outcome = await change();
     if (outcome.ok) return 'saved';
     const line = changeFailedLine();
-    if (outcome.reason !== 'failed' || line === undefined || !present()) return 'leftToPage';
+    const failed = outcome.reason === 'failed' || outcome.reason === 'refused';
+    if (!failed || line === undefined || !present()) return 'leftToPage';
     usePlayer.getState().claimNotice(line);
     return 'shownHere';
   } finally {
@@ -75,5 +77,5 @@ export function useChangeLine(showing: string | undefined, about: (state: Player
     }
   };
 
-  return { failed: holds ? failed.at : null, send };
+  return { failed: holds ? failed.at : null, send, clear: () => setFailed(null) };
 }

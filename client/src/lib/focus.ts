@@ -2,7 +2,7 @@ import { zoomedIn } from './geometry';
 
 const PRESSED = 'a[href], button, input[type="checkbox"]';
 
-const CONTROLS = 'a[href], button, input, select, textarea, summary, [contenteditable="true"], [role="button"], [role="switch"], [tabindex]:not([tabindex="-1"])';
+const CONTROLS = 'a[href], button, input, select, textarea, summary, [contenteditable="true"], [role="button"], [role="switch"], [role="dialog"], [tabindex]:not([tabindex="-1"])';
 
 export function appInert(): boolean {
   return document.getElementById('root')?.inert === true;

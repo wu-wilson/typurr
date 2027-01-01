@@ -39,3 +39,13 @@ export interface ChallengeAnswer {
   id: string;
   speeds: number[];
 }
+
+export interface LinkedTest {
+  clientId: string;
+  words: string[];
+  speeds: number[];
+}
+
+export interface ChallengeLink {
+  id: string;
+}

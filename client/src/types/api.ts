@@ -17,6 +17,7 @@ export interface Me {
   sub: string;
   name: string | null;
   email: string;
+  challengeName: string | null;
   kibble: number;
   cats: OwnedCat[];
   worn: string | null;
