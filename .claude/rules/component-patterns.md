@@ -44,7 +44,7 @@ paths:
 - `App` shows no route until `GET /api/me` says who's here, so a screen never handles an unknown `auth`.
 - A route change moves focus to `main`, unless the screen placed it, and reads out `PageLayout`'s `title`. The browser's tab reads Typurr on every screen.
 - A screen opens at its top, unless Back puts it where it was left. Pass `PageLayout` a `view` when the content changes with no route change, so each view does too.
-- A Sign in outside `SignInPage` calls `useUi().openSignIn` and carries `data-sign-in`, so pressing it leaves desktop's open menu open.
+- A Sign in outside `SignInPage` calls `useUi().openSignIn` and carries `data-sign-in`, so pressing it leaves desktop's open menu open. Focus moves afterwards, or Firefox adds rings and a phone's Esc lands on the header.
 - A new page has to ask for its message, with `PageLayout`'s `showNotices` or a `Notices` of its own.
 - One `ErrorBoundary` wraps the routes, so a screen that throws keeps its header and any link recovers. Another wraps the app, for when the header or the shell throws.
 - `Broken` can't trust anything that may have broken. So it reads no store, router or worn look, its cat is a still image, and both its ways out load the page afresh.
