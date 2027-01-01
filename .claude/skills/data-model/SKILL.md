@@ -11,7 +11,7 @@ description: What the tables hold, and the JSON contract for every endpoint. Rea
 
 | Table | What to know |
 |---|---|
-| `cats` | The 50 seeded cats. Their names, art and colors ship with the client |
+| `cats` | The seeded cats. Their names, art and colors ship with the client |
 | `users` | `google_sub`, `email` and `name` are Google's, refreshed at each sign in. `settings` holds only the keys a player chose, and a NULL `profile_cat_id` means the worn cat |
 | `user_cats` | The cats an account has. `starter_slot` is NULL for a shop cat, `out_slot` is NULL for one at home, and `request_id` is the box's idempotency key |
 | `tests` | `client_id` is the idempotency key. `earn_date` and `earn_slot` are NULL for a test that earned nothing |
@@ -28,7 +28,7 @@ A challenge is in one of three states:
 | Answered | every opponent column and `answered_at` | A test answers one at most |
 
 - An answered challenge was a rematch if its `created_at` is the challenger's test's `finished_at`, since the two save in one transaction. A link's is later.
-- An open one expires after `CHALLENGE_DAYS` (7). `challenges_in_time_check` has the same week, so change them together.
+- An open one expires after `CHALLENGE_DAYS` (7). `challenges_in_time_check` has the same week, and `ChallengePanel` and `ChallengeState` spell it out, so change them together.
 - `seen` is for the player it's news to: a rematch's opponent, then the challenger once it's answered. So an answer sets it back to false.
 
 ## Shapes
@@ -169,7 +169,7 @@ Every tab shares one cookie, so a change can carry `sub`, the `Me.sub` it's mean
 | `POST /api/tests` | `{ test: TestInput, timeZone, challenge?: ChallengeAnswer }` | `{ result: ServerResult, kibble, earnsLeftToday, challenge: SettledChallenge \| null }`, below. A refused test answers 200 with `status: 'refused'` |
 | `GET /api/stats?mode&length&punctuation&numbers&range` | | `Stats` |
 | `GET /api/cats/:id` | | `{ testsTogether, bestTogether }`: the tests worn with that cat in every mode, and their highest wpm or null. 404 for any id the account hasn't met, a malformed one included |
-| `GET /api/shop` | | `{ cost: 100, odds: { common, rare, legendary }, left: { common, rare, legendary } }` |
+| `GET /api/shop` | | `{ cost: 100, odds: { common, rare, legendary } }` |
 | `POST /api/boxes` | `{ requestId, kind: 'starter' \| 'shop' }` | `{ cat: OwnedCat, kibble, worn }`. 409 `{ error, kibble }` when kibble is short, 409 when no starter box is left or every cat is met |
 | `POST /api/gifts/:id/claim` | `{}` | `{ gift: Gift, kibble }`, the same again for a gift already claimed. 404 for a gift that isn't the account's own or one to everyone since it was made |
 | `POST /api/challenges` | `{ clientId, words, speeds }` | `{ id }`, a link for one of the account's saved tests. Until someone answers it, asking again gives the same one with a new week. 404 when the account has no such test, and 400 when the words don't fit its kind or the speeds aren't one for each second |

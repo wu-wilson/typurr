@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
 import { DataGroup } from './DataGroup';
-import { SettingsEditorContext } from './editorContext';
 import { LookGroup, TestGroup } from './SettingsGroups';
 import { SettingsNav } from './SettingsNav';
 import { PageLayout } from '../common/PageLayout';
@@ -37,20 +36,18 @@ const SettingsPage: React.FC = () => {
 
   return (
     <PageLayout title="Settings" className="pb-16 md:pt-8">
-      <SettingsEditorContext value={editor}>
-        <h1 className="hidden text-title md:block">Settings</h1>
-        <Notices />
-        <div onFocus={handleFocus} onBlur={handleBlur} className="md:mt-6 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-12">
-          <div className="hidden md:block">
-            <SettingsNav />
-          </div>
-          <div className="min-w-0 max-md:pt-5">
-            <TestGroup editor={editor} />
-            <LookGroup editor={editor} />
-            <DataGroup />
-          </div>
+      <h1 className="hidden text-title md:block">Settings</h1>
+      <Notices />
+      <div onFocus={handleFocus} onBlur={handleBlur} className="md:mt-6 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-12">
+        <div className="hidden md:block">
+          <SettingsNav />
         </div>
-      </SettingsEditorContext>
+        <div className="min-w-0 max-md:pt-5">
+          <TestGroup editor={editor} />
+          <LookGroup editor={editor} />
+          <DataGroup />
+        </div>
+      </div>
     </PageLayout>
   );
 };
