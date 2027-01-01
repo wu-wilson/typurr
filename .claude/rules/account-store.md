@@ -33,8 +33,9 @@ paths:
 
 ## Whose it is
 
-- `call` names the account on screen in every request (`sub`), so one sent after another tab switched accounts ends in a 412: the server refuses a change, and `api` refuses a read's answer that names someone else (`Account-Sub`).
-- `refresh` names `ANYONE`, since `/api/me` says whose it is and another account can land from that one answer. A sign out goes around `call` and names none.
+- `call` says who's on screen with every request, since the tabs share one cookie. The server refuses a change meant for another account, and `api` refuses a read's answer made for anyone else (`Account-Sub`). A guest's is a 401, since a challenge answers an ended session as it would a guest. An error that names nobody stands, since a 503 can come before the session is found.
+- A guest's read answered for an account goes again without the cookie, which outlasts a sign out that's slow or failed. Never sending it would cost everyone who opens a friend's link a second connection.
+- `refresh` passes `'anyone'`, since `/api/me` says whose it is and another account can land from that one answer. A sign out goes around `call` and names none.
 - After a 412, read who's signed in before landing anyone (`landWhoIsSignedIn`), or someone signed in would be asked to sign in. It doesn't mean the account is gone, even after a delete that got no answer.
 - A test belongs to the account that started it, even if another lands before it ends. One a guest started goes to whoever is signed in as it ends.
 - A test that didn't save stays in memory under its account's `sub`, through any sign in or out, until it saves, the server refuses it or that account is deleted.
@@ -62,7 +63,7 @@ paths:
 
 - It opens blank in the press, ahead of the lock, or a pop up blocker stops it.
 - A browser that refuses the lock signs in without it. One with no `BroadcastChannel` can't sign in, since `signed-in.html` answers on it.
-- `tsc` doesn't check `signed-in.html`, so change it together with `TabEvent` in `lib/tabs.ts` and the `#ok=` that `sign-in.md` describes.
+- `tsc` doesn't check `signed-in.html`, so change it together with `TabEvent` in `lib/tabs.ts` and the `#ok=` that `sign-in.md` describes. Tabs on an older build ignore a kind they don't know.
 - Its `closed` reads true on some of Google's pages while it's open. So focus coming back to the page stands in for it (`watchFocusDuringSignIn`).
 
 ## Deleting

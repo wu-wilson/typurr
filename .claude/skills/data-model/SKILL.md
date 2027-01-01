@@ -157,7 +157,7 @@ Every error body has an `error` string.
 
 Every tab shares one cookie, so a change can carry `sub`, the `Me.sub` it's meant for, in case another tab has just switched accounts. A mismatch isn't a 401, which the client takes as its session ending. Without a `sub`, a change applies to the session's account, so a tab still running an older client keeps working.
 
-An answer made with a session names its account in the `Account-Sub` header, since a read has no body to carry a `sub` and an account's id doesn't belong in a URL. The client treats another account's answer as a 412.
+An answer made with a session names its account in the `Account-Sub` header, since a read has no body to carry a `sub` and an account's id doesn't belong in a URL. The client only shows an answer to whoever it was made for, so losing the header would sign players out.
 
 ## Endpoints
 
