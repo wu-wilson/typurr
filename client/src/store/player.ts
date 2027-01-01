@@ -658,7 +658,7 @@ tabs?.addEventListener('message', (event: MessageEvent<TabEvent>) => {
       dropUnsavedOf(event.data.sub);
       return confirmed?.sub === event.data.sub ? land(GUEST) : undefined;
     }
-    cookieCleared();
+    if (event.data.kind === 'signedOut') cookieCleared();
   });
 });
 

@@ -62,7 +62,7 @@ paths:
 
 - It opens blank in the press, ahead of the lock, or a pop up blocker stops it.
 - A browser that refuses the lock signs in without it. One with no `BroadcastChannel` can't sign in, since `signed-in.html` answers on it.
-- `tsc` doesn't check `signed-in.html`, so change it together with `TabEvent` in `lib/tabs.ts` and the `#ok=` that `sign-in.md` describes.
+- `tsc` doesn't check `signed-in.html`, so change it together with `TabEvent` in `lib/tabs.ts` and the `#ok=` that `sign-in.md` describes. Tabs on an older build ignore a kind they don't know.
 - Its `closed` reads true on some of Google's pages while it's open. So focus coming back to the page stands in for it (`watchFocusDuringSignIn`).
 
 ## Deleting
