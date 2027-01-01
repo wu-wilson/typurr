@@ -3,6 +3,7 @@ import { Navigate, useParams } from 'react-router';
 
 import { CafeScreen } from './CafeScreen';
 import { CatPage } from '../CatDetail/CatPage';
+import { SignedIn } from '../SignIn/SignedIn';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useCafeGrid } from '../../hooks/useCafeGrid';
@@ -17,10 +18,8 @@ const PhoneCat: React.FC<{ id: string }> = ({ id }) => {
   return <CatPage id={id} order={order} />;
 };
 
-export const CafeRoute: React.FC = () => {
+const CafePage: React.FC = () => {
   const { cat } = useParams();
-  const signedIn = usePlayer((state) => state.auth === 'signedIn');
-  const sub = usePlayer((state) => state.sub);
   const met = usePlayer((state) => state.cats.some((owned) => owned.id === cat));
   const phone = useBreakpoint() === 'phone';
 
@@ -28,8 +27,10 @@ export const CafeRoute: React.FC = () => {
     if (cat) dismissNotMet();
   }, [cat]);
 
-  if (cat === undefined || !signedIn) return <CafeScreen />;
+  if (cat === undefined) return <CafeScreen />;
   if (!met || !CAST_BY_ID.has(cat)) return <Navigate to="/cafe" replace />;
 
-  return phone ? <PhoneCat key={sub} id={cat} /> : <CafeScreen open={cat} />;
+  return phone ? <PhoneCat id={cat} /> : <CafeScreen open={cat} />;
 };
+
+export const CafeRoute: React.FC = () => <SignedIn page={CafePage} title="Cafe" line="Your cats live in your account. Sign in to see them." />;

@@ -5,11 +5,10 @@ import { LookGroup, TestGroup } from './SettingsGroups';
 import { SettingsNav } from './SettingsNav';
 import { PageLayout } from '../common/PageLayout';
 import { Notices } from '../Notices/Notices';
-import { SignInPage } from '../SignIn/SignInPage';
+import { SignedIn } from '../SignIn/SignedIn';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useSettingsEditor } from '../../hooks/useSettingsEditor';
-import { usePlayer } from '../../store/player';
 
 import { isFocusLost } from '../../lib/focus';
 
@@ -52,8 +51,4 @@ const SettingsPage: React.FC = () => {
   );
 };
 
-export const SettingsScreen: React.FC = () => {
-  const signedIn = usePlayer((state) => state.auth === 'signedIn');
-  const sub = usePlayer((state) => state.sub);
-  return signedIn ? <SettingsPage key={sub} /> : <SignInPage title="Settings" line="Settings live in your account. Sign in to change them." />;
-};
+export const SettingsScreen: React.FC = () => <SignedIn page={SettingsPage} title="Settings" line="Settings live in your account. Sign in to change them." />;

@@ -12,7 +12,7 @@ import { PageLayout } from '../common/PageLayout';
 import { Section } from '../common/Section';
 import { Notices } from '../Notices/Notices';
 import { SettingRow } from '../Settings/SettingRow';
-import { SignInPage } from '../SignIn/SignInPage';
+import { SignedIn } from '../SignIn/SignedIn';
 
 import { usePlayer } from '../../store/player';
 
@@ -57,11 +57,6 @@ const AccountPage: React.FC = () => {
 };
 
 export const AccountScreen: React.FC = () => {
-  const auth = usePlayer((state) => state.auth);
-  const sub = usePlayer((state) => state.sub);
-  const deletion = usePlayer((state) => state.deletion);
-
-  if (deletion === 'gone') return <AccountGone />;
-  if (auth !== 'signedIn') return <SignInPage title="Account" line="Sign in to see your account." />;
-  return <AccountPage key={sub} />;
+  const gone = usePlayer((state) => state.deletion === 'gone');
+  return gone ? <AccountGone /> : <SignedIn page={AccountPage} title="Account" line="Sign in to see your account." />;
 };

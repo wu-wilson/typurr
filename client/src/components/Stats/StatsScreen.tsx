@@ -10,7 +10,7 @@ import { LiveRegion } from '../common/LiveRegion';
 import { PageLayout } from '../common/PageLayout';
 import { TestInvite } from '../common/TestInvite';
 import { Notices } from '../Notices/Notices';
-import { SignInPage } from '../SignIn/SignInPage';
+import { SignedIn } from '../SignIn/SignedIn';
 
 import { useSlowLoad } from '../../hooks/useSlowLoad';
 import { useStats } from '../../hooks/useStats';
@@ -116,8 +116,4 @@ const StatsPage: React.FC = () => {
   );
 };
 
-export const StatsScreen: React.FC = () => {
-  const signedIn = usePlayer((state) => state.auth === 'signedIn');
-  const sub = usePlayer((state) => state.sub);
-  return signedIn ? <StatsPage key={sub} /> : <SignInPage title="Stats" line="Stats live in your account. Sign in to start keeping them." />;
-};
+export const StatsScreen: React.FC = () => <SignedIn page={StatsPage} title="Stats" line="Stats live in your account. Sign in to start keeping them." />;

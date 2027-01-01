@@ -9,11 +9,10 @@ import { Message } from '../common/Message';
 import { PageLayout } from '../common/PageLayout';
 import { TestInvite } from '../common/TestInvite';
 import { Notices } from '../Notices/Notices';
-import { SignInPage } from '../SignIn/SignInPage';
+import { SignedIn } from '../SignIn/SignedIn';
 
 import { useChallengeLists } from '../../hooks/useChallengeLists';
 import { useRetryFocus } from '../../hooks/useRetryFocus';
-import { usePlayer } from '../../store/player';
 
 const ChallengesPage: React.FC = () => {
   const { lists, error, retry } = useChallengeLists();
@@ -57,8 +56,4 @@ const ChallengesPage: React.FC = () => {
   );
 };
 
-export const ChallengesScreen: React.FC = () => {
-  const signedIn = usePlayer((state) => state.auth === 'signedIn');
-  const sub = usePlayer((state) => state.sub);
-  return signedIn ? <ChallengesPage key={sub} /> : <SignInPage title="Challenges" line="Challenges live in your account. Sign in to see yours." />;
-};
+export const ChallengesScreen: React.FC = () => <SignedIn page={ChallengesPage} title="Challenges" line="Challenges live in your account. Sign in to see yours." />;
