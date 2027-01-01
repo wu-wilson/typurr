@@ -38,7 +38,7 @@ The art the app ships lives in `client/public/art/`: pixel art for the cats, the
 | `stretch`, `strollLeft`, `strollRight` | A cafe cat getting up for a moment (`CafeRoom`), and the worn cat on the words card before a test (`stretch` and `strollLeft`, `WornCat`) | The stretch as on a rough test, or stand, turn, 8 to 16 pixels of walk, turn, stand, then the same back, resting sitting |
 | `tailFlick` | The worn cat on the words card before a test, most often (`WornCat`) | The sheet's tail flick, resting sitting |
 | `doze` | The worn cat on the words card as a test starts (`WornCat`) | Doze, then the nap |
-| `cheer` | A new best, on the results card, and the winner's cat on a challenge's | A breath, then the hop with sparkles, then sitting again |
+| `cheer` | A new best, on the results card, and the winner's cat on a challenge's, or the other player's when you win with no cat | A breath, then the hop with sparkles, then sitting again |
 | `giftCheer` | Each gift landing on its card (`GiftReveal`) | The same hop with sparkles as the gift's tile pops, 200ms in, then sitting again. A timer starts it, since a second cheer plays only once the cat has sat between |
 | `stretch` | A rough test, on the results card | A breath, stand, turn, the stretch, turn, stand, then sitting again |
 | `slowBlink` | Any other result, on the results card, and now and then on the words card | A breath, then the blink held 300, 900 and 300ms with a heart |
@@ -53,7 +53,7 @@ The art the app ships lives in `client/public/art/`: pixel art for the cats, the
 - The worn cat stands on the words card's top edge (`WornCat`). Lying down stretches the body out to the right of the head, which stays put, so the nap's box stands at the card's inset (32px, 16 on a phone and 8 under 336px) and a sitting cat stands 16 art pixels further in, its head over the napping cat's, and the doze never jumps.
 - Before a test it sits and breathes, and every 6 to 12 seconds it stirs through the same `useStirs` as the cafe: a tail flick half the time, else a slow blink, a stretch or a stroll to the left and back, which all stay on the card. While the starter boxes, the letters being practiced or a challenge's invite are on the shelf it skips the stroll, so it never walks into them or their buttons. At a test's first key it dozes off, and it naps through a pause and a test left alone, until the results or the next test.
 - On a challenge the sender's cat sits at the start of the shelf, on the card too, and goes quiet with it. A player with no cat has one mystery box there, and in place of their cat on the result.
-- On the results card it stands at the start and reacts by the reaction rules (`Results/reaction.ts`), then sits again. A challenge's card has a cat over each half, yours first, and each reacts by the same rules, its player's win counting as a new best. Its line keeps clear of how far the move reaches, as the stretch does past the sitting cat's box.
+- On the results card it stands at the start and reacts by the reaction rules (`Results/reaction.ts`), then sits again. A challenge's card has a cat over each half, yours first, and each reacts by the same rules, its player's win counting as a new best. When you win with no cat of your own, theirs cheers in its place. A cat's line keeps clear of how far the move reaches, as the stretch does past the sitting cat's box.
 
 ## The cafe
 
