@@ -169,7 +169,7 @@ Every tab shares one cookie, so a change can carry `sub`, the `Me.sub` it's mean
 | `POST /api/tests` | `{ test: TestInput, timeZone, challenge?: TestChallenge }` | `{ result: ServerResult, kibble, earnsLeftToday, challenge: SettledChallenge \| null }`, below. A refused test answers 200 with `status: 'refused'` |
 | `GET /api/stats?mode&length&punctuation&numbers&range` | | `Stats` |
 | `GET /api/cats/:id` | | `{ testsTogether, bestTogether }`: the tests worn with that cat in every mode, and their highest wpm or null. 404 for any id the account hasn't met, a malformed one included |
-| `GET /api/shop` | | `{ cost: 100, odds: { common, rare, legendary }, left: { common, rare, legendary } }` |
+| `GET /api/shop` | | `{ cost: 100, odds: { common, rare, legendary } }` |
 | `POST /api/boxes` | `{ requestId, kind: 'starter' \| 'shop' }` | `{ cat: OwnedCat, kibble, worn }`. 409 `{ error, kibble }` when kibble is short, 409 when no starter box is left or every cat is met |
 | `POST /api/gifts/:id/claim` | `{}` | `{ gift: Gift, kibble }`, the same again for a gift already claimed. 404 for a gift that isn't the account's own or one to everyone since it was made |
 | `POST /api/challenges` | `{ clientId, words, speeds }` | `{ id }`, a link for one of the account's saved tests. Until someone answers it, asking again gives the same one with a new week. 404 when the account has no such test, and 400 when the words don't fit its kind or the speeds aren't one for each second |
