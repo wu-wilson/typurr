@@ -1,17 +1,21 @@
 ---
 name: core-flows
-description: The main flows, from a guest's first test to a deleted account. Read when checking that Typurr still works, like before a release or after a big change.
+description: A release checklist, from a guest's first test to a deleted account, with what should happen at each step. Read when checking that Typurr still works, like before a release or after a big change.
 ---
 
 # Core flows
 
-Play each flow in a browser, at a phone's width, a desktop's and past 1920px, with Reduce motion off and on. `.claude/rules/styling.md`, `.claude/rules/responsive.md` and the `pixel-art` skill say how each screen and cat should look and move.
+Play each flow at a phone's width, a desktop's and past 1920px, with Reduce motion off and on. The `styling` and `responsive` rules and the `pixel-art` skill say how it should look and move.
 
 ## Setup
 
-Only use a local test database, never a live one: `createdb typurr_check`, then `DATABASE_URL=postgresql://localhost:5432/typurr_check ./launch.sh`, and `dropdb typurr_check` once you're done.
+Only use a local test database, never a live one. Run `createdb typurr_check`, then `DATABASE_URL=postgresql://localhost:5432/typurr_check ./launch.sh`, and `dropdb typurr_check` once you're done.
 
-Signing in with Google takes the client README describes. Every other flow plays without it: clear the site's cookies, run this in `psql typurr_check`, paste the line it prints into the browser's console and reload. Do it all again whenever you need to sign in again. The cookies have to go first, since a page can't replace one the server has renewed.
+Signing in with Google for real needs the Google OAuth client that README sets up. Everywhere else, sign in by hand:
+
+1. Clear the site's cookies, since a page can't replace one the server has renewed.
+2. Run this in `psql typurr_check`. Change `check` for another account.
+3. Paste the line it prints into the browser's console, then reload.
 
 ```sql
 WITH token(token) AS (SELECT left(concat(gen_random_uuid(), gen_random_uuid()), 43)),
@@ -21,68 +25,102 @@ INSERT INTO sessions SELECT sha256(token::bytea), id, now() + '180 days' FROM to
 RETURNING (SELECT format('document.cookie = "session=%s; path=/"', token) FROM token);
 ```
 
-For kibble, run `INSERT INTO kibble_gifts (amount) VALUES (500);` in the same `psql`, reload and open the gift. To see a call fail, block it in the browser's devtools, and for a 401 run `DELETE FROM sessions;`.
+To sign in without a reload, as Google's window does, paste this with the same `google_sub` instead of reloading:
+
+```js
+new BroadcastChannel('typurr').postMessage({ kind: 'signInDone', sub: 'check' });
+```
+
+| For | Do this |
+|---|---|
+| Kibble | Once the account has a cat, run `INSERT INTO kibble_gifts (amount) VALUES (500);`, reload and open the gift. |
+| A failed call | Block its URL in the browser's devtools. |
+| A 401 | Run `DELETE FROM sessions;`. |
+| Another account in the same page | Sign in by hand with another `google_sub`, but stop before the reload. |
+| A challenge that ran out | Run `UPDATE challenges SET created_at = created_at - interval '8 days' WHERE answered_at IS NULL;`. |
 
 ## A guest
 
-- Any test shows its whole result (wpm, accuracy, raw, the chart, and from desktop up the characters), with nothing sent or kept, unless it's a challenge they sign in to send.
-- Three boxes stand on the words card's shelf. Unlock your first cat asks for a sign in, which opens the boxes the account has left.
-- Cafe, Shop, Stats, Settings, Account, Challenges, a cat's page and a rematch show the gray room, one line and Continue with Google.
+- Finish a test. The whole result shows, and nothing is sent or kept.
+- Open Cafe, a cat's page, Shop, Stats, Settings, Account and Challenges. Each shows one line and Continue with Google.
+- Press Unlock your first cat. It asks for a sign in. Sign in without a reload, and the first box opens.
+- Press Continue with Google and sign in for real. The window closes, and the page lands on your account.
 
 ## Tests
 
-- A test starts on the first character other than a space, pauses on blur, resumes on a character key or a click on the words, and ends unsaved after 10 seconds without a key. Tab restarts only with Quick restart on, and Enter starts the next test from results.
-- Signed in, a test other than practice saves the moment it ends: the result shows at once and takes the server's numbers, a failed save offers Try again and saves once, on the result or, once Next test or another page takes its place, in the page's message while no test runs, even after its account signs out and back in, and a refused test (10 words in under a second) says it didn't add up.
-- Signed in, results show wpm, accuracy, the chart and the kibble line, which names the daily cap from the day's fifth earning test on, and a new best only after a faster test in the same combination.
-- Practice these keys, under the letters Stats lists, starts a test of them in the combination picked there. Practice sends nothing and earns nothing, lasts through Tab, Same words and other pages, and ends with Back to normal tests, a reload, a rematch or a sign out. The next normal test saves and earns as before.
-- Stats split by the 28 combinations and four ranges. In each, of the letters missed more than once, the five toughest are listed from the first test, and the key map shades them all from the fifth, in three steps of error rate.
+- Type a space, then a letter. The test starts on the letter.
+- Click away mid-test, then press a letter or click the words. It pauses, then goes on.
+- Stop typing for 10 seconds. The test ends unsaved.
+- Press Tab mid-test with Quick restart on, then off. It restarts only when on. Enter starts the next test from a result either way.
+- Finish a test signed in. The result shows at once, and New best only after a faster test in the same combination.
+- Block `/api/tests` and finish one. Try again shows on the result, or in the page's message after Next test, and saves it once.
+- Do that again, but sign out and back in without a reload before Try again. It still saves once.
+- Start a 10 word test and paste `document.execCommand('insertText', false, document.querySelector('#typing-words').textContent)` into the console. The result says it didn't add up.
 
-## Challenges
+## Stats and practice
 
-Make a link under a result as one account, and open it as a guest or another account.
-
-- Challenge a friend sits under a signed in player's result, but not a guest's, a practice test's, a refused one's, a rematch's or a challenge's own. While the test saves, the panel opens and waits with it. A failed save closes the panel and turns the button off until Try again saves it.
-- Its panel shows the name a friend will see and a link, the same one each time it opens until a friend uses it. A link that fails says so with Try again.
-- Copy link says Copied. On a phone it's Share link, which opens the system's share menu, and closing that menu does nothing. A phone without one gets Copy link.
-- Change turns the name into a field, and Enter, Save, Copy link or closing the panel keeps what's typed. Esc and an empty field keep the old name. An emoji or a link in it is refused, with what was typed still there. An account with no name shows A friend.
-- The link's page asks whether you can beat the sender's speed, and the test is their words in their combination. Restarting, a pause and a test left alone all keep the same words.
-- Finishing shows who won at once, both sides and both speeds, theirs dashed. Signed in, it saves in one request, kibble and a new best show as on any result, and the score so far shows from the pair's second challenge on. A guest sees the outcome too, with nothing sent.
-- Under a guest's, Sign in to show Robin your score sends it as soon as any account signs in, with nothing more to press: from there, the header or another tab, and even after leaving the page while the sign in is still going. A sign in that's cancelled or fails sends nothing and can be tried again. A reload, or leaving before signing in, loses it.
-- A new account sees its score was sent before any box opens. The test earned nothing, and Unlock your first cat sits right there. The friend sees that cat from then on.
-- Someone who signs in to the account that sent the challenge is told it's their own, and the test still counts.
-- Once sent, by a guest who signed in or a player who already was, it says Sent to Robin as Sam, with Change name and Copy link (Share link on a phone) for the same challenge. An account with no name just reads Sent to Robin. Another account signing in, a sign out or opening the result later doesn't show it.
-- Change name swaps that line for the name box with nothing moving, and works as it does in the panel. A name that didn't save says so in the line.
-- A link that someone else answered, that ran out or whose sender is gone by the time the test saves says so under the card, and the test still counts. So does an account's second finish, which shows the first.
-- A save that fails, then goes through from Try again on the result or from the page's message, still answers the challenge, even after signing out and back in. Back while a slow one is on its way waits for it, then shows who won.
-- Opened later, a link shows the result to its two players, Someone got here first to anyone else, and This challenge ran out after a week. Until someone answers, it takes its sender to Challenges. An unknown id is the not found page, a rematch opened signed out asks for a sign in, and a failed load offers Try again.
-- Challenges, in the account menu, lists the rematches to type (Your turn), then what waits on someone else (Waiting), then the last 50 results (Finished), and hides a part with nothing in it. With none at all it says how to start one, and a failed load offers Try again.
-- The menu says Your turn beside Challenges while a rematch waits, and always agrees with the page. One typed on another device, a new one or one that ran out shows in both as the tab comes back after a minute, or once Challenges opens.
-- A rematch typed from Challenges is already in Finished on the way back, and Back from a result returns to the same place in the list.
-- An unused link says how many days are left, and Less than a day left on its last. Copy link there works like the panel's.
-- An answer that comes late never shows on another challenge or to another account.
-- Rematch on a result deals new words of the same kind on Type, under Rematch with Sam. It lasts through Tab, a test left alone, Settings and Back, and ends with Not now, a reload or opening a rematch a friend sent. Finishing says Sent to Sam, the next test is a normal one, and the challenge's result then reads Rematch sent.
-- The other player's Rematch then opens the one waiting. When they send theirs while yours is being typed, the result says theirs came first with Start, and your test still counts.
-- A rematch whose test doesn't save says it isn't sent yet, and Try again on the result or in the page's message sends it, even after signing out and back in. One to a deleted account says it couldn't be sent.
-- The sender's next visit says who finished, with See who won, and a rematch says who wants it, with Start. They come one at a time, oldest first, on every page but a challenge's own and Challenges, and stay through a reload until that challenge shows, from the message or its link. Other open tabs drop the message too. One that comes while the challenge panel is open waits until it closes.
-- A message for a challenge that ran out or has gone goes once it's pressed, and one whose challenge couldn't be marked as seen comes back on a later visit, with nothing said.
+- Switch the combination and the range. Every number follows.
+- Miss a few letters twice. Up to five are listed from the first test, and the key map shades from the fifth in that combination.
+- Press Practice these keys. The test deals those letters, earns nothing and never reaches Stats. Tab, Same words and other pages keep it going.
+- Press Back to normal tests. The next test saves and earns again.
 
 ## Kibble and boxes
 
-- Each starter box repaints the page in its cat's look as it opens, the first cat is worn at once, and picking who sits with you ends on the test.
-- The first five tests each local day earn 20 kibble, and a test before the first cat earns nothing.
-- A gift shows its line from the first cat on, once no other line shows and no test is running, paused or left alone. Open plays the oldest gift's card at once, and each gift plays as its claim goes out. While a card plays, a press shows it whole. Once it has played, or from the start with Reduce motion on, a press opens the next gift, but does nothing until the claim is in. The last flies to the header's kibble, or with Reduce motion on lands there at once. A claim that fails says so with Try again, the gift still the player's.
-- A gift pours as its quantity counts up, which Reduce motion shows whole from the start, and clinks as it lands in the header. A box shakes with a rattle until its cat comes out to another sound, fuller for a legendary. A slow box is quiet while it says it's taking its time, and with Reduce motion on only a legendary's box shakes, twice. None of this is heard while Sound is off.
-- The shop prints the odds the roll uses, never repeats a cat, shows the balance, with how much more a box takes when kibble is short, and asks Wear this look or Keep Miso's look, naming the worn cat.
+Sign in as a new account, and go in order.
 
-## Cats and the account
+1. Finish a test. It saves but earns nothing, since there's no cat yet.
+2. Open the three starter boxes. Each repaints the page in its cat's look, the first cat is worn at once, and picking who sits with you ends on the test.
+3. Finish a test. It earns 20 kibble, and the shop says how much more a box takes.
+4. Finish five more. The first four earn 20 each. The line names the daily limit on the fourth, and the last earns nothing.
+5. Buy a box. It holds a cat you haven't met, and offers to wear the new look or keep yours.
+6. Add two gifts, block `/api/gifts` and press Open. The gift is still yours, with Try again.
+7. Unblock it and press Try again. They play oldest first, and a press shows a card whole, then moves on. The last flies to the header's kibble.
+8. Buy a box and open another gift with Sound on, then again with it off. They're heard, then silent.
 
-- The cafe seats eight, choosing who's out keeps the count, and a ninth cat waits for a seat while the bar says how to swap it in.
-- Wearing a cat, the profile cat, who's out and a setting apply at once, and go back with a line when the server refuses them or can't be reached, unless a later change to the same thing is still on its way.
-- Resetting a group of settings, or undoing that, saves all of it or puts all of it back with a line.
-- A 401 on any call after the first load lands signed out with "You were signed out.", or "Your account is gone." after a delete that got no answer, and the result of a test it caught says it wasn't saved instead.
-- When the browser has signed in to another account since the page loaded, any change or a download lands on that account's page with "You're signed in to another account now.", with nothing changed on either account and no file saved. To see it, clear the cookies, run the setup's SQL with another `google_sub` and paste its line without reloading.
-- Sign out lands on a guest's Type screen, Delete my account on the deleted page with three boxes waiting, and other open tabs sign out too.
-- A delete the server refuses with a 4xx, or one pressed offline, says the account wasn't deleted, and after leaving the page asks for the typed word again.
-- A delete that gets a 5xx or no answer says we couldn't tell, even after leaving the page and coming back. Try again deletes the account or finds it gone, and Keep my account closes the box once it's sure, up to 30 seconds after the delete. Left alone, the box settles by itself then.
-- An account whose `time_zone` Postgres doesn't know, like `US/Pacific-New`, still opens, its day in UTC until a test or a sign in sends a zone Postgres knows.
-- Download my data saves the account's file, up to 5 times an hour, and past that says to try again in an hour. Reduce motion and Sound stay on the device.
+## Cats and settings
+
+- Buy boxes until you have nine cats, then choose who's out. The cafe seats eight, and the ninth waits until you untick one.
+- Wear a cat, then change the profile cat, who's out and a setting. Each shows at once. With `/api/me` blocked, each goes back with a line that says so.
+- Press Reset test settings, then Undo. All of them change, or with `/api/me` blocked, none do.
+- Change Reduce motion and Sound, then sign out. Both stay on this device.
+
+## Challenges
+
+Use two browser profiles, signed in as Robin and Sam.
+
+1. As Robin, finish a test and press Challenge a friend. The panel shows the same link each time it opens. Copy link says Copied, and on a phone Share link opens the share menu.
+2. Press Change, type Robin and close the panel. The name stays. An emoji is refused, with what you typed still there.
+3. As Sam, open the link. It asks if you can beat Robin's speed. A restart, a pause or a test left alone keeps the same words.
+4. Finish. It shows who won, both sides and both speeds, and says Sent to Robin. Use Change name, and it says as Sam too.
+5. As Robin, reload. A message says Sam finished. See who won opens the result, and the message doesn't come back.
+6. Press Rematch. It deals new words of the same kind. Tab and other pages keep the rematch, with new words each time. Finish, and it says Sent to Sam. The next test is a normal one.
+7. As Sam, reload. A message says Robin wants a rematch, and the account menu says Your turn. Press Start and finish. The result adds the score so far.
+8. Press Rematch as both, then finish as both. The second is told the other's came first, with Start, and their test still counts.
+
+Open Challenges along the way. Each one sits under Your turn, Waiting or Finished, in step with the menu, and an unused link shows its days left.
+
+Then try what can go wrong:
+
+- Finish a link as a guest. Who won shows, with nothing sent. Sign in without a reload, and the score goes by itself, before a new account's boxes open.
+- Do that again, but press Continue with Google and don't finish. Nothing is sent, and it can be tried again.
+- Open one link as two other accounts, then finish both. The second is told someone got here first, and their test still counts.
+- Block `/api/tests` and finish a challenge, then a rematch. Each says it isn't sent yet, and Try again sends it.
+- Open a used link as someone else, one that ran out and a made up one. Each page says which it is.
+- Open your own unused link, then a rematch while signed out. The first goes to Challenges, and the second asks for a sign in.
+- Press Not now on a rematch, or reload. It's gone, and nothing is sent.
+
+## Sessions and failures
+
+- Block `/api/stats`, `/api/shop`, `/api/cats` and `/api/challenges` in turn. Stats, Shop, a cat's page and Challenges each say so, with Try again.
+- Cause a 401, then change something. The page lands signed out and says so. A test that meets one says it wasn't saved.
+- Sign in as another account in the same page, then change something or press Download my data. It lands on that account and says so, with nothing changed on either and no file saved.
+
+## Leaving
+
+Keep a second tab open for these. It signs out with the first.
+
+- Press Download my data six times. Five files save, and the sixth says to try again in an hour.
+- Sign out. It lands on Type as a guest.
+- Delete the account offline. It says it wasn't deleted, and asks for the typed word again once you've left the page.
+- Block `/api/account` and delete it. It says we couldn't tell, even after you leave the page and come back. Keep my account closes the box within about 30 seconds.
+- Delete it for real. The deleted page shows, with three boxes waiting.
