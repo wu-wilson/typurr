@@ -6,6 +6,7 @@ import { Button } from '../common/Button';
 import { LiveRegion } from '../common/LiveRegion';
 import { LoadingLine } from '../common/LoadingLine';
 import { Message } from '../common/Message';
+import { challengeLink } from '../common/places';
 import { NameBox } from '../Results/NameBox';
 import { ResultStrip } from '../Results/ResultStrip';
 
@@ -44,7 +45,7 @@ export const SentStrip: React.FC<SentStripProps> = ({ id, name, sending }) => {
   };
   const handleShare = (): void => {
     editor.keep();
-    share(`${window.location.origin}/c/${id}`);
+    share(challengeLink(id));
   };
 
   return (
