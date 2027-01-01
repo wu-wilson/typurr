@@ -1,7 +1,7 @@
 import { createSession, deleteBack, typeChar } from './session';
 import { speedPoints } from './speed';
 
-import { consistency, countChars } from '../../lib/typing';
+import { consistency, countChars, wordsPerMinute } from '../../lib/typing';
 
 import type { Session } from './session';
 import type { SpeedPoint } from './speed';
@@ -82,8 +82,8 @@ export function createEngine(kind: TestKind, words: string[], nextWord?: () => s
     idleMs: (now) => activeMs(now) - lastKey,
     over,
     liveWpm: (now) => {
-      const minutes = Math.max(MIN_LIVE_MS, activeMs(now)) / 60_000;
-      return countChars(session.words, session.typed).correctChars / 5 / minutes;
+      const { correctChars } = countChars(session.words, session.typed);
+      return wordsPerMinute(correctChars, Math.max(MIN_LIVE_MS, activeMs(now)));
     },
     finish: (now) => {
       const durationMs = Math.round(endedAt ?? activeMs(now));

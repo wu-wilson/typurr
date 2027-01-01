@@ -1,5 +1,7 @@
 import { quietSecond } from './session';
 
+import { wordsPerMinute } from '../../lib/typing';
+
 import type { SecondTally } from './session';
 
 const MIN_LAST_SECOND_MS = 500;
@@ -33,8 +35,8 @@ export function speedPoints(seconds: readonly SecondTally[], durationMs: number)
     elapsed += ms;
     return {
       second: index + 1,
-      wpm: elapsed > 0 ? tally.correctSoFar / 5 / (elapsed / 60_000) : 0,
-      raw: ms > 0 ? tally.presses / 5 / (ms / 60_000) : 0,
+      wpm: wordsPerMinute(tally.correctSoFar, elapsed),
+      raw: wordsPerMinute(tally.presses, ms),
       errors: tally.errors,
     };
   });

@@ -19,6 +19,10 @@ function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+export function wordsPerMinute(chars: number, ms: number): number {
+  return ms > 0 ? chars / 5 / (ms / 60_000) : 0;
+}
+
 export function countChars(words: readonly string[], typed: readonly string[]): CharCounts {
   const counts: CharCounts = { correctChars: 0, incorrectChars: 0, extraChars: 0, missedChars: 0 };
   typed.forEach((attempt, i) => {
@@ -38,12 +42,11 @@ export function countChars(words: readonly string[], typed: readonly string[]): 
 }
 
 export function testNumbers(counts: CharCounts & { durationMs: number }): TestNumbers {
-  const minutes = counts.durationMs / 60_000;
   const typed = counts.correctChars + counts.incorrectChars + counts.extraChars;
   const all = typed + counts.missedChars;
   return {
-    wpm: minutes > 0 ? round2(counts.correctChars / 5 / minutes) : 0,
-    raw: minutes > 0 ? round2(typed / 5 / minutes) : 0,
+    wpm: round2(wordsPerMinute(counts.correctChars, counts.durationMs)),
+    raw: round2(wordsPerMinute(typed, counts.durationMs)),
     accuracy: all > 0 ? round2((100 * counts.correctChars) / all) : 0,
   };
 }
