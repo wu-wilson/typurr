@@ -1,4 +1,4 @@
-import { LENGTHS, MAX_RAW, MAX_WPM, TIME_TEST_SLACK_MS, WORDS_TEST_MS } from '../constants/typing';
+import { MAX_RAW, MAX_WPM, WORDS_TEST_MS } from '../constants/typing';
 
 import type { TestInput } from '../types/test';
 
@@ -55,29 +55,9 @@ export function consistency(rawPerSecond: readonly number[]): number {
   return round2(Math.max(0, 100 * (1 - Math.sqrt(variance) / mean)));
 }
 
-function isCount(value: number): boolean {
-  return Number.isInteger(value) && value >= 0;
-}
-
 export function isPlausible(input: TestInput): boolean {
-  if (!LENGTHS[input.mode].includes(input.length)) return false;
-  const fits =
-    input.mode === 'time'
-      ? Math.abs(input.durationMs - input.length * 1000) <= TIME_TEST_SLACK_MS
-      : input.durationMs >= WORDS_TEST_MS.min && input.durationMs <= WORDS_TEST_MS.max;
-  if (!fits) return false;
-  const counts = [input.correctChars, input.incorrectChars, input.extraChars, input.missedChars];
-  if (!counts.every(isCount) || !Number.isInteger(input.durationMs)) return false;
-  const typed = input.correctChars + input.incorrectChars + input.extraChars;
-  if (typed === 0) return false;
+  const { mode, durationMs } = input;
   const { wpm, raw } = testNumbers(input);
-  if (wpm > MAX_WPM || raw > MAX_RAW) return false;
-  if (!(input.consistency >= 0 && input.consistency <= 100)) return false;
-  let presses = 0;
-  for (const [pressed, missed] of Object.values(input.keyCounts)) {
-    if (!isCount(pressed) || !isCount(missed) || missed > pressed) return false;
-    presses += pressed;
-  }
-  const leastPresses = input.correctChars + input.incorrectChars;
-  return presses >= leastPresses;
+  const durationFits = mode === 'time' || (durationMs >= WORDS_TEST_MS.min && durationMs <= WORDS_TEST_MS.max);
+  return durationFits && wpm <= MAX_WPM && raw <= MAX_RAW;
 }
