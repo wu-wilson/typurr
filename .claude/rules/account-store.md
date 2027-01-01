@@ -33,8 +33,9 @@ paths:
 
 ## Whose it is
 
-- `call` names the account on screen in every request (`sub`), so one sent after another tab switched accounts ends in a 412: the server refuses a change, and `api` refuses a read's answer that names someone else (`Account-Sub`).
-- `refresh` names `ANYONE`, since `/api/me` says whose it is and another account can land from that one answer. A sign out goes around `call` and names none.
+- `call` says who's on screen with every request, since the tabs share one cookie. The server refuses a change meant for another account, and `api` refuses a read's answer made for anyone else (`Account-Sub`): a 412 for another account, and a 401 for a guest, since a challenge answers an ended session like one. An error that names nobody stands, since a 503 can come before the session is found.
+- A guest's read answered for an account goes again without the cookie, which outlasts a sign out that's slow or failed. Never sending it would cost everyone who opens a friend's link a second connection.
+- `refresh` passes `'anyone'`, since `/api/me` says whose it is and another account can land from that one answer. A sign out goes around `call` and names none.
 - After a 412, read who's signed in before landing anyone (`landWhoIsSignedIn`), or someone signed in would be asked to sign in. It doesn't mean the account is gone, even after a delete that got no answer.
 - A test belongs to the account that started it, even if another lands before it ends. One a guest started goes to whoever is signed in as it ends.
 - A test that didn't save stays in memory under its account's `sub`, through any sign in or out, until it saves, the server refuses it or that account is deleted.
