@@ -30,7 +30,7 @@ export function newRun(kind: TestKind, practiceLetters: Run['practiceLetters'], 
   const options = { punctuation: kind.punctuation, numbers: kind.numbers, practiceLetters };
   const source = { kind, practiceLetters, challenge: null, rematch };
   if (kind.mode === 'words') return startRun(source, generateWords(kind.length, options));
-  return startRun({ ...source, nextWord: createWordStream(options).next }, []);
+  return startRun({ ...source, nextWord: createWordStream(options) }, []);
 }
 
 export function challengeRun(challenge: OpenChallenge): Run {
@@ -38,7 +38,7 @@ export function challengeRun(challenge: OpenChallenge): Run {
   const options = { punctuation: kind.punctuation, numbers: kind.numbers, practiceLetters: null };
   const source = { kind, practiceLetters: null, challenge, rematch: null };
   if (kind.mode === 'words') return startRun(source, [...words]);
-  return startRun({ ...source, nextWord: createWordStream(options, words).next }, [...words]);
+  return startRun({ ...source, nextWord: createWordStream(options, words) }, [...words]);
 }
 
 export function replayRun(run: Run): Run {
