@@ -1,23 +1,8 @@
 import { useEffect, useState } from 'react';
 
-import { API_TIMEOUT_MS } from '../constants/config';
+import { hasLoaded, loadImage } from '../lib/image';
 
 export type ImageStatus = 'loading' | 'loaded' | 'failed';
-
-const LOADED = new Set<string>();
-
-export async function loadImage(src: string, { attempt = 0, asMask = false, signal = AbortSignal.timeout(API_TIMEOUT_MS) } = {}): Promise<void> {
-  await new Promise<void>((resolve, reject) => {
-    const image = new Image();
-    const fail = (): void => reject(new Error(`Couldn't load ${src}`));
-    if (asMask) image.crossOrigin = 'anonymous';
-    image.onload = () => resolve();
-    image.onerror = fail;
-    signal.addEventListener('abort', fail);
-    image.src = attempt > 0 ? `${src}&try=${attempt}` : src;
-  });
-  LOADED.add(src);
-}
 
 interface UseImageStatusResult {
   status: ImageStatus;
@@ -28,7 +13,7 @@ export function useImageStatus(sources: string): UseImageStatusResult {
   const [attempt, setAttempt] = useState(0);
   const [settled, setSettled] = useState<{ key: string; status: ImageStatus } | null>(null);
   const key = `${attempt} ${sources}`;
-  const known = sources.split(' ').every((src) => !src || LOADED.has(src));
+  const known = sources.split(' ').every((src) => !src || hasLoaded(src));
 
   useEffect(() => {
     let cancelled = false;

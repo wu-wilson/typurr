@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { loadImage } from '../../hooks/useImageStatus';
-
 import { art } from '../../lib/art';
+import { loadImage } from '../../lib/image';
 
 import { GIFT_BEATS } from '../../constants/animations';
 import { API_TIMEOUT_MS } from '../../constants/config';
