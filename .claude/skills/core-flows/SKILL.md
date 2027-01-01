@@ -55,7 +55,7 @@ new BroadcastChannel('typurr').postMessage({ kind: 'signInDone', sub: 'check' })
 - Finish a test signed in. The result shows at once, and New best only after a faster test in the same combination.
 - Block `/api/tests` and finish one. Try again shows on the result, or in the page's message after Next test, and saves it once.
 - Do that again, but sign out and back in without a reload before Try again. It still saves once.
-- Start a 10 word test and paste `document.execCommand('insertText', false, document.querySelector('#typing-words').textContent)` into the console. The result says it didn't add up.
+- Pick 10 words and, before typing, paste `document.execCommand('insertText', false, document.querySelector('#typing-words').textContent)` into the console. The result says it didn't add up.
 
 ## Stats and practice
 

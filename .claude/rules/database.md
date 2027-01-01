@@ -15,7 +15,7 @@ paths:
 - The client's `DELETE_OVER_MS` is twice the pool's connect and statement timeouts added together, so change them together.
 - pg's pool drops its error listener at checkout, so each client gets one of its own. Without it, a lost connection crashes the server.
 - The server starts without Postgres and `GET /`, its health check, never queries it, so an outage means 503s and not a server that's down.
-- Don't add an index for the challenge lists. They find an account's through the two `challenges` has, one for each player and their test, then sort them. That takes about 1 ms for 2,000.
+- Don't add an index for the challenge lists. They find an account's challenges through two indexes, one for each player and their test, then sort them. That takes about 1 ms for 2,000.
 
 ## Locks and retries
 
