@@ -5,6 +5,7 @@ import { sessionOf } from '../middleware/session';
 import { OpenBoxBodySchema } from '../schemas/openBoxBody';
 import { openBox } from '../services/boxes';
 
+import { HttpError } from '../lib/httpError';
 import { parseInput } from '../lib/parseInput';
 
 export const boxesRouter = Router();
@@ -14,17 +15,13 @@ boxesRouter.post('/boxes', boxesLimiter, async (req, res) => {
   const { requestId, kind } = parseInput(OpenBoxBodySchema, req.body, 'box');
   const outcome = await openBox(userId, requestId, kind);
   switch (outcome.status) {
-    case 'opened':
-      res.json({ cat: outcome.cat, kibble: outcome.kibble, worn: outcome.worn });
-      return;
     case 'short':
       res.status(409).json({ error: 'Not enough kibble', kibble: outcome.kibble });
       return;
     case 'noStarter':
-      res.status(409).json({ error: 'No starter box is left' });
-      return;
+      throw new HttpError(409, 'No starter box is left');
     case 'allMet':
-      res.status(409).json({ error: 'Every cat is already unlocked' });
-      return;
+      throw new HttpError(409, 'Every cat is already unlocked');
   }
+  res.json({ cat: outcome.cat, kibble: outcome.kibble, worn: outcome.worn });
 });
