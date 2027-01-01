@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { api, ApiError, isNetworkDrop, mayHaveLanded } from '../lib/api';
 import { bestFor, withBest } from '../lib/bests';
 import { saveFile } from '../lib/file';
-import { choicesOf } from '../lib/settings';
+import { choicesOf, desktop, withDefaults, withSettings } from '../lib/settings';
 import { closeSignInWindow, openSignInWindow, sendSignInWindow, watchFocusDuringSignIn } from '../lib/signInWindow';
 import { deviceTimeZone, localDay } from '../lib/time';
 import { isPlausible } from '../lib/typing';
@@ -11,9 +11,6 @@ import { isPlausible } from '../lib/typing';
 import { CAST } from '../constants/cats';
 import { PRESS_OVER_MS } from '../constants/config';
 import { BOX_COST, KIBBLE_PER_TEST, SEATS, STARTER_BOXES } from '../constants/economy';
-import { DESKTOP_QUERY } from '../constants/layout';
-import { SETTING_DEFAULTS } from '../constants/settings';
-import { DESKTOP_DEFAULT_TEST, PHONE_DEFAULT_TEST } from '../constants/typing';
 
 import type { RequestOptions } from '../lib/api';
 import type { BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
@@ -21,7 +18,6 @@ import type { OwnedCat } from '../types/cat';
 import type { ChallengeAnswer, ChallengeLink } from '../types/challenge';
 import type { Notice, NoticeKind } from '../types/notice';
 import type { BoxKind, BoxOutcome, ChangeOutcome, PlayerActions, PlayerState, SaveOutcome, UnsavedTest } from '../types/player';
-import type { Settings, SettingsPatch } from '../types/settings';
 import type { TestInput } from '../types/test';
 
 type AccountView = Omit<PlayerState, 'signInStatus' | 'deletion' | 'deleteUnanswered' | 'unsaved' | 'resending' | 'notice'>;
@@ -39,7 +35,6 @@ const GUEST = null;
 const ANYONE = null;
 const UNREAD = 0;
 
-const desktop = window.matchMedia(DESKTOP_QUERY);
 const tabs = openTabs();
 
 let session = 0;
@@ -63,10 +58,6 @@ function openTabs(): BroadcastChannel | null {
   } catch {
     return null;
   }
-}
-
-function withDefaults(chosen: Partial<Settings>): Settings {
-  return { ...SETTING_DEFAULTS, defaultTest: desktop.matches ? DESKTOP_DEFAULT_TEST : PHONE_DEFAULT_TEST, ...chosen };
 }
 
 function guestView(): AccountView {
@@ -394,10 +385,6 @@ function seatCats(cats: OwnedCat[], out: readonly string[]): OwnedCat[] {
     const index = out.indexOf(cat.id);
     return { ...cat, out: index >= 0 ? index + 1 : null };
   });
-}
-
-function withSettings(settings: Partial<Settings>, patch: SettingsPatch): Partial<Settings> {
-  return Object.fromEntries(Object.entries({ ...settings, ...patch }).filter(([, value]) => value !== null));
 }
 
 async function saveToAccount(input: TestInput, answer: ChallengeAnswer | undefined, typist: Me): Promise<SaveOutcome> {
