@@ -9,6 +9,7 @@ import { deviceTimeZone, localDay } from '../lib/time';
 import { isPlausible, testNumbers } from '../lib/typing';
 
 import { CAST } from '../constants/cats';
+import { PRESS_OVER_MS } from '../constants/config';
 import { BOX_COST, KIBBLE_PER_TEST, SEATS, STARTER_BOXES } from '../constants/economy';
 import { DESKTOP_QUERY } from '../constants/layout';
 import { DEVICE_SETTING_DEFAULTS, SETTING_DEFAULTS } from '../constants/settings';
@@ -776,7 +777,7 @@ tabs?.addEventListener('message', (event: MessageEvent<TabEvent>) => {
 
 document.addEventListener('visibilitychange', readWhenDue);
 
-window.addEventListener('focus', readWhenDue);
+window.addEventListener('focus', () => window.setTimeout(readWhenDue, PRESS_OVER_MS));
 
 window.addEventListener('pagehide', (event) => {
   if (event.persisted) readAt = UNREAD;

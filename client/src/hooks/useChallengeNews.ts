@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 import { usePlayer } from '../store/player';
 import { useUi } from '../store/ui';
 
-import type { ChallengeNews } from '../types/challenge';
+import { PRESS_OVER_MS } from '../constants/config';
 
-const CLOSING_PRESS_MS = 500;
+import type { ChallengeNews } from '../types/challenge';
 
 export function useIsNews(id: string): boolean {
   return usePlayer((state) => state.challengeNews.some((news) => news.id === id));
@@ -25,7 +25,7 @@ export function useHoldNews(): void {
   useEffect(() => {
     countNewsHold(1);
     return () => {
-      window.setTimeout(() => countNewsHold(-1), CLOSING_PRESS_MS);
+      window.setTimeout(() => countNewsHold(-1), PRESS_OVER_MS);
     };
   }, [countNewsHold]);
 }
