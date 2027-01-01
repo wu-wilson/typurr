@@ -109,6 +109,7 @@ After a route change, each of these waits for the one before:
 - Desktop's account menu, a dropdown's menu and the challenge panel close as focus moves on past them, so none covers what has focus (`useFocusOutside`, or a dropdown's own blur).
 - The challenge panel takes focus as it opens and `keepsKeys` counts it as a control, so Enter there never starts the next test.
 - Safari copies a link or opens the share menu only straight from a press, so the panel asks for its link as it opens and `useShareLink` runs before anything is awaited.
+- Firefox drops a `select-all` selection on a double click, so the panel's link selects itself again.
 - Safari never focuses a pressed button, so the account button focuses itself. A press on an open dropdown or a sheet's Done leaves focus where it is, or the dropdown would close and the click open it again, and the account sheet's Done would hide before the click lands.
 - Firefox doesn't scroll to a box that takes focus while part of it is in view, so Delete my account also scrolls its box into view there.
 - Only the reveals and a phone's `Sheet` are modal. They portal to `document.body` and make the app inert, so neither Tab nor a screen reader wanders under the scrim. `holdAppUnder` lets go only once none is open, as when a sign in from a sheet opens the starter boxes.
