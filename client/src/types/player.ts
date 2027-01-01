@@ -37,7 +37,7 @@ type DownloadOutcome = { ok: true; name: string } | { ok: false; reason: 'limite
 
 export type ChangeOutcome = { ok: true } | { ok: false; reason: 'replaced' | 'refused' } | Failed;
 
-export type LinkOutcome = { ok: true; id: string } | Failed;
+type LinkOutcome = { ok: true; id: string } | Failed;
 
 type GiftOutcome = { ok: true; gift: Gift } | Failed;
 
