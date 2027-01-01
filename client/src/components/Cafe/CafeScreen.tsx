@@ -5,7 +5,6 @@ import { CafeMain } from './CafeMain';
 import { NotMetPage } from '../CatDetail/NotMet';
 import { PageLayout } from '../common/PageLayout';
 import { StarterFlow } from '../Onboarding/StarterFlow';
-import { SignInPage } from '../SignIn/SignInPage';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useCafeGrid } from '../../hooks/useCafeGrid';
@@ -14,11 +13,11 @@ import { usePlayer } from '../../store/player';
 
 import { catName } from '../../constants/cats';
 
-interface CafeProps {
-  open: string | null;
+interface CafeScreenProps {
+  open?: string | null;
 }
 
-const Cafe: React.FC<CafeProps> = ({ open }) => {
+export const CafeScreen: React.FC<CafeScreenProps> = ({ open = null }) => {
   const phone = useBreakpoint() === 'phone';
   const empty = usePlayer((state) => state.cats.length === 0);
   const grid = useCafeGrid();
@@ -34,14 +33,4 @@ const Cafe: React.FC<CafeProps> = ({ open }) => {
       <StarterFlow />
     </PageLayout>
   );
-};
-
-interface CafeScreenProps {
-  open?: string | null;
-}
-
-export const CafeScreen: React.FC<CafeScreenProps> = ({ open = null }) => {
-  const signedIn = usePlayer((state) => state.auth === 'signedIn');
-  const sub = usePlayer((state) => state.sub);
-  return signedIn ? <Cafe key={sub} open={open} /> : <SignInPage title="Cafe" line="Your cats live in your account. Sign in to see them." />;
 };
