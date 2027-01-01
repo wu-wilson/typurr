@@ -24,7 +24,7 @@ import type { ChangeOutcome, PlayerActions, PlayerState, SaveOutcome, UnsavedTes
 import type { DeviceSettings, Settings, SettingsPatch } from '../types/settings';
 import type { TestInput } from '../types/test';
 
-type AccountView = Omit<PlayerState, 'signInStatus' | keyof DeviceSettings | 'deletion' | 'deleteUnanswered' | 'unsaved' | 'resending' | 'notice'>;
+type AccountView = Omit<PlayerState, 'signInStatus' | keyof DeviceSettings | 'deletion' | 'deleteUnanswered' | 'deletedSub' | 'unsaved' | 'resending' | 'notice'>;
 
 type Change = (me: Me) => Me;
 
@@ -166,6 +166,7 @@ function land(me: Me | null, notice: NoticeKind | null = null): void {
     signInStatus: 'idle',
     deletion: 'none',
     deleteUnanswered: false,
+    deletedSub: null,
     resending: false,
     notice: raised && { kind: raised, id: ++noticeId },
   }));
@@ -173,12 +174,12 @@ function land(me: Me | null, notice: NoticeKind | null = null): void {
   readWhenDue();
 }
 
-function dropUnsavedOf(sub: string): void {
-  usePlayer.setState((state) => ({ unsaved: state.unsaved.filter((test) => test.sub !== sub) }));
+function forgetDeleted(sub: string): void {
+  usePlayer.setState((state) => ({ deletedSub: sub, unsaved: state.unsaved.filter((test) => test.sub !== sub) }));
 }
 
 function accountGone(sub: string, askedIn: number): void {
-  dropUnsavedOf(sub);
+  forgetDeleted(sub);
   tabs?.postMessage({ kind: 'deleted', sub } satisfies TabEvent);
   if (askedIn === session) land(GUEST, 'accountGone');
   if (usePlayer.getState().auth === 'signedOut') usePlayer.setState({ deletion: 'gone' });
@@ -466,6 +467,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   signInStatus: 'idle',
   deletion: 'none',
   deleteUnanswered: false,
+  deletedSub: null,
   ...readDeviceSettings(),
   unsaved: [],
   resending: false,
@@ -786,7 +788,7 @@ tabs?.addEventListener('message', (event: MessageEvent<TabEvent>) => {
       return readWhenDue();
     }
     if (event.data.kind === 'deleted') {
-      dropUnsavedOf(event.data.sub);
+      forgetDeleted(event.data.sub);
       return confirmed?.sub === event.data.sub ? land(GUEST) : undefined;
     }
     cookieCleared();

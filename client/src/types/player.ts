@@ -48,6 +48,7 @@ export interface PlayerState extends DeviceSettings, Omit<Me, 'sub' | 'email' | 
   signInStatus: SignInStatus;
   deletion: Deletion;
   deleteUnanswered: boolean;
+  deletedSub: string | null;
   sub: string | null;
   email: string | null;
   settings: Settings;

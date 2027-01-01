@@ -50,7 +50,7 @@ Rematch deals new words of the finished challenge's kind, on Type. Whoever press
 - It lasts through Tab, a test left alone, Back and other pages, with new words each time.
 - Not now, a reload, a friend's rematch opening, Next test on a challenge's result or a test started from Stats ends it.
 - One finish uses it up, unless the test didn't add up. Next test then goes back to the player's own kind, while Same words is a normal test and makes the rematch's kind their pick.
-- It belongs to the account that pressed Rematch. A test under way when that account signs out still sends it, once it saves.
+- It belongs to the account that pressed Rematch, and deleting that account ends it, even midway. A test under way when the account only signs out still sends it, once it saves.
 - Two players have one open rematch at most. If the friend's is already waiting, Rematch opens it, and if theirs gets in first, yours still counts as a normal test.
 
 ## Counting
