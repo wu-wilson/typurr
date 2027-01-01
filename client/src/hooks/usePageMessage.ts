@@ -35,7 +35,7 @@ export interface PageMessage {
   readOnce?: boolean;
 }
 
-export function usePageMessage(signInStep: boolean, phase?: TestPhase): PageMessage | null {
+export function usePageMessage(signInStep: boolean, phase?: TestPhase, toldId: string | null = null): PageMessage | null {
   const changesInPlace = useUi((state) => state.changesInPlace);
   const openSignIn = useUi((state) => state.openSignIn);
   const retrySignOut = usePlayer((state) => state.retrySignOut);
@@ -43,7 +43,7 @@ export function usePageMessage(signInStep: boolean, phase?: TestPhase): PageMess
   const resending = usePlayer((state) => state.resending);
   const resendUnsaved = usePlayer((state) => state.resendUnsaved);
   const onChallenge = useMatch(CHALLENGE_PATH) !== null;
-  const news = useNextNews();
+  const news = useNextNews(toldId);
   const openGift = useGiftReveal((state) => state.start);
   const gifts = usePlayer((state) => (state.auth === 'signedIn' && state.cats.length > 0 ? state.gifts.length : 0));
   const failed = usePlayer((state) => (state.notice?.kind === 'changeFailed' ? state.notice.id : null));

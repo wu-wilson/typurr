@@ -20,13 +20,14 @@ interface ResultLayoutProps {
   note?: React.ReactNode;
   line?: React.ReactNode;
   practice?: boolean;
+  toldId?: string | null;
   onNext: () => void;
   onSameWords?: () => void;
   action?: React.ReactNode;
   children: React.ReactNode;
 }
 
-export const ResultLayout: React.FC<ResultLayoutProps> = ({ image, catPerched, headingRef, note, line, practice = false, onNext, onSameWords, action, children }) => {
+export const ResultLayout: React.FC<ResultLayoutProps> = ({ image, catPerched, headingRef, note, line, practice = false, toldId, onNext, onSameWords, action, children }) => {
   const phone = useBreakpoint() === 'phone';
   const share = useShareImage(image);
   useNextTestKeys(onNext);
@@ -47,7 +48,7 @@ export const ResultLayout: React.FC<ResultLayoutProps> = ({ image, catPerched, h
       <h2 id="result-heading" ref={headingRef} tabIndex={-1} className="sr-only">
         Your result
       </h2>
-      <Notices spacing="relative z-tip pb-3 md:pb-6 md:pt-3" />
+      <Notices spacing="relative z-tip pb-3 md:pb-6 md:pt-3" toldId={toldId} />
       {children}
       {note}
       {phone ? (

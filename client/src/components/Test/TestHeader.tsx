@@ -42,7 +42,8 @@ const TestHeaderView: React.FC<TestHeaderProps> = ({ run, phase, phone, restart,
   const pickLength = useTestOptions((state) => state.pickLength);
   const setPunctuation = useTestOptions((state) => state.setPunctuation);
   const setNumbers = useTestOptions((state) => state.setNumbers);
-  const { challenge, kind } = run;
+  const { kind } = run;
+  const kindFixed = run.challenge !== null || run.rematch !== null;
   const underWay = phase === 'running' || phase === 'paused';
 
   const pickers = phone ? (
@@ -72,7 +73,7 @@ const TestHeaderView: React.FC<TestHeaderProps> = ({ run, phase, phone, restart,
   return (
     <div className="relative flex items-center gap-3.5 border-b border-line-soft py-1.5 pl-3 pr-2 md:min-h-14 md:py-2.5 md:pl-5 md:pr-3.5">
       <div className={`flex min-w-0 items-center gap-4 ${underWay ? 'invisible' : ''}`}>
-        {challenge ? (
+        {kindFixed ? (
           <p className="flex min-h-11 items-center pl-1 text-ink-2 md:min-h-8">
             <KindName kind={kind} />
           </p>
@@ -84,7 +85,7 @@ const TestHeaderView: React.FC<TestHeaderProps> = ({ run, phase, phone, restart,
         {underWay && <Countdown run={run} running={phase === 'running'} />}
         <IconButton icon="restart" label="Restart test" onMouseDown={keepFocus} onClick={restart} />
       </div>
-      {phone && !challenge && <TestSheet open={sheetOpen} onClose={() => onSheetOpen(false)} kind={kind} />}
+      {phone && !kindFixed && <TestSheet open={sheetOpen} onClose={() => onSheetOpen(false)} kind={kind} />}
     </div>
   );
 };

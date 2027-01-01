@@ -33,7 +33,7 @@ function whyNotLoaded(err: unknown): ChallengeLoad {
 
 export function useChallenge(id: string): UseChallengeResult {
   const sub = usePlayer((state) => state.sub);
-  const answerUnsaved = usePlayer((state) => unsavedHere(state).some((test) => test.answer?.id === id));
+  const answerUnsaved = usePlayer((state) => unsavedHere(state).some(({ answer }) => answer && ('id' in answer ? answer.id : answer.rematchOf) === id));
   const [attempt, setAttempt] = useState(0);
   const [last, setLast] = useState<Reading | null>(null);
   const isNews = useIsNews(id);

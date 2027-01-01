@@ -1,6 +1,6 @@
 ---
 name: typing-engine
-description: Modes, word generation, practice, challenges, the keys and focus rules, and the wpm, raw, accuracy and consistency formulas with the plausibility limits. Read before touching the test, results, stats or the server's checks.
+description: Modes, word generation, practice, challenges, rematches, the keys and focus rules, and the wpm, raw, accuracy and consistency formulas with the plausibility limits. Read before touching the test, results, stats or the server's checks.
 ---
 
 # Typing engine
@@ -20,7 +20,7 @@ Practice these keys, under the letters Stats lists, starts a test of those lette
 
 - **Words.** Ordinary words, with none of the letters, come in between, so one letter doesn't bring back the same few words. Each turn draws a word from the whole list and keeps an ordinary one half the time (`KEEP_ORDINARY_CHANCE`), so there are fewer of them when the letters are common. All the rest have a practiced letter and lean toward the ones that have come up least, so over a long run each letter comes up as often as the others: `question` counts for its e as well as its q. Chance (`TURN_SPREAD`) keeps the letters from taking turns in order, and those words skip the last five dealt (`RECENT_WORDS`). Punctuation and Numbers work as in any test.
 - **Never saved.** Whether a test is practice belongs to its run (`practiceLetters` in `Test/run.ts`), whatever the store says by the time it ends. Its result has a `practice` status in place of a save, so nothing is sent, and it earns no kibble and changes no best, stat or key map.
-- **How long it lasts.** The letters sit in `store/test.ts` beside the picks, so practice goes on through Tab, Enter, Same words, a new length and visits to other pages. Back to normal tests, a reload, the end of the account's session or a test started from an empty chart on Stats ends it, and a practice test under way gives way to a normal one.
+- **How long it lasts.** The letters sit in `store/test.ts` beside the picks, so practice goes on through Tab, Enter, Same words, a new length and visits to other pages. Back to normal tests, a reload, the end of the account's session, a rematch or a test started from an empty chart on Stats ends it, and a practice test under way gives way to a normal one.
 - **On screen.** Practicing and the letters take the shelf above the words, in place of the starter boxes, and go quiet or out of the way when those would. The result has Practice again for Next test, says practice isn't saved where the kibble line goes, and never names a new best.
 
 ## Challenges
@@ -29,8 +29,17 @@ A challenge's page (`/c/:id`) is a normal test of its own words and kind, saved 
 
 - **Words.** The run (`challengeRun`) starts from the challenge's words. A time test deals more once the friend runs past them, going on from the last one, so no word repeats and a sentence isn't cut short.
 - **One finish.** Restarting, however it's done, types the same words again, and a pause or a test left alone works as in any test, since only the first finish counts. Next test on the result goes to a normal test on Type, and there's no Same words.
-- **On screen.** Can you beat Robin's 72 wpm? and the sender's cat take the shelf above the words, in place of the starter boxes, and go quiet or out of the way when those would. The kind shows as plain words where the options go, since it can't change. Nothing shows the other player's pace.
+- **On screen.** Can you beat Robin's 72 wpm? and the sender's cat take the shelf above the words, in place of the starter boxes, and go quiet or out of the way when those would. The kind shows as plain words where the options go, since it can't change. Nothing shows the other player's pace. The result has Rematch where Same words would go, once the server has said who won and only for the two players. When the other's rematch is already waiting it opens that one, and while yours waits for them it reads Rematch sent.
 - **Who won.** The higher whole wpm wins and equal ones tie, whatever the decimals say.
+
+## Rematches
+
+Rematch deals new words of the finished challenge's kind on Type. Whoever presses it types first, and their test takes the rematch to the other player's account.
+
+- **How long it lasts.** It sits in `store/test.ts` where practice does, and starting either one ends the other. So it goes on through Tab, a test left alone, Back and visits to other pages, each time with new words. Not now, a reload, opening a rematch a friend sent and Next test on a challenge's result end it.
+- **One finish.** It leaves the store as its test ends, so Next test goes back to the player's own kind and Same words types the same words as a normal test. Only a test that didn't add up leaves it there.
+- **Whose it is.** It names the account that pressed Rematch, and no other account or guest sees it. A test under way when that account signs out still goes with the rematch, once it saves.
+- **On screen.** Rematch with Sam and Not now take the shelf above the words, in place of the starter boxes, and the kind shows as plain words, as on a challenge. The result is a normal one with a strip that says where the rematch is: on its way, sent, still waiting for the test to save, or not sent. When the other player's came first the test still counts, and Start opens theirs.
 
 ## Counting
 
@@ -73,7 +82,7 @@ Zod caps every number the server receives, and these checks cap what it computes
 - **Left alone.** 10 seconds of a running test without a key ends it unsaved, even when its time has run out too.
 - **Tab.** With Quick restart on, Tab restarts from the input, a paused test, results and a test left alone. Otherwise Tab out of a running test pauses it before focus moves, so focus goes on to what the pause shows, like Start over.
 - **Enter** starts the next test from results or a test left alone whatever Quick restart says, unless another control has focus.
-- **Late taps.** On a touch screen the page drops taps for half a second after a test ends, since a finger still typing would press what was under the keyboard, like Next test or the tab bar. It drops clicks for as long after practice ends, a mouse's too, since the starter boxes can come back right under Back to normal tests, and an opened box can't be undone.
+- **Late taps.** On a touch screen the page drops taps for half a second after a test ends, since a finger still typing would press what was under the keyboard, like Next test or the tab bar. It drops clicks for as long after practice or a rematch ends, a mouse's too, since the starter boxes can come back right under Back to normal tests or Not now, and an opened box can't be undone.
 - **Esc** closes whatever is open first. Otherwise it opens Settings (which asks a guest to sign in), setting aside a test in progress without saving it, and on Settings it goes back.
 - **Caps lock.** While it's on, a note says so on the shelf above the words, unless a paused test or one left alone has its own line there. It takes the place of the shelf's words, or on a first visit of the quiet line beside its button, which keep their room unseen. So the words never move, and the starter boxes keep their buttons.
 - **Input methods.** A key an input method takes, like the Tab or Enter that picks what it composed or the Esc that drops it, is left to the input method.
