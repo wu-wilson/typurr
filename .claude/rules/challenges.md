@@ -20,7 +20,7 @@ How the client keeps, loads and shows a challenge. The `typing-engine` skill has
 
 - A rematch waiting to be typed is in `store/test.ts` under the `sub` that asked for it.
 - Once typed, a challenge or a rematch belongs to its run, then to its `TestResult`. Work out what the result says of it from there (`outcomeOf`, `rematchNews`), since the store drops a rematch as its test ends.
-- Of the tests finished signed out, only a challenge is ever sent. It goes to the account that lands while its result is up, or after that if the sign in had already started (`signInSettled`).
+- Of the tests a guest finishes, only a challenge is ever sent. It goes to the account that lands while its result is up, or after that if the sign in had already started (`signInSettled`).
 - `ChallengeScreen` reads the challenge again for whoever lands, and shows that answer only until a test starts (`insteadOfReady`), so it never replaces one or its result.
 
 ## Loading
