@@ -55,6 +55,7 @@ let displaced: { by: number; notice: Notice } | null = null;
 let boxReveals = 0;
 let unrevealedCat: string | null = null;
 const readsAwaitingSession: (() => void)[] = [];
+const answersSent = new Map<string, Promise<SaveOutcome>>();
 
 function openTabs(): BroadcastChannel | null {
   try {
@@ -476,7 +477,11 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
 
   saveTest: async (input, answer) => {
     if (!isPlausible(input)) return { ok: false, reason: 'refused' };
-    if (confirmed) return saveToAccount(input, answer, confirmed);
+    if (confirmed) {
+      const save = saveToAccount(input, answer, confirmed);
+      if (answer) answersSent.set(answeredId(answer), save);
+      return save;
+    }
     const betweenSessions = get().auth === 'signedIn';
     return betweenSessions ? { ok: false, reason: 'stale' } : guestResult(input);
   },
@@ -723,6 +728,14 @@ export function showBoxCat(): void {
 
 export function readNewDay(): void {
   if (confirmed && readAt !== UNREAD && localDay(new Date(readAt)) !== localDay(new Date())) void refresh();
+}
+
+export function answeredId(answer: ChallengeAnswer): string {
+  return 'id' in answer ? answer.id : answer.rematchOf;
+}
+
+export async function answerSettled(challengeId: string): Promise<void> {
+  await answersSent.get(challengeId);
 }
 
 export async function readAccount<T>(path: string): Promise<T> {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { moveOnceClosed } from './useChallengeLists';
-import { readAccount, unsavedHere, usePlayer } from '../store/player';
+import { answeredId, answerSettled, readAccount, unsavedHere, usePlayer } from '../store/player';
 
 import { ApiError, toUserMessage } from '../lib/api';
 
@@ -33,7 +33,7 @@ function whyNotLoaded(err: unknown): ChallengeLoad {
 
 export function useChallenge(id: string): UseChallengeResult {
   const sub = usePlayer((state) => state.sub);
-  const answerUnsaved = usePlayer((state) => unsavedHere(state).some(({ answer }) => answer && ('id' in answer ? answer.id : answer.rematchOf) === id));
+  const answerUnsaved = usePlayer((state) => unsavedHere(state).some(({ answer }) => answer && answeredId(answer) === id));
   const [attempt, setAttempt] = useState(0);
   const [last, setLast] = useState<Reading | null>(null);
 
@@ -42,7 +42,8 @@ export function useChallenge(id: string): UseChallengeResult {
     const settle = (load: ChallengeLoad): void => {
       if (!cancelled) setLast({ sub, attempt, load });
     };
-    readAccount<Challenge>(`/api/challenges/${encodeURIComponent(id)}`)
+    answerSettled(id)
+      .then(() => readAccount<Challenge>(`/api/challenges/${encodeURIComponent(id)}`))
       .then((challenge) => {
         moveOnceClosed(challenge);
         settle({ status: 'loaded', challenge });
