@@ -2,7 +2,6 @@
   "compilerOptions": {
     "target": "ES2024",
     "module": "nodenext",
-    "moduleResolution": "nodenext",
     "lib": ["ES2024"],
     "types": ["node"],
     "outDir": "dist",
@@ -12,9 +11,7 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitReturns": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "skipLibCheck": true
   },
   "include": ["src"]
 }
