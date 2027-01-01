@@ -1,7 +1,7 @@
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { ChallengePanel } from './ChallengePanel';
-import { Button } from '../common/Button';
+import { ResultAction } from './ResultAction';
 import { Sheet } from '../common/Sheet';
 
 import { useEscape } from '../../hooks/useEscape';
@@ -71,13 +71,23 @@ export const ChallengeButton: React.FC<ChallengeButtonProps> = ({ result, phone 
 
   const close = (): void => setOpen(false);
   const panel = open && <ChallengePanel result={result} />;
+  const button = (
+    <ResultAction
+      ref={buttonRef}
+      aria-haspopup="dialog"
+      aria-expanded={phone ? undefined : open}
+      aria-controls={open && !phone ? id : undefined}
+      aria-disabled={unsaved}
+      onClick={() => setOpen(!open)}
+    >
+      {LABEL}
+    </ResultAction>
+  );
 
   if (phone) {
     return (
       <>
-        <button type="button" aria-haspopup="dialog" aria-disabled={unsaved} onClick={unsaved ? undefined : () => setOpen(true)} className="lnk min-h-11">
-          {LABEL}
-        </button>
+        {button}
         <Sheet open={open} onClose={close} title={LABEL}>
           {panel}
         </Sheet>
@@ -86,17 +96,7 @@ export const ChallengeButton: React.FC<ChallengeButtonProps> = ({ result, phone 
   }
   return (
     <div className="relative">
-      <Button
-        ref={buttonRef}
-        variant="secondary"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={open ? id : undefined}
-        aria-disabled={unsaved}
-        onClick={() => setOpen(!open)}
-      >
-        {LABEL}
-      </Button>
+      {button}
       {open && (
         <ChallengePopover id={id} buttonRef={buttonRef} onClose={close}>
           {panel}
