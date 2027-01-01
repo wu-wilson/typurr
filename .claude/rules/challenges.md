@@ -5,7 +5,7 @@ paths:
   - "client/src/components/Notices/*.tsx"
   - "client/src/components/Test/{TestPage,TestScreen}.tsx"
   - "client/src/components/Test/run.ts"
-  - "client/src/hooks/use{Challenge,ChallengeLink,ChallengeLists,ChallengeNews,NameEditor,PageMessage,Rematch,ShareLink,TestKind,TestResult,TypingTest}.ts"
+  - "client/src/hooks/use{Challenge,ChallengeLink,ChallengeLists,ChallengeNews,NameEditor,PageMessage,Rematch,ResultView,ShareLink,TestKind,TestResult,TypingTest}.ts"
   - "client/src/store/{player,test}.ts"
   - "client/src/lib/format.ts"
   - "client/src/constants/config.ts"
@@ -20,6 +20,7 @@ How the client keeps, loads and shows a challenge. The `typing-engine` skill has
 
 - A rematch waiting to be typed is in `store/test.ts` under the `sub` that asked for it.
 - Once typed, a challenge or a rematch belongs to its run, then to its `TestResult`. Work out what the result says of it from there (`outcomeOf`, `rematchNews`), since the store drops a rematch as its test ends.
+- Only `TestPage` calls `useResultView`, for both the announcer and the result. It remembers whether the typist had cats left, which a second call that mounts after they sign out would get wrong.
 - Of the tests a guest finishes, only a challenge is ever sent. It goes to the account that lands while its result is up, or after that if the sign in had already started (`signInSettled`).
 - `ChallengeScreen` reads the challenge again for whoever lands, and shows that answer only until a test starts (`insteadOfReady`), so it never replaces one or its result.
 
