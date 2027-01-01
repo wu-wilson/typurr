@@ -23,7 +23,7 @@ A challenge is in one of three states:
 
 | State | Columns set | Limit |
 |---|---|---|
-| Open link | no opponent | One a test (`challenges_open_link_idx`). Asking again starts its week over |
+| Open link | no opponent | One a test (`challenges_open_link_idx`) |
 | Open rematch | `opponent_id` | One a pair, whoever sent it (`challenges_open_rematch_idx`). An expired one keeps its place until the next replaces it |
 | Answered | every opponent column and `answered_at` | A test answers one at most |
 

@@ -33,7 +33,7 @@ paths:
 
 ## Whose it is
 
-- `call` says who's on screen with every request, since the tabs share one cookie. One that reaches another account is a 412: the server refuses a change, and `api` a read's answer (`Account-Sub`).
+- `call` says who's on screen with every request. One that reaches another account is a 412: the server refuses a change, and `api` a read's answer (`Account-Sub`).
 - A signed in player's read that comes back as a guest's is a 401, since a challenge opens without a session and never says one has ended. An error with no `Account-Sub` stands, since a 503 can come before the session is found.
 - A guest's read answered for an account goes again without the cookie, which outlasts a slow or failed sign out. Never sending it would cost everyone who opens a friend's link a second connection.
 - `refresh` passes `'anyone'`, since `/api/me` says whose it is and another account can land from that one answer.
