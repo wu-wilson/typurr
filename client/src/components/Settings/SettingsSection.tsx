@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom';
 import { useEditor } from './editorContext';
 import { LiveRegion } from '../common/LiveRegion';
 import { Message } from '../common/Message';
+import { Section } from '../common/Section';
 import { CHANGE_FAILED } from '../Notices/copy';
 
 import { useIntoView } from '../../hooks/useIntoView';
@@ -48,16 +49,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ id, title, gro
   }, [reset, failed, canReset]);
 
   return (
-    <section
-      ref={sectionRef}
-      id={id}
-      aria-labelledby={`${id}-title`}
-      tabIndex={-1}
-      className="mb-7 last:mb-0 focus:no-ring"
-    >
-      <h2 id={`${id}-title`} className="mb-1 text-eyebrow uppercase text-ink-3">
-        {title}
-      </h2>
+    <Section ref={sectionRef} id={id} title={title}>
       {children}
       {canReset && (
         <button ref={resetRef} type="button" onClick={handleReset} className="lnk tap relative mt-3 text-left text-small">
@@ -81,6 +73,6 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ id, title, gro
           {failed && <Message title={CHANGE_FAILED} className="pt-3" />}
         </LiveRegion>
       )}
-    </section>
+    </Section>
   );
 };
