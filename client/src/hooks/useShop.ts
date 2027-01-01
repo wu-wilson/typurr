@@ -1,39 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
-import { readAccount, usePlayer } from '../store/player';
-
-import { toUserMessage } from '../lib/api';
+import { useAccountRead } from './useAccountRead';
+import { usePlayer } from '../store/player';
 
 import type { Shop } from '../types/api';
 
-interface ShopLoad {
+interface UseShopResult {
   shop: Shop | null;
   error: string | null;
-}
-
-interface UseShopResult extends ShopLoad {
   retry: () => void;
 }
 
 export function useShop(): UseShopResult {
   const metCount = usePlayer((state) => state.cats.length);
-  const [load, setLoad] = useState<ShopLoad>({ shop: null, error: null });
-  const [attempt, setAttempt] = useState(0);
+  const [shop, setShop] = useState<Shop | null>(null);
+  const { error, retry } = useAccountRead('/api/shop', [metCount], "The shop didn't load.", setShop);
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoad((current) => ({ ...current, error: null }));
-    readAccount<Shop>('/api/shop')
-      .then((shop) => {
-        if (!cancelled) setLoad({ shop, error: null });
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setLoad({ shop: null, error: toUserMessage(err, "The shop didn't load.") });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [metCount, attempt]);
-
-  return { ...load, retry: () => setAttempt((count) => count + 1) };
+  return { shop, error, retry };
 }
