@@ -6,25 +6,17 @@ export type ImageStatus = 'loading' | 'loaded' | 'failed';
 
 const LOADED = new Set<string>();
 
-export function loadImage(src: string, attempt = 0): Promise<void> {
-  return new Promise((resolve, reject) => {
+export async function loadImage(src: string, { attempt = 0, asMask = false, signal = AbortSignal.timeout(API_TIMEOUT_MS) } = {}): Promise<void> {
+  await new Promise<void>((resolve, reject) => {
     const image = new Image();
-    const settle = (loaded: boolean): void => {
-      window.clearTimeout(timer);
-      image.onload = null;
-      image.onerror = null;
-      if (!loaded) {
-        reject(new Error(`Couldn't load ${src}`));
-        return;
-      }
-      LOADED.add(src);
-      resolve();
-    };
-    const timer = window.setTimeout(() => settle(false), API_TIMEOUT_MS);
-    image.onload = () => settle(true);
-    image.onerror = () => settle(false);
+    const fail = (): void => reject(new Error(`Couldn't load ${src}`));
+    if (asMask) image.crossOrigin = 'anonymous';
+    image.onload = () => resolve();
+    image.onerror = fail;
+    signal.addEventListener('abort', fail);
     image.src = attempt > 0 ? `${src}&try=${attempt}` : src;
   });
+  LOADED.add(src);
 }
 
 interface UseImageStatusResult {
@@ -47,7 +39,7 @@ export function useImageStatus(sources: string): UseImageStatusResult {
       sources
         .split(' ')
         .filter(Boolean)
-        .map((src) => loadImage(src, attempt)),
+        .map((src) => loadImage(src, { attempt })),
     )
       .then(() => settle('loaded'))
       .catch(() => settle('failed'));
