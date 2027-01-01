@@ -28,6 +28,7 @@ paths:
 - An answer that outlives its `session` changes nothing and resolves as `stale`, as does an action made while another tab's sign in is being read. Only a test the server saved still counts, and a box goes again once the same account lands. Its request id lasts until another account or a guest lands, so that never opens a second box.
 - `sendTwice` retries a dropped request, so use it only for idempotent ones.
 - Only a 4xx proves a change didn't land (`mayHaveLanded`). A 503 can follow a commit, so the other tabs hear about it, as they do when no answer came.
+- `isTimeout` takes an `AbortError` too, since Safari gives every timed out request that name, and Firefox does once the body has started.
 - A box's cat and all it changed stay off screen (`holdBoxCats`) until the reveal brings the cat out or closes, so nothing under the scrim gives it away.
 
 ## Whose it is

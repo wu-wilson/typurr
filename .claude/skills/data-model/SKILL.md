@@ -11,7 +11,7 @@ description: What the tables hold, and the JSON contract for every endpoint. Rea
 
 | Table | What to know |
 |---|---|
-| `cats` | The 50 seeded cats. Their names, art and colors ship with the client |
+| `cats` | The seeded cats. Their names, art and colors ship with the client |
 | `users` | `google_sub`, `email` and `name` are Google's, refreshed at each sign in. `settings` holds only the keys a player chose, and a NULL `profile_cat_id` means the worn cat |
 | `user_cats` | The cats an account has. `starter_slot` is NULL for a shop cat, `out_slot` is NULL for one at home, and `request_id` is the box's idempotency key |
 | `tests` | `client_id` is the idempotency key. `earn_date` and `earn_slot` are NULL for a test that earned nothing |
@@ -28,7 +28,7 @@ A challenge is in one of three states:
 | Answered | every opponent column and `answered_at` | A test answers one at most |
 
 - An answered challenge was a rematch if its `created_at` is the challenger's test's `finished_at`, since the two save in one transaction. A link's is later.
-- An open one expires after `CHALLENGE_DAYS` (7). `challenges_in_time_check` has the same week, so change them together.
+- An open one expires after `CHALLENGE_DAYS` (7). `challenges_in_time_check` has the same week, and `ChallengePanel` and `ChallengeState` spell it out, so change them together.
 - `seen` is for the player it's news to: a rematch's opponent, then the challenger once it's answered. So an answer sets it back to false.
 
 ## Shapes

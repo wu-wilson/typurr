@@ -4,10 +4,6 @@ interface WordOptions {
   practiceLetters: readonly string[] | null;
 }
 
-interface WordStream {
-  next: () => string;
-}
-
 const ENGLISH = [
   'a', 'able', 'about', 'above', 'acquire', 'across', 'add', 'adjust', 'adventure', 'after', 'afternoon', 'again',
   'against', 'ago', 'air', 'all', 'allow', 'almost', 'alone', 'along', 'already', 'also', 'although', 'always', 'am',
@@ -130,7 +126,7 @@ function createPracticePicker(letters: readonly string[]): (recent: readonly str
   };
 }
 
-export function createWordStream(options: WordOptions, dealt: readonly string[] = []): WordStream {
+export function createWordStream(options: WordOptions, dealt: readonly string[] = []): () => string {
   const pickWord = options.practiceLetters ? createPracticePicker(options.practiceLetters) : () => pickFrom(ENGLISH);
   const last = dealt.at(-1) ?? '';
   let recent = [last.toLowerCase().replace(/[,.?!]$/, '')];
@@ -148,25 +144,22 @@ export function createWordStream(options: WordOptions, dealt: readonly string[] 
     return base;
   }
 
-  return {
-    next: () => {
-      let word = pickBase();
-      if (!options.punctuation) return word;
-      if (sentenceStart) {
-        sentenceLeft = pickInt(SENTENCE_WORDS.min, SENTENCE_WORDS.max);
-        word = word.charAt(0).toUpperCase() + word.slice(1);
-      }
-      sentenceLeft--;
-      sentenceStart = sentenceLeft === 0;
-      if (sentenceStart) return word + SENTENCE_ENDS[pickInt(0, SENTENCE_ENDS.length - 1)];
-      return Math.random() < COMMA_SHARE ? `${word},` : word;
-    },
+  return () => {
+    let word = pickBase();
+    if (!options.punctuation) return word;
+    if (sentenceStart) {
+      sentenceLeft = pickInt(SENTENCE_WORDS.min, SENTENCE_WORDS.max);
+      word = word.charAt(0).toUpperCase() + word.slice(1);
+    }
+    sentenceLeft--;
+    sentenceStart = sentenceLeft === 0;
+    if (sentenceStart) return word + SENTENCE_ENDS[pickInt(0, SENTENCE_ENDS.length - 1)];
+    return Math.random() < COMMA_SHARE ? `${word},` : word;
   };
 }
 
 export function generateWords(count: number, options: WordOptions): string[] {
-  const stream = createWordStream(options);
-  const words = Array.from({ length: count }, () => stream.next());
+  const words = Array.from({ length: count }, createWordStream(options));
   const last = words.length - 1;
   if (options.punctuation && !ENDS_SENTENCE.test(words[last])) {
     words[last] = `${words[last].replace(/,$/, '')}.`;
