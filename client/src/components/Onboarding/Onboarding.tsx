@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React from 'react';
 
 import { Halfway } from './Halfway';
 import { PickCat } from './PickCat';
@@ -8,7 +8,7 @@ import { Shelf } from '../Test/Shelf';
 
 import { useOnboarding, useOnboardingStage } from '../../hooks/useOnboarding';
 
-const OnboardingView: React.FC = () => {
+export const Onboarding: React.FC = () => {
   const stage = useOnboardingStage();
   const left = useOnboarding((state) => state.left);
 
@@ -21,5 +21,3 @@ const OnboardingView: React.FC = () => {
     </>
   );
 };
-
-export const Onboarding = memo(OnboardingView);

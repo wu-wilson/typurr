@@ -11,7 +11,6 @@ paths:
 - The client trusts the API's JSON contract, so `api<T>` holds its only casts to a response type.
 - `interface` for object shapes, `type` for unions and intersections.
 - Components are `export const Name: React.FC<NameProps>`. A generic one (`Segmented`, `Tabs`) returns `React.ReactElement` instead, since `React.FC` takes no type parameter.
-- One memoized so a keystroke doesn't redraw it is a private `{Name}View`, exported as `memo({Name}View)`.
 - `react-types.ts` makes a component that forgets its final `return` fail `tsc`. It isn't a `.d.ts`, where `skipLibCheck` would hide its own errors.
 - Hooks are `export function useName()`, and a Zustand store is `export const useName = create(...)`. Type a hook's several values as `Use{Name}Result`, or by a name of its own if other files pass it around (`TypingTest`).
 - Named exports only, except in a config whose tool expects a default.
