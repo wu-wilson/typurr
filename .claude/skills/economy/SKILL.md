@@ -5,7 +5,7 @@ description: How kibble is earned, given and spent, and what boxes hold. Read be
 
 # Economy
 
-The server decides everything, from `server/src/constants.ts`. `client/src/constants/economy.ts` repeats the few numbers the client shows, and `schema.sql` checks the slots and seats. Change them together.
+The server decides everything, from `server/src/constants.ts`, and `schema.sql` checks the slots and seats. On the client, `constants/economy.ts` repeats the few numbers its code uses, `types/cat.ts` lists the starter slots and `CAFE_SPOTS` has a spot for each seat. Screens also spell out the first five tests (`ShopOffer`, `AboutSections` and `Results/kibble.ts`) and the three starter boxes (`Welcome`, `Halfway`, `ShopScreen`, `CafeEmpty` and `AccountGone`). Change them together.
 
 | Constant | Value |
 |---|---|
