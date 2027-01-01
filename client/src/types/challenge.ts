@@ -29,9 +29,9 @@ export interface DoneChallenge {
   kind: TestKind;
   you: Side;
   them: Side;
+  unseen: boolean;
   wins: { you: number; them: number } | null;
   rematch: { id: string; turn: 'you' | 'them' } | null;
-  unseen?: boolean;
 }
 
 interface ClosedChallenge {
@@ -51,7 +51,7 @@ export interface ListedChallenge {
   catId: string | null;
 }
 
-export interface WaitingChallenge extends ListedChallenge {
+interface WaitingChallenge extends ListedChallenge {
   rematch: boolean;
   expiresAt: string;
 }
