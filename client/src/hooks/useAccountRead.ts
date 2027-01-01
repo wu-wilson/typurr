@@ -4,22 +4,28 @@ import { readAccount } from '../store/player';
 
 import { toUserMessage } from '../lib/api';
 
-interface Reading {
+interface Reading<T> {
+  path: string | null;
+  answer: T | null;
   loading: boolean;
   error: string | null;
 }
 
-interface UseAccountReadResult extends Reading {
+interface UseAccountReadResult<T> extends Reading<T> {
   retry: () => void;
+}
+
+function readingOf<T>(path: string | null, last?: Reading<T>): Reading<T> {
+  return last?.path === path ? last : { path, answer: null, loading: path !== null, error: null };
 }
 
 export function useAccountRead<T>(
   path: string | null,
   follows: readonly unknown[],
   errorLine: string,
-  onSettled: (answer: T | null) => void,
-): UseAccountReadResult {
-  const [reading, setReading] = useState<Reading>({ loading: true, error: null });
+  onSettled?: (answer: T | null) => void,
+): UseAccountReadResult<T> {
+  const [last, setLast] = useState(() => readingOf<T>(path));
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -27,10 +33,10 @@ export function useAccountRead<T>(
     let cancelled = false;
     const settle = (answer: T | null, error: string | null): void => {
       if (cancelled) return;
-      onSettled(answer);
-      setReading({ loading: false, error });
+      onSettled?.(answer);
+      setLast({ path, answer, loading: false, error });
     };
-    setReading({ loading: true, error: null });
+    setLast((current) => ({ ...readingOf(path, current), loading: true, error: null }));
     readAccount<T>(path)
       .then((answer) => settle(answer, null))
       .catch((err: unknown) => settle(null, toUserMessage(err, errorLine)));
@@ -39,5 +45,5 @@ export function useAccountRead<T>(
     };
   }, [path, ...follows, attempt]);
 
-  return { loading: path !== null && reading.loading, error: reading.error, retry: () => setAttempt((count) => count + 1) };
+  return { ...readingOf(path, last), retry: () => setAttempt((count) => count + 1) };
 }

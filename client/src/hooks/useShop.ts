@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { useAccountRead } from './useAccountRead';
 import { usePlayer } from '../store/player';
 
@@ -13,8 +11,7 @@ interface UseShopResult {
 
 export function useShop(): UseShopResult {
   const metCount = usePlayer((state) => state.cats.length);
-  const [shop, setShop] = useState<Shop | null>(null);
-  const { error, retry } = useAccountRead('/api/shop', [metCount], "The shop didn't load.", setShop);
+  const { answer: shop, error, retry } = useAccountRead<Shop>('/api/shop', [metCount], "The shop didn't load.");
 
   return { shop, error, retry };
 }
