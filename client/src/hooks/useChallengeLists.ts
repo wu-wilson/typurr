@@ -42,8 +42,7 @@ export function moveOnceClosed(challenge: Challenge): void {
 
 export function useChallengeLists(): UseChallengeListsResult {
   const sub = usePlayer((state) => state.sub);
-  const testCount = usePlayer((state) => state.testCount);
-  const challengeTurns = usePlayer((state) => state.challengeTurns);
+  const challengeNews = usePlayer((state) => state.challengeNews);
   const today = useToday();
   const [load, setLoad] = useState<ListsLoad>(() => ({ lists: kept?.sub === sub ? kept.lists : null, error: null }));
   const [attempt, setAttempt] = useState(0);
@@ -55,6 +54,7 @@ export function useChallengeLists(): UseChallengeListsResult {
       .then((lists) => {
         if (cancelled) return;
         kept = { sub, lists };
+        usePlayer.getState().countTurns(sub, lists.yourTurn.length);
         setLoad({ lists, error: null });
       })
       .catch((err: unknown) => {
@@ -65,7 +65,7 @@ export function useChallengeLists(): UseChallengeListsResult {
     return () => {
       cancelled = true;
     };
-  }, [sub, testCount, challengeTurns, today, attempt]);
+  }, [sub, challengeNews, today, attempt]);
 
   return { ...load, retry: () => setAttempt((count) => count + 1) };
 }

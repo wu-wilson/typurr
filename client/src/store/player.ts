@@ -591,6 +591,10 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     updateMe(seen);
   },
 
+  countTurns: (sub, turns) => {
+    if (confirmed?.sub === sub && confirmed.challengeTurns !== turns) updateMe((me) => ({ ...me, challengeTurns: turns }));
+  },
+
   setDeviceSetting: (key, value) => {
     set((state) => ({ ...state, [key]: value }));
     writeDeviceSetting(key, value);
