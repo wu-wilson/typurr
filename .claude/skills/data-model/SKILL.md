@@ -123,7 +123,7 @@ interface ChallengeLists {                // each newest first, 50 at most
 }
 
 interface ServerResult {
-  status: 'saved' | 'refused' | 'duplicate';   // refused saves nothing and zeroes the rest. duplicate is the first result again
+  status: 'saved' | 'duplicate';          // duplicate is the first result again
   wpm: number; raw: number; accuracy: number;
   earnSlot: number | null;                // 1 to 5, null when it earned nothing
   best: boolean;                          // never for a combination's first test
@@ -148,7 +148,7 @@ Every error body has an `error` string.
 
 | Status | Means |
 |---|---|
-| 400 | The body isn't valid JSON, the input fails its schema, or words or speeds don't fit their test |
+| 400 | The body isn't valid JSON, the input fails its schema, a test isn't plausible, or words or speeds don't fit their test |
 | 401 | No session, or its account is gone. Sign in, sign out and opening a challenge's link work without one |
 | 412 | The body's `sub` names another account than the session's, and nothing changed |
 | 413 | The body is over 100 KB |
@@ -157,7 +157,7 @@ Every error body has an `error` string.
 
 Every tab shares one cookie, so a change can carry `sub`, the `Me.sub` it's meant for, in case another tab has just switched accounts. A mismatch isn't a 401, which the client takes as its session ending. Without a `sub`, a change applies to the session's account, so a tab still running an older client keeps working.
 
-An answer made with a session names its account in the `Account-Sub` header, since a read has no body to carry a `sub` and an account's id doesn't belong in a URL. The client treats another account's answer as a 412.
+An answer made with a session names its account in the `Account-Sub` header, since a read has no body to carry a `sub` and an account's id doesn't belong in a URL. The client only shows an answer to whoever it was made for, so losing the header would sign players out.
 
 ## Endpoints
 
@@ -168,7 +168,7 @@ An answer made with a session names its account in the `Account-Sub` header, sin
 | `GET /api/auth/google/callback?code&state` | | Google's answer. Signs in and sets the session cookie, then a 303 to the app's `signed-in.html#ok=` and the account's `sub`, or `#error` on any failure |
 | `POST /api/auth/sign-out` | `{}` | 204 and clears the cookie, even with no session |
 | `GET /api/me` | | `Me` |
-| `POST /api/tests` | `{ test: TestInput, timeZone, challenge?: ChallengeAnswer }` | `{ result: ServerResult, kibble, earnsLeftToday, challenge: SettledChallenge \| null }`, below. A refused test answers 200 with `status: 'refused'` |
+| `POST /api/tests` | `{ test: TestInput, timeZone, challenge?: ChallengeAnswer }` | `{ result: ServerResult, kibble, earnsLeftToday, challenge: SettledChallenge \| null }`, below |
 | `GET /api/stats?mode&length&punctuation&numbers&range` | | `Stats` |
 | `GET /api/cats/:id` | | `{ testsTogether, bestTogether }`: the tests worn with that cat in every mode, and their highest wpm or null. 404 for any id the account hasn't met, a malformed one included |
 | `GET /api/shop` | | `{ cost: 100, odds: { common, rare, legendary } }` |
@@ -188,7 +188,7 @@ An answer made with a session names its account in the `Account-Sub` header, sin
 
 ### A test typed for a challenge
 
-`words` is every word the test dealt. In a words test that's exactly its length. In a time test it's at most 2,600, more than anyone can get through in a minute. Words that don't fit the test's kind, or speeds that aren't one for each second, answer 400 and save nothing.
+`words` is every word the test dealt. In a words test that's exactly its length. In a time test it's at most 2,600, more than anyone can get through in a minute. Words that don't fit the test's kind, or speeds that aren't one for each second, answer 400 and save nothing, like a test that isn't plausible.
 
 Otherwise the test saves whatever becomes of its `challenge`, and the answer says which:
 
@@ -199,7 +199,7 @@ Otherwise the test saves whatever becomes of its `challenge`, and the answer say
 | `open` | The other player's rematch came first, so it's theirs to type |
 | `taken`, `expired` | It closed meanwhile |
 | `own` | They sent it themselves, closed or not |
-| `null` | There was none, the test was refused, or it can't go with that challenge: gone, another player's, of another kind, or a rematch of one that isn't finished |
+| `null` | There was none, or it can't go with that challenge: gone, another player's, of another kind, or a rematch of one that isn't finished |
 
 Unless the first answer was `null`, a retry gets the same status and id, or `null` once the challenge is gone. Only a test too late for a link can hear something new, once that link gets a new week and then an answer.
 

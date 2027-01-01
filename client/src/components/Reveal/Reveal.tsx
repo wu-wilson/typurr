@@ -9,13 +9,13 @@ import { LiveRegion } from '../common/LiveRegion';
 import { MysteryBox } from '../common/MysteryBox';
 
 import { useAfterDelay } from '../../hooks/useAfterDelay';
-import { loadImage } from '../../hooks/useImageStatus';
 import { useRevealPhase } from '../../hooks/useRevealPhase';
 import { playSound } from '../../hooks/useSounds';
 import { useTouch } from '../../hooks/useTouch';
 import { usePlayer } from '../../store/player';
 
 import { middleOf } from '../../lib/geometry';
+import { loadImage } from '../../lib/image';
 
 import { CAST_BY_ID, catName } from '../../constants/cats';
 

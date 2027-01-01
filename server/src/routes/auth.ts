@@ -1,4 +1,3 @@
-import { parse, serialize } from 'cookie';
 import { Router } from 'express';
 import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
@@ -12,6 +11,7 @@ import { finishGoogleSignIn, GOOGLE_ERROR_CODE, isGoogleSignInOn, startGoogleSig
 import { createSession, endSession } from '../services/sessions';
 import { findOrCreateUser, updateTimeZone } from '../services/users';
 
+import { readCookie, serializeCookie } from '../lib/cookies';
 import { describeError } from '../lib/describeError';
 import { describeWithStack } from '../lib/describeWithStack';
 import { HttpError } from '../lib/httpError';
@@ -21,7 +21,7 @@ import type { NextFunction, Request, Response } from 'express';
 export const signInRouter = Router();
 export const authRouter = Router();
 
-const PENDING_COOKIE = config.production ? '__Host-sign-in' : 'sign-in';
+const PENDING_COOKIE = 'sign-in';
 const PENDING_SECONDS = 10 * 60;
 
 const LANDING = `${config.allowedOrigins[0]}/signed-in.html`;
@@ -31,21 +31,12 @@ const PendingSchema = z.object({ state: z.string(), verifier: z.string(), zone: 
 type Pending = z.infer<typeof PendingSchema>;
 
 function setPending(res: Response, pending: Pending | null): void {
-  const value = pending ? Buffer.from(JSON.stringify(pending)).toString('base64url') : '';
-  res.append(
-    'Set-Cookie',
-    serialize(PENDING_COOKIE, value, {
-      httpOnly: true,
-      secure: config.production,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: pending ? PENDING_SECONDS : 0,
-    }),
-  );
+  const value = pending && Buffer.from(JSON.stringify(pending)).toString('base64url');
+  res.append('Set-Cookie', serializeCookie(PENDING_COOKIE, value, PENDING_SECONDS));
 }
 
 function readPending(req: Request): Pending | null {
-  const value = parse(req.get('cookie') ?? '')[PENDING_COOKIE];
+  const value = readCookie(req, PENDING_COOKIE);
   if (!value) return null;
   try {
     const parsed = PendingSchema.safeParse(JSON.parse(Buffer.from(value, 'base64url').toString()));

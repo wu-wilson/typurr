@@ -77,7 +77,7 @@ A move plays over a cat's pose through `MovingCat`, and `planMove` (`common/catM
 - A cat whose sheet fails plays no move but the poof, which needs only the loops and `fx.png`.
 - `warm` loads a cat's sheet only once the cat itself is in, so its first move starts at once and no picture on screen waits for it. Leave it off a grid of cats.
 - `Reveal` warms its cat while the box still shakes, or the hop would start late.
-- The effects are masks, which load in CORS mode. So `loadMask` asks for `fx.png` that way too, or WebKit loads it again for every effect.
+- The effects are masks, which load in CORS mode. So `loadImage` asks for `fx.png` that way too (`asMask`), or WebKit loads it again for every effect.
 
 ## Who sits where
 
