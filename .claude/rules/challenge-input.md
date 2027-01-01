@@ -1,0 +1,27 @@
+---
+paths:
+  - "server/src/lib/challengeInput.ts"
+  - "server/src/lib/shownName.ts"
+  - "server/src/schemas/challengeBody.ts"
+  - "server/src/schemas/challengeNameBody.ts"
+  - "server/src/schemas/testBody.ts"
+  - "client/src/lib/words.ts"
+---
+
+# Challenge Input
+
+Another player sees a challenge's words and its maker's name, so both are held to strict patterns.
+
+## Words and speeds
+
+- The server takes only words that `client/src/lib/words.ts` can make, so change `WordSchema` in `challengeBody.ts` with it.
+- The speeds only draw the chart, so they're kept as sent, one for each second of the test.
+
+## Names
+
+- A chosen name takes letters, marks and numbers of any script, spaces, apostrophes, hyphens and the dots names use. It never takes a dot that could make a link, an emoji or a character nobody can see.
+- Until there's one, players see the first word of Google's name, which can hold the surname too. So it ends wherever one could start: at a space, a middle dot (Korean keyboards type a letter for it), or a dot before a letter with no capital, like 李 or झा.
+- That also cuts initials in those scripts to the first one, which a player can change.
+- The first word passes the chosen name's pattern, so it can be saved back as it is.
+- Cap the input before tidying it, since normalizing a long run of marks is slow.
+- A name's 24 characters are code points, as in the table's `char_length`, and not JavaScript's `length`.
