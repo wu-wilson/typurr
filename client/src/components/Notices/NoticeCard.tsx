@@ -11,7 +11,7 @@ import { ANNOUNCE_DELAY_MS } from '../../constants/config';
 
 import type { MessageStep, PageMessage } from '../../hooks/usePageMessage';
 
-let lastRead: PageMessage['key'] = null;
+let lastReadOnce: PageMessage['key'] = null;
 
 const StepButton: React.FC<{ step: MessageStep }> = ({ step }) => {
   if ('to' in step) {
@@ -34,18 +34,19 @@ interface MessageBoxProps {
 }
 
 const MessageBox: React.FC<MessageBoxProps> = ({ message, late }) => {
-  const { key, title, body, step } = message;
-  const [readBefore] = useState(!late && key === lastRead);
-  const readable = useAfterDelay(!readBefore, ANNOUNCE_DELAY_MS);
+  const { key, title, body, step, readOnce = false } = message;
+  const [readBefore] = useState(readOnce && !late && key === lastReadOnce);
+  const unread = readOnce && !readBefore;
+  const readable = useAfterDelay(unread, ANNOUNCE_DELAY_MS);
 
   useEffect(() => {
-    if (readable && !appInert()) lastRead = key;
+    if (readable && !appInert()) lastReadOnce = key;
   }, [readable, key]);
 
   return (
     <div
       aria-live={readBefore ? 'off' : undefined}
-      className={`notice-in flex min-h-11 w-fit flex-wrap items-center gap-x-[18px] gap-y-2 rounded border border-line-strong bg-surface py-2.5 pl-4 text-ui text-ink-2 shadow-card ${step ? 'pr-3 md:py-1.5 md:pr-2' : 'pr-4'} ${readBefore || readable ? '' : 'invisible'}`}
+      className={`notice-in flex min-h-11 w-fit flex-wrap items-center gap-x-[18px] gap-y-2 rounded border border-line-strong bg-surface py-2.5 pl-4 text-ui text-ink-2 shadow-card ${step ? 'pr-3 md:py-1.5 md:pr-2' : 'pr-4'} ${unread && !readable ? 'invisible' : ''}`}
     >
       <p className="min-w-0 flex-[1_1_9em] text-pretty">
         <b className="font-medium text-ink">{title}</b>

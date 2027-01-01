@@ -32,6 +32,7 @@ export interface PageMessage {
   title: React.ReactNode;
   body: string | null;
   step: MessageStep | null;
+  readOnce?: boolean;
 }
 
 export function usePageMessage(signInStep: boolean, phase?: TestPhase): PageMessage | null {
@@ -63,7 +64,7 @@ export function usePageMessage(signInStep: boolean, phase?: TestPhase): PageMess
   }
   if (phase && phase !== 'ready') return null;
   if (news && !onChallenge) {
-    return { key: news.id, ...newsCopy(news), step: { label: news.kind === 'finished' ? 'See who won' : 'Start', to: `/c/${news.id}` } };
+    return { key: news.id, ...newsCopy(news), step: { label: news.kind === 'finished' ? 'See who won' : 'Start', to: `/c/${news.id}` }, readOnce: true };
   }
   if (gifts === 0) return null;
   return { key: 'gifts', ...giftCopy(gifts), step: { label: 'Open', press: openGift } };
