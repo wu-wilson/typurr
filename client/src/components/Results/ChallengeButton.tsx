@@ -64,9 +64,10 @@ export const ChallengeButton: React.FC<ChallengeButtonProps> = ({ result, phone 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const id = useId();
   const { status } = result.save;
-  const unsaved = status === 'failed';
-  if (open && unsaved) setOpen(false);
-  if (!mine || !(unsaved || status === 'saving' || status === 'saved')) return null;
+  const unsaved = mine && status === 'failed';
+  const offered = mine && (status === 'saving' || status === 'saved');
+  if (open && !offered) setOpen(false);
+  if (!offered && !unsaved) return null;
 
   const close = (): void => setOpen(false);
   const panel = open && <ChallengePanel result={result} />;

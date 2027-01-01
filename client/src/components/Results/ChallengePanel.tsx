@@ -12,6 +12,8 @@ import { useHoldNews } from '../../hooks/useChallengeNews';
 import { useNameEditor } from '../../hooks/useNameEditor';
 import { useShareLink } from '../../hooks/useShareLink';
 
+import { isSecondPress } from '../../lib/secondPress';
+
 import type { TestResult } from '../../hooks/useTestResult';
 
 interface LineProps {
@@ -42,7 +44,11 @@ export const ChallengePanel: React.FC<ChallengePanelProps> = ({ result }) => {
     event.currentTarget.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true });
     retry();
   };
-  const handleShare = (): void => {
+  const handleLinkDoubleClick = (event: React.MouseEvent): void => {
+    window.getSelection()?.selectAllChildren(event.currentTarget);
+  };
+  const handleShare = (event: React.MouseEvent): void => {
+    if (isSecondPress(event)) return;
     nameEditor.keep();
     if (link) share(link);
   };
@@ -54,7 +60,11 @@ export const ChallengePanel: React.FC<ChallengePanelProps> = ({ result }) => {
       </Line>
       <NameBox editor={nameEditor} className="mt-3.5" />
       <div className="mt-2 flex min-h-11 items-center rounded bg-wash px-3 md:min-h-[38px] md:pointer-coarse:min-h-11">
-        {link && <p className="min-w-0 select-all truncate text-body">{link.replace(/^https?:\/\//, '')}</p>}
+        {link && (
+          <p onDoubleClick={handleLinkDoubleClick} className="min-w-0 select-all truncate text-body">
+            {link.replace(/^https?:\/\//, '')}
+          </p>
+        )}
         {!link && !failed && <LoadingLine>Getting your link</LoadingLine>}
         <LiveRegion>
           {failed && (

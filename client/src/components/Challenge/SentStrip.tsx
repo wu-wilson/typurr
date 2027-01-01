@@ -12,8 +12,9 @@ import { ResultStrip } from '../Results/ResultStrip';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useNameEditor } from '../../hooks/useNameEditor';
-import { useSecondPress } from '../../hooks/useSecondPress';
 import { useShareLink } from '../../hooks/useShareLink';
+
+import { isSecondPress } from '../../lib/secondPress';
 
 const STACKED = 'col-start-1 row-start-1';
 
@@ -33,7 +34,6 @@ export const SentStrip: React.FC<SentStripProps> = ({ id, name, sending }) => {
   const editing = editor.draft !== null;
   let showing: Layer = editing ? 'box' : 'line';
   if (sending) showing = 'loading';
-  const isSecondPress = useSecondPress(showing);
   const problem = editor.problem ?? (state === 'failed' ? "The link didn't copy. It's in your address bar." : null);
   const layer = (which: Layer): string => `${STACKED} ${showing === which ? '' : 'invisible'}`;
 
@@ -44,13 +44,14 @@ export const SentStrip: React.FC<SentStripProps> = ({ id, name, sending }) => {
     if (event.target === event.currentTarget) event.preventDefault();
   };
   const handleShare = (): void => {
-    editor.keep();
+    if (editing) editor.keep();
+    else editor.drop();
     share(challengeLink(id));
   };
 
   return (
     <ResultStrip>
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-center">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-center md:flex-1">
         {sending && <LoadingLine className={STACKED}>Sending your score</LoadingLine>}
         <p className={`text-pretty ${layer('line')}`}>
           <b className="font-medium text-ink">
@@ -66,7 +67,7 @@ export const SentStrip: React.FC<SentStripProps> = ({ id, name, sending }) => {
           {editing && problem && <Message title={problem} />}
         </div>
       </div>
-      <Button variant="secondary" full={phone} onClick={handleShare} className={`flex-none max-md:min-h-11 md:-my-px md:ml-auto ${sending ? 'invisible' : ''}`}>
+      <Button variant="secondary" full={phone} onClick={handleShare} className={`flex-none max-md:min-h-11 md:-my-px ${sending ? 'invisible' : ''}`}>
         {label}
       </Button>
       <LiveRegion className="sr-only">{problem ?? (state === 'copied' && 'Link copied.')}</LiveRegion>
