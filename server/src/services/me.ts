@@ -13,13 +13,9 @@ import type { OwnedCat } from './cats';
 import type { ChallengeNews } from './challengeLists';
 import type { Gift } from './gifts';
 import type { Account } from './users';
-import type { Mode } from '../constants';
+import type { TestKind } from '../schemas/testInput';
 
-interface Best {
-  mode: Mode;
-  length: number;
-  punctuation: boolean;
-  numbers: boolean;
+interface Best extends TestKind {
   wpm: number;
 }
 
@@ -39,15 +35,7 @@ export async function getMe(userId: number): Promise<Me> {
   return snapshot(async () => {
     const { chosenName, timeZone, createdAt, ...account } = await loadAccount(userId);
     const cats = await loadOwnedCats(userId);
-    const { rows: combos } = await query<{
-      mode: Mode;
-      length: number;
-      punctuation: boolean;
-      numbers: boolean;
-      wpm: number;
-      tests: number;
-      typed_ms: number;
-    }>(
+    const { rows: combos } = await query<Best & { tests: number; typed_ms: number }>(
       `SELECT mode, length, punctuation, numbers, max(wpm) AS wpm, count(*) AS tests, sum(duration_ms) AS typed_ms
          FROM tests WHERE user_id = $1
         GROUP BY mode, length, punctuation, numbers`,

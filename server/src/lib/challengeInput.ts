@@ -1,11 +1,4 @@
-import type { Mode } from '../constants';
-
-export interface TestKind {
-  mode: Mode;
-  length: number;
-  punctuation: boolean;
-  numbers: boolean;
-}
+import type { TestKind } from '../schemas/testInput';
 
 export function wordsFit(words: string[], { mode, length, punctuation, numbers }: TestKind): boolean {
   if (mode === 'words' && words.length !== length) return false;
