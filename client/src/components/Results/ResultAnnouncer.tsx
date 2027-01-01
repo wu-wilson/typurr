@@ -14,15 +14,15 @@ import type { TestResult } from '../../hooks/useTestResult';
 import type { Outcome } from '../Challenge/outcome';
 import type { RematchNews } from '../Challenge/rematchNews';
 
-function summarize(result: TestResult, sub: string | null): string {
+function summarize(result: TestResult, outcome: Outcome | null, sub: string | null): string {
   const { input, save } = result;
-  const { wpm, accuracy } = numbersOf(result);
+  const { wpm, accuracy } = outcome?.challenge.you ?? numbersOf(result);
   const numbers = `${formatSpeed(wpm)} wpm, ${formatPercent(accuracy)} accuracy.`;
   if (save.status === 'practice') return `${numbers} ${PRACTICE_LINE}`;
   if (fromAnotherAccount(result, sub)) return numbers;
   const saved = savedOf(result);
   const lines = [numbers];
-  if (saved?.record.best) lines.push(`New best at ${modePhrase(input)}.`);
+  if (saved?.record.best && outcome?.note !== 'earlier') lines.push(`New best at ${modePhrase(input)}.`);
   if (saved && saved.earned > 0) lines.push(`+${saved.earned} kibble.`);
   if (result.sub !== null && save.status !== 'saving' && save.status !== 'saved') lines.push(UNSAVED_LINES[unsavedReason(save.status, sub !== null)].title);
   return lines.join(' ');
@@ -58,7 +58,7 @@ export const ResultAnnouncer: React.FC<ResultAnnouncerProps> = ({ result, outcom
   return (
     <LiveRegion className="sr-only">
       {!settling && outcome && <OutcomeSummary outcome={outcome} />}
-      {!settling && result && summarize(result, sub)}
+      {!settling && result && summarize(result, outcome, sub)}
       {!settling && rematch && rematch.kind !== 'sending' && (
         <>
           {' '}
