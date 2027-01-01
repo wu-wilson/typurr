@@ -35,7 +35,7 @@ function choicesAt({ chosenSettings }: PlayerState, at: string): string {
 const isOnDevice = (key: SettingKey): key is keyof DeviceSettings => key in DEVICE_SETTING_DEFAULTS;
 
 export interface SettingsEditor {
-  reset: { group: SettingGroup; restore: () => void } | null;
+  reset: SettingGroup | null;
   failed: string | null;
   statusOf: (key: SettingKey) => SettingStatus;
   set: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
@@ -51,7 +51,7 @@ export function useSettingsEditor(): SettingsEditor {
   const { setSettings, setDeviceSetting } = usePlayer.getState();
   const { failed, send } = useChangeLine(undefined, choicesAt);
   const [saved, setSaved] = useState<{ key: SettingKey; fading: boolean } | null>(null);
-  const [reset, setReset] = useState<SettingsEditor['reset']>(null);
+  const [reset, setReset] = useState<{ group: SettingGroup; restore: () => void } | null>(null);
   const timers = useRef<number[]>([]);
 
   const differs = (key: SettingKey): boolean => {
@@ -118,5 +118,5 @@ export function useSettingsEditor(): SettingsEditor {
     return saved.fading ? 'fading' : 'saved';
   };
 
-  return { reset, failed, statusOf, set, setOnDevice, resetGroup, undo, changed };
+  return { reset: reset?.group ?? null, failed, statusOf, set, setOnDevice, resetGroup, undo, changed };
 }

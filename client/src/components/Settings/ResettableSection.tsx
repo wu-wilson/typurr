@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 
-import { useEditor } from './editorContext';
 import { LiveRegion } from '../common/LiveRegion';
 import { Message } from '../common/Message';
 import { Section } from '../common/Section';
@@ -11,41 +10,39 @@ import { useIntoView } from '../../hooks/useIntoView';
 
 import { isFocusLost } from '../../lib/focus';
 
-import type { SettingGroup } from '../../hooks/useSettingsEditor';
+import type { SettingGroup, SettingsEditor } from '../../hooks/useSettingsEditor';
 
-interface SettingsSectionProps {
+interface ResettableSectionProps {
   id: string;
   title: string;
-  group?: SettingGroup;
+  group: SettingGroup;
+  editor: SettingsEditor;
   children: React.ReactNode;
 }
 
-export const SettingsSection: React.FC<SettingsSectionProps> = ({ id, title, group, children }) => {
-  const editor = useEditor();
+export const ResettableSection: React.FC<ResettableSectionProps> = ({ id, title, group, editor, children }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const resetRef = useRef<HTMLButtonElement>(null);
   const undoRef = useRef<HTMLButtonElement>(null);
   const undoShown = useRef(false);
-  const reset = group && editor?.reset?.group === group ? editor.reset : null;
-  const failed = group !== undefined && editor?.failed === group;
-  const canReset = Boolean(group && editor && !reset && editor.changed(group));
+  const reset = editor.reset === group;
+  const failed = editor.failed === group;
+  const canReset = !reset && editor.changed(group);
   const lineRef = useIntoView(failed);
 
   const handleReset = (): void => {
-    if (!group || !editor) return;
     flushSync(() => editor.resetGroup(group));
     undoRef.current?.focus();
   };
 
   const handleUndo = (): void => {
-    if (!editor) return;
     flushSync(() => editor.undo());
     resetRef.current?.focus();
   };
 
   useEffect(() => {
     if (isFocusLost() && ((undoShown.current && !reset) || failed)) (resetRef.current ?? sectionRef.current)?.focus({ preventScroll: true });
-    undoShown.current = reset !== null;
+    undoShown.current = reset;
   }, [reset, failed, canReset]);
 
   return (
@@ -56,23 +53,21 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({ id, title, gro
           Reset {title.toLowerCase()} settings
         </button>
       )}
-      {group && editor && (
-        <LiveRegion ref={lineRef}>
-          {reset && (
-            <Message
-              tone="news"
-              title={`${title} settings are back to how they started.`}
-              action={
-                <button ref={undoRef} type="button" onClick={handleUndo} className="lnk tap relative">
-                  Undo
-                </button>
-              }
-              className="pt-3"
-            />
-          )}
-          {failed && <Message title={CHANGE_FAILED} className="pt-3" />}
-        </LiveRegion>
-      )}
+      <LiveRegion ref={lineRef}>
+        {reset && (
+          <Message
+            tone="news"
+            title={`${title} settings are back to how they started.`}
+            action={
+              <button ref={undoRef} type="button" onClick={handleUndo} className="lnk tap relative">
+                Undo
+              </button>
+            }
+            className="pt-3"
+          />
+        )}
+        {failed && <Message title={CHANGE_FAILED} className="pt-3" />}
+      </LiveRegion>
     </Section>
   );
 };

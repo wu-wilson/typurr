@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router';
 
+import { ResettableSection } from './ResettableSection';
 import { SettingRow } from './SettingRow';
-import { SettingsSection } from './SettingsSection';
 import { LengthDropdown } from '../common/LengthDropdown';
 import { Segmented } from '../common/Segmented';
 import { Swatches } from '../common/Swatches';
@@ -25,7 +25,7 @@ export const TestGroup: React.FC<GroupProps> = ({ editor }) => {
   const settings = usePlayer((state) => state.settings);
 
   return (
-    <SettingsSection id="settings-test" title="Test" group="test">
+    <ResettableSection id="settings-test" title="Test" group="test" editor={editor}>
       <SettingRow title="Default test" help="What loads when you open Typurr." phoneHelp={null} status={editor.statusOf('defaultTest')}>
         <LengthDropdown label="Default test" value={settings.defaultTest} onPick={(value) => editor.set('defaultTest', value)} align="end" />
       </SettingRow>
@@ -50,7 +50,7 @@ export const TestGroup: React.FC<GroupProps> = ({ editor }) => {
       <SettingRow title="Text size" status={editor.statusOf('textSize')}>
         <Segmented tone="plain" label="Text size" options={choices(['s', 'S'], ['m', 'M'], ['l', 'L'])} value={settings.textSize} onChange={(value) => editor.set('textSize', value)} />
       </SettingRow>
-    </SettingsSection>
+    </ResettableSection>
   );
 };
 
@@ -60,7 +60,7 @@ export const LookGroup: React.FC<GroupProps> = ({ editor }) => {
   const sound = usePlayer((state) => state.sound);
 
   return (
-    <SettingsSection id="settings-look" title="Look and sound" group="look">
+    <ResettableSection id="settings-look" title="Look and sound" group="look" editor={editor}>
       <SettingRow title={worn ? `Wearing ${catName(worn)}` : 'No look yet'} help="Every look comes from a cat.">
         <span className="flex flex-none items-center gap-3">
           {worn && <Swatches cat={worn} />}
@@ -75,6 +75,6 @@ export const LookGroup: React.FC<GroupProps> = ({ editor }) => {
       <SettingRow title="Sound" help="For gifts and boxes. Kept on this device." phoneHelp="For gifts and boxes." status={editor.statusOf('sound')}>
         <Segmented tone="plain" label="Sound" options={choices(['on', 'On'], ['off', 'Off'])} value={sound ? 'on' : 'off'} onChange={(value) => editor.setOnDevice('sound', value === 'on')} />
       </SettingRow>
-    </SettingsSection>
+    </ResettableSection>
   );
 };
