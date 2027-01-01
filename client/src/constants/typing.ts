@@ -1,6 +1,6 @@
 import type { Mode } from '../types/test';
 
-export const LENGTHS: Record<Mode, readonly number[]> = { time: [15, 30, 60], words: [10, 25, 50, 100] };
+export const LENGTHS = { time: [15, 30, 60], words: [10, 25, 50, 100] } as const satisfies Record<Mode, readonly number[]>;
 
 export const MODES: readonly Mode[] = ['time', 'words'];
 

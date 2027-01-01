@@ -22,7 +22,7 @@ export function useSignInLines(onPage = true): UseSignInLinesResult {
   const slow = useAfterDelay(status === 'waiting', SLOW_MS);
   let line: React.ReactNode = null;
   if (status === 'failed') line = <Message title="Sign in didn't finish.">Nothing changed. Try again when you're ready.</Message>;
-  else if (slow) line = <p className="text-pretty text-small text-ink-3">Still waiting after 10 seconds? The Google {phone ? 'tab' : 'window'} may be behind this one.</p>;
+  else if (slow) line = <p className="text-pretty text-small text-ink-3">Still waiting after {SLOW_MS / 1000} seconds? The Google {phone ? 'tab' : 'window'} may be behind this one.</p>;
   const cancel = status === 'waiting' && (
     <button type="button" onClick={cancelSignIn} className="lnk tap relative text-[14px]">
       Cancel
