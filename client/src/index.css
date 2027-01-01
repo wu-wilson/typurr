@@ -507,10 +507,14 @@
     }
   }
 
-  .gbtn-wait {
+  .gbtn[aria-disabled='true'] {
     background: #ffffff61;
     border-color: #1f1f1f1f;
     color: #1f1f1f61;
+
+    .gbtn-g {
+      opacity: 0.38;
+    }
   }
 
   .gbtn-g {
