@@ -36,9 +36,6 @@ export const useTestOptions = create<TestState>((set) => ({
 }));
 
 usePlayer.subscribe((state, before) => {
-  const { rematch, endPractice, endRematch } = useTestOptions.getState();
-  const switched = state.sub !== before.sub;
-  const maybeDeleted = switched && before.deleteUnanswered ? before.sub : state.deletedSub;
-  if (switched) endPractice();
-  if (rematch?.sub === maybeDeleted) endRematch();
+  if (state.sub !== before.sub) useTestOptions.getState().endPractice();
+  if (state.deletion === 'gone' && before.deletion !== 'gone') useTestOptions.getState().endRematch();
 });
