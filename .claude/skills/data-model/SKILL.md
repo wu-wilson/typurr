@@ -17,7 +17,7 @@ description: What the tables hold, and the JSON contract for every endpoint. Rea
 | `tests` | `client_id` is the idempotency key. `earn_date` and `earn_slot` are NULL for a test that earned nothing |
 | `kibble_gifts` | Kibble given by hand. The `economy` skill has how, and who one with no `user_id` reaches |
 | `kibble_gift_claims` | The gifts an account claimed. `gift_id` has no cascade, and an account's delete still works because its claims go in the same statement |
-| `challenges` | One test's words, sent to one other player. The cats, results and kind of test live in `tests`, so deleting either account deletes the challenge |
+| `challenges` | One test's words, sent to one other player. The cats, results and kind of test live in `tests`, so deleting either account deletes the challenge. The check on `id` repeats `lib/challengeId.ts` |
 
 A challenge is in one of three states:
 
@@ -137,7 +137,7 @@ interface Stats {                         // one combination, within the range
   best: { wpm: number; finishedAt: string; catId: string | null } | null;
   last10: { wpm: number; accuracy: number; consistency: number } | null;   // means
   previous10Wpm: number | null;           // the mean of up to 10 tests before those
-  recent: { wpm: number; raw: number }[];   // the range's last 50, oldest first
+  recent: { wpm: number; raw: number }[];   // the range's last 50 (RECENT_TESTS and the client's CHART_TESTS), oldest first
   keys: KeyCounts;
 }
 ```
