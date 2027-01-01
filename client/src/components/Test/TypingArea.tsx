@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useStore } from 'zustand';
 
 import { Words } from './Words';
 
@@ -25,6 +26,7 @@ export const TypingArea: React.FC<TypingAreaProps> = ({ test, faded }) => {
   const caret = usePlayer((state) => state.settings.caret);
   const textSize = usePlayer((state) => state.settings.textSize);
   const areaRef = useRef<HTMLDivElement>(null);
+  useStore(test.keystrokes);
 
   const running = test.phase === 'running';
   useEffect(() => {
