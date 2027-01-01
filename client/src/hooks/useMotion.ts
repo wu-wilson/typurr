@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 
 import { useMediaQuery } from './useMediaQuery';
-import { usePlayer } from '../store/player';
+import { useDevice } from '../store/device';
 
 export function useMotionSetting(): void {
-  const setting = usePlayer((state) => state.reduceMotion);
+  const setting = useDevice((state) => state.reduceMotion);
 
   useEffect(() => {
     document.documentElement.dataset.motion = setting;
@@ -12,7 +12,7 @@ export function useMotionSetting(): void {
 }
 
 export function useReducedMotion(): boolean {
-  const setting = usePlayer((state) => state.reduceMotion);
+  const setting = useDevice((state) => state.reduceMotion);
   const device = useMediaQuery('(prefers-reduced-motion: reduce)');
   return setting === 'on' || (setting === 'device' && device);
 }
