@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useMatch } from 'react-router';
 
+import { useDevice } from '../store/device';
 import { usePlayer } from '../store/player';
 
 import { CAST } from '../constants/cats';
@@ -44,7 +45,7 @@ function keepAwake(context: AudioContext): Promise<void> {
 }
 
 export function wakeSounds(): void {
-  if (!usePlayer.getState().sound) return;
+  if (!useDevice.getState().sound) return;
   void load();
   if (navigator.audioSession) navigator.audioSession.type = 'ambient';
   try {
@@ -57,7 +58,7 @@ export function wakeSounds(): void {
 
 export function playSound(sound: keyof typeof FILES, { volume = 1, speed = 1 } = {}): () => void {
   const clip = clips.get(FILES[sound]);
-  if (!audio || !clip || !usePlayer.getState().sound) return () => undefined;
+  if (!audio || !clip || !useDevice.getState().sound) return () => undefined;
   const context = audio;
   const source = new AudioBufferSourceNode(context, { buffer: clip, playbackRate: speed });
   const gain = new GainNode(context, { gain: volume });
@@ -74,9 +75,10 @@ export function playSound(sound: keyof typeof FILES, { volume = 1, speed = 1 } =
 
 export function useSounds(): void {
   const inShop = useMatch('/shop') !== null;
+  const sound = useDevice((state) => state.sound);
   const near = usePlayer((state) => {
     const shopBox = inShop && state.kibble >= BOX_COST && state.cats.length < CAST.length;
-    return state.sound && state.auth === 'signedIn' && (shopBox || state.startersLeft > 0 || state.gifts.length > 0);
+    return sound && state.auth === 'signedIn' && (shopBox || state.startersLeft > 0 || state.gifts.length > 0);
   });
 
   useEffect(() => {

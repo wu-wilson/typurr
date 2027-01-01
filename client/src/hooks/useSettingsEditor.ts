@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { useShallow } from 'zustand/react/shallow';
 
 import { useChangeLine } from './useChangeLine';
+import { useDevice } from '../store/device';
 import { usePlayer } from '../store/player';
 
 import { choicesOf } from '../lib/settings';
@@ -47,8 +47,8 @@ export interface SettingsEditor {
 
 export function useSettingsEditor(): SettingsEditor {
   const chosen = usePlayer((state) => state.chosenSettings);
-  const device = usePlayer(useShallow(({ reduceMotion, sound }): DeviceSettings => ({ reduceMotion, sound })));
-  const { setSettings, setDeviceSetting } = usePlayer.getState();
+  const { setDeviceSetting, ...device } = useDevice();
+  const { setSettings } = usePlayer.getState();
   const { failed, send } = useChangeLine(undefined, choicesAt);
   const [saved, setSaved] = useState<{ key: SettingKey; fading: boolean } | null>(null);
   const [reset, setReset] = useState<{ group: SettingGroup; restore: () => void } | null>(null);
