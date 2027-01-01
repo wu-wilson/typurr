@@ -31,8 +31,8 @@ paths:
 ## Loading data
 
 - What the account doesn't hold loads in a `use*` hook over `useAccountRead`, like `useStats`. A read whose session ends goes again if the same account lands, and never settles if another or a guest does, so the page shows neither its answer nor an error.
-- `useChallenge` loads on its own, since it waits for other answers and keeps its error up while it retries. An effect like that guards against a stale response with a `cancelled` flag its cleanup sets.
-- An answer kept outside React goes under the `sub` it was asked for, since another account can land before the cleanup runs. That isn't enough, so clear it when `sub` changes too: an account deleted and made again has the same one.
+- `useChallenge` loads on its own, since it waits for other answers and keeps its error up while it retries.
+- An answer kept outside React goes under the `sub` it was asked for, since another account can land before the effect's cleanup runs. That isn't enough, so clear it when `sub` changes too: an account deleted and made again has the same one.
 - `useAccountRead` loads again when its path changes. Give it whatever else makes the answer old, like `testCount` or the local day (`useToday`), since nothing catches one you leave out. `sub` isn't one, since the page is keyed by it.
 - Keep the last answer while the next one loads, and drop it when a load fails. `useAccountRead` drops one for another path at once. A hook whose answer outlives its path or its page holds it itself through `onSettled`, like `useStats`, where another range's numbers stay until the load is slow.
 - Back's scroll is cut short when a page opens shorter than it was left. So keep its last answer outside React (`useStats`, `useChallengeLists`), or hold the place of the rows that load.

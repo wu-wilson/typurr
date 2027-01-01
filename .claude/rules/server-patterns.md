@@ -10,7 +10,7 @@ paths:
 
 - One `Router` per resource in `routes/`, mounted at `/api` in `index.ts`. A handler reads the session with `sessionOf(res)`, parses its input with `parseInput`, calls a service and shapes the answer. SQL and business logic stay in `services/`.
 - Handlers are async with no try/catch. Express 5 passes a rejection to `errorHandler`.
-- A service returns an expected refusal, and the route throws it as an `HttpError`: 400 for bad input that fits its schema, 404 for what isn't the account's and 409 for what can't be done now. A `switch` over a result leaves the success after it, so `tsc` catches a missed refusal.
+- A service returns an expected refusal, and the route throws it as an `HttpError`: 400 for bad input that fits its schema, 404 for what isn't the account's and 409 for what can't be done now. Handle the success after a `switch` over the result, so `tsc` catches a missed refusal.
 - An account can be deleted after `loadSession` finds it, so a service that finds no row for it throws a public 401.
 - Only Download my data is compressed, so that years of tests still arrive within the app's `API_TIMEOUT_MS`. The other answers are small.
 

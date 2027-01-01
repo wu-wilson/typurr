@@ -155,7 +155,7 @@ Every error body has an `error` string.
 | 429 | Over a rate limit |
 | 503 | Postgres is out of reach, or a statement timed out |
 
-Every tab shares one cookie, so a change can carry `sub`, the `Me.sub` it's meant for, in case another tab has just switched accounts. A mismatch isn't a 401, which the client takes as its session ending. Without a `sub`, a change applies to the session's account, so a tab still running an older client keeps working.
+Every tab shares one cookie, so a change can carry `sub`, the `Me.sub` it's meant for, in case another tab has just switched accounts. A mismatch isn't a 401, which the client takes as its session ending. Without a `sub`, a change applies to the session's account, so a tab on an older client keeps working.
 
 An answer made with a session names its account in the `Account-Sub` header, since a read has no body to carry a `sub` and an account's id doesn't belong in a URL. The client only shows an answer to whoever it was made for, so losing the header would sign players out.
 
@@ -174,7 +174,7 @@ An answer made with a session names its account in the `Account-Sub` header, sin
 | `GET /api/shop` | | `{ cost: 100, odds: { common, rare, legendary } }` |
 | `POST /api/boxes` | `{ requestId, kind: 'starter' \| 'shop' }` | `{ cat: OwnedCat, kibble, worn }`. 409 `{ error, kibble }` when kibble is short, 409 when no starter box is left or every cat is met |
 | `POST /api/gifts/:id/claim` | `{}` | `{ gift: Gift, kibble }`, the same again for a gift already claimed. 404 for a gift that isn't the account's own or one to everyone since it was made |
-| `POST /api/challenges` | `{ clientId, words, speeds }` | `{ id }`, a link for one of the account's saved tests. Until someone answers it, asking again gives the same one with a new week. 404 when the account has no such test, and 400 when the words don't fit its kind or the speeds aren't one for each second |
+| `POST /api/challenges` | `{ clientId, words, speeds }` | `{ id }`, a link for one of the account's saved tests. Until someone answers it, asking again gives the same one with a new week. 404 when the account has no such test |
 | `GET /api/challenges` | | `ChallengeLists` |
 | `GET /api/challenges/:id` | | `Challenge`, signed out too. 404 for an unknown or malformed id and for an unanswered rematch between two other players, and 401 for an unanswered rematch opened signed out |
 | `PUT /api/challenges/:id/seen` | `{}` | 204, seen already or not. 404 when the news isn't for this account |
@@ -188,7 +188,7 @@ An answer made with a session names its account in the `Account-Sub` header, sin
 
 ### A test typed for a challenge
 
-`words` is every word the test dealt. In a words test that's exactly its length. In a time test it's at most 2,600, more than anyone can get through in a minute. Words that don't fit the test's kind, or speeds that aren't one for each second, answer 400 and save nothing, like a test that isn't plausible.
+`words` is every word the test dealt. In a words test that's exactly its length. In a time test it's at most 2,600, more than anyone can get through in a minute. Words that don't fit the test's kind, or speeds that aren't one for each second, answer 400 and save nothing.
 
 Otherwise the test saves whatever becomes of its `challenge`, and the answer says which:
 
