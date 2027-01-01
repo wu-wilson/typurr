@@ -3,6 +3,8 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { useChangeLine } from './useChangeLine';
 import { usePlayer } from '../store/player';
 
+const MAX_LENGTH = 24;
+
 const LINES = {
   refused: "That name won't work. Try just letters.",
   failed: "Your new name didn't save.",
@@ -16,6 +18,7 @@ interface Draft {
 export interface NameEditor {
   name: string | null;
   draft: string | null;
+  maxLength: number;
   refused: boolean;
   problem: string | null;
   edit: () => void;
@@ -49,7 +52,7 @@ export function useNameEditor(): NameEditor {
   const keep = (): void => {
     if (!draft) return;
     drop();
-    const next = draft.text.trim();
+    const next = Array.from(draft.text.normalize('NFC').trim()).slice(0, MAX_LENGTH).join('').trim();
     const switched = usePlayer.getState().sub !== draft.sub;
     if (switched || next === '' || next === name) return;
     let isRefused = false;
@@ -66,6 +69,8 @@ export function useNameEditor(): NameEditor {
   const keepOnLeaving = useEffectEvent(keep);
   useEffect(() => () => keepOnLeaving(), []);
 
+  const typed = draft?.text ?? '';
+  const maxLength = MAX_LENGTH + typed.length - Array.from(typed).length;
   const line = refused ? LINES.refused : LINES.failed;
-  return { name, draft: draft && draft.text, refused, problem: failed === null ? null : line, edit, type, keep, drop };
+  return { name, draft: draft && draft.text, maxLength, refused, problem: failed === null ? null : line, edit, type, keep, drop };
 }
