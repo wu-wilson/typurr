@@ -7,14 +7,11 @@ import { countKibble, loadAccount } from './users';
 import type { OwnedCat } from './cats';
 import type { ChallengeRecord } from './challengeLists';
 import type { GiftRecord } from './gifts';
-import type { Mode } from '../constants';
+import type { Account } from './users';
+import type { TestKind } from '../schemas/testInput';
 
-interface TestRecord {
+interface TestRecord extends TestKind {
   clientId: string;
-  mode: Mode;
-  length: number;
-  punctuation: boolean;
-  numbers: boolean;
   wordList: string;
   catId: string | null;
   finishedAt: Date;
@@ -36,7 +33,7 @@ interface TestRecord {
 interface AccountFile {
   format: 'typurr';
   version: 1;
-  account: { sub: string; name: string | null; email: string; chosenName: string | null; timeZone: string; createdAt: string };
+  account: Omit<Account, 'worn' | 'profile' | 'settings'>;
   tests: TestRecord[];
   cats: OwnedCat[];
   kibble: number;
@@ -52,7 +49,7 @@ const ACCOUNT_DELETE_LOCK = 1;
 
 export async function exportAccount(userId: number): Promise<AccountFile> {
   return snapshot(async () => {
-    const account = await loadAccount(userId);
+    const { worn, profile, settings, ...account } = await loadAccount(userId);
     const cats = await loadOwnedCats(userId);
     const { rows: tests } = await query<TestRecord>(
       `SELECT client_id AS "clientId", mode, length, punctuation, numbers, word_list AS "wordList", cat_id AS "catId",
@@ -68,24 +65,17 @@ export async function exportAccount(userId: number): Promise<AccountFile> {
     return {
       format: 'typurr',
       version: 1,
-      account: {
-        sub: account.sub,
-        name: account.name,
-        email: account.email,
-        chosenName: account.chosenName,
-        timeZone: account.timeZone,
-        createdAt: account.createdAt,
-      },
+      account,
       tests,
       cats: cats.map(toOwnedCat),
       kibble: await countKibble(userId),
-      worn: account.worn,
-      profile: account.profile,
+      worn,
+      profile,
       seats: cats
         .flatMap((cat) => (cat.out_slot === null ? [] : [{ id: cat.cat_id, seat: cat.out_slot }]))
         .sort((a, b) => a.seat - b.seat)
         .map((cat) => cat.id),
-      settings: account.settings,
+      settings,
       gifts: await loadReceivedGifts(userId),
       challenges: await loadChallengeRecords(userId),
     };
