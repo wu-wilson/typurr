@@ -75,7 +75,7 @@ Start with these, most of them in `components/common/`. They carry their own siz
 - Boxed fields and dropdown triggers take `.field-ring` instead, while focused or open. What focus is only sent to, like a heading, `main` or a sheet, takes `focus:no-ring`, an outline only forced colors show.
 - A chosen segment or row, or a tile that's out, is the tint with `acc-t` text, though Settings' segments are raised white. An open or waiting tile and a picked avatar take a 2px accent ring (`shadow-picked`, `shadow-ring`). Tabs just turn to ink.
 - The state lives in an attribute, like `aria-pressed`, `aria-selected`, `aria-current` or `checked`.
-- A disabled button is the wash with `ink-4` text and no outline. Let its label say why, like 20 more kibble. One that must keep focus takes `aria-disabled`, which makes `Button` drop its `onClick`.
+- A disabled button is the wash with `ink-4` text and no outline, and a busy `.lnk` is `ink-3` text with no underline. Let its label say why, like 20 more kibble. One that must keep focus takes `aria-disabled`, which brings its look and makes `Button`, but not a plain `button`, drop its `onClick`.
 - `ink-4` is under 4.5 to 1 on white, so it's never the only carrier of meaning. Wrong letters are underlined as well as red, so they read without color.
 
 ## Forced colors

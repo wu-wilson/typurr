@@ -75,13 +75,7 @@ export const ChallengeButton: React.FC<ChallengeButtonProps> = ({ result, phone 
   if (phone) {
     return (
       <>
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          aria-disabled={unsaved}
-          onClick={unsaved ? undefined : () => setOpen(true)}
-          className={`min-h-11 ${unsaved ? 'font-medium text-ink-3' : 'lnk'}`}
-        >
+        <button type="button" aria-haspopup="dialog" aria-disabled={unsaved} onClick={unsaved ? undefined : () => setOpen(true)} className="lnk min-h-11">
           {LABEL}
         </button>
         <Sheet open={open} onClose={close} title={LABEL}>

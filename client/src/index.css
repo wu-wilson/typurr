@@ -448,6 +448,10 @@
     }
   }
 
+  .lnk[aria-disabled='true'] {
+    @apply text-ink-3 no-underline;
+  }
+
   .tip {
     @apply absolute z-tip rounded bg-ink px-2.5 py-2 text-caption text-white shadow-pop;
   }
