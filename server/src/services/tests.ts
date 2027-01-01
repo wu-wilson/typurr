@@ -14,7 +14,7 @@ import type { AnswerInput, RematchInput } from '../schemas/testBody';
 import type { TestInput } from '../schemas/testInput';
 
 interface TestResult extends TypingResults {
-  status: 'saved' | 'refused' | 'duplicate';
+  status: 'saved' | 'duplicate';
   earnSlot: number | null;
   best: boolean;
 }
@@ -25,8 +25,6 @@ interface SaveAnswer {
   earnsLeftToday: number;
   challenge: SettledChallenge | null;
 }
-
-const REFUSED: TestResult = { status: 'refused', wpm: 0, raw: 0, accuracy: 0, earnSlot: null, best: false };
 
 async function findSavedTest(userId: number, clientId: string): Promise<TestResult | null> {
   const { rows } = await query<{
@@ -101,12 +99,12 @@ async function insertTest(
   return rows[0].was_best;
 }
 
-async function saveNew(userId: number, input: TestInput, user: LockedUser): Promise<TestResult> {
+async function saveNew(userId: number, input: TestInput, user: LockedUser): Promise<TestResult | null> {
   const results = computeResults(input);
   const implausibility = findImplausibility(input, results);
   if (implausibility !== null) {
     console.warn(`Test refused for account ${userId}: ${implausibility}`);
-    return REFUSED;
+    return null;
   }
   const earnSlot = user.wornCatId === null ? null : firstFree(await slotsUsedToday(userId), EARNING_TESTS_PER_DAY);
   const best = await insertTest(userId, input, results, user.wornCatId, earnSlot);
@@ -121,18 +119,16 @@ export async function saveTest(
   userId: number,
   input: TestInput,
   challenge?: AnswerInput | RematchInput,
-): Promise<SaveAnswer> {
+): Promise<SaveAnswer | null> {
   return transaction(async () => {
     const user = await lockUser(userId);
     const result = (await findSavedTest(userId, input.clientId)) ?? (await saveNew(userId, input, user));
+    if (!result) return null;
     return {
       result,
       kibble: await countKibble(userId),
       earnsLeftToday: await earnsLeftToday(userId),
-      challenge:
-        challenge === undefined || result.status === 'refused'
-          ? null
-          : await settleChallenge(userId, input.clientId, challenge, result.status === 'duplicate'),
+      challenge: challenge ? await settleChallenge(userId, input.clientId, challenge, result.status === 'duplicate') : null,
     };
   });
 }
