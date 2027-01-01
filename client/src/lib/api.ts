@@ -40,7 +40,6 @@ export function mayHaveLanded(err: unknown): boolean {
 }
 
 function isTimeout(err: unknown): boolean {
-  // Safari calls every timeout an `AbortError`, and so do Chrome and Firefox once the body has started.
   return err instanceof DOMException && ['TimeoutError', 'AbortError'].includes(err.name);
 }
 
