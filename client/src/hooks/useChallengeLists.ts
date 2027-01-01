@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
+import { useAccountRead } from './useAccountRead';
 import { useToday } from './useToday';
-import { readAccount, usePlayer } from '../store/player';
-
-import { toUserMessage } from '../lib/api';
+import { usePlayer } from '../store/player';
 
 import type { ChallengeLists, DoneChallenge, FinishedChallenge, ListedChallenge, SettledChallenge } from '../types/challenge';
 
@@ -12,12 +11,9 @@ interface KeptLists {
   lists: ChallengeLists;
 }
 
-interface ListsLoad {
+interface UseChallengeListsResult {
   lists: ChallengeLists | null;
   error: string | null;
-}
-
-interface UseChallengeListsResult extends ListsLoad {
   retry: () => void;
 }
 
@@ -44,28 +40,12 @@ export function useChallengeLists(): UseChallengeListsResult {
   const sub = usePlayer((state) => state.sub);
   const challengeNews = usePlayer((state) => state.challengeNews);
   const today = useToday();
-  const [load, setLoad] = useState<ListsLoad>(() => ({ lists: kept?.sub === sub ? kept.lists : null, error: null }));
-  const [attempt, setAttempt] = useState(0);
+  const [lists, setLists] = useState(() => (kept?.sub === sub ? kept.lists : null));
+  const { error, retry } = useAccountRead<ChallengeLists>('/api/challenges', [challengeNews, today], "Your challenges didn't load.", (answer) => {
+    kept = answer && { sub, lists: answer };
+    if (answer) usePlayer.getState().countTurns(sub, answer.yourTurn.length);
+    setLists(answer);
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoad((current) => ({ ...current, error: null }));
-    readAccount<ChallengeLists>('/api/challenges')
-      .then((lists) => {
-        if (cancelled) return;
-        kept = { sub, lists };
-        usePlayer.getState().countTurns(sub, lists.yourTurn.length);
-        setLoad({ lists, error: null });
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        kept = null;
-        setLoad({ lists: null, error: toUserMessage(err, "Your challenges didn't load.") });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [sub, challengeNews, today, attempt]);
-
-  return { ...load, retry: () => setAttempt((count) => count + 1) };
+  return { lists, error, retry };
 }
