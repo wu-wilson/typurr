@@ -34,8 +34,7 @@ paths:
 - Guard each loading effect against a stale response with a `cancelled` flag its cleanup sets.
 - An answer kept outside React goes under the `sub` it was asked for, since another account can land before the cleanup runs. That isn't enough, so clear it when `sub` changes too: an account deleted and made again has the same one.
 - Load again when what an answer follows changes, like `testCount` or the local day (`useToday`).
-- Keep the last answer while the next one loads, and drop it when a load fails.
-- Two kinds go sooner. One the account has already made wrong goes at once, like the shop's count of cats left once a cat is met. One that may no longer fit goes once the load is slow, like Stats' numbers for another range.
+- Keep the last answer while the next one loads, and drop it when a load fails. One that may no longer fit goes sooner, once the load is slow, like Stats' numbers for another range.
 - Back's scroll is cut short when a page opens shorter than it was left. So keep its last answer outside React (`useStats`, `useChallengeLists`), or hold the place of the rows that load.
 - Put those rows last, as `CatFacts` does, so a failed load's line takes their place and moves nothing else.
 - `LoadingLine` waits `LOADING_DELAY_MS`, so a fast load never flashes it. An error shows at once with a way to retry, in words from `toUserMessage`, never a status or a URL.

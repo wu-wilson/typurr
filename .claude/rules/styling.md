@@ -47,6 +47,7 @@ Start with these, most of them in `components/common/`. They carry their own siz
 | A few words on hover, focus or a tap | `Tooltip`, or `.tip` on an element of your own |
 | What happened, beside what it's about | `Message`, or `Notices` for the page's own |
 | A page with one thing to say | `PageState` |
+| A titled group of rows | `Section` |
 | A speed chart | `ChartPlot` |
 | A box or a gift opening | `RevealShell` |
 

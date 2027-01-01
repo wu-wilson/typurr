@@ -9,9 +9,9 @@ import { ProfileHeader } from './ProfileHeader';
 import { ProfilePicker } from './ProfilePicker';
 import { Button } from '../common/Button';
 import { PageLayout } from '../common/PageLayout';
+import { Section } from '../common/Section';
 import { Notices } from '../Notices/Notices';
 import { SettingRow } from '../Settings/SettingRow';
-import { SettingsSection } from '../Settings/SettingsSection';
 import { SignInPage } from '../SignIn/SignInPage';
 
 import { usePlayer } from '../../store/player';
@@ -32,10 +32,10 @@ const AccountPage: React.FC = () => {
       <div className="max-md:pt-5 md:mt-6 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-12">
         <ProfileHeader />
         <div className="min-w-0 max-md:mt-6">
-          <SettingsSection id="account-picture" title="Profile picture">
+          <Section id="account-picture" title="Profile picture">
             <ProfilePicker />
-          </SettingsSection>
-          <SettingsSection id="account-data" title="Your data">
+          </Section>
+          <Section id="account-data" title="Your data">
             <AccountCounts />
             <DownloadRow />
             <SettingRow title="Sign out">
@@ -43,10 +43,10 @@ const AccountPage: React.FC = () => {
                 Sign out
               </Button>
             </SettingRow>
-          </SettingsSection>
-          <SettingsSection id="account-leaving" title="Leaving">
+          </Section>
+          <Section id="account-leaving" title="Leaving">
             <DeleteAccount />
-          </SettingsSection>
+          </Section>
           <Link to="/about" className="lnk tap relative text-small">
             Privacy and terms
           </Link>
