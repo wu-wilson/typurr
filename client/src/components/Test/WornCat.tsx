@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React from 'react';
 
 import { NARROW_EDGE_QUERY } from './Shelf';
 import { CatPerch } from '../common/CatPerch';
@@ -25,7 +25,7 @@ interface WornCatProps {
   canStroll: boolean;
 }
 
-const WornCatView: React.FC<WornCatProps> = ({ asleep, canStroll }) => {
+export const WornCat: React.FC<WornCatProps> = ({ asleep, canStroll }) => {
   const worn = usePlayer((state) => state.worn);
   const scale = usePerchScale();
   const phone = useBreakpoint() === 'phone';
@@ -47,5 +47,3 @@ const WornCatView: React.FC<WornCatProps> = ({ asleep, canStroll }) => {
     </CatPerch>
   );
 };
-
-export const WornCat = memo(WornCatView);

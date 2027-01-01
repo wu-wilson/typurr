@@ -18,14 +18,14 @@ paths:
 - An action that sends later than its press first checks that `sub` is still the one pressed on, as `useWear` does after its wipe. Otherwise it lands on whoever signed in meanwhile.
 - A store action that resolves as `stale` outlived its session, so say nothing, except for a test, which wasn't saved.
 - Read unsaved tests through `unsavedHere` and a waiting rematch through `useRematch`. Both outlive a sign in or out, so straight from the store they can be another account's.
-- Key a signed in page with state of its own by `sub` (`<StatsPage key={sub} />`), so an account that lands from another tab gets it fresh. Type and a challenge's page have no such key, since a test or its result outlives a sign in or out.
+- A page that needs an account goes through `SignedIn`, which keys it by `sub` so the next account to land gets it fresh. Type and a challenge's page have no such key, since a test or its result outlives a sign in or out.
 - Seats are in the order the cafe draws them, so send a cat home with `seatsWithout` or `seatsSwapped`, never a plain `filter`.
 
 ## State
 
 - Derive what you can from the store and props. `useState` is for the rest, like a picked chart point or what a data hook loaded.
 - An effect reads the latest props or state through `useEffectEvent`, never a ref kept for it. A ref can still hold what a press or a request reads, what has to be current before the next render, or a value to compare with a later one.
-- Memoize only when a dependency array, a `memo` component or a ref needs the same value, or the work is costly.
+- Memoize only when a dependency array or a ref needs the same value, or the work is costly. To save redraws, subscribe lower down first, as `TypingInput` and `TypingArea` do to `keystrokes`.
 - State that a few components share is a store beside its hook that resets when `sub` changes, like `useCafeView`.
 
 ## Loading data
@@ -44,7 +44,7 @@ paths:
 - `App` shows no route until `GET /api/me` says who's here, so a screen never handles an unknown `auth`.
 - A route change moves focus to `main`, unless the screen placed it, and reads out `PageLayout`'s `title`. The browser's tab reads Typurr on every screen.
 - A screen opens at its top, unless Back puts it where it was left. Pass `PageLayout` a `view` when the content changes with no route change, so each view does too.
-- A screen that needs an account renders `SignInPage` for a guest. A Sign in elsewhere calls `useUi().openSignIn` and carries `data-sign-in`, so pressing it leaves desktop's open menu open.
+- A Sign in outside `SignInPage` calls `useUi().openSignIn` and carries `data-sign-in`, so pressing it leaves desktop's open menu open.
 - A new page has to ask for its message, with `PageLayout`'s `showNotices` or a `Notices` of its own.
 - One `ErrorBoundary` wraps the routes, so a screen that throws keeps its header and any link recovers. Another wraps the app, for when the header or the shell throws.
 - `Broken` can't trust anything that may have broken. So it reads no store, router or worn look, its cat is a still image, and both its ways out load the page afresh.
