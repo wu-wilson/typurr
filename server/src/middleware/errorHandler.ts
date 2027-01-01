@@ -1,5 +1,6 @@
 import { describeError } from '../lib/describeError';
 import { describeWithStack } from '../lib/describeWithStack';
+import { HttpError } from '../lib/httpError';
 
 import type { NextFunction, Request, Response } from 'express';
 
@@ -7,7 +8,7 @@ export function errorHandler(thrown: unknown, _req: Request, res: Response, _nex
   const err = thrown instanceof Error ? thrown : new Error(describeError(thrown));
   const raw = 'status' in err ? err.status : undefined;
   const status = typeof raw === 'number' && Number.isInteger(raw) && raw >= 400 && raw <= 599 ? raw : 500;
-  const isPublic = 'isPublic' in err && err.isPublic === true;
+  const isPublic = err instanceof HttpError;
   const type = 'type' in err && typeof err.type === 'string' ? err.type : err.name;
 
   if (isPublic && status >= 500) {

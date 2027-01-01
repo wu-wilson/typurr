@@ -33,7 +33,7 @@ paths:
 
 ## Errors and logging
 
-- Never leak a raw error. `errorHandler` sends `err.message` only when the error has `isPublic: true` (`HttpError`, `DatabaseUnavailableError`).
+- Never leak a raw error. `errorHandler` sends `err.message` only for a public error, meaning an `HttpError` (`DatabaseUnavailableError` extends it).
 - Log outcomes by account id (`Signed in: account 12`), never a name, email, `sub`, token, body or header. `parseInput` logs only each issue's path and code.
 - Never log an error object, since body-parser hangs the raw body on its errors and Google's library the request. Use `describeError`, or `describeWithStack` for an unexpected one.
 - Log a 4xx that isn't public by its status and type alone, as `errorHandler` does. The message of a JSON error quotes the body.
