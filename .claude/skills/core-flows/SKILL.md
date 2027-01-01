@@ -11,7 +11,7 @@ Play each flow at a phone's width, a desktop's and past 1920px, with Reduce moti
 
 Only use a local test database, never a live one. Run `createdb typurr_check`, then `DATABASE_URL=postgresql://localhost:5432/typurr_check ./launch.sh`, and `dropdb typurr_check` once you're done.
 
-Signing in with Google for real needs the client README describes. Everywhere else, sign in by hand:
+Signing in with Google for real needs the Google OAuth client that README sets up. Everywhere else, sign in by hand:
 
 1. Clear the site's cookies, since a page can't replace one the server has renewed.
 2. Run this in `psql typurr_check`. Change `check` for another account.
@@ -55,29 +55,31 @@ new BroadcastChannel('typurr').postMessage({ kind: 'signInDone', sub: 'check' })
 - Finish a test signed in. The result shows at once, and New best only after a faster test in the same combination.
 - Block `/api/tests` and finish one. Try again shows on the result, or in the page's message after Next test, and saves it once.
 - Do that again, but sign out and back in without a reload before Try again. It still saves once.
-- Finish 10 words in under a second, by script. The result says it didn't add up.
+- Start a 10 word test and paste `document.execCommand('insertText', false, document.querySelector('#typing-words').textContent)` into the console. The result says it didn't add up.
 
 ## Stats and practice
 
 - Switch the combination and the range. Every number follows.
-- Miss a few letters twice. Up to five are listed from the first test, and the key map shades from the fifth.
+- Miss a few letters twice. Up to five are listed from the first test, and the key map shades from the fifth in that combination.
 - Press Practice these keys. The test deals those letters, earns nothing and never reaches Stats. Tab, Same words and other pages keep it going.
 - Press Back to normal tests. The next test saves and earns again.
 
 ## Kibble and boxes
 
-- Finish a test before the first cat. It saves but earns nothing.
-- Open the three starter boxes. Each repaints the page in its cat's look, the first cat is worn at once, and picking who sits with you ends on the test.
-- Finish six tests. The first five earn 20 kibble each, and the line names the daily limit from the fifth on.
-- Add two gifts and press Open. They play oldest first, and a press shows a card whole, then moves on. The last flies to the header's kibble.
-- Block `/api/gifts` and open one. It's still yours, with Try again.
-- Open the shop with too little kibble. It says how much more a box takes.
-- Buy a box. It holds a cat you haven't met, and offers to wear the new look or keep yours.
-- Do it all with Sound on, then off. Boxes, cats and gifts are heard, then silent.
+Sign in as a new account, and go in order.
+
+1. Finish a test. It saves but earns nothing, since there's no cat yet.
+2. Open the three starter boxes. Each repaints the page in its cat's look, the first cat is worn at once, and picking who sits with you ends on the test.
+3. Finish a test. It earns 20 kibble, and the shop says how much more a box takes.
+4. Finish five more. The first four earn 20 each. The line names the daily limit on the fourth, and the last earns nothing.
+5. Buy a box. It holds a cat you haven't met, and offers to wear the new look or keep yours.
+6. Add two gifts, block `/api/gifts` and press Open. The gift is still yours, with Try again.
+7. Unblock it and press Try again. They play oldest first, and a press shows a card whole, then moves on. The last flies to the header's kibble.
+8. Buy a box and open another gift with Sound on, then again with it off. They're heard, then silent.
 
 ## Cats and settings
 
-- Choose who's out with nine cats. The cafe seats eight, and the ninth waits until you untick one.
+- Buy boxes until you have nine cats, then choose who's out. The cafe seats eight, and the ninth waits until you untick one.
 - Wear a cat, then change the profile cat, who's out and a setting. Each shows at once. With `/api/me` blocked, each goes back with a line that says so.
 - Press Reset test settings, then Undo. All of them change, or with `/api/me` blocked, none do.
 - Change Reduce motion and Sound, then sign out. Both stay on this device.
@@ -91,7 +93,7 @@ Use two browser profiles, signed in as Robin and Sam.
 3. As Sam, open the link. It asks if you can beat Robin's speed. A restart, a pause or a test left alone keeps the same words.
 4. Finish. It shows who won, both sides and both speeds, and says Sent to Robin. Use Change name, and it says as Sam too.
 5. As Robin, reload. A message says Sam finished. See who won opens the result, and the message doesn't come back.
-6. Press Rematch. New words of the same kind last through Tab and other pages. Finish, and it says Sent to Sam. The next test is a normal one.
+6. Press Rematch. It deals new words of the same kind. Tab and other pages keep the rematch, with new words each time. Finish, and it says Sent to Sam. The next test is a normal one.
 7. As Sam, reload. A message says Robin wants a rematch, and the account menu says Your turn. Press Start and finish. The result adds the score so far.
 8. Press Rematch as both, then finish as both. The second is told the other's came first, with Start, and their test still counts.
 
@@ -109,7 +111,7 @@ Then try what can go wrong:
 
 ## Sessions and failures
 
-- Block `/api/stats`, `/api/shop`, `/api/cats` and `/api/challenges` in turn, and open their pages. Each says so, with Try again.
+- Block `/api/stats`, `/api/shop`, `/api/cats` and `/api/challenges` in turn. Stats, Shop, a cat's page and Challenges each say so, with Try again.
 - Cause a 401, then change something. The page lands signed out and says so. A test that meets one says it wasn't saved.
 - Sign in as another account in the same page, then change something or press Download my data. It lands on that account and says so, with nothing changed on either and no file saved.
 

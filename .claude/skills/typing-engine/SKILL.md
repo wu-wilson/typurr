@@ -102,10 +102,10 @@ The limits are in `constants.ts` on the server and `constants/typing.ts` on the 
 
 ### Typing
 
-- A letter reaches the test even from a focused link, button or checkbox, which keeps only Space and Enter. An open list, the challenge panel, a sheet or a reveal keeps every key (`reachesPage`).
+- A letter reaches the test even from a focused link, button or checkbox, which keeps only Space, Enter and Tab. An open list, the challenge panel, a sheet or a reveal keeps every key (`reachesPage`).
 - The first character other than a space starts the test.
 - Every kind of space types a plain one, like the no-break space of Option and Space on a Mac.
-- A paste types nothing. Neither does a control, a combining mark or a character longer than one UTF-16 unit, like most emoji.
+- A paste types nothing. Neither does a control character, a combining mark, or a character longer than one UTF-16 unit, like most emoji.
 - Letters go at the word's end wherever the caret is, since a swipe along a phone's space bar moves it.
 - Backspace steps back only into a word with a mistake in it. With Ctrl or Alt it clears the whole word.
 - A key an input method takes is left to it (`isInputMethodKey`), like the Tab or Enter that picks a word or the Esc that drops it.
@@ -122,7 +122,7 @@ The limits are in `constants.ts` on the server and `constants/typing.ts` on the 
 
 | Key | What it does |
 |---|---|
-| Tab | With Quick restart on, restarts from the input, a pause, a result or a test left alone. With it off, pauses a running test before focus moves, so focus can land on Start over. |
+| Tab | With Quick restart on, restarts from the input, a pause, a result or a test left alone, unless a control has focus. With it off, pauses a running test before focus moves, so focus can land on Start over. |
 | Enter | Starts the next test from a result or a test left alone, unless a control has focus. |
 | Esc | Closes whatever opened last. With nothing open it goes to Settings, dropping a test in progress, and from Settings it goes back. |
 
