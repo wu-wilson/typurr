@@ -29,7 +29,7 @@ interface Standing {
 
 export type Challenge =
   | { status: 'open'; id: string; kind: TestKind; words: string[]; rematch: boolean; them: Side }
-  | { status: 'waiting'; id: string }
+  | { status: 'waiting' | 'own'; id: string }
   | ({ status: 'done'; id: string; kind: TestKind; you: Side; them: Side; unseen: boolean } & Standing)
   | ({ status: 'taken' | 'expired'; id: string } & Player);
 
@@ -178,15 +178,17 @@ async function answerChallenge(
   { id, speeds }: AnswerInput,
   retry: boolean,
 ): Promise<Challenge | null> {
-  const { rows } = await query(
-    `SELECT 1 FROM ${OF_THE_SAME_KIND}
-      WHERE c.id = $3 AND c.challenger_id <> $1 AND (NOT (${OPEN_REMATCH}) OR c.opponent_id = $1)`,
+  const { rows } = await query<{ own: boolean }>(
+    `SELECT c.challenger_id = $1 AS own FROM ${OF_THE_SAME_KIND}
+      WHERE c.id = $3 AND (NOT (${OPEN_REMATCH}) OR $1 IN (c.challenger_id, c.opponent_id))`,
     [userId, clientId, id],
   );
-  if (rows.length === 0) {
+  const asked = rows.at(0);
+  if (!asked) {
     console.warn(`Answer ignored for account ${userId}: no challenge of that kind for it to answer`);
     return null;
   }
+  if (asked.own) return { status: 'own', id };
   if (!retry) {
     await query(
       `UPDATE challenges c SET opponent_id = $1, opponent_test = $2, opponent_speeds = $4, seen = false, answered_at = now()

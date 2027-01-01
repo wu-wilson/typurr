@@ -41,7 +41,7 @@ interface ClosedChallenge {
   catId: string | null;
 }
 
-export type Challenge = OpenChallenge | DoneChallenge | { status: 'waiting'; id: string } | ClosedChallenge;
+export type Challenge = OpenChallenge | DoneChallenge | { status: 'waiting' | 'own'; id: string } | ClosedChallenge;
 
 export interface ListedChallenge {
   id: string;

@@ -33,7 +33,7 @@ function toFinished({ id, you, them }: DoneChallenge): FinishedChallenge {
 
 export function moveOnceClosed(challenge: Challenge): void {
   const { id, status } = challenge;
-  if (!kept || status === 'open' || status === 'waiting') return;
+  if (!kept || status === 'open' || status === 'waiting' || status === 'own') return;
   const { yourTurn, waiting, finished } = kept.lists;
   const isAnother = (listed: ListedChallenge): boolean => listed.id !== id;
   if ([...yourTurn, ...waiting].every(isAnother)) return;

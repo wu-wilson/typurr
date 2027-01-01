@@ -16,11 +16,10 @@ import type { OpenChallenge } from '../../types/challenge';
 
 interface ChallengeTestProps {
   challenge: OpenChallenge;
-  own: boolean;
   insteadOfReady: React.ReactNode;
 }
 
-export const ChallengeTest: React.FC<ChallengeTestProps> = ({ challenge, own, insteadOfReady }) => {
+export const ChallengeTest: React.FC<ChallengeTestProps> = ({ challenge, insteadOfReady }) => {
   const test = useTypingTest(challenge);
   useMarkSeen(challenge.rematch ? challenge.id : null);
   const sub = usePlayer((state) => state.sub);
@@ -34,7 +33,7 @@ export const ChallengeTest: React.FC<ChallengeTestProps> = ({ challenge, own, in
   }, [challenge, endRematch]);
 
   if (insteadOfReady && phase === 'ready') return insteadOfReady;
-  const outcome = result && outcomeOf(result, sub, own);
+  const outcome = result && outcomeOf(result, sub);
 
   return (
     <TestPage name="Challenge" test={test} outcome={outcome} shown view={result ? 'results' : 'test'}>

@@ -89,6 +89,7 @@ interface Side {                          // one player's half of a challenge
 type Challenge =
   | { status: 'open'; id: string; kind: TestKind; words: string[]; rematch: boolean; them: Side }   // for the visitor to type
   | { status: 'waiting'; id: string }     // their own, not answered yet
+  | { status: 'own'; id: string }         // their own, only ever as a test's answer, below
   | { status: 'done'; id: string; kind: TestKind; you: Side; them: Side;   // answered, for its two players
       unseen: boolean;                                       // true until the challenger has opened it, never for the one who answered
       wins: { you: number; them: number } | null;            // between the two up to this one, null on their first
@@ -173,7 +174,8 @@ A test saves whatever becomes of its `challenge`, which the answer gives back as
 - `waiting` for a rematch sent, or for the one already waiting for that player.
 - `open` when the other player's rematch came first, for the account to type.
 - `taken` or `expired` when it closed meanwhile.
-- `null` without one, when the test was refused, or when the test can't go with it: the challenge is gone, the account's own, another player's or of another kind, or the rematch follows one that isn't finished.
+- `own` when the account sent it itself, closed or not.
+- `null` without one, when the test was refused, or when the test can't go with it: the challenge is gone, another player's or of another kind, or the rematch follows one that isn't finished.
 
 Unless it was `null`, a retry gets the same status and id again, whatever has been sent or answered since, and `null` once that challenge is gone. The exception is a test that was too late for a link, which hears how the link ended if it got a new week and then an answer. Speeds that aren't one for each second, or words that don't fit the test's kind, answer 400 and save nothing.
 
