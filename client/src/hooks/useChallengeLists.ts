@@ -5,7 +5,7 @@ import { readAccount, usePlayer } from '../store/player';
 
 import { toUserMessage } from '../lib/api';
 
-import type { Challenge, ChallengeLists, DoneChallenge, FinishedChallenge, ListedChallenge } from '../types/challenge';
+import type { ChallengeLists, DoneChallenge, FinishedChallenge, ListedChallenge, SettledChallenge } from '../types/challenge';
 
 interface KeptLists {
   sub: string | null;
@@ -31,9 +31,9 @@ function toFinished({ id, you, them }: DoneChallenge): FinishedChallenge {
   return { id, name: them.name, catId: them.catId, wpm: { you: you.wpm, them: them.wpm } };
 }
 
-export function moveOnceClosed(challenge: Challenge): void {
+export function moveOnceClosed(challenge: SettledChallenge): void {
   const { id, status } = challenge;
-  if (!kept || status === 'open' || status === 'waiting') return;
+  if (!kept || status === 'open' || status === 'waiting' || status === 'own') return;
   const { yourTurn, waiting, finished } = kept.lists;
   const isAnother = (listed: ListedChallenge): boolean => listed.id !== id;
   if ([...yourTurn, ...waiting].every(isAnother)) return;

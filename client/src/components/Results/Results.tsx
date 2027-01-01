@@ -38,6 +38,7 @@ export const Results: React.FC<ResultsProps> = ({ result, outcome = null, rematc
   const { input, finishedAt, save } = result;
   const { wpm, accuracy } = outcome?.challenge.you ?? numbersOf(result);
   const { news } = view;
+  const best = view.best && outcome?.note !== 'earlier';
   const guest = news?.kind === 'guest';
   const showGuestNote = usePlayer((state) => guest && state.notice === null);
   const lineSaysSignedOut = news?.kind === 'unsaved' && news.reason === 'signedOut';
@@ -59,8 +60,8 @@ export const Results: React.FC<ResultsProps> = ({ result, outcome = null, rematc
         challenge={challenge}
         settled={!saving}
         scoreComing={saving && result.challenge?.rematch}
-        best={view.best}
-        newBest={<NewBest result={result} best={view.best} className="max-md:mt-2" />}
+        best={best}
+        newBest={<NewBest result={result} best={best} className="max-md:mt-2" />}
       />
     );
     note = answerNote && <AnswerStrip note={answerNote} challenge={challenge} />;
@@ -70,7 +71,7 @@ export const Results: React.FC<ResultsProps> = ({ result, outcome = null, rematc
 
   return (
     <ResultLayout
-      image={{ wpm, accuracy, kind: input, best: view.best, catId: worn, finishedAt }}
+      image={{ wpm, accuracy, kind: input, best, catId: worn, finishedAt }}
       catPerched={outcome !== null || worn !== null}
       headingRef={headingRef}
       note={note}

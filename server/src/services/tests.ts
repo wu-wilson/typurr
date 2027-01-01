@@ -7,7 +7,7 @@ import { computeResults, findImplausibility, round2 } from '../lib/typing';
 
 import { EARNING_TESTS_PER_DAY } from '../constants';
 
-import type { Challenge } from './challenges';
+import type { SettledChallenge } from './challenges';
 import type { LockedUser } from './users';
 import type { TypingResults } from '../lib/typing';
 import type { AnswerInput, RematchInput } from '../schemas/testBody';
@@ -23,7 +23,7 @@ interface SaveAnswer {
   result: TestResult;
   kibble: number;
   earnsLeftToday: number;
-  challenge: Challenge | null;
+  challenge: SettledChallenge | null;
 }
 
 interface Earning {

@@ -15,12 +15,13 @@ import type { Side } from '../../types/challenge';
 interface SideCatProps {
   side: Side;
   cheers: boolean | null;
+  previousBest?: number | null;
   phone: boolean;
 }
 
-export const SideCat: React.FC<SideCatProps> = ({ side: { catId, wpm, accuracy }, cheers, phone }) => {
+export const SideCat: React.FC<SideCatProps> = ({ side: { catId, wpm, accuracy }, cheers, previousBest = null, phone }) => {
   const scale = usePerchScale();
-  const reaction = reactionFor({ name: catId && catName(catId), best: cheers, wpm, accuracy, previousBest: null });
+  const reaction = reactionFor({ name: catId && catName(catId), best: cheers, wpm, accuracy, previousBest });
 
   return (
     <div className="flex min-w-0 items-end gap-3.5 pl-4 md:pl-7">

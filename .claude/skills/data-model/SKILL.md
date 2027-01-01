@@ -95,6 +95,8 @@ type Challenge =
       rematch: { id: string; turn: 'you' | 'them' } | null } // the one open between the two now, and who types it
   | { status: 'taken' | 'expired'; id: string; name: string | null; catId: string | null };   // the challenger's. taken is for anyone but its players
 
+type SettledChallenge = Challenge | { status: 'own'; id: string };
+
 type TestChallenge =                      // what a test was typed for, sent and saved with it
   | { id: string; speeds: number[] }      // answers a challenge
   | { rematchOf: string; words: string[]; speeds: number[] };   // sends the other player of a finished one a rematch
@@ -133,7 +135,7 @@ Any change can carry `sub: string` beside the fields below, the `Me.sub` of the 
 | `GET /api/auth/google/callback?code&state` | | Google's answer. Signs in and sets the session cookie, then a 303 to the app's `signed-in.html#ok=` and the account's `sub`, or `#error` on any failure |
 | `POST /api/auth/sign-out` | `{}` | 204 and clears the cookie, even with no session |
 | `GET /api/me` | | `Me`, or 401 |
-| `POST /api/tests` | `{ test: TestInput, timeZone, challenge?: TestChallenge }` | `{ result: ServerResult, kibble, earnsLeftToday, challenge: Challenge \| null }`, below. A refused test answers 200 with `status: 'refused'` |
+| `POST /api/tests` | `{ test: TestInput, timeZone, challenge?: TestChallenge }` | `{ result: ServerResult, kibble, earnsLeftToday, challenge: SettledChallenge \| null }`, below. A refused test answers 200 with `status: 'refused'` |
 | `GET /api/stats?mode&length&punctuation&numbers&range` | | `Stats`, below |
 | `GET /api/cats/:id` | | `{ testsTogether, bestTogether }`, 404 for any id the account hasn't met, a malformed one included |
 | `GET /api/shop` | | `{ cost: 100, odds: { common, rare, legendary }, left: { common, rare, legendary } }` |
@@ -173,7 +175,8 @@ A test saves whatever becomes of its `challenge`, which the answer gives back as
 - `waiting` for a rematch sent, or for the one already waiting for that player.
 - `open` when the other player's rematch came first, for the account to type.
 - `taken` or `expired` when it closed meanwhile.
-- `null` without one, when the test was refused, or when the test can't go with it: the challenge is gone, the account's own, another player's or of another kind, or the rematch follows one that isn't finished.
+- `own` when the account sent it itself, closed or not.
+- `null` without one, when the test was refused, or when the test can't go with it: the challenge is gone, another player's or of another kind, or the rematch follows one that isn't finished.
 
 Unless it was `null`, a retry gets the same status and id again, whatever has been sent or answered since, and `null` once that challenge is gone. The exception is a test that was too late for a link, which hears how the link ended if it got a new week and then an answer. Speeds that aren't one for each second, or words that don't fit the test's kind, answer 400 and save nothing.
 

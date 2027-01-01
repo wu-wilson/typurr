@@ -43,6 +43,8 @@ interface ClosedChallenge {
 
 export type Challenge = OpenChallenge | DoneChallenge | { status: 'waiting'; id: string } | ClosedChallenge;
 
+export type SettledChallenge = Challenge | { status: 'own'; id: string };
+
 export interface ListedChallenge {
   id: string;
   name: string | null;

@@ -15,13 +15,13 @@ import type { FinishedTest } from '../components/Test/engine';
 import type { Run } from '../components/Test/run';
 import type { SpeedPoint } from '../components/Test/speed';
 import type { TestNumbers } from '../lib/typing';
-import type { Challenge, ChallengeAnswer, OpenChallenge, Rematch } from '../types/challenge';
+import type { ChallengeAnswer, OpenChallenge, Rematch, SettledChallenge } from '../types/challenge';
 import type { PlayerState, SavedTest, SaveOutcome } from '../types/player';
 import type { TestInput } from '../types/test';
 
 type SaveState =
   | { status: 'saving'; likely: SavedTest }
-  | { status: 'saved'; saved: SavedTest; challenge: Challenge | null }
+  | { status: 'saved'; saved: SavedTest; challenge: SettledChallenge | null }
   | { status: 'refused' }
   | { status: 'failed'; retrying: boolean }
   | { status: 'signedOut' }
