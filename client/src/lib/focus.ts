@@ -1,12 +1,14 @@
 import { zoomedIn } from './geometry';
 
+const PRESSED = 'a[href], button, input[type="checkbox"]';
+
 const CONTROLS = 'a[href], button, input, select, textarea, summary, [contenteditable="true"], [role="button"], [role="switch"], [tabindex]:not([tabindex="-1"])';
 
 export function appInert(): boolean {
   return document.getElementById('root')?.inert === true;
 }
 
-export function keepsKeys(element: Element | null): boolean {
+function keepsKeys(element: Element | null): boolean {
   if (appInert()) return true;
   return element !== null && element.matches(CONTROLS);
 }
@@ -18,6 +20,13 @@ export function isCharacterKey(event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'a
 export function isInputMethodKey(event: Pick<KeyboardEvent, 'isComposing' | 'keyCode'>): boolean {
   // Safari sends the key that ends a composition once it's over, and only this code still marks it.
   return event.isComposing || event.keyCode === 229;
+}
+
+export function reachesPage(event: KeyboardEvent): boolean {
+  const focused = document.activeElement;
+  const isLetterOnControl = isCharacterKey(event) && event.key !== ' ' && focused?.matches(PRESSED);
+  const kept = isLetterOnControl ? appInert() : keepsKeys(focused);
+  return !event.defaultPrevented && !isInputMethodKey(event) && !kept;
 }
 
 export function isFocusLost(): boolean {

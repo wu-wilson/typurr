@@ -24,12 +24,13 @@ export const ShelfMessage: React.FC<ShelfMessageProps> = ({ title, children, hea
 
 interface ShelfProps {
   art?: React.ReactNode;
+  artAtStart?: boolean;
   note?: React.ReactNode;
   children?: React.ReactNode;
   actions?: React.ReactNode;
 }
 
-export const Shelf: React.FC<ShelfProps> = ({ art, note, children, actions }) => {
+export const Shelf: React.FC<ShelfProps> = ({ art, artAtStart = false, note, children, actions }) => {
   const phone = useBreakpoint() === 'phone';
   const catPerched = usePlayer((state) => state.worn !== null);
   const narrow = useMediaQuery(NARROW_EDGE_QUERY);
@@ -49,7 +50,7 @@ export const Shelf: React.FC<ShelfProps> = ({ art, note, children, actions }) =>
             {actions && <div className="mt-4 flex w-full flex-col items-center gap-2 text-label text-ink-3">{actions}</div>}
           </div>
         )}
-        <div className={`flex min-h-[76px] items-end ${catPerched ? `justify-start ${narrow ? 'pl-2' : 'pl-4'}` : 'justify-center'}`}>
+        <div className={`flex min-h-[76px] items-end ${catPerched || artAtStart ? `justify-start ${narrow ? 'pl-2' : 'pl-4'}` : 'justify-center'}`}>
           {art}
           {note && !message && <div className="pb-3.5">{note}</div>}
         </div>

@@ -17,6 +17,7 @@ import { DESKTOP_DEFAULT_TEST, PHONE_DEFAULT_TEST } from '../constants/typing';
 import type { RequestOptions } from '../lib/api';
 import type { AccountFile, BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
 import type { OwnedCat } from '../types/cat';
+import type { ChallengeAnswer } from '../types/challenge';
 import type { Notice, NoticeKind } from '../types/notice';
 import type { ChangeOutcome, PlayerActions, PlayerState, SaveOutcome, UnsavedTest } from '../types/player';
 import type { DeviceSettings, Settings, SettingsPatch } from '../types/settings';
@@ -413,21 +414,21 @@ function withSettings(settings: Partial<Settings>, patch: SettingsPatch): Partia
 
 function guestResult(input: TestInput): SaveOutcome {
   const record = { ...testNumbers(input), best: false };
-  return { ok: true, saved: { record, earned: 0, beforeFirstCat: false, kibble: 0, earnsLeftToday: 0, previousBest: null } };
+  return { ok: true, saved: { record, earned: 0, beforeFirstCat: false, kibble: 0, earnsLeftToday: 0, previousBest: null }, challenge: null };
 }
 
-async function saveToAccount(input: TestInput, typist: Me): Promise<SaveOutcome> {
+async function saveToAccount(input: TestInput, answer: ChallengeAnswer | undefined, typist: Me): Promise<SaveOutcome> {
   const askedIn = session;
-  const body = { test: input, timeZone: deviceTimeZone() };
-  let answer: SaveTestResult;
+  const body = { test: input, timeZone: deviceTimeZone(), challenge: answer };
+  let save: SaveTestResult;
   try {
-    answer = await write<SaveTestResult>(askedIn, '/api/tests', { method: 'POST', body });
+    save = await write<SaveTestResult>(askedIn, '/api/tests', { method: 'POST', body });
   } catch (err) {
     const refusedBySchema = err instanceof ApiError && err.status === 400;
     if (refusedBySchema) return { ok: false, reason: 'refused' };
     return { ok: false, reason: askedIn === session ? 'failed' : 'stale' };
   }
-  const { result, kibble, earnsLeftToday } = answer;
+  const { result, kibble, earnsLeftToday, challenge } = save;
   if (result.status === 'refused') return { ok: false, reason: 'refused' };
   const { wpm, raw, accuracy, best } = result;
   const current = askedIn === session ? confirmed : null;
@@ -451,7 +452,7 @@ async function saveToAccount(input: TestInput, typist: Me): Promise<SaveOutcome>
   const record = { wpm, raw, accuracy, best };
   const beforeFirstCat = catless && earned === 0;
   const saved = { record, earned, beforeFirstCat, kibble, earnsLeftToday, previousBest: bestFor(bests, input) };
-  return { ok: true, saved };
+  return { ok: true, saved, challenge };
 }
 
 export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
@@ -469,9 +470,9 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
 
   typeAsGuest: () => land(GUEST),
 
-  saveTest: async (input) => {
+  saveTest: async (input, answer) => {
     if (!isPlausible(input)) return { ok: false, reason: 'refused' };
-    if (confirmed) return saveToAccount(input, confirmed);
+    if (confirmed) return saveToAccount(input, answer, confirmed);
     const betweenSessions = get().auth === 'signedIn';
     return betweenSessions ? { ok: false, reason: 'stale' } : guestResult(input);
   },
@@ -482,7 +483,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     const askedIn = session;
     set({ resending: true });
     for (const test of unsavedHere(get())) {
-      const outcome = await get().saveTest(test.input);
+      const outcome = await get().saveTest(test.input, test.answer);
       const answered = outcome.ok || outcome.reason === 'refused';
       if (answered) set((state) => ({ unsaved: state.unsaved.filter((kept) => kept !== test) }));
       if (askedIn !== session) return;
@@ -695,7 +696,7 @@ export async function readAccount<T>(path: string): Promise<T> {
   const { sub } = usePlayer.getState();
   for (;;) {
     const askedIn = session;
-    if (confirmed) {
+    if (confirmed || sub === null) {
       try {
         const answer = await call<T>(path);
         if (askedIn === session) return answer;

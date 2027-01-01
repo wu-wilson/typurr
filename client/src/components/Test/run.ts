@@ -3,29 +3,43 @@ import { createEngine } from './engine';
 import { createWordStream, generateWords } from '../../lib/words';
 
 import type { Engine } from './engine';
+import type { OpenChallenge } from '../../types/challenge';
 import type { TestKind } from '../../types/test';
 
-export interface Run {
-  id: number;
+interface RunSource {
   kind: TestKind;
   practiceLetters: readonly string[] | null;
-  engine: Engine;
+  challenge: OpenChallenge | null;
   nextWord?: () => string;
+}
+
+export interface Run extends RunSource {
+  id: number;
+  engine: Engine;
 }
 
 let runs = 0;
 
-function startRun(kind: TestKind, practiceLetters: Run['practiceLetters'], words: string[], nextWord?: () => string): Run {
+function startRun(source: RunSource, words: string[]): Run {
   runs += 1;
-  return { id: runs, kind, practiceLetters, engine: createEngine(kind, words, nextWord), nextWord };
+  return { ...source, id: runs, engine: createEngine(source.kind, words, source.nextWord) };
 }
 
 export function newRun(kind: TestKind, practiceLetters: Run['practiceLetters']): Run {
   const options = { punctuation: kind.punctuation, numbers: kind.numbers, practiceLetters };
-  if (kind.mode === 'words') return startRun(kind, practiceLetters, generateWords(kind.length, options));
-  return startRun(kind, practiceLetters, [], createWordStream(options).next);
+  const source = { kind, practiceLetters, challenge: null };
+  if (kind.mode === 'words') return startRun(source, generateWords(kind.length, options));
+  return startRun({ ...source, nextWord: createWordStream(options).next }, []);
 }
 
-export function replayRun({ kind, practiceLetters, engine, nextWord }: Run): Run {
-  return startRun(kind, practiceLetters, [...engine.session.words], nextWord);
+export function challengeRun(challenge: OpenChallenge): Run {
+  const { kind, words } = challenge;
+  const options = { punctuation: kind.punctuation, numbers: kind.numbers, practiceLetters: null };
+  const source = { kind, practiceLetters: null, challenge };
+  if (kind.mode === 'words') return startRun(source, [...words]);
+  return startRun({ ...source, nextWord: createWordStream(options, words).next }, [...words]);
+}
+
+export function replayRun(run: Run): Run {
+  return startRun(run, [...run.engine.session.words]);
 }

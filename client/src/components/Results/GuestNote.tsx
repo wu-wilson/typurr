@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 
+import { ResultStrip } from './ResultStrip';
 import { GoogleButton, useSignInLines } from '../common/GoogleButton';
 import { KibbleIcon } from '../common/Kibble';
 import { LiveRegion } from '../common/LiveRegion';
@@ -20,7 +21,7 @@ export const GuestNote: React.FC = () => {
   }, [ask]);
 
   return (
-    <div className="mt-4 flex flex-col gap-3 rounded bg-wash p-4 text-ui text-ink-2 md:flex-row md:items-center md:py-2.5 md:pl-4 md:pr-2.5">
+    <ResultStrip>
       <div className="flex items-center gap-3">
         <KibbleIcon />
         <div className="grid">
@@ -38,6 +39,6 @@ export const GuestNote: React.FC = () => {
           </div>
         )}
       </div>
-    </div>
+    </ResultStrip>
   );
 };

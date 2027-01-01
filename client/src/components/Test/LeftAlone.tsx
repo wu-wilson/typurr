@@ -4,6 +4,7 @@ import { Shelf, ShelfMessage } from './Shelf';
 import { Button } from '../common/Button';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
+import { useNextTestKeys } from '../../hooks/useNextTestKeys';
 import { usePlayer } from '../../store/player';
 
 import { isFocusLost } from '../../lib/focus';
@@ -19,6 +20,7 @@ export const LeftAlone: React.FC<LeftAloneProps> = ({ onStartAgain }) => {
   const name = usePlayer((state) => (state.worn ? catName(state.worn) : undefined));
   const quickRestart = usePlayer((state) => state.settings.quickRestart);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  useNextTestKeys(onStartAgain);
 
   useLayoutEffect(() => {
     headingRef.current?.focus({ preventScroll: true });

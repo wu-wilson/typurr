@@ -94,6 +94,7 @@ const NUMBER_SHARE = 0.1;
 const COMMA_SHARE = 0.12;
 const SENTENCE_ENDS = ['.', '.', '.', '.', '.', '.', '.', '.', '?', '!'];
 const SENTENCE_WORDS = { min: 4, max: 11 };
+const ENDS_SENTENCE = /[.?!]$/;
 const KEEP_ORDINARY_CHANCE = 0.5;
 const TURN_SPREAD = 8;
 const RECENT_WORDS = 5;
@@ -129,14 +130,15 @@ function createPracticePicker(letters: readonly string[]): (recent: readonly str
   };
 }
 
-export function createWordStream(options: WordOptions): WordStream {
+export function createWordStream(options: WordOptions, dealt: readonly string[] = []): WordStream {
   const pickWord = options.practiceLetters ? createPracticePicker(options.practiceLetters) : () => pickFrom(ENGLISH);
-  let recent: string[] = [];
-  let sentenceLeft = 0;
-  let sentenceStart = true;
+  const last = dealt.at(-1) ?? '';
+  let recent = [last.toLowerCase().replace(/[,.?!]$/, '')];
+  let sentenceStart = last === '' || ENDS_SENTENCE.test(last);
+  let sentenceLeft = sentenceStart ? 0 : pickInt(SENTENCE_WORDS.min, SENTENCE_WORDS.max);
 
   function pickBase(): string {
-    const [previous = ''] = recent;
+    const [previous] = recent;
     let base = previous;
     while (base === previous) {
       if (options.numbers && Math.random() < NUMBER_SHARE) base = makeNumber();
@@ -166,7 +168,7 @@ export function generateWords(count: number, options: WordOptions): string[] {
   const stream = createWordStream(options);
   const words = Array.from({ length: count }, () => stream.next());
   const last = words.length - 1;
-  if (options.punctuation && !/[.?!]$/.test(words[last])) {
+  if (options.punctuation && !ENDS_SENTENCE.test(words[last])) {
     words[last] = `${words[last].replace(/,$/, '')}.`;
   }
   return words;

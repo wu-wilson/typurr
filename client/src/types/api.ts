@@ -1,4 +1,5 @@
 import type { OwnedCat } from './cat';
+import type { Challenge } from './challenge';
 import type { Settings } from './settings';
 import type { KeyCounts, TestKind } from './test';
 
@@ -42,6 +43,7 @@ export interface SaveTestResult {
   result: ServerResult;
   kibble: number;
   earnsLeftToday: number;
+  challenge: Challenge | null;
 }
 
 export type StatsRange = 'today' | '7d' | '30d' | 'all';

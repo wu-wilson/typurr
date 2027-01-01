@@ -40,7 +40,7 @@ interface ResultActionsProps {
   phone: boolean;
   practice: boolean;
   onNext: () => void;
-  onSameWords: () => void;
+  onSameWords?: () => void;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
 }
 
@@ -68,9 +68,11 @@ export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, prac
           {next}
         </Button>
         <div className="mt-1.5 flex justify-center gap-7 text-body">
-          <button type="button" onClick={onSameWords} className="lnk min-h-11">
-            Same words
-          </button>
+          {onSameWords && (
+            <button type="button" onClick={onSameWords} className="lnk min-h-11">
+              Same words
+            </button>
+          )}
           <button type="button" aria-disabled={saving} onClick={saving ? undefined : share.save} className={`min-h-11 ${saving ? 'font-medium text-ink-3' : 'lnk'}`}>
             {SAVE_LABEL[share.state]}
           </button>
@@ -85,9 +87,11 @@ export const ResultActions: React.FC<ResultActionsProps> = ({ share, phone, prac
         {next}
         {quickRestart === 'tab' && <kbd className="pointer-coarse:hidden">tab</kbd>}
       </Button>
-      <Button variant="secondary" onClick={onSameWords}>
-        Same words
-      </Button>
+      {onSameWords && (
+        <Button variant="secondary" onClick={onSameWords}>
+          Same words
+        </Button>
+      )}
       <Button variant="ghost" aria-disabled={saving} onClick={share.save}>
         {SAVE_LABEL[share.state]}
       </Button>

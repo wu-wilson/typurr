@@ -1,6 +1,6 @@
 ---
 name: typing-engine
-description: Modes, word generation, practice, the keys and focus rules, and the wpm, raw, accuracy and consistency formulas with the plausibility limits. Read before touching the test, results, stats or the server's checks.
+description: Modes, word generation, practice, challenges, the keys and focus rules, and the wpm, raw, accuracy and consistency formulas with the plausibility limits. Read before touching the test, results, stats or the server's checks.
 ---
 
 # Typing engine
@@ -22,6 +22,15 @@ Practice these keys, under the letters Stats lists, starts a test of those lette
 - **Never saved.** Whether a test is practice belongs to its run (`practiceLetters` in `Test/run.ts`), whatever the store says by the time it ends. Its result has a `practice` status in place of a save, so nothing is sent, and it earns no kibble and changes no best, stat or key map.
 - **How long it lasts.** The letters sit in `store/test.ts` beside the picks, so practice goes on through Tab, Enter, Same words, a new length and visits to other pages. Back to normal tests, a reload, the end of the account's session or a test started from an empty chart on Stats ends it, and a practice test under way gives way to a normal one.
 - **On screen.** Practicing and the letters take the shelf above the words, in place of the starter boxes, and go quiet or out of the way when those would. The result has Practice again for Next test, says practice isn't saved where the kibble line goes, and never names a new best.
+
+## Challenges
+
+A challenge's page (`/c/:id`) is a normal test of its own words and kind, saved like any other with its answer beside it.
+
+- **Words.** The run (`challengeRun`) starts from the challenge's words. A time test deals more once the friend runs past them, going on from the last one, so no word repeats and a sentence isn't cut short.
+- **One finish.** Restarting, however it's done, types the same words again, and a pause or a test left alone works as in any test, since only the first finish counts. Next test on the result goes to a normal test on Type, and there's no Same words.
+- **On screen.** Can you beat Robin's 72 wpm? and the sender's cat take the shelf above the words, in place of the starter boxes, and go quiet or out of the way when those would. The kind shows as plain words where the options go, since it can't change. Nothing shows the other player's pace.
+- **Who won.** The higher whole wpm wins and equal ones tie, whatever the decimals say.
 
 ## Counting
 

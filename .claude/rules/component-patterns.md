@@ -22,10 +22,12 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - Never keep a ref just so an effect, its cleanup or what it sets up can read the latest props or state. `useEffectEvent` does that. A ref can still hold one for a press or a request to read, to be current before the next render, or to compare with a later one.
 - Memoize only when a dependency array, a `memo` component or a ref needs the same value, or the work is costly.
 - `usePlayer` (`store/player.ts`) is the one copy of the account, and a guest gets the same shape, empty. Read each field through a narrow selector of its own (`usePlayer((state) => state.kibble)`), or several as one object through `useShallow`.
-- Only the store's actions change the account, and only the store imports `api()`. Hooks read the account's other data through `readAccount(path)`, so a 401 from either lands signed out with the `sessionEnded` notice, or `accountGone` after a delete that got no answer.
+- Only the store's actions change the account, and only the store imports `api()`. Hooks read the account's other data through `readAccount(path)`, so a 401 from either lands signed out with the `sessionEnded` notice, or `accountGone` after a delete that got no answer. A guest reads a challenge through it too, where a 401 is only the page's to answer, with a sign in page.
 - `wear`, `setProfile`, `setOut` and `setSettings` show at once, laid over the account the server last confirmed, so one that fails takes back only itself. If that changes nothing on screen, as when a later change has already replaced it, no line says so.
 - The account on screen leaves out a box's cat and all it changed (`holdBoxCats`) until the reveal brings the cat out (`showBoxCat`) or closes, so nothing under the scrim shows the cat first.
 - A signed in page with state of its own renders keyed by `sub` (`<StatsPage key={sub} />`), so another account, signed in from another tab, gets it fresh. A delete outlives its page, so its progress stays in the store (`deletion`).
+- A challenge's page is keyed by its id alone, since a test under way or its result outlives a sign in or out. The challenge is read again for whoever lands, and that answer takes the page only while no test is under way (`insteadOfReady`), so an account never sees another's.
+- A challenge being typed belongs to its run (`Test/run.ts`), and the one being saved to the test's result. What the page shows of it is worked out from that result (`Challenge/outcome.ts`): the browser's numbers until the save answers, then the server's.
 - A store that a few components share lives beside its hook and starts over when `sub` changes, like `useCafeView`.
 - `App` shows no route until `GET /api/me` says who's here, so a signed in player never sees a guest's page flash by.
 - The router moves at once (`useTransitions={false}`), so signing out and its move to Type land in one frame.
@@ -42,7 +44,7 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 - `sendTwice` sends a request again when the network drops it, so it's only for one that lands once however often it's sent: a test, a box, a gift, a change, a sign out, a delete or the read after a sign in.
 - An answer that comes after its session ended changes nothing and resolves as `stale`, and so does an action made while another tab's sign in is still being read. Only a test says what became of it: a save the server answered still counts, and any other wasn't saved.
 - A test belongs to the account that started it, even when another lands before it ends. One a guest started goes to whoever is signed in as it ends.
-- Once its result has gone, a test that didn't save stays in the tab's memory beside its account's `sub`, through any sign in or out, until it saves, the server refuses it or a tab deletes that account. Read the list through `unsavedHere`, so no other account or guest sees, counts or saves it.
+- Once its result has gone, a test that didn't save stays in the tab's memory beside its account's `sub` and its answer to a challenge, through any sign in or out, until it saves, the server refuses it or a tab deletes that account. Read the list through `unsavedHere`, so no other account or guest sees, counts or saves it.
 - A delete that went through counts as done even when another tab signed the account out before its answer came.
 - A delete reads the account first, so one pressed offline or after its session ended is never sent. That's why a 401 after a delete that got no answer (`deleteUnanswered`) means the account is gone, whichever request gets it.
 - Only a 4xx proves a change didn't land (`mayHaveLanded`). The server also answers 503 when it loses Postgres after a commit, so that counts as no answer too.
@@ -64,10 +66,10 @@ What every screen writes alike, like a speed or a count, goes in `lib` (`lib/for
 
 ## Data loading
 
-- A screen that needs more than the account loads it in a `use*` hook over `readAccount` (`useStats`, `useCatPage`, `useShop`). A read whose session ends goes again once the same account lands, and never settles once another account or a guest does, so the page neither shows the answer nor flashes an error.
+- A screen that needs more than the account loads it in a `use*` hook over `readAccount` (`useStats`, `useCatPage`, `useShop`, `useChallenge`). A read whose session ends goes again once the same account lands, and never settles once another account or a guest does, so the page neither shows the answer nor flashes an error.
 - Each loading effect guards against a stale answer: `let cancelled = false`, checked before every `setState`, and `return () => { cancelled = true }`. An answer kept outside React, which the page's key doesn't reset, goes under the `sub` it was asked for (`useStats`), since another account can land just before the `.then` runs, while the old page is still up and nothing is cancelled.
 - The last answer stays while the next one loads, and goes when a load fails, since it may no longer hold. What the change behind a load has already made wrong goes at once, like the shop's count of cats left once a cat is met.
-- A load that follows the account lists what it follows in its dependencies, like `testCount` and the local day (`useToday`) for stats.
+- A load that follows the account lists what it follows in its dependencies, like `testCount` and the local day (`useToday`) for stats, or whether an answer to the challenge is still unsaved.
 - Once a load is slow, Stats' old numbers give way to its loading line, unless they still hold: all time ones for the combination on screen, with no test saved since.
 - `useStats` keeps its answers, since the browser cuts short the scroll Back restores when a page opens shorter than it was left. They go when `sub` changes, or an account deleted and made again, which has the same `sub`, would open on its old numbers. It keeps none with no tests, which the account's bests already show.
 - On a cat's page the two rows that load hold their place from the start, so Back lands where the page was left. They come last, so a failed load's line takes their place and moves nothing else.
@@ -113,7 +115,7 @@ After a route change, each of these waits for the one before:
 - `focusMain` takes its `tabindex` off again as focus leaves or a press lands, so Tab goes on from a click on plain text.
 - A layout switch swaps whole controls. `useBarFocus` moves focus that falls with one to the new bars' control for the same thing, a screen places its own, and `App` sends whatever is still lost to `main`. The header's `key` lets its ref see focus go.
 - A held Enter or Space presses only what it went down on (`guardHeldKeys`), so a press that hands focus on never presses the control that took it. Components need no guard of their own, but where each arrow press saves or loads a cat, a held arrow moves only one.
-- Which keys reach the test is up to `useTestKeys`, and the `typing-engine` skill has the rules.
+- Which keys reach the test is up to `useTestKeys`, and which start the next one from a result or a test left alone to `useNextTestKeys`. The `typing-engine` skill has the rules.
 
 ## Sound
 
@@ -124,6 +126,7 @@ After a route change, each of these waits for the one before:
 ## Messages
 
 - A line says what happened, what's safe and at most one next step, in place, never in a popup or a toast. `sessionEnded` can't say what's safe, since another device may have deleted the account. `accountSwitched` shows whenever another account lands in place of the one on screen, however the tab found out, so it says only that what was just done may not have saved. `accountGone` tells a player who left the Account page before a delete went through, so the deleted page dismisses it.
+- Another player's name goes in through `FriendName`, which reads A friend without one and keeps a right to left name from reordering the sentence around it, or `shownName` (`lib/format.ts`) where only a plain string fits, like a label. It's always text, never HTML.
 - Render it with `Message` inside a `LiveRegion` that stays mounted, since a screen reader reads only what comes to a region already there. One that comes with its region, or as a reveal lets go of the page, waits `ANNOUNCE_DELAY_MS`.
 - A line that a press brings up can land past a short window's end or under a phone's tab bar, so its region takes `useIntoView`'s ref, which leaves the page alone once the player has scrolled on.
 - `GiftReveal` keeps `announced` as state, set in an effect. Working it out in render looks simpler, but it reads the gift out before focus moves to the hint rather than after, and reads out a gift that never opened once that gift leaves the account.

@@ -31,7 +31,7 @@ export type Challenge =
   | { status: 'open'; id: string; kind: TestKind; words: string[]; rematch: boolean; them: Side }
   | { status: 'waiting'; id: string }
   | ({ status: 'done'; id: string; kind: TestKind; you: Side; them: Side } & Standing)
-  | { status: 'taken' | 'expired'; id: string; name: string | null };
+  | ({ status: 'taken' | 'expired'; id: string } & Player);
 
 export interface PlayerRow {
   challenge_name: string | null;
@@ -166,9 +166,8 @@ export async function getChallenge(viewerId: number | null, id: string): Promise
     const standing = await loadStanding(you.player_id, them.player_id, id);
     return { status: 'done', id, kind: toKind(challenger), you: toSide(you), them: toSide(them), ...standing };
   }
-  const name = shownName(challenger.challenge_name, challenger.google_name);
-  if (opponent) return { status: 'taken', id, name };
-  if (!challenger.in_time) return { status: 'expired', id, name };
+  if (opponent) return { status: 'taken', id, ...toPlayer(challenger) };
+  if (!challenger.in_time) return { status: 'expired', id, ...toPlayer(challenger) };
   return sent ? { status: 'waiting', id } : toOpen(id, challenger);
 }
 
@@ -195,7 +194,9 @@ async function answerChallenge(
     );
   }
   const challenge = await getChallenge(userId, id);
-  return challenge?.status === 'open' ? { status: 'expired', id, name: challenge.them.name } : challenge;
+  if (challenge?.status !== 'open') return challenge;
+  const { name, catId } = challenge.them;
+  return { status: 'expired', id, name, catId };
 }
 
 async function sendRematch(

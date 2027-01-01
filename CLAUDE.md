@@ -2,7 +2,7 @@
 
 ## What This Is
 
-Typurr is a typing test in the spirit of monkeytype, with cats to collect. Anyone can type and see a result. Everything else needs Google sign in: the first few tests each local day earn kibble, which buys boxes in the shop, each with a cat you haven't met, and the cat you wear tints the whole site in its colors. The routed screens are Type (`/`, with results in place after each test and the starter boxes until all three are open), Cafe (`/cafe`, where the cats you choose are out, and each met cat's page at `/cafe/:cat`), Shop, Stats, Settings, Account, About and not found. A phone with cats opens on the Cafe, and a guest sees a sign in page on every route but Type, About and not found.
+Typurr is a typing test in the spirit of monkeytype, with cats to collect. Anyone can type and see a result. Everything else needs Google sign in: the first few tests each local day earn kibble, which buys boxes in the shop, each with a cat you haven't met, and the cat you wear tints the whole site in its colors. The routed screens are Type (`/`, with results in place after each test and the starter boxes until all three are open), Cafe (`/cafe`, where the cats you choose are out, and each met cat's page at `/cafe/:cat`), Shop, Stats, Settings, Account, About, a friend's challenge (`/c/:id`, a link with their words to type and both scores after) and not found. A phone with cats opens on the Cafe, and a guest sees a sign in page on every route but Type, About, a challenge and not found.
 
 Look and feel come first: clean, calm, dense and professional, on a white page, with the cats as the pixel art.
 
@@ -24,8 +24,9 @@ Look and feel come first: clean, calm, dense and professional, on a white page, 
 - **Practice is never saved.** A test of the letters Stats lists stays in the browser, so it earns nothing and changes no best, stat or key map.
 - **The server is the only copy.** A failed save offers Try again, on the result or, once that has gone, in the page's message.
 - **The browser keeps almost nothing.** Reduce motion and Sound belong to the device and live in `localStorage`. The account lives in memory.
-- **Unmet cats stay a surprise.** A box only ever shows the same gray cat peeking over its rim, the cafe's grid shows an unmet cat's name under its silhouette, `/cafe/:cat` sends the id of a cat the account hasn't met to the cafe, and the cat appears in color at the reveal.
+- **Unmet cats stay a surprise.** A box only ever shows the same gray cat peeking over its rim, the cafe's grid shows an unmet cat's name under its silhouette, `/cafe/:cat` sends the id of a cat the account hasn't met to the cafe, and the cat appears in color at the reveal. Only a challenge shows one sooner, since it's the other player's cat.
 - **Only the open pages are crawled.** `sitemap.xml` lists `/` and `/about`, and `robots.txt` keeps crawlers off every page that asks a guest to sign in. A search engine can still list the bare address of one it finds a link to.
+- **A challenge has a preview but isn't in search.** People share its link in chats, so `robots.txt` leaves `/c/` open, and `App` adds a `noindex` tag there, which a search engine sees once the page has run.
 
 ## Do NOT
 

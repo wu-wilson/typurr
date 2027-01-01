@@ -35,7 +35,10 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
   const [tipHeight, setTipHeight] = useState(0);
   const [roomAbove, setRoomAbove] = useState(0);
   const above = phone && roomAbove >= tipHeight + TIP_RISE;
-  const geometry = useMemo(() => chartGeometry(points, width, height, phone), [points, width, height, phone]);
+  const geometry = useMemo(() => {
+    const lines = [points.map((item) => item.wpm), points.map((item) => item.raw)];
+    return chartGeometry(lines, width, height, phone);
+  }, [points, width, height, phone]);
   const point = picked === null ? null : points[picked];
   const slowest = formatSpeed(Math.min(...points.map((item) => item.wpm)));
   const fastest = formatSpeed(Math.max(...points.map((item) => item.wpm)));
@@ -59,7 +62,7 @@ export const SpeedChart: React.FC<SpeedChartProps> = ({ points, phone }) => {
 
   return (
     <div ref={boxRef} className="relative mt-2 touch-pan-y touch-pinch-zoom md:mt-3.5" style={{ height }} onPointerMove={handlePointer} onPointerDown={handlePointer} onPointerLeave={() => setPicked(null)}>
-      <ChartPlot shape={geometry} label={`Speed each second, ${slowest} to ${fastest} wpm, with errors in ${errorSeconds} of ${counted(points.length, 'second')}`}>
+      <ChartPlot shape={geometry} points={points} label={`Speed each second, ${slowest} to ${fastest} wpm, with errors in ${errorSeconds} of ${counted(points.length, 'second')}`}>
         <path
           d={points
             .map((item, index) => (item.errors > 0 ? `M${geometry.xs[index] - HALF_ERROR_MARK} ${geometry.y(item.raw) - HALF_ERROR_MARK}l6 6m0 -6l-6 6` : ''))

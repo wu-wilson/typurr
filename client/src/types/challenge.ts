@@ -1,0 +1,41 @@
+import type { TestKind } from './test';
+
+export interface Side {
+  name: string | null;
+  catId: string | null;
+  wpm: number;
+  accuracy: number;
+  speeds: number[];
+}
+
+export interface OpenChallenge {
+  status: 'open';
+  id: string;
+  kind: TestKind;
+  words: string[];
+  rematch: boolean;
+  them: Side;
+}
+
+export interface DoneChallenge {
+  status: 'done';
+  id: string;
+  kind: TestKind;
+  you: Side;
+  them: Side;
+  wins: { you: number; them: number } | null;
+}
+
+interface ClosedChallenge {
+  status: 'taken' | 'expired';
+  id: string;
+  name: string | null;
+  catId: string | null;
+}
+
+export type Challenge = OpenChallenge | DoneChallenge | { status: 'waiting'; id: string } | ClosedChallenge;
+
+export interface ChallengeAnswer {
+  id: string;
+  speeds: number[];
+}

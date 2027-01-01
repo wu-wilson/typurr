@@ -1,6 +1,8 @@
 import React, { Fragment } from 'react';
 
-import type { ChartShape } from './chartShape';
+import { speedLine } from './chartShape';
+
+import type { ChartPoint, ChartShape } from './chartShape';
 
 interface ChartLegendProps {
   errors?: boolean;
@@ -28,13 +30,13 @@ export const ChartLegend: React.FC<ChartLegendProps> = ({ errors = false, classN
   </div>
 );
 
-interface ChartPlotProps {
+interface ChartGridProps {
   shape: ChartShape;
   label: string;
-  children?: React.ReactNode;
+  children: React.ReactNode;
 }
 
-export const ChartPlot: React.FC<ChartPlotProps> = ({ shape, label, children }) => (
+export const ChartGrid: React.FC<ChartGridProps> = ({ shape, label, children }) => (
   <svg width={shape.width} height={shape.height} viewBox={`0 0 ${shape.width} ${shape.height}`} role="img" aria-label={label} className="block max-w-full overflow-visible">
     <g className="fill-ink-4 font-mono text-axis" aria-hidden="true">
       {shape.speeds.map(({ value, at }) => (
@@ -51,9 +53,27 @@ export const ChartPlot: React.FC<ChartPlotProps> = ({ shape, label, children }) 
         </text>
       ))}
     </g>
-    <path d={shape.rawPath} fill="none" className="stroke-line-strong" strokeWidth="1.25" strokeLinejoin="round" />
-    <path d={shape.wpmPath} fill="none" className="stroke-acc" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-    {shape.dot && <circle cx={shape.dot.x} cy={shape.dot.y} r="3" className="fill-acc" />}
     {children}
   </svg>
 );
+
+interface ChartPlotProps {
+  shape: ChartShape;
+  points: readonly ChartPoint[];
+  label: string;
+  children?: React.ReactNode;
+}
+
+export const ChartPlot: React.FC<ChartPlotProps> = ({ shape, points, label, children }) => {
+  const wpm = points.map((point) => point.wpm);
+  const raw = points.map((point) => point.raw);
+
+  return (
+    <ChartGrid shape={shape} label={label}>
+      <path d={speedLine(shape, raw)} fill="none" className="stroke-line-strong" strokeWidth="1.25" strokeLinejoin="round" />
+      <path d={speedLine(shape, wpm)} fill="none" className="stroke-acc" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+      {points.length === 1 && <circle cx={shape.xs[0]} cy={shape.y(wpm[0])} r="3" className="fill-acc" />}
+      {children}
+    </ChartGrid>
+  );
+};

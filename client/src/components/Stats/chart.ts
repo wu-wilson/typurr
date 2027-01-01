@@ -23,7 +23,7 @@ function testTicks(count: number, maxSteps: number): number[] {
 }
 
 export function chartGeometry(points: readonly ChartPoint[], width: number, height: number, maxSteps: number): ChartShape {
-  return chartShape(points, width, height, speedTicks(points.flatMap((point) => [point.wpm, point.raw])), testTicks(points.length, maxSteps));
+  return chartShape(points.length, width, height, speedTicks(points.flatMap((point) => [point.wpm, point.raw])), testTicks(points.length, maxSteps));
 }
 
 export function trend(points: readonly ChartPoint[]): 'rising' | 'falling' | 'steady' {

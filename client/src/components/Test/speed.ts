@@ -11,6 +11,10 @@ export interface SpeedPoint {
   errors: number;
 }
 
+export function wholeSpeeds(points: readonly SpeedPoint[]): number[] {
+  return points.map((point) => Math.round(point.wpm));
+}
+
 export function speedPoints(seconds: readonly SecondTally[], durationMs: number): SpeedPoint[] {
   const count = Math.max(seconds.length, Math.ceil(durationMs / 1000));
   const spans = Array.from({ length: count }, (_, index) => ({

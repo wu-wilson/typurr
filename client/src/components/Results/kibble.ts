@@ -68,7 +68,7 @@ export function resultNews(result: TestResult, sub: string | null, kibble: numbe
   if (fromAnotherAccount(result, sub)) return null;
   if (save.status === 'saving') {
     const { likely } = save;
-    return { kind: 'saving', likely: resultNews({ ...result, save: { status: 'saved', saved: likely } }, sub, likely.kibble, catsLeft, hasCat) };
+    return { kind: 'saving', likely: resultNews({ ...result, save: { status: 'saved', saved: likely, challenge: null } }, sub, likely.kibble, catsLeft, hasCat) };
   }
   if (save.status === 'saved') {
     if (!save.saved.beforeFirstCat) return kibbleNews(save.saved, signedIn ? kibble : save.saved.kibble, catsLeft);
