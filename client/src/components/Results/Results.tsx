@@ -12,32 +12,25 @@ import { RematchButton } from '../Challenge/RematchButton';
 import { RematchStrip } from '../Challenge/RematchStrip';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
-import { useResultView } from '../../hooks/useResultView';
-import { numbersOf } from '../../hooks/useTestResult';
 import { usePlayer } from '../../store/player';
 
+import type { ResultView } from '../../hooks/useResultView';
 import type { TestResult } from '../../hooks/useTestResult';
-import type { Outcome } from '../Challenge/outcome';
-import type { RematchNews } from '../Challenge/rematchNews';
 
 interface ResultsProps {
   result: TestResult;
-  outcome: Outcome | null;
-  rematch: RematchNews | null;
+  view: ResultView;
   onNext: () => void;
   onSameWords?: () => void;
   onRetry: () => void;
 }
 
-export const Results: React.FC<ResultsProps> = ({ result, outcome, rematch, onNext, onSameWords, onRetry }) => {
+export const Results: React.FC<ResultsProps> = ({ result, view, onNext, onSameWords, onRetry }) => {
   const phone = useBreakpoint() === 'phone';
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const view = useResultView(result);
   const worn = usePlayer((state) => state.worn);
   const { input, finishedAt, save } = result;
-  const { wpm, accuracy } = outcome?.challenge.you ?? numbersOf(result);
-  const { news } = view;
-  const best = view.best && outcome?.note !== 'earlier';
+  const { outcome, rematch, wpm, accuracy, best, news } = view;
   const guest = news?.kind === 'guest';
   const showGuestNote = usePlayer((state) => guest && state.notice === null);
   const lineSaysSignedOut = news?.kind === 'unsaved' && news.reason === 'signedOut';
