@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import { accountView, beforeBox, guestView, seatCats } from '../lib/account';
 import { api, ApiError, isNetworkDrop, mayHaveLanded } from '../lib/api';
 import { bestFor, withBest } from '../lib/bests';
 import { saveFile } from '../lib/file';
@@ -8,19 +9,15 @@ import { closeSignInWindow, openSignInWindow, sendSignInWindow, watchFocusDuring
 import { deviceTimeZone, localDay } from '../lib/time';
 import { isPlausible } from '../lib/typing';
 
-import { CAST } from '../constants/cats';
 import { PRESS_OVER_MS } from '../constants/config';
 import { BOX_COST, KIBBLE_PER_TEST, SEATS, STARTER_BOXES } from '../constants/economy';
 
 import type { RequestOptions } from '../lib/api';
 import type { BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
-import type { OwnedCat } from '../types/cat';
 import type { ChallengeAnswer, ChallengeLink } from '../types/challenge';
 import type { Notice, NoticeKind } from '../types/notice';
 import type { BoxKind, BoxOutcome, ChangeOutcome, PlayerActions, PlayerState, SaveOutcome, UnsavedTest } from '../types/player';
 import type { TestInput } from '../types/test';
-
-type AccountView = Omit<PlayerState, 'signInStatus' | 'deletion' | 'deleteUnanswered' | 'unsaved' | 'resending' | 'notice'>;
 
 type Change = (me: Me) => Me;
 
@@ -58,55 +55,6 @@ function openTabs(): BroadcastChannel | null {
   } catch {
     return null;
   }
-}
-
-function guestView(): AccountView {
-  return {
-    auth: 'signedOut',
-    sub: null,
-    name: null,
-    email: null,
-    challengeName: null,
-    kibble: 0,
-    cats: [],
-    worn: null,
-    profile: null,
-    settings: withDefaults({}),
-    chosenSettings: {},
-    startersLeft: STARTER_BOXES,
-    earnsLeftToday: 0,
-    bests: [],
-    testCount: 0,
-    timeTypedMs: 0,
-    gifts: [],
-    challengeNews: [],
-    challengeTurns: 0,
-  };
-}
-
-function accountView(me: Me, current: PlayerState): AccountView {
-  const catsNotMet = CAST.length - me.cats.length;
-  return {
-    ...me,
-    auth: 'signedIn',
-    profile: me.profile ?? me.worn,
-    settings: me.settings === current.chosenSettings ? current.settings : withDefaults(me.settings),
-    chosenSettings: me.settings,
-    startersLeft: Math.min(me.startersLeft, catsNotMet),
-  };
-}
-
-function beforeBox(me: Me, catId: string): Me {
-  const cat = me.cats.find((owned) => owned.id === catId);
-  if (!cat) return me;
-  const shop = cat.starterSlot === null;
-  return {
-    ...me,
-    kibble: shop ? me.kibble + BOX_COST : me.kibble,
-    cats: me.cats.filter((owned) => owned !== cat),
-    worn: me.worn === catId ? null : me.worn,
-    startersLeft: shop ? me.startersLeft : me.startersLeft + 1,
-  };
 }
 
 function show(): void {
@@ -378,13 +326,6 @@ async function change(apply: Change, path: string, body: object): Promise<Change
   pending = pending.filter((item) => item !== apply);
   updateMe(apply);
   return { ok: true };
-}
-
-function seatCats(cats: OwnedCat[], out: readonly string[]): OwnedCat[] {
-  return cats.map((cat) => {
-    const index = out.indexOf(cat.id);
-    return { ...cat, out: index >= 0 ? index + 1 : null };
-  });
 }
 
 async function saveToAccount(input: TestInput, answer: ChallengeAnswer | undefined, typist: Me): Promise<SaveOutcome> {
