@@ -26,11 +26,10 @@ interface ResultsProps {
   rematch?: RematchNews | null;
   onNext: () => void;
   onSameWords?: () => void;
-  onMeetFirstCat: () => void;
   onRetry: () => void;
 }
 
-export const Results: React.FC<ResultsProps> = ({ result, outcome = null, rematch = null, onNext, onSameWords, onMeetFirstCat, onRetry }) => {
+export const Results: React.FC<ResultsProps> = ({ result, outcome = null, rematch = null, onNext, onSameWords, onRetry }) => {
   const phone = useBreakpoint() === 'phone';
   const headingRef = useRef<HTMLHeadingElement>(null);
   const view = useResultView(result);
@@ -75,7 +74,7 @@ export const Results: React.FC<ResultsProps> = ({ result, outcome = null, rematc
       catPerched={outcome !== null || worn !== null}
       headingRef={headingRef}
       note={note}
-      line={news && news.kind !== 'guest' && <KibbleNews news={news} onMeetFirstCat={onMeetFirstCat} onRetry={onRetry} headingRef={headingRef} />}
+      line={news && news.kind !== 'guest' && <KibbleNews news={news} onRetry={onRetry} headingRef={headingRef} />}
       practice={news?.kind === 'practice'}
       toldId={rematch?.kind === 'theirsFirst' ? rematch.id : null}
       onNext={onNext}

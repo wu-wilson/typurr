@@ -7,7 +7,6 @@ import { TestView } from '../Test/TestView';
 
 import { useMarkSeen } from '../../hooks/useChallengeNews';
 import { useNextTest } from '../../hooks/useNextTest';
-import { useOnboarding } from '../../hooks/useOnboarding';
 import { useTypingTest } from '../../hooks/useTypingTest';
 import { usePlayer } from '../../store/player';
 import { useTestOptions } from '../../store/test';
@@ -23,7 +22,6 @@ export const ChallengeTest: React.FC<ChallengeTestProps> = ({ challenge, instead
   const test = useTypingTest(challenge);
   useMarkSeen(challenge.rematch ? challenge.id : null);
   const sub = usePlayer((state) => state.sub);
-  const meet = useOnboarding((state) => state.meet);
   const nextTest = useNextTest();
   const endRematch = useTestOptions((state) => state.endRematch);
   const { phase, result, retrySave } = test;
@@ -38,7 +36,7 @@ export const ChallengeTest: React.FC<ChallengeTestProps> = ({ challenge, instead
   return (
     <TestPage name="Challenge" test={test} outcome={outcome} shown view={result ? 'results' : 'test'}>
       {result ? (
-        <Results result={result} outcome={outcome} onNext={nextTest} onMeetFirstCat={meet} onRetry={retrySave} />
+        <Results result={result} outcome={outcome} onNext={nextTest} onRetry={retrySave} />
       ) : (
         <TestView test={test} stage={null} shown />
       )}

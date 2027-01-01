@@ -5,7 +5,7 @@ import { TestView } from './TestView';
 import { rematchNews } from '../Challenge/rematchNews';
 import { Results } from '../Results/Results';
 
-import { useOnboarding, useOnboardingStage } from '../../hooks/useOnboarding';
+import { useOnboardingStage } from '../../hooks/useOnboarding';
 import { useRequestedTest } from '../../hooks/useRequestedTest';
 import { useTypingTest } from '../../hooks/useTypingTest';
 import { usePlayer } from '../../store/player';
@@ -13,7 +13,6 @@ import { usePlayer } from '../../store/player';
 export const TestScreen: React.FC = () => {
   const test = useTypingTest();
   const stage = useOnboardingStage();
-  const meet = useOnboarding((state) => state.meet);
   const sub = usePlayer((state) => state.sub);
   const { phase, restart, replay, retrySave } = test;
   const shown = stage === null || stage === 'welcome' || stage === 'halfway';
@@ -28,7 +27,7 @@ export const TestScreen: React.FC = () => {
   let content = <TestView test={test} stage={stage} shown={shown} />;
   if (test.result) {
     view = 'results';
-    content = <Results result={test.result} rematch={rematch} onNext={restart} onSameWords={replay} onMeetFirstCat={meet} onRetry={retrySave} />;
+    content = <Results result={test.result} rematch={rematch} onNext={restart} onSameWords={replay} onRetry={retrySave} />;
   }
 
   return (
