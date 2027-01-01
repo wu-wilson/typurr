@@ -31,7 +31,7 @@ These never change with the worn cat. A token's class drops the dashes, like `te
 | `--heat-2`, `--heat-2-ink` | #F7D9BE, #7A3D17 | The key map's middle step. The first is the tint and the third is `acc-t` |
 | `--scrim`, `--scrim-phone` | 34% and 30% ink | Behind a reveal, and behind a phone's sheet |
 
-- The only other literal colors in `index.css` are the room's, the primary button's hover, press and key hint, and Continue with Google.
+- Shadows aside, the only other literal colors in `index.css` are the room's, the primary button's hover, press and key hint, and Continue with Google.
 - The room's wall takes the look's tint, over a floor that stays warm (`.room`). While no cat is worn it's all gray (`.room-gray`).
 
 ## The worn cat's look
@@ -42,7 +42,7 @@ A look is ten custom properties that `useTheme` sets on `:root` before paint. A 
 |---|---|
 | `rail`, `rail-line` | The header's tint and its hairline, which also edges the cafe's room |
 | `rail-ink`, `rail-ink-2` | Header text: the current place, and the others |
-| `tint` | Anything selected, a cat's or a gift's stage, a focused field's halo, the key map's first step |
+| `tint` | A chosen segment or row, a tile that's out, a cat's or a gift's stage, a focused field's halo, the key map's first step |
 | `tint-line` | The 1px line around a tint |
 | `acc` | The caret, the chart's wpm line, progress bars, focus and picked rings, the nav underline, the cats' effects |
 | `acc-t` | Accent text, like New best and the countdown, a checked box, the key map's third step |
@@ -69,7 +69,7 @@ Every look, tuned or not, keeps `acc-t` and `err` at 4.5 to 1 on the page and on
 
 ## Type
 
-Lexend is `font-sans`, the default, and Chivo Mono is `font-mono`. A role sets the size, line height, tracking and any weight below, though `text-phone` sets only the size. Text with no role is 14px.
+Lexend is `font-sans`, the default, and Chivo Mono is `font-mono`. A role sets the size, line height, tracking and any weight below, though `text-phone` sets only the size. Text with no role on it or around it is 14px.
 
 | Class | Size | For |
 |---|---|---|

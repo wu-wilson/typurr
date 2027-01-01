@@ -23,29 +23,30 @@ description: The art files and their layout, the scale each place draws at, and 
 
 - A cell is 64 by 40, with the pivot at its bottom center, under the head. A sitting or napping cat starts 16px in and 8px down, so the moving cat draws over exactly the box its still pose had.
 - The sheet's rows are `idle`, `blink`, `tail-flick`, `stand`, `turn-left`, `turn-right`, `walk-left`, `walk-right`, `hop`, `stretch`, `doze`, `sleep`, `sleep-twitch` and `wake`. Every cat has all of them, with the same frames.
-- One `cat.json` times every cat, and `fx.json` the effects. They're Aseprite's JSON with a `row` added to each tag. If a row the moves need is missing, `readSheet` refuses the file and no cat moves.
+- One `cat.json` times every cat, and `fx.json` the effects. They're Aseprite's JSON with a `row` added to each tag. If a row the moves need is missing, `readSheet` refuses the file, and no cat plays a move but the poof.
 
 ## Drawing it
 
 - Name a file with `art()` (`lib/art.ts`). Its URL carries a hash of the whole folder, so `client/serve.json` can have it cached for a year and a change still arrives with the next deploy.
 - That long cache matters. Without it, Safari on an iPhone asks the server again at each change of frame and blanks the cat until it hears back.
 - An `<img>` of art takes `hideBroken`, which hides a broken picture and keeps its name for a screen reader. It needs a `key` if its picture can change, or the next one stays hidden.
-- `CatSprite` draws every cat that breathes. Sit and nap play the loop sheet, and fall back to the still pose if it fails.
+- `CatSprite` draws every cat that breathes, apart from the cuddle. Sit and nap play the loop sheet, and fall back to the still pose if it fails.
 - The kibble glyph is drawn inline, so the paw on its bowl takes the accent.
 
 ## Scale
 
-Always a whole number, with `image-rendering: pixelated`. Everything in the room is art pixels times one scale.
+Pixel art is drawn at a whole number, with `image-rendering: pixelated`. Everything in the room is art pixels times one scale.
 
 | Where | Scale |
 |---|---|
 | The room (`useRoomScale`) | 2x on a phone and below 1280px, 3x to 1920px, 4x past it |
-| On a card's edge or a hairline (`usePerchScale`) | 2x on a phone, 3x from desktop up |
 | A reveal, a cat page's stage | 4x |
 | Cafe tiles, `BoxRow`, a challenge player's box | 2x |
 | The shop's card | 3x, or 2x under 360px, where three cats wouldn't fit |
-| The profile cat | 1x, and 2x on Account |
-| The logo | 1x |
+| Any other cat on a card's edge or a hairline (`usePerchScale`) | 2x on a phone, 3x from desktop up |
+| The profile cat, and the cat in a challenge's row | 1x, and 2x on Account |
+| Save image's card | 6x |
+| The logo, everywhere | 1x |
 
 ## How cats move
 
@@ -54,7 +55,7 @@ Always a whole number, with `image-rendering: pixelated`. Everything in the room
 - A walk moves one art pixel a frame, so the paws never skate.
 - Under Reduce motion every cat holds its first frame, plays no move and changes places in one step.
 - Text and cats beside a stretch stay `BODY_REACH` clear of it. Cats up on the furniture never stir, since a stretch is longer than the tower's or the counter's top.
-- The worn cat skips its stroll while anything is on the words card's shelf, or it would walk into it.
+- The worn cat skips its stroll while boxes or a message are on the words card's shelf, or it would walk into them.
 
 ## Numbers that follow the art
 
@@ -69,7 +70,7 @@ Change these along with what they measure.
 
 A move plays over a cat's pose through `MovingCat`, and `planMove` (`common/catMoves.ts`) lists its frames.
 
-- It ends where the pose rests, so nothing jumps as it finishes. Start its frames with `walkBack`, since the last move may have been cut short anywhere.
+- Apart from the poof, it ends where the pose rests, so nothing jumps. One played in place starts with `walkBack`, since the last move may have been cut short anywhere.
 - `LET_GO` hands a cat's spot and timing from one `MovingCat` to the next. So a move sets off from where the cat stands, measured from `data-room`, and a new scale, seat or layout carries it on and never starts it over.
 - In a room the walk moves the `carrier`, the cat's link, so its name tag and focus ring go along.
 - The same move never plays twice running. Take it away for a moment first, as `GiftReveal` does with a timer.
@@ -82,6 +83,6 @@ A move plays over a cat's pose through `MovingCat`, and `planMove` (`common/catM
 
 - `CAFE_SPOTS` has a spot for each of the eight seats (`SEATS`), and a cat coming out takes the next one. When one goes home, the last cat with a spot walks over to its place, unless a waiting cat takes it.
 - Naru and Sasu nap in the bed for two, and cuddle once both are in. Nobody takes their places, and whoever has the bed's own spot sits under the window meanwhile (`seatCafe`).
-- The room draws its cats in order of id, outside the groups of furniture, so a change of seats never moves an element. A moved element would restart its breath.
+- The room draws its cats in order of id, outside the groups of furniture, so a change of seats never moves a cat's element. A moved element would restart its breath.
 - A wider room gains furniture, but never a second window or bookshelf.
 - On the words card a sitting cat stands 16 art pixels in from where its nap starts (`NAP_REACH`). Lying down stretches the body out to the right of the head, so this keeps the head still.

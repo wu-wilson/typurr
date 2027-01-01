@@ -41,6 +41,8 @@ Look and feel come first: clean, calm, dense and professional, on a white page, 
 
 ## Rules (each loads when a file its `paths` match is read or edited)
 
+A new file matches no narrow path, so first read the rules for what it does.
+
 - `.claude/rules/code-style.md`: TypeScript, imports, naming and error handling.
 - `.claude/rules/component-patterns.md`: file structure, state and the account store, tabs and sign in, data loading, Back and scroll, focus and Esc, sound and messages.
 - `.claude/rules/styling.md`: the look, which shared component to use, type, states, forced colors and motion.
