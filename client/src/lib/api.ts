@@ -16,25 +16,19 @@ export type RequestOptions = { method?: 'GET'; body?: undefined } | { method: 'P
 
 export async function api<T>(path: string, options: RequestOptions = {}, sub?: string): Promise<T> {
   const hasBody = options.body !== undefined;
-  const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), API_TIMEOUT_MS);
-  try {
-    const response = await fetch(`${API_URL}${path}`, {
-      method: options.method ?? 'GET',
-      headers: hasBody ? { 'Content-Type': 'application/json' } : {},
-      body: hasBody ? JSON.stringify({ ...options.body, sub }) : undefined,
-      credentials: 'include',
-      signal: controller.signal,
-    });
-    if (response.status === 204) return undefined as T;
-    if (!response.ok) {
-      const body: unknown = await response.json().catch(() => null);
-      throw new ApiError(response.status, `Request to ${path} failed (${response.status})`, body);
-    }
-    return (await response.json()) as T;
-  } finally {
-    window.clearTimeout(timer);
+  const response = await fetch(`${API_URL}${path}`, {
+    method: options.method ?? 'GET',
+    headers: hasBody ? { 'Content-Type': 'application/json' } : {},
+    body: hasBody ? JSON.stringify({ ...options.body, sub }) : undefined,
+    credentials: 'include',
+    signal: AbortSignal.timeout(API_TIMEOUT_MS),
+  });
+  if (response.status === 204) return undefined as T;
+  if (!response.ok) {
+    const body: unknown = await response.json().catch(() => null);
+    throw new ApiError(response.status, `Request to ${path} failed (${response.status})`, body);
   }
+  return (await response.json()) as T;
 }
 
 export function isNetworkDrop(err: unknown): boolean {
@@ -46,7 +40,8 @@ export function mayHaveLanded(err: unknown): boolean {
 }
 
 function isTimeout(err: unknown): boolean {
-  return err instanceof DOMException && err.name === 'AbortError';
+  // Safari calls every timeout an `AbortError`, and so do Chrome and Firefox once the body has started.
+  return err instanceof DOMException && ['TimeoutError', 'AbortError'].includes(err.name);
 }
 
 export function toUserMessage(err: unknown, fallback: string): string {
