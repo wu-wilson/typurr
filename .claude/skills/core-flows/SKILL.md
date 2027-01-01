@@ -41,7 +41,7 @@ For kibble, run `INSERT INTO kibble_gifts (amount) VALUES (500);` in the same `p
 
 Make a link under a result as one account, and open it as a guest or another account.
 
-- Challenge a friend sits under a signed in player's result, but not a guest's, a practice test's, a refused one's or a challenge's own. While the test saves, the panel opens and waits with it. A failed save closes the panel and turns the button off until Try again saves it.
+- Challenge a friend sits under a signed in player's result, but not a guest's, a practice test's, a refused one's, a rematch's or a challenge's own. While the test saves, the panel opens and waits with it. A failed save closes the panel and turns the button off until Try again saves it.
 - Its panel shows the name a friend will see and a link, the same one each time it opens until a friend uses it. A link that fails says so with Try again.
 - Copy link says Copied. On a phone it's Share link, which opens the system's share menu, and closing that menu does nothing. A phone without one gets Copy link.
 - Change turns the name into a field, and Enter, Save, Copy link or closing the panel keeps what's typed. Esc and an empty field keep the old name. An emoji or a link in it is refused, with what was typed still there. An account with no name shows A friend.
@@ -56,7 +56,7 @@ Make a link under a result as one account, and open it as a guest or another acc
 - A save that fails, then goes through from Try again on the result or from the page's message, still answers the challenge, even after signing out and back in.
 - Opened later, a link shows the result to its two players, Someone got here first to anyone else, This challenge ran out after a week, and Your challenge is waiting to its sender until someone answers. An unknown id is the not found page, a rematch opened signed out asks for a sign in, and a failed load offers Try again.
 - An answer that comes late never shows on another challenge or to another account.
-- Rematch on a result deals new words of the same kind on Type, under Rematch with Sam. It lasts through Tab, a test left alone, Settings and Back, and ends with Not now or a reload. Finishing says Sent to Sam, the next test is a normal one, and the challenge's result then reads Rematch sent.
+- Rematch on a result deals new words of the same kind on Type, under Rematch with Sam. It lasts through Tab, a test left alone, Settings and Back, and ends with Not now, a reload or opening a rematch a friend sent. Finishing says Sent to Sam, the next test is a normal one, and the challenge's result then reads Rematch sent.
 - The other player's Rematch then opens the one waiting. When they send theirs while yours is being typed, the result says theirs came first with Start, and your test still counts.
 - A rematch whose test doesn't save says it isn't sent yet, and Try again on the result or in the page's message sends it, even after signing out and back in. One to a deleted account says it couldn't be sent.
 - The sender's next visit says who finished, with See who won, and a rematch says who wants it, with Start. They come one at a time, oldest first, on every page but a challenge's own, and stay through a reload until that challenge shows, from the message or its link. Other open tabs drop the message too. One that comes while the challenge panel is open waits until it closes.

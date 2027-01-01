@@ -76,6 +76,7 @@ export const Results: React.FC<ResultsProps> = ({ result, outcome = null, rematc
       note={note}
       line={news && news.kind !== 'guest' && <KibbleNews news={news} onMeetFirstCat={onMeetFirstCat} onRetry={onRetry} headingRef={headingRef} />}
       practice={news?.kind === 'practice'}
+      toldId={rematch?.kind === 'theirsFirst' ? rematch.id : null}
       onNext={onNext}
       onSameWords={onSameWords}
       action={action}
