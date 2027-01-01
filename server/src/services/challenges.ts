@@ -7,9 +7,9 @@ import { shownName } from '../lib/shownName';
 
 import { CHALLENGE_DAYS } from '../constants';
 
-import type { TestKind } from '../lib/challengeInput';
 import type { ChallengeInput } from '../schemas/challengeBody';
 import type { AnswerInput, RematchInput } from '../schemas/testBody';
+import type { TestKind } from '../schemas/testInput';
 
 export interface Player {
   name: string | null;

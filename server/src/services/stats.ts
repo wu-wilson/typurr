@@ -1,5 +1,5 @@
 import { query, snapshot } from './db';
-import { DAY_ZONE } from './users';
+import { DAY_ZONE, LOCAL_DAY } from './users';
 
 import { HttpError } from '../lib/httpError';
 import { round2 } from '../lib/typing';
@@ -37,7 +37,7 @@ export async function getStats(userId: number, { range, ...combination }: StatsQ
     const { rows: starts } = await query<Record<Exclude<StatsRange, 'all'>, Date>>(
       `SELECT ${firstMidnight('day')} AS today, ${firstMidnight("day - interval '6 days'")} AS "7d",
               ${firstMidnight("day - interval '29 days'")} AS "30d"
-         FROM (SELECT ${DAY_ZONE} AS day_zone, date_trunc('day', now() AT TIME ZONE ${DAY_ZONE}) AS day
+         FROM (SELECT ${DAY_ZONE} AS day_zone, ${LOCAL_DAY}::timestamp AS day
                  FROM users WHERE id = $1) AS local`,
       [userId],
     );
