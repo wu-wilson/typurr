@@ -54,7 +54,7 @@ let noticeId = 0;
 let displaced: { by: number; notice: Notice } | null = null;
 let boxReveals = 0;
 let unrevealedCat: string | null = null;
-const readsAwaitingSession: (() => void)[] = [];
+const awaitingLanding: (() => void)[] = [];
 const answersSent = new Map<string, Promise<SaveOutcome>>();
 
 function openTabs(): BroadcastChannel | null {
@@ -150,7 +150,6 @@ function endSession(): void {
   confirmed = null;
   pending = [];
   queue = Promise.resolve();
-  boxRequestIds = {};
   deleteOverAt = 0;
   unrevealedCat = null;
 }
@@ -160,6 +159,7 @@ function land(me: Me | null, notice: NoticeKind | null = null): void {
   const switched = me !== null && shown !== null && me.sub !== shown;
   const raised = switched ? 'accountSwitched' : notice;
   endSession();
+  if (me?.sub !== shown) boxRequestIds = {};
   confirmed = me;
   usePlayer.setState((state) => ({
     ...(me ? accountView(me, state) : guestView()),
@@ -169,8 +169,12 @@ function land(me: Me | null, notice: NoticeKind | null = null): void {
     resending: false,
     notice: raised && { kind: raised, id: ++noticeId },
   }));
-  for (const resume of readsAwaitingSession.splice(0)) resume();
+  for (const resume of awaitingLanding.splice(0)) resume();
   readWhenDue();
+}
+
+function nextLanding(): Promise<void> {
+  return new Promise((resume) => awaitingLanding.push(resume));
 }
 
 function dropUnsavedOf(sub: string): void {
@@ -544,7 +548,12 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   openBox: async (kind) => {
     const requestId = boxRequestIds[kind] ?? crypto.randomUUID();
     boxRequestIds[kind] = requestId;
-    return sendBox(kind, requestId);
+    let outcome = await sendBox(kind, requestId);
+    while (!outcome.ok && outcome.reason === 'stale' && boxRequestIds[kind] === requestId) {
+      if (confirmed) outcome = await sendBox(kind, requestId);
+      else await nextLanding();
+    }
+    return outcome;
   },
 
   claimGift: async (id) => {
@@ -754,7 +763,7 @@ export async function readAccount<T>(path: string): Promise<T> {
         if (askedIn === session) throw err;
       }
     }
-    if (askedIn === session) await new Promise<void>((resume) => readsAwaitingSession.push(resume));
+    if (askedIn === session) await nextLanding();
     if (usePlayer.getState().sub !== sub) return new Promise<T>(() => {});
   }
 }
