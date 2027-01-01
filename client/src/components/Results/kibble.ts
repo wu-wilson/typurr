@@ -30,7 +30,7 @@ export const UNSAVED_LINES: Record<UnsavedReason, { title: string; body: string 
   signedOut: { title: "You were signed out, so this test wasn't saved.", body: null },
 };
 
-export function unsavedReason(status: UnsavedReason, signedIn: boolean): UnsavedReason {
+function unsavedReason(status: UnsavedReason, signedIn: boolean): UnsavedReason {
   if (status === 'refused') return 'refused';
   return signedIn ? 'failed' : 'signedOut';
 }
