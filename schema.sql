@@ -113,31 +113,31 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS challenge_name text
   CHECK (char_length(challenge_name) BETWEEN 1 AND 24 AND challenge_name = btrim(challenge_name));
 
 CREATE TABLE IF NOT EXISTS challenges (
-  id                 text PRIMARY KEY CHECK (id ~ '^[a-hjkmnp-z2-9]{10}$'),
-  challenger_id      integer NOT NULL,
-  challenger_test    uuid NOT NULL,
-  challenger_speeds  smallint[] NOT NULL CHECK (cardinality(challenger_speeds) > 0 AND 0 <= ALL (challenger_speeds)),
-  words              text[] NOT NULL CHECK (cardinality(words) > 0),
-  opponent_id        integer REFERENCES users (id) ON DELETE CASCADE,
-  opponent_test      uuid,
-  opponent_speeds    smallint[] CHECK (cardinality(opponent_speeds) > 0 AND 0 <= ALL (opponent_speeds)),
-  seen               boolean NOT NULL DEFAULT false,
-  created_at         timestamptz NOT NULL DEFAULT now(),
-  answered_at        timestamptz,
-  FOREIGN KEY (challenger_id, challenger_test) REFERENCES tests (user_id, client_id) ON DELETE CASCADE,
-  FOREIGN KEY (opponent_id, opponent_test) REFERENCES tests (user_id, client_id) ON DELETE CASCADE,
+  id                  text PRIMARY KEY CHECK (id ~ '^[a-hjkmnp-z2-9]{10}$'),
+  challenger_id       integer NOT NULL,
+  challenger_test_id  uuid NOT NULL,
+  challenger_speeds   smallint[] NOT NULL CHECK (cardinality(challenger_speeds) > 0 AND 0 <= ALL (challenger_speeds)),
+  words               text[] NOT NULL CHECK (cardinality(words) > 0),
+  opponent_id         integer REFERENCES users (id) ON DELETE CASCADE,
+  opponent_test_id    uuid,
+  opponent_speeds     smallint[] CHECK (cardinality(opponent_speeds) > 0 AND 0 <= ALL (opponent_speeds)),
+  seen                boolean NOT NULL DEFAULT false,
+  created_at          timestamptz NOT NULL DEFAULT now(),
+  answered_at         timestamptz,
+  FOREIGN KEY (challenger_id, challenger_test_id) REFERENCES tests (user_id, client_id) ON DELETE CASCADE,
+  FOREIGN KEY (opponent_id, opponent_test_id) REFERENCES tests (user_id, client_id) ON DELETE CASCADE,
   CONSTRAINT challenges_players_check CHECK (challenger_id <> opponent_id),
   CONSTRAINT challenges_answer_check CHECK (
-    num_nulls(opponent_test, opponent_speeds, answered_at) = 3
-    OR num_nulls(opponent_id, opponent_test, opponent_speeds, answered_at) = 0),
+    num_nulls(opponent_test_id, opponent_speeds, answered_at) = 3
+    OR num_nulls(opponent_id, opponent_test_id, opponent_speeds, answered_at) = 0),
   CONSTRAINT challenges_in_time_check CHECK (answered_at - created_at < interval '7 days')
 );
-CREATE INDEX IF NOT EXISTS challenges_challenger_id_challenger_test_idx
-  ON challenges (challenger_id, challenger_test);
-CREATE UNIQUE INDEX IF NOT EXISTS challenges_opponent_id_opponent_test_idx
-  ON challenges (opponent_id, opponent_test);
+CREATE INDEX IF NOT EXISTS challenges_challenger_id_challenger_test_id_idx
+  ON challenges (challenger_id, challenger_test_id);
+CREATE UNIQUE INDEX IF NOT EXISTS challenges_opponent_id_opponent_test_id_idx
+  ON challenges (opponent_id, opponent_test_id);
 CREATE UNIQUE INDEX IF NOT EXISTS challenges_open_link_idx
-  ON challenges (challenger_id, challenger_test) WHERE opponent_id IS NULL;
+  ON challenges (challenger_id, challenger_test_id) WHERE opponent_id IS NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS challenges_open_rematch_idx
   ON challenges (LEAST(challenger_id, opponent_id), GREATEST(challenger_id, opponent_id))
   WHERE opponent_id IS NOT NULL AND answered_at IS NULL;

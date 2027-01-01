@@ -65,7 +65,7 @@ export const OPEN_REMATCH = 'c.opponent_id IS NOT NULL AND c.answered_at IS NULL
 export const PLAYER_COLUMNS = 'u.challenge_name, u.name AS google_name, COALESCE(t.cat_id, u.worn_cat_id) AS cat_id';
 const BETWEEN_THE_TWO = '(c.challenger_id, c.opponent_id) IN (($1::integer, $2::integer), ($2, $1))';
 const OF_THE_SAME_KIND = `challenges c
-  JOIN tests first ON first.user_id = c.challenger_id AND first.client_id = c.challenger_test
+  JOIN tests first ON first.user_id = c.challenger_id AND first.client_id = c.challenger_test_id
   JOIN tests mine ON mine.user_id = $1 AND mine.client_id = $2
    AND (mine.mode, mine.length, mine.punctuation, mine.numbers) = (first.mode, first.length, first.punctuation, first.numbers)`;
 
@@ -82,8 +82,8 @@ export async function makeLink(userId: number, { clientId, words, speeds }: Chal
   }
   try {
     const { rows: links } = await query<{ id: string }>(
-      `INSERT INTO challenges (id, challenger_id, challenger_test, challenger_speeds, words) VALUES ($1, $2, $3, $4, $5)
-       ON CONFLICT (challenger_id, challenger_test) WHERE opponent_id IS NULL DO UPDATE SET created_at = now()
+      `INSERT INTO challenges (id, challenger_id, challenger_test_id, challenger_speeds, words) VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (challenger_id, challenger_test_id) WHERE opponent_id IS NULL DO UPDATE SET created_at = now()
        RETURNING id`,
       [makeChallengeId(), userId, clientId, speeds, words],
     );
@@ -100,10 +100,10 @@ async function loadSides(viewerId: number | null, id: string): Promise<Sides | n
             t.mode, t.length, t.punctuation, t.numbers,
             c.challenger_id, c.words, ${OPEN_REMATCH} AS rematch, ${IN_TIME} AS in_time, c.seen
        FROM challenges c
-      CROSS JOIN LATERAL (VALUES (c.challenger_id, c.challenger_test, c.challenger_speeds),
-                                 (c.opponent_id, c.opponent_test, c.opponent_speeds)) AS side (player_id, test, speeds)
+      CROSS JOIN LATERAL (VALUES (c.challenger_id, c.challenger_test_id, c.challenger_speeds),
+                                 (c.opponent_id, c.opponent_test_id, c.opponent_speeds)) AS side (player_id, test_id, speeds)
        JOIN users u ON u.id = side.player_id
-       JOIN tests t ON t.user_id = side.player_id AND t.client_id = side.test
+       JOIN tests t ON t.user_id = side.player_id AND t.client_id = side.test_id
       WHERE c.id = $2 AND (NOT (${OPEN_REMATCH}) OR $1::integer IS NULL OR $1 IN (c.challenger_id, c.opponent_id))`,
     [viewerId, id],
   );
@@ -125,8 +125,8 @@ async function loadStanding(youId: number, themId: number, id: string): Promise<
                FROM (SELECT CASE WHEN round(sent.wpm) > round(answer.wpm) THEN c.challenger_id
                                  WHEN round(sent.wpm) < round(answer.wpm) THEN c.opponent_id END AS winner
                        FROM challenges c
-                       JOIN tests sent ON sent.user_id = c.challenger_id AND sent.client_id = c.challenger_test
-                       JOIN tests answer ON answer.user_id = c.opponent_id AND answer.client_id = c.opponent_test
+                       JOIN tests sent ON sent.user_id = c.challenger_id AND sent.client_id = c.challenger_test_id
+                       JOIN tests answer ON answer.user_id = c.opponent_id AND answer.client_id = c.opponent_test_id
                       WHERE ${BETWEEN_THE_TWO}
                         AND c.answered_at <= (SELECT answered_at FROM challenges WHERE id = $3)) AS results) AS score
        LEFT JOIN (SELECT c.id, c.opponent_id FROM challenges c
@@ -193,7 +193,7 @@ async function answerChallenge(
   if (asked.own) return { status: 'own', id };
   if (!retry) {
     await query(
-      `UPDATE challenges c SET opponent_id = $1, opponent_test = $2, opponent_speeds = $4, seen = false, answered_at = now()
+      `UPDATE challenges c SET opponent_id = $1, opponent_test_id = $2, opponent_speeds = $4, seen = false, answered_at = now()
         WHERE c.id = $3 AND c.answered_at IS NULL AND ${IN_TIME}`,
       [userId, clientId, id, speeds],
     );
@@ -224,12 +224,12 @@ async function sendRematch(
   }
   if (!retry) {
     await query(
-      `INSERT INTO challenges AS c (id, challenger_id, challenger_test, challenger_speeds, words, opponent_id)
+      `INSERT INTO challenges AS c (id, challenger_id, challenger_test_id, challenger_speeds, words, opponent_id)
        VALUES ($1, $2, $3, $4, $5, $6)
        ON CONFLICT (LEAST(challenger_id, opponent_id), GREATEST(challenger_id, opponent_id))
              WHERE opponent_id IS NOT NULL AND answered_at IS NULL
-       DO UPDATE SET (id, challenger_id, challenger_test, challenger_speeds, words, opponent_id, seen, created_at)
-                   = (EXCLUDED.id, EXCLUDED.challenger_id, EXCLUDED.challenger_test, EXCLUDED.challenger_speeds,
+       DO UPDATE SET (id, challenger_id, challenger_test_id, challenger_speeds, words, opponent_id, seen, created_at)
+                   = (EXCLUDED.id, EXCLUDED.challenger_id, EXCLUDED.challenger_test_id, EXCLUDED.challenger_speeds,
                       EXCLUDED.words, EXCLUDED.opponent_id, EXCLUDED.seen, EXCLUDED.created_at)
         WHERE NOT (${IN_TIME})`,
       [makeChallengeId(), userId, clientId, speeds, words, them.id],
@@ -238,12 +238,12 @@ async function sendRematch(
   const { rows: rematches } = await query<{ id: string; sent: boolean }>(
     `SELECT c.id, c.challenger_id = $1 AS sent
        FROM challenges c
-       JOIN tests first ON first.user_id = c.challenger_id AND first.client_id = c.challenger_test
+       JOIN tests first ON first.user_id = c.challenger_id AND first.client_id = c.challenger_test_id
                        AND first.finished_at = c.created_at
        JOIN tests mine ON mine.user_id = $1 AND mine.client_id = $3
       WHERE ${BETWEEN_THE_TWO} AND (c.answered_at IS NULL OR c.answered_at > mine.finished_at)
         AND c.created_at < mine.finished_at + interval '1 minute'
-      ORDER BY c.challenger_test = $3 DESC, c.created_at LIMIT 1`,
+      ORDER BY c.challenger_test_id = $3 DESC, c.created_at LIMIT 1`,
     [userId, them.id, clientId],
   );
   const rematch = rematches.at(0);

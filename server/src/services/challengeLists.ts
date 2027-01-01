@@ -59,7 +59,7 @@ export async function listChallenges(userId: number): Promise<ChallengeLists> {
       `SELECT c.id, ${PLAYER_COLUMNS}
          FROM challenges c
          JOIN users u ON u.id = c.challenger_id
-         JOIN tests t ON t.user_id = c.challenger_id AND t.client_id = c.challenger_test
+         JOIN tests t ON t.user_id = c.challenger_id AND t.client_id = c.challenger_test_id
         WHERE ${YOUR_TURN} ORDER BY c.created_at DESC LIMIT $2`,
       params,
     );
@@ -73,15 +73,15 @@ export async function listChallenges(userId: number): Promise<ChallengeLists> {
     );
     const { rows: finished } = await query<ListedRow & { your_wpm: number; their_wpm: number }>(
       `SELECT c.id, ${PLAYER_COLUMNS}, round(yours.wpm) AS your_wpm, round(t.wpm) AS their_wpm
-         FROM ((SELECT id, answered_at, challenger_test AS your_test, opponent_id AS their_id, opponent_test AS their_test
+         FROM ((SELECT id, answered_at, challenger_test_id AS your_test_id, opponent_id AS their_id, opponent_test_id AS their_test_id
                   FROM challenges WHERE challenger_id = $1 AND answered_at IS NOT NULL ORDER BY answered_at DESC LIMIT $2)
                UNION ALL
-               (SELECT id, answered_at, opponent_test, challenger_id, challenger_test
+               (SELECT id, answered_at, opponent_test_id, challenger_id, challenger_test_id
                   FROM challenges WHERE opponent_id = $1 AND answered_at IS NOT NULL ORDER BY answered_at DESC LIMIT $2)
                ORDER BY answered_at DESC LIMIT $2) c
          JOIN users u ON u.id = c.their_id
-         JOIN tests t ON t.user_id = c.their_id AND t.client_id = c.their_test
-         JOIN tests yours ON yours.user_id = $1 AND yours.client_id = c.your_test
+         JOIN tests t ON t.user_id = c.their_id AND t.client_id = c.their_test_id
+         JOIN tests yours ON yours.user_id = $1 AND yours.client_id = c.your_test_id
         ORDER BY c.answered_at DESC`,
       params,
     );
@@ -119,11 +119,11 @@ export async function loadChallengeRecords(userId: number): Promise<ChallengeRec
     NamedRow & { sent: boolean; client_id: string | null; speeds: number[] | null; created_at: Date; answered: boolean }
   >(
     `SELECT c.sent, u.challenge_name, u.name AS google_name, c.client_id, c.speeds, c.created_at, c.answered
-       FROM (SELECT id, true AS sent, opponent_id AS their_id, challenger_test AS client_id, challenger_speeds AS speeds, created_at,
+       FROM (SELECT id, true AS sent, opponent_id AS their_id, challenger_test_id AS client_id, challenger_speeds AS speeds, created_at,
                     answered_at IS NOT NULL AS answered
                FROM challenges WHERE challenger_id = $1
              UNION ALL
-             SELECT id, false, challenger_id, opponent_test, opponent_speeds, created_at, answered_at IS NOT NULL
+             SELECT id, false, challenger_id, opponent_test_id, opponent_speeds, created_at, answered_at IS NOT NULL
                FROM challenges WHERE opponent_id = $1) c
        LEFT JOIN users u ON u.id = c.their_id
       ORDER BY c.created_at, c.id`,
