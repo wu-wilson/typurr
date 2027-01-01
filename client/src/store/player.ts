@@ -6,7 +6,7 @@ import { saveFile } from '../lib/file';
 import { choicesOf } from '../lib/settings';
 import { closeSignInWindow, openSignInWindow, sendSignInWindow, watchFocusDuringSignIn } from '../lib/signInWindow';
 import { deviceTimeZone, localDay } from '../lib/time';
-import { isPlausible, testNumbers } from '../lib/typing';
+import { isPlausible } from '../lib/typing';
 
 import { CAST } from '../constants/cats';
 import { PRESS_OVER_MS } from '../constants/config';
@@ -400,11 +400,6 @@ function withSettings(settings: Partial<Settings>, patch: SettingsPatch): Partia
   return Object.fromEntries(Object.entries({ ...settings, ...patch }).filter(([, value]) => value !== null));
 }
 
-function guestResult(input: TestInput): SaveOutcome {
-  const record = { ...testNumbers(input), best: false };
-  return { ok: true, saved: { record, earned: 0, beforeFirstCat: false, kibble: 0, earnsLeftToday: 0, previousBest: null }, challenge: null };
-}
-
 async function saveToAccount(input: TestInput, answer: ChallengeAnswer | undefined, typist: Me): Promise<SaveOutcome> {
   const askedIn = session;
   const body = { test: input, timeZone: deviceTimeZone(), challenge: answer };
@@ -499,13 +494,10 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
 
   saveTest: async (input, answer) => {
     if (!isPlausible(input)) return { ok: false, reason: 'refused' };
-    if (confirmed) {
-      const save = saveToAccount(input, answer, confirmed);
-      if (answer) answersSent.set(answeredId(answer), save);
-      return save;
-    }
-    const betweenSessions = get().auth === 'signedIn';
-    return betweenSessions ? { ok: false, reason: 'stale' } : guestResult(input);
+    if (!confirmed) return { ok: false, reason: 'stale' };
+    const save = saveToAccount(input, answer, confirmed);
+    if (answer) answersSent.set(answeredId(answer), save);
+    return save;
   },
 
   keepUnsaved: (test) => set((state) => ({ unsaved: [...state.unsaved, test] })),
