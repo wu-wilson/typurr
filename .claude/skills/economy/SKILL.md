@@ -28,7 +28,7 @@ There's no admin screen. Typurr's owner gives kibble by inserting a row in produ
 
 ```sql
 INSERT INTO kibble_gifts (user_id, amount, message) VALUES (12, 100, 'Thanks for the bug report');   -- one account
-INSERT INTO kibble_gifts (amount) VALUES (50);                                                      -- every account made by now
+INSERT INTO kibble_gifts (amount) VALUES (50);                                                      -- no user_id: every account made by now
 ```
 
 A gift counts once it's claimed. Until then it can be deleted, but not after, since its kibble may be spent.
@@ -39,6 +39,7 @@ A gift counts once it's claimed. Until then it can be deleted, but not after, si
 
 ## Boxes
 
-- The starter boxes are free and hold, in order, a common cat with a light look, a common one with a dark look, and a rare, or any unmet cat once none fits. The first cat is worn at once.
+- The starter boxes are free and hold, in order, a common cat with a light look, a common one with a dark look, and a rare. The first cat is worn at once.
+- Once every cat that fits a starter box is met, it holds another of its rarity, or else any unmet cat.
 - A shop box rolls a rarity, then a cat of it the account hasn't met. A rarity that's all met shares its odds among the rest in proportion.
 - The shop prints exactly the odds the roll uses, which is why `oddsFor` rounds them to whole percentages that add up to 100.

@@ -24,7 +24,7 @@ paths:
 
 ## Security
 
-- A change needs an allowed `Origin` and a JSON body, or `checkOrigin` answers 403. One with nothing to say still sends `{}`.
+- A change needs an allowed `Origin` and a JSON body, or `checkOrigin` answers 403. One with nothing to say still sends `{}`. A new method or header has to go in `cors.ts` too.
 - Every `/api` route takes a limiter from `rateLimiter.ts`: `readLimiter` for a read, `accountLimiter` for a change without a bucket of its own. They count in memory, by account or by IP when signed out.
 - The visitor's IP is `X-Real-IP`, which Railway's edge sets over anything the visitor sends. Don't use `trust proxy`: the edge adds its own address to `X-Forwarded-For`, so `req.ip` would be the edge's.
 - `loadSession` checks a body's `sub` on every route, so a new endpoint is covered. It does so in the session's own query, ahead of the rate limits, so a mismatch doesn't extend the session or count against a limit.
@@ -36,6 +36,8 @@ paths:
 - Never leak a raw error. `errorHandler` sends `err.message` only when the error has `isPublic: true` (`HttpError`, `DatabaseUnavailableError`).
 - Log outcomes by account id (`Signed in: account 12`), never a name, email, `sub`, token, body or header. `parseInput` logs only each issue's path and code.
 - Never log an error object, since body-parser hangs the raw body on its errors and Google's library the request. Use `describeError`, or `describeWithStack` for an unexpected one.
+- Log a 4xx that isn't public by its status and type alone, as `errorHandler` does. The message of a JSON error quotes the body.
+- `requestLogger` leaves out the query, since Google's code comes back in one.
 - A challenge's id is its link's only secret, so it's logged only in the path of its own request.
 
 ## Config and shutdown

@@ -15,8 +15,8 @@ description: What the tables hold, and the JSON contract for every endpoint. Rea
 | `users` | `google_sub`, `email` and `name` are Google's, refreshed at each sign in. `settings` holds only the keys a player chose, and a NULL `profile_cat_id` means the worn cat |
 | `user_cats` | The cats an account has. `starter_slot` is NULL for a shop cat, `out_slot` is NULL for one at home, and `request_id` is the box's idempotency key |
 | `tests` | `client_id` is the idempotency key. `earn_date` and `earn_slot` are NULL for a test that earned nothing |
-| `kibble_gifts` | Kibble given by hand. A NULL `user_id` means every account made by `given_at` |
-| `kibble_gift_claims` | No cascade on `gift_id`, so a claimed gift can't be deleted. An account's delete still works, since its claims go in the same statement |
+| `kibble_gifts` | Kibble given by hand. The `economy` skill has how, and who one with no `user_id` reaches |
+| `kibble_gift_claims` | The gifts an account claimed. `gift_id` has no cascade, and an account's delete still works because its claims go in the same statement |
 | `challenges` | One test's words, sent to one other player. The cats, results and kind of test live in `tests`, so deleting either account deletes the challenge |
 
 A challenge is in one of three states:
@@ -148,12 +148,12 @@ Every error body has an `error` string.
 
 | Status | Means |
 |---|---|
-| 400 | The input fails its schema |
+| 400 | The body isn't valid JSON, the input fails its schema, or words or speeds don't fit their test |
 | 401 | No session, or its account is gone. Sign in, sign out and opening a challenge's link work without one |
 | 412 | The body's `sub` names another account than the session's, and nothing changed |
 | 413 | The body is over 100 KB |
 | 429 | Over a rate limit |
-| 503 | Postgres is out of reach |
+| 503 | Postgres is out of reach, or a statement timed out |
 
 Every tab shares one cookie, so a change can carry `sub`, the `Me.sub` it's meant for, in case another tab has just switched accounts. A mismatch isn't a 401, which the client takes as its session ending. Without a `sub`, a change applies to the session's account, so a tab still running an older client keeps working.
 
@@ -175,7 +175,7 @@ Every tab shares one cookie, so a change can carry `sub`, the `Me.sub` it's mean
 | `POST /api/challenges` | `{ clientId, words, speeds }` | `{ id }`, a link for one of the account's saved tests. Until someone answers it, asking again gives the same one with a new week. 404 when the account has no such test, and 400 when the words don't fit its kind or the speeds aren't one for each second |
 | `GET /api/challenges` | | `ChallengeLists` |
 | `GET /api/challenges/:id` | | `Challenge`, signed out too. 404 for an unknown or malformed id and for an unanswered rematch between two other players, and 401 for an unanswered rematch opened signed out |
-| `PUT /api/challenges/:id/seen` | `{}` | 204, or 404 when it isn't news for the account |
+| `PUT /api/challenges/:id/seen` | `{}` | 204, seen already or not. 404 when the news isn't for this account |
 | `PUT /api/me/worn` | `{ catId }` | 204, 404 when not owned |
 | `PUT /api/me/profile` | `{ catId }` | 204, 404 when not owned |
 | `PUT /api/me/out` | `{ out: string[] }`, eight at most, each once, seat order | 204, 404 when one isn't owned |
@@ -186,7 +186,7 @@ Every tab shares one cookie, so a change can carry `sub`, the `Me.sub` it's mean
 
 ### A test typed for a challenge
 
-Its `words` are the ones the test dealt: exactly its length in a words test, and up to 2,600 in a time test, which is more than a minute can deal within the raw speed limit. Words that don't fit the test's kind, or speeds that aren't one for each second, answer 400 and save nothing.
+`words` is every word the test dealt. In a words test that's exactly its length. In a time test it's at most 2,600, more than anyone can get through in a minute. Words that don't fit the test's kind, or speeds that aren't one for each second, answer 400 and save nothing.
 
 Otherwise the test saves whatever becomes of its `challenge`, and the answer says which:
 
@@ -199,7 +199,7 @@ Otherwise the test saves whatever becomes of its `challenge`, and the answer say
 | `own` | They sent it themselves, closed or not |
 | `null` | There was none, the test was refused, or it can't go with that challenge: gone, another player's, of another kind, or a rematch of one that isn't finished |
 
-A retry gets the same status and id, or `null` once the challenge is gone. Only a test too late for a link can hear something new, once that link gets a new week and then an answer.
+Unless the first answer was `null`, a retry gets the same status and id, or `null` once the challenge is gone. Only a test too late for a link can hear something new, once that link gets a new week and then an answer.
 
 ### The download
 
