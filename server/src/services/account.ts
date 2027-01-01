@@ -48,6 +48,8 @@ interface AccountFile {
   challenges: ChallengeRecord[];
 }
 
+const ACCOUNT_DELETE_LOCK = 1;
+
 export async function exportAccount(userId: number): Promise<AccountFile> {
   return snapshot(async () => {
     const account = await loadAccount(userId);
@@ -91,12 +93,5 @@ export async function exportAccount(userId: number): Promise<AccountFile> {
 }
 
 export async function deleteAccount(userId: number): Promise<void> {
-  await query(
-    `WITH account AS (SELECT id FROM users WHERE id = $1 FOR UPDATE),
-          locked AS (SELECT id FROM challenges
-                      WHERE EXISTS (SELECT 1 FROM account) AND (challenger_id = $1 OR opponent_id = $1)
-                      ORDER BY id FOR UPDATE)
-     DELETE FROM users WHERE id = $1 AND (SELECT count(*) FROM locked) >= 0`,
-    [userId],
-  );
+  await query('DELETE FROM users USING pg_advisory_xact_lock($2) WHERE id = $1', [userId, ACCOUNT_DELETE_LOCK]);
 }
