@@ -5,7 +5,7 @@ import type { NextFunction, Request, Response } from 'express';
 
 export function errorHandler(thrown: unknown, _req: Request, res: Response, _next: NextFunction): void {
   const err = thrown instanceof Error ? thrown : new Error(describeError(thrown));
-  const raw = ('status' in err ? err.status : undefined) ?? ('statusCode' in err ? err.statusCode : undefined);
+  const raw = 'status' in err ? err.status : undefined;
   const status = typeof raw === 'number' && Number.isInteger(raw) && raw >= 400 && raw <= 599 ? raw : 500;
   const isPublic = 'isPublic' in err && err.isPublic === true;
   const type = 'type' in err && typeof err.type === 'string' ? err.type : err.name;
