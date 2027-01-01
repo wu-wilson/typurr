@@ -136,6 +136,7 @@ After a route change, each of these waits for the one before:
 - The store raises a notice as a kind, never a sentence, and `Notices/copy.tsx` holds the words.
 - A page shows one message at a time (`usePageMessage`): a notice, then tests still unsaved once their result has gone, then a challenge someone finished or a rematch they want, oldest first, then gifts. None shows while a test runs, so nothing moves the words.
 - A challenge's own page shows no news of challenges, so the next one never takes the player from the one they opened.
+- News that comes while the challenge panel is open waits (`useHoldNews`), since its message would move the panel and the page under it. It shows half a second after the panel closes, so the press that closed it still lands, or at once on the next test or page.
 - News of a challenge goes once that challenge shows, however it was opened, or once it turns out to be gone (`useMarkSeen`). It's never marked by the message alone, a load that failed or a tab nobody has looked at yet.
 - A new page has to ask for its message, with `PageLayout`'s `showNotices` or a `Notices` of its own.
 - A control that shows its own line for a failed change (like a Settings row) sends it through `useChangeLine`, which claims the `changeFailed` notice so the line never shows twice. If the control has gone by then, or shows another cat, the page keeps the line.

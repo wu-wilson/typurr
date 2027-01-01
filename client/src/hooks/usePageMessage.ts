@@ -4,6 +4,7 @@ import { useMatch } from 'react-router';
 import { CHALLENGE_PATH } from '../components/common/places';
 import { giftCopy, newsCopy, NOTICE_COPY, unsavedCopy } from '../components/Notices/copy';
 
+import { useNextNews } from './useChallengeNews';
 import { useGiftReveal } from './useGiftReveal';
 import { useShownNotice } from './useShownNotice';
 import { unsavedHere, usePlayer } from '../store/player';
@@ -41,7 +42,7 @@ export function usePageMessage(signInStep: boolean, phase?: TestPhase): PageMess
   const resending = usePlayer((state) => state.resending);
   const resendUnsaved = usePlayer((state) => state.resendUnsaved);
   const onChallenge = useMatch(CHALLENGE_PATH) !== null;
-  const news = usePlayer((state) => state.challengeNews.at(0));
+  const news = useNextNews();
   const openGift = useGiftReveal((state) => state.start);
   const gifts = usePlayer((state) => (state.auth === 'signedIn' && state.cats.length > 0 ? state.gifts.length : 0));
   const failed = usePlayer((state) => (state.notice?.kind === 'changeFailed' ? state.notice.id : null));

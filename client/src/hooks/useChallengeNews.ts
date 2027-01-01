@@ -1,9 +1,33 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import { usePlayer } from '../store/player';
+import { useUi } from '../store/ui';
+
+import type { ChallengeNews } from '../types/challenge';
+
+const CLOSING_PRESS_MS = 500;
 
 export function useIsNews(id: string): boolean {
   return usePlayer((state) => state.challengeNews.some((news) => news.id === id));
+}
+
+export function useNextNews(): ChallengeNews | undefined {
+  const next = usePlayer((state) => state.challengeNews.at(0));
+  const held = useUi((state) => state.newsHolds > 0);
+  const [shown, setShown] = useState(next);
+  if (!held && shown !== next) setShown(next);
+  return shown?.id === next?.id ? next : undefined;
+}
+
+export function useHoldNews(): void {
+  const countNewsHold = useUi((state) => state.countNewsHold);
+
+  useEffect(() => {
+    countNewsHold(1);
+    return () => {
+      window.setTimeout(() => countNewsHold(-1), CLOSING_PRESS_MS);
+    };
+  }, [countNewsHold]);
 }
 
 export function useMarkSeen(shownId: string | null): void {

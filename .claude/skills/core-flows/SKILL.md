@@ -51,7 +51,7 @@ Make a link under a result as one account, and open it as a guest or another acc
 - A save that fails, then goes through from Try again on the result or from the page's message, still answers the challenge, even after signing out and back in.
 - Opened later, a link shows the result to its two players, Someone got here first to anyone else, This challenge ran out after a week, and Your challenge is waiting to its sender until someone answers. An unknown id is the not found page, a rematch opened signed out asks for a sign in, and a failed load offers Try again.
 - An answer that comes late never shows on another challenge or to another account.
-- The sender's next visit says who finished, with See who won, and a rematch says who wants it, with Start. They come one at a time, oldest first, on every page but a challenge's own, and stay through a reload until that challenge shows, from the message or its link. Other open tabs drop the message too.
+- The sender's next visit says who finished, with See who won, and a rematch says who wants it, with Start. They come one at a time, oldest first, on every page but a challenge's own, and stay through a reload until that challenge shows, from the message or its link. Other open tabs drop the message too. One that comes while the challenge panel is open waits until it closes.
 - A message for a challenge that ran out or has gone goes once it's pressed, and one whose challenge couldn't be marked as seen comes back on a later visit, with nothing said.
 
 ## Kibble and boxes
