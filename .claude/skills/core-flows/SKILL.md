@@ -113,7 +113,7 @@ Then try what can go wrong:
 
 - Block `/api/stats`, `/api/shop`, `/api/cats` and `/api/challenges` in turn. Stats, Shop, a cat's page and Challenges each say so, with Try again.
 - Cause a 401, then change something. The page lands signed out and says so. A test that meets one says it wasn't saved.
-- Sign in as another account in the same page, then change something or press Download my data. It lands on that account and says so, with nothing changed on either and no file saved.
+- Sign in as another account in the same page, then open Stats, change something or press Download my data. It lands on that account and says so, with nothing changed on either and no file saved.
 
 ## Leaving
 

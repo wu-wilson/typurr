@@ -26,7 +26,7 @@ How the client keeps, loads and shows a challenge. The `typing-engine` skill has
 
 ## Loading
 
-- `GET /api/challenges/:id` answers an ended session as a guest. So a signed in player told `taken` has `/api/me` read first. Only a 401 matters there, so that read takes no turn behind a slow change.
+- `GET /api/challenges/:id` answers an ended session as a guest. So a signed in player told `taken` has `/api/me` read first. Only a 401 or a 412 matters there, so that read takes no turn behind a slow change.
 - `useChallenge` waits for its own answer still on its way (`answerSettled`), so Back during a slow save shows what came of it, and reads again once an unsaved one saves (`answerUnsaved`). It waits for no other change, since one could be stuck.
 - `useChallengeLists` follows `challengeNews`, a new array with each read of the account, so its lists are never the older of the two. They set the menu's count as they land (`countTurns`), so both agree.
 - Move a challenge that closes to Finished in the kept lists (`moveOnceClosed`), or Back shows it where it was.
