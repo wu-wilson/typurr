@@ -1,20 +1,6 @@
 import { MAX_RAW, MAX_WPM, TIME_TEST_SLACK_MS, WORDS_TEST_MS } from '../constants';
 
-import type { Mode } from '../constants';
-
-interface TypingCounts {
-  durationMs: number;
-  correctChars: number;
-  incorrectChars: number;
-  extraChars: number;
-  missedChars: number;
-}
-
-interface PlausibilityInput extends TypingCounts {
-  mode: Mode;
-  length: number;
-  keyCounts: Record<string, [number, number]>;
-}
+import type { TestInput } from '../schemas/testInput';
 
 export interface TypingResults {
   wpm: number;
@@ -28,7 +14,7 @@ export function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-export function computeResults(counts: TypingCounts): TypingResults {
+export function computeResults(counts: TestInput): TypingResults {
   const minutes = counts.durationMs / 60000;
   const typed = counts.correctChars + counts.incorrectChars + counts.extraChars;
   const attempted = typed + counts.missedChars;
@@ -39,7 +25,7 @@ export function computeResults(counts: TypingCounts): TypingResults {
   };
 }
 
-export function findImplausibility(test: PlausibilityInput, results: TypingResults): Implausibility | null {
+export function findImplausibility(test: TestInput, results: TypingResults): Implausibility | null {
   const fits =
     test.mode === 'time'
       ? Math.abs(test.durationMs - test.length * 1000) <= TIME_TEST_SLACK_MS
