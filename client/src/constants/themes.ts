@@ -1,5 +1,7 @@
 import { contrast, luminance, mix } from '../lib/color';
 
+import type { CatId } from './cats';
+
 type LookToken = 'rail' | 'rail-line' | 'rail-ink' | 'rail-ink-2' | 'tint' | 'tint-line' | 'acc' | 'acc-t' | 'cat-bg' | 'untyped';
 
 type Look = Record<LookToken, string>;
@@ -61,7 +63,7 @@ export const SEEDS: Record<string, Seeds> = {
   crumble: ['#F4EADE', '#EAD6BF', '#4A3220', '#8B7868', '#E8621C', '#F2A0A0'],
   taffy: ['#E4E5E7', '#CACCD0', '#2E3036', '#737579', '#8A3A7E', '#F2A0A0'],
   paprika: ['#FCF8F1', '#FAF1E3', '#6B4E3A', '#A28F80', '#B22222', '#F2A0A0'],
-};
+} satisfies Record<CatId, Seeds>;
 
 const GUEST_LOOK: Look = {
   'rail': '#F4F2EF',
@@ -81,7 +83,7 @@ const TUNED: Record<string, Look> = {
   soot: { 'rail': '#221F26', 'rail-line': '#36323C', 'rail-ink': '#F4EEE6', 'rail-ink-2': '#B9B2AA', 'tint': '#FBF4E0', 'tint-line': '#EBD9A6', 'acc': '#E9B53F', 'acc-t': '#86620F', 'cat-bg': '#2E2A33', 'untyped': '#AAA19A' },
   juniper: { 'rail': '#EEF3F8', 'rail-line': '#D8E2EC', 'rail-ink': INK, 'rail-ink-2': '#535A62', 'tint': '#EDF3F9', 'tint-line': '#CCDBEA', 'acc': '#3A6FA6', 'acc-t': '#2F5D8C', 'cat-bg': '#E3ECF5', 'untyped': '#A39F9C' },
   pepper: { 'rail': '#F0F1EC', 'rail-line': '#DEE1D7', 'rail-ink': INK, 'rail-ink-2': '#555A50', 'tint': '#EEF2EA', 'tint-line': '#D3DDCB', 'acc': '#5E7A4A', 'acc-t': '#4B623B', 'cat-bg': '#E4E9DF', 'untyped': '#A39F9A' },
-};
+} satisfies Partial<Record<CatId, Look>>;
 
 function readableOn(color: string, backgrounds: string[], from = 0, toward = INK): string {
   for (let step = Math.round(from * 100); step < 100; step++) {
@@ -120,8 +122,7 @@ function deriveLook([bg, , , , acc]: Seeds): Look {
   };
 }
 
-const LOOKS: Record<string, Look> = Object.fromEntries(Object.entries(SEEDS).map(([id, seeds]) => [id, TUNED[id] ?? deriveLook(seeds)]));
-
 export function lookFor(catId: string | null): Look {
-  return (catId && LOOKS[catId]) || GUEST_LOOK;
+  if (catId === null || !SEEDS[catId]) return GUEST_LOOK;
+  return TUNED[catId] ?? deriveLook(SEEDS[catId]);
 }
