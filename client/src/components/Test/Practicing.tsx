@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React from 'react';
 
 import { CapsLockNote } from './CapsLockNote';
 import { EndPractice } from './EndPractice';
@@ -11,7 +11,7 @@ interface PracticingProps {
   letters: readonly string[];
 }
 
-const PracticingView: React.FC<PracticingProps> = ({ letters }) => {
+export const Practicing: React.FC<PracticingProps> = ({ letters }) => {
   const capsLock = useCapsLock();
   const title = (
     <span className="flex items-center gap-2.5 max-md:justify-center">
@@ -34,5 +34,3 @@ const PracticingView: React.FC<PracticingProps> = ({ letters }) => {
     </Shelf>
   );
 };
-
-export const Practicing = memo(PracticingView);

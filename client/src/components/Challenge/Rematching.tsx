@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React from 'react';
 
 import { FriendName } from './FriendName';
 import { CapsLockNote } from '../Test/CapsLockNote';
@@ -11,7 +11,7 @@ interface RematchingProps {
   name: string | null;
 }
 
-const RematchingView: React.FC<RematchingProps> = ({ name }) => {
+export const Rematching: React.FC<RematchingProps> = ({ name }) => {
   const capsLock = useCapsLock();
   const endRematch = useTestOptions((state) => state.endRematch);
   const title = (
@@ -32,5 +32,3 @@ const RematchingView: React.FC<RematchingProps> = ({ name }) => {
     </Shelf>
   );
 };
-
-export const Rematching = memo(RematchingView);

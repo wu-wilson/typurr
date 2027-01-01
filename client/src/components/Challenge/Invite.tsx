@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React from 'react';
 
 import { FriendName } from './FriendName';
 import { CatSprite } from '../common/CatSprite';
@@ -17,7 +17,7 @@ interface InviteProps {
   challenge: OpenChallenge;
 }
 
-const InviteView: React.FC<InviteProps> = ({ challenge }) => {
+export const Invite: React.FC<InviteProps> = ({ challenge }) => {
   const capsLock = useCapsLock();
   const scale = usePerchScale();
   const { name, catId, wpm } = challenge.them;
@@ -37,5 +37,3 @@ const InviteView: React.FC<InviteProps> = ({ challenge }) => {
     </Shelf>
   );
 };
-
-export const Invite = memo(InviteView);
