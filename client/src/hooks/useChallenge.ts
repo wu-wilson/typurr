@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { moveOnceClosed } from './useChallengeLists';
-import { answeredId, answerSettled, readAccount, unsavedHere, usePlayer } from '../store/player';
+import { answeredId, unsavedHere, usePlayer } from '../store/player';
 
 import { ApiError, toUserMessage } from '../lib/api';
 
@@ -38,6 +38,7 @@ export function useChallenge(id: string): UseChallengeResult {
   const [last, setLast] = useState<Reading | null>(null);
 
   useEffect(() => {
+    const { answerSettled, readAccount } = usePlayer.getState();
     let cancelled = false;
     const settle = (load: ChallengeLoad): void => {
       if (!cancelled) setLast({ sub, attempt, load });

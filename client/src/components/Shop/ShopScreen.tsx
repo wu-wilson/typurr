@@ -11,7 +11,7 @@ import { SignInPage } from '../SignIn/SignInPage';
 import { useShop } from '../../hooks/useShop';
 import { useShopBox } from '../../hooks/useShopBox';
 import { useToday } from '../../hooks/useToday';
-import { readNewDay, usePlayer } from '../../store/player';
+import { usePlayer } from '../../store/player';
 
 import { focusMain, isFocusLost } from '../../lib/focus';
 
@@ -35,7 +35,7 @@ const ShopMain: React.FC = () => {
   const allMet = left.common + left.rare + left.legendary === 0;
   const today = useToday();
 
-  useEffect(readNewDay, [today]);
+  useEffect(() => usePlayer.getState().readNewDay(), [today]);
 
   useEffect(() => {
     if (allMet && isFocusLost()) focusMain();

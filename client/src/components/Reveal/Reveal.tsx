@@ -13,7 +13,7 @@ import { loadImage } from '../../hooks/useImageStatus';
 import { useRevealPhase } from '../../hooks/useRevealPhase';
 import { playSound } from '../../hooks/useSounds';
 import { useTouch } from '../../hooks/useTouch';
-import { holdBoxCats, showBoxCat } from '../../store/player';
+import { usePlayer } from '../../store/player';
 
 import { middleOf } from '../../lib/geometry';
 
@@ -58,7 +58,7 @@ export const Reveal: React.FC<RevealProps> = ({ cat, stuck: stuckLine, step, lin
 
   const handleOut = useEffectEvent(onOut);
 
-  useLayoutEffect(() => holdBoxCats(), []);
+  useLayoutEffect(() => usePlayer.getState().holdBoxCats(), []);
 
   useEffect(() => {
     if (nudge === 0 || slow) return;
@@ -74,7 +74,7 @@ export const Reveal: React.FC<RevealProps> = ({ cat, stuck: stuckLine, step, lin
 
   useEffect(() => {
     if (!out) return;
-    showBoxCat();
+    usePlayer.getState().showBoxCat();
     if (!outFromStart) playSound(info?.rarity === 'legendary' ? 'unlockLegendary' : 'unlock');
     const row = actionsRef.current;
     row?.querySelector('button')?.focus({ preventScroll: true });

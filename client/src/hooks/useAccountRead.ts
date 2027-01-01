@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { readAccount } from '../store/player';
+import { usePlayer } from '../store/player';
 
 import { toUserMessage } from '../lib/api';
 
@@ -11,7 +11,7 @@ interface Reading<T> {
   error: string | null;
 }
 
-interface UseAccountReadResult<T> extends Reading<T> {
+interface UseAccountReadResult<T> extends Omit<Reading<T>, 'path'> {
   retry: () => void;
 }
 
@@ -30,6 +30,7 @@ export function useAccountRead<T>(
 
   useEffect(() => {
     if (path === null) return;
+    const { readAccount } = usePlayer.getState();
     let cancelled = false;
     const settle = (answer: T | null, error: string | null): void => {
       if (cancelled) return;
@@ -45,5 +46,6 @@ export function useAccountRead<T>(
     };
   }, [path, ...follows, attempt]);
 
-  return { ...readingOf(path, last), retry: () => setAttempt((count) => count + 1) };
+  const { answer, loading, error } = readingOf(path, last);
+  return { answer, loading, error, retry: () => setAttempt((count) => count + 1) };
 }

@@ -216,18 +216,6 @@ async function signInDone(sub: string | null): Promise<void> {
   usePlayer.setState({ signInStatus: confirmed?.sub === sub ? 'idle' : 'failed' });
 }
 
-export function signInSettled(): Promise<void> {
-  const settled = (): boolean => !['waiting', 'signingIn'].includes(usePlayer.getState().signInStatus);
-  return new Promise((resolve) => {
-    if (settled()) return resolve();
-    const stop = usePlayer.subscribe(() => {
-      if (!settled()) return;
-      stop();
-      resolve();
-    });
-  });
-}
-
 async function sendDelete(askedIn: number): Promise<void> {
   try {
     await call('/api/account', { method: 'DELETE', body: {} });
@@ -392,12 +380,37 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
 
   typeAsGuest: () => land(GUEST),
 
+  readAccount: async <T>(path: string): Promise<T> => {
+    const { sub } = get();
+    for (;;) {
+      const askedIn = session;
+      if (confirmed || sub === null) {
+        try {
+          const answer = await call<T>(path);
+          if (askedIn === session) return answer;
+        } catch (err) {
+          if (askedIn === session) throw err;
+        }
+      }
+      if (askedIn === session) await nextLanding();
+      if (get().sub !== sub) return new Promise<T>(() => {});
+    }
+  },
+
+  readNewDay: () => {
+    if (confirmed && readAt !== UNREAD && localDay(new Date(readAt)) !== localDay(new Date())) void refresh();
+  },
+
   saveTest: async (input, answer) => {
     if (!isPlausible(input)) return { ok: false, reason: 'refused' };
     if (!confirmed) return { ok: false, reason: 'stale' };
     const save = saveToAccount(input, answer, confirmed);
     if (answer) answersSent.set(answeredId(answer), save);
     return save;
+  },
+
+  answerSettled: async (challengeId) => {
+    await answersSent.get(challengeId);
   },
 
   keepUnsaved: (test) => set((state) => ({ unsaved: [...state.unsaved, test] })),
@@ -424,6 +437,20 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       else await nextLanding();
     }
     return outcome;
+  },
+
+  holdBoxCats: () => {
+    boxReveals++;
+    return () => {
+      boxReveals--;
+      if (boxReveals === 0) get().showBoxCat();
+    };
+  },
+
+  showBoxCat: () => {
+    if (unrevealedCat === null) return;
+    unrevealedCat = null;
+    show();
   },
 
   claimGift: async (id) => {
@@ -501,13 +528,25 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
         return;
       }
       if (!sendSignInWindow(deviceTimeZone())) set({ signInStatus: 'failed' });
-      await signInSettled();
+      await get().signInSettled();
     });
   },
 
   cancelSignIn: () => {
     closeSignInWindow();
     set({ signInStatus: 'idle' });
+  },
+
+  signInSettled: () => {
+    const settled = (): boolean => !['waiting', 'signingIn'].includes(get().signInStatus);
+    return new Promise((resolve) => {
+      if (settled()) return resolve();
+      const stop = usePlayer.subscribe(() => {
+        if (!settled()) return;
+        stop();
+        resolve();
+      });
+    });
   },
 
   signOut: async () => {
@@ -585,47 +624,8 @@ export function unsavedHere({ unsaved, sub }: PlayerState): UnsavedTest[] {
   return unsaved.filter((test) => test.sub === sub);
 }
 
-export function holdBoxCats(): () => void {
-  boxReveals++;
-  return () => {
-    boxReveals--;
-    if (boxReveals === 0) showBoxCat();
-  };
-}
-
-export function showBoxCat(): void {
-  if (unrevealedCat === null) return;
-  unrevealedCat = null;
-  show();
-}
-
-export function readNewDay(): void {
-  if (confirmed && readAt !== UNREAD && localDay(new Date(readAt)) !== localDay(new Date())) void refresh();
-}
-
 export function answeredId(answer: ChallengeAnswer): string {
   return 'id' in answer ? answer.id : answer.rematchOf;
-}
-
-export async function answerSettled(challengeId: string): Promise<void> {
-  await answersSent.get(challengeId);
-}
-
-export async function readAccount<T>(path: string): Promise<T> {
-  const { sub } = usePlayer.getState();
-  for (;;) {
-    const askedIn = session;
-    if (confirmed || sub === null) {
-      try {
-        const answer = await call<T>(path);
-        if (askedIn === session) return answer;
-      } catch (err) {
-        if (askedIn === session) throw err;
-      }
-    }
-    if (askedIn === session) await nextLanding();
-    if (usePlayer.getState().sub !== sub) return new Promise<T>(() => {});
-  }
 }
 
 async function start(): Promise<void> {

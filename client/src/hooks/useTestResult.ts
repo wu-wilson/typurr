@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { wholeSpeeds } from '../components/Test/speed';
 
 import { moveOnceClosed } from './useChallengeLists';
-import { signInSettled, usePlayer } from '../store/player';
+import { usePlayer } from '../store/player';
 import { useTestOptions } from '../store/test';
 
 import { bestFor } from '../lib/bests';
@@ -139,7 +139,7 @@ export function useTestResult(): UseTestResult {
     setResult(null);
     if (!left) return;
     keepIfUnsaved(left);
-    void signInSettled().then(() => saveOnceSignedIn(left));
+    void usePlayer.getState().signInSettled().then(() => saveOnceSignedIn(left));
   }, [saveOnceSignedIn, setResult]);
 
   useEffect(() => clear, [clear]);

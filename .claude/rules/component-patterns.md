@@ -14,7 +14,7 @@ paths:
 ## The account
 
 - `usePlayer` is the only copy of the account, and a guest's has the same shape, empty. Select one field at a time, or several through `useShallow`.
-- Only the store's actions change the account, and only the store imports `api()`. Hooks read the account's other data through `readAccount(path)`.
+- Only the store's actions change the account, and only the store imports `api()`. Hooks read the account's other data through its `readAccount(path)`.
 - An action that sends later than its press first checks that `sub` is still the one pressed on, as `useWear` does after its wipe. Otherwise it lands on whoever signed in meanwhile.
 - A store action that resolves as `stale` outlived its session, so say nothing, except for a test, which wasn't saved.
 - Read unsaved tests through `unsavedHere` and a waiting rematch through `useRematch`. Both outlive a sign in or out, so straight from the store they can be another account's.
