@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { accountView, beforeBox, guestView, seatCats } from '../lib/account';
 import { api, ApiError, isNetworkDrop, mayHaveLanded } from '../lib/api';
 import { bestFor, withBest } from '../lib/bests';
+import { AFTER_ANY_SIGN_IN, NEVER_DURING_SIGN_IN, withCookieLock } from '../lib/cookieLock';
 import { saveFile } from '../lib/file';
 import { choicesOf, desktop, withDefaults, withSettings } from '../lib/settings';
 import { closeSignInWindow, openSignInWindow, sendSignInWindow, watchFocusDuringSignIn } from '../lib/signInWindow';
@@ -23,9 +24,6 @@ type Change = (me: Me) => Me;
 
 type TabEvent = { kind: 'signInStarted' } | { kind: 'signInDone'; sub: string | null } | { kind: 'signedOut' } | { kind: 'deleted'; sub: string } | { kind: 'accountChanged' };
 
-const COOKIE_LOCK = 'typurr:cookie';
-const AFTER_ANY_SIGN_IN: LockOptions = { mode: 'shared' };
-const NEVER_DURING_SIGN_IN: LockOptions = { mode: 'shared', ifAvailable: true };
 const REFRESH_AFTER_MS = 60_000;
 const DELETE_OVER_MS = 30_000;
 const GUEST = null;
@@ -166,21 +164,6 @@ function write<T>(askedIn: number, path: string, options: RequestOptions): Promi
       },
     ),
   );
-}
-
-async function withCookieLock<T>(options: LockOptions, send: (cookieFree: boolean) => Promise<T>): Promise<T> {
-  if (!('locks' in navigator)) return send(true);
-  let sent = false;
-  try {
-    return await navigator.locks.request(COOKIE_LOCK, options, (lock) => {
-      sent = true;
-      return send(lock !== null);
-    });
-  } catch (err) {
-    const lockRefused = !sent;
-    if (lockRefused) return send(true);
-    throw err;
-  }
 }
 
 async function refresh(): Promise<boolean> {
