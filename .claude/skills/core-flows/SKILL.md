@@ -11,11 +11,11 @@ Play each flow at a phone's width, a desktop's and past 1920px, with Reduce moti
 
 Only use a local test database, never a live one. Run `createdb typurr_check`, then `DATABASE_URL=postgresql://localhost:5432/typurr_check ./launch.sh`, and `dropdb typurr_check` once you're done.
 
-Steps marked (Google) need the client README describes, since they sign in without a reload. For the rest, sign in by hand:
+Signing in with Google for real needs the client README describes. Everywhere else, sign in by hand:
 
 1. Clear the site's cookies, since a page can't replace one the server has renewed.
-2. Run this in `psql typurr_check`. Change `check` to sign in as another account.
-3. Paste the line it prints into the browser's console and reload.
+2. Run this in `psql typurr_check`. Change `check` for another account.
+3. Paste the line it prints into the browser's console, then reload.
 
 ```sql
 WITH token(token) AS (SELECT left(concat(gen_random_uuid(), gen_random_uuid()), 43)),
@@ -25,19 +25,26 @@ INSERT INTO sessions SELECT sha256(token::bytea), id, now() + '180 days' FROM to
 RETURNING (SELECT format('document.cookie = "session=%s; path=/"', token) FROM token);
 ```
 
+To sign in without a reload, as Google's window does, paste this with the same `google_sub` instead of reloading:
+
+```js
+new BroadcastChannel('typurr').postMessage({ kind: 'signInDone', sub: 'check' });
+```
+
 | For | Do this |
 |---|---|
 | Kibble | Once the account has a cat, run `INSERT INTO kibble_gifts (amount) VALUES (500);`, reload and open the gift. |
 | A failed call | Block its URL in the browser's devtools. |
 | A 401 | Run `DELETE FROM sessions;`. |
-| Another account in the same page | Sign in by hand with another `google_sub`, but don't reload. |
+| Another account in the same page | Sign in by hand with another `google_sub`, but stop before the reload. |
 | A challenge that ran out | Run `UPDATE challenges SET created_at = created_at - interval '8 days' WHERE answered_at IS NULL;`. |
 
 ## A guest
 
 - Finish a test. The whole result shows, and nothing is sent or kept.
 - Open Cafe, a cat's page, Shop, Stats, Settings, Account and Challenges. Each shows one line and Continue with Google.
-- (Google) Press Unlock your first cat. It asks for a sign in, then opens the boxes the account has left.
+- Press Unlock your first cat. It asks for a sign in. Sign in without a reload, and the first box opens.
+- Press Continue with Google and sign in for real. The window closes, and the page lands on your account.
 
 ## Tests
 
@@ -46,7 +53,8 @@ RETURNING (SELECT format('document.cookie = "session=%s; path=/"', token) FROM t
 - Stop typing for 10 seconds. The test ends unsaved.
 - Press Tab mid-test with Quick restart on, then off. It restarts only when on. Enter starts the next test from a result either way.
 - Finish a test signed in. The result shows at once, and New best only after a faster test in the same combination.
-- Block `/api/tests` and finish one. Try again shows on the result, or in the page's message after Next test, and saves it once. (Google) It still can after signing out and back in.
+- Block `/api/tests` and finish one. Try again shows on the result, or in the page's message after Next test, and saves it once.
+- Do that again, but sign out and back in without a reload before Try again. It still saves once.
 - Finish 10 words in under a second, by script. The result says it didn't add up.
 
 ## Stats and practice
@@ -91,7 +99,8 @@ Open Challenges along the way. Each one sits under Your turn, Waiting or Finishe
 
 Then try what can go wrong:
 
-- (Google) Finish a link as a guest. Who won shows, with nothing sent. A sign in you cancel can be tried again, and one that lands sends the score by itself, before a new account's boxes open.
+- Finish a link as a guest. Who won shows, with nothing sent. Sign in without a reload, and the score goes by itself, before a new account's boxes open.
+- Do that again, but press Continue with Google and don't finish. Nothing is sent, and it can be tried again.
 - Open one link as two other accounts, then finish both. The second is told someone got here first, and their test still counts.
 - Block `/api/tests` and finish a challenge, then a rematch. Each says it isn't sent yet, and Try again sends it.
 - Open a used link as someone else, one that ran out and a made up one. Each page says which it is.
@@ -111,5 +120,5 @@ Keep a second tab open for these. It signs out with the first.
 - Press Download my data six times. Five files save, and the sixth says to try again in an hour.
 - Sign out. It lands on Type as a guest.
 - Delete the account offline. It says it wasn't deleted, and asks for the typed word again once you've left the page.
-- Block `/api/account` and delete it. It says we couldn't tell, even after you leave the page and come back. Keep my account closes the box within 30 seconds.
+- Block `/api/account` and delete it. It says we couldn't tell, even after you leave the page and come back. Keep my account closes the box within about 30 seconds.
 - Delete it for real. The deleted page shows, with three boxes waiting.
