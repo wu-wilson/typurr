@@ -1,46 +1,34 @@
 import { create } from 'zustand';
 
+import { accountView, beforeBox, guestView, seatCats } from '../lib/account';
 import { api, ApiError, isNetworkDrop, mayHaveLanded } from '../lib/api';
 import { bestFor, withBest } from '../lib/bests';
+import { AFTER_ANY_SIGN_IN, NEVER_DURING_SIGN_IN, withCookieLock } from '../lib/cookieLock';
 import { saveFile } from '../lib/file';
-import { choicesOf } from '../lib/settings';
+import { choicesOf, desktop, withDefaults, withSettings } from '../lib/settings';
 import { closeSignInWindow, openSignInWindow, sendSignInWindow, watchFocusDuringSignIn } from '../lib/signInWindow';
+import { tabs, tellTabs } from '../lib/tabs';
 import { deviceTimeZone, localDay } from '../lib/time';
 import { isPlausible } from '../lib/typing';
 
-import { CAST } from '../constants/cats';
 import { PRESS_OVER_MS } from '../constants/config';
 import { BOX_COST, KIBBLE_PER_TEST, SEATS, STARTER_BOXES } from '../constants/economy';
-import { DESKTOP_QUERY } from '../constants/layout';
-import { SETTING_DEFAULTS } from '../constants/settings';
-import { DESKTOP_DEFAULT_TEST, PHONE_DEFAULT_TEST } from '../constants/typing';
 
 import type { RequestOptions } from '../lib/api';
+import type { TabEvent } from '../lib/tabs';
 import type { BoxResult, GiftClaim, Me, SaveTestResult } from '../types/api';
-import type { OwnedCat } from '../types/cat';
 import type { ChallengeAnswer, ChallengeLink } from '../types/challenge';
 import type { Notice, NoticeKind } from '../types/notice';
 import type { BoxKind, BoxOutcome, ChangeOutcome, PlayerActions, PlayerState, SaveOutcome, UnsavedTest } from '../types/player';
-import type { Settings, SettingsPatch } from '../types/settings';
 import type { TestInput } from '../types/test';
-
-type AccountView = Omit<PlayerState, 'signInStatus' | 'deletion' | 'deleteUnanswered' | 'unsaved' | 'resending' | 'notice'>;
 
 type Change = (me: Me) => Me;
 
-type TabEvent = { kind: 'signInStarted' } | { kind: 'signInDone'; sub: string | null } | { kind: 'signedOut' } | { kind: 'deleted'; sub: string } | { kind: 'accountChanged' };
-
-const COOKIE_LOCK = 'typurr:cookie';
-const AFTER_ANY_SIGN_IN: LockOptions = { mode: 'shared' };
-const NEVER_DURING_SIGN_IN: LockOptions = { mode: 'shared', ifAvailable: true };
 const REFRESH_AFTER_MS = 60_000;
 const DELETE_OVER_MS = 30_000;
 const GUEST = null;
 const ANYONE = null;
 const UNREAD = 0;
-
-const desktop = window.matchMedia(DESKTOP_QUERY);
-const tabs = openTabs();
 
 let session = 0;
 let cookieRenewals = 0;
@@ -56,67 +44,6 @@ let boxReveals = 0;
 let unrevealedCat: string | null = null;
 const awaitingLanding: (() => void)[] = [];
 const answersSent = new Map<string, Promise<SaveOutcome>>();
-
-function openTabs(): BroadcastChannel | null {
-  try {
-    return new BroadcastChannel('typurr');
-  } catch {
-    return null;
-  }
-}
-
-function withDefaults(chosen: Partial<Settings>): Settings {
-  return { ...SETTING_DEFAULTS, defaultTest: desktop.matches ? DESKTOP_DEFAULT_TEST : PHONE_DEFAULT_TEST, ...chosen };
-}
-
-function guestView(): AccountView {
-  return {
-    auth: 'signedOut',
-    sub: null,
-    name: null,
-    email: null,
-    challengeName: null,
-    kibble: 0,
-    cats: [],
-    worn: null,
-    profile: null,
-    settings: withDefaults({}),
-    chosenSettings: {},
-    startersLeft: STARTER_BOXES,
-    earnsLeftToday: 0,
-    bests: [],
-    testCount: 0,
-    timeTypedMs: 0,
-    gifts: [],
-    challengeNews: [],
-    challengeTurns: 0,
-  };
-}
-
-function accountView(me: Me, current: PlayerState): AccountView {
-  const catsNotMet = CAST.length - me.cats.length;
-  return {
-    ...me,
-    auth: 'signedIn',
-    profile: me.profile ?? me.worn,
-    settings: me.settings === current.chosenSettings ? current.settings : withDefaults(me.settings),
-    chosenSettings: me.settings,
-    startersLeft: Math.min(me.startersLeft, catsNotMet),
-  };
-}
-
-function beforeBox(me: Me, catId: string): Me {
-  const cat = me.cats.find((owned) => owned.id === catId);
-  if (!cat) return me;
-  const shop = cat.starterSlot === null;
-  return {
-    ...me,
-    kibble: shop ? me.kibble + BOX_COST : me.kibble,
-    cats: me.cats.filter((owned) => owned !== cat),
-    worn: me.worn === catId ? null : me.worn,
-    startersLeft: shop ? me.startersLeft : me.startersLeft + 1,
-  };
-}
 
 function show(): void {
   if (!confirmed) return;
@@ -162,7 +89,7 @@ function dropUnsavedOf(sub: string): void {
 
 function accountGone(sub: string, askedIn: number): void {
   dropUnsavedOf(sub);
-  tabs?.postMessage({ kind: 'deleted', sub } satisfies TabEvent);
+  tellTabs({ kind: 'deleted', sub });
   if (askedIn === session) land(GUEST, 'accountGone');
   if (usePlayer.getState().auth === 'signedOut') usePlayer.setState({ deletion: 'gone' });
 }
@@ -213,35 +140,19 @@ function sendTwice<T>(askedIn: number, send: () => Promise<T>): Promise<T> {
 }
 
 function write<T>(askedIn: number, path: string, options: RequestOptions): Promise<T> {
-  const tellTabs = (): void => tabs?.postMessage({ kind: 'accountChanged' } satisfies TabEvent);
   return inTurn(askedIn, () =>
     sendTwice(askedIn, () => call<T>(path, options)).then(
       (answer) => {
-        tellTabs();
+        tellTabs({ kind: 'accountChanged' });
         return answer;
       },
       (err: unknown) => {
         if (askedIn === session) readAt = UNREAD;
-        if (mayHaveLanded(err)) tellTabs();
+        if (mayHaveLanded(err)) tellTabs({ kind: 'accountChanged' });
         throw err;
       },
     ),
   );
-}
-
-async function withCookieLock<T>(options: LockOptions, send: (cookieFree: boolean) => Promise<T>): Promise<T> {
-  if (!('locks' in navigator)) return send(true);
-  let sent = false;
-  try {
-    return await navigator.locks.request(COOKIE_LOCK, options, (lock) => {
-      sent = true;
-      return send(lock !== null);
-    });
-  } catch (err) {
-    const lockRefused = !sent;
-    if (lockRefused) return send(true);
-    throw err;
-  }
 }
 
 async function refresh(): Promise<boolean> {
@@ -344,7 +255,7 @@ async function sendSignOut(options: LockOptions): Promise<void> {
       if (!cookieFree) throw new Error('The cookie is changing');
       await sendTwice(session, () => api('/api/auth/sign-out', { method: 'POST', body: {} }));
       cookieCleared();
-      tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
+      tellTabs({ kind: 'signedOut' });
     });
   } catch {
     usePlayer.setState((state) => {
@@ -387,17 +298,6 @@ async function change(apply: Change, path: string, body: object): Promise<Change
   pending = pending.filter((item) => item !== apply);
   updateMe(apply);
   return { ok: true };
-}
-
-function seatCats(cats: OwnedCat[], out: readonly string[]): OwnedCat[] {
-  return cats.map((cat) => {
-    const index = out.indexOf(cat.id);
-    return { ...cat, out: index >= 0 ? index + 1 : null };
-  });
-}
-
-function withSettings(settings: Partial<Settings>, patch: SettingsPatch): Partial<Settings> {
-  return Object.fromEntries(Object.entries({ ...settings, ...patch }).filter(([, value]) => value !== null));
 }
 
 async function saveToAccount(input: TestInput, answer: ChallengeAnswer | undefined, typist: Me): Promise<SaveOutcome> {
@@ -594,7 +494,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
       () => get().signInStatus === 'waiting',
       () => set({ signInStatus: 'failed' }),
     );
-    tabs.postMessage({ kind: 'signInStarted' } satisfies TabEvent);
+    tellTabs({ kind: 'signInStarted' });
     void withCookieLock({ mode: 'exclusive' }, async () => {
       if (get().signInStatus !== 'waiting') {
         closeSignInWindow();
@@ -613,7 +513,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   signOut: async () => {
     if (get().auth !== 'signedIn') return;
     land(GUEST);
-    tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
+    tellTabs({ kind: 'signedOut' });
     await sendSignOut(AFTER_ANY_SIGN_IN);
   },
 
@@ -632,7 +532,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
         if (!cookieFree) throw new Error('The cookie is changing');
         if (!(await refresh())) throw new Error('The account is out of reach');
         await inTurn(askedIn, () => sendTwice(askedIn, () => sendDelete(askedIn)));
-        if (askedIn === session) tabs?.postMessage({ kind: 'signedOut' } satisfies TabEvent);
+        if (askedIn === session) tellTabs({ kind: 'signedOut' });
       });
     } catch {
       if (askedIn !== session) return;
@@ -644,7 +544,7 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
         readAt = UNREAD;
         readWhenDue();
       }, DELETE_OVER_MS);
-      tabs?.postMessage({ kind: 'accountChanged' } satisfies TabEvent);
+      tellTabs({ kind: 'accountChanged' });
       return;
     }
     accountGone(sub, askedIn);
