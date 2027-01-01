@@ -75,7 +75,7 @@ interface Me {
   cats: OwnedCat[];                       // oldest first
   worn: string | null; profile: string | null;
   settings: Partial<Settings>;
-  startersLeft: number;                   // 3 minus those opened, even with fewer cats left to meet
+  startersLeft: number;                   // 3 minus those opened, kept for a tab on an older client
   earnsLeftToday: number;                 // 0 to 5, for the local day
   bests: Best[];                          // one per combination with a test
   testCount: number; timeTypedMs: number;

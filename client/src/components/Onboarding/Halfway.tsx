@@ -6,9 +6,10 @@ import { CapsLockNote } from '../Test/CapsLockNote';
 import { Shelf, ShelfMessage } from '../Test/Shelf';
 
 import { useCapsLock } from '../../hooks/useCapsLock';
-import { startersOf, useOnboarding } from '../../hooks/useOnboarding';
+import { useOnboarding } from '../../hooks/useOnboarding';
 import { usePlayer } from '../../store/player';
 
+import { startersOf } from '../../lib/account';
 import { focusMain, isFocusLost } from '../../lib/focus';
 import { listed } from '../../lib/format';
 
