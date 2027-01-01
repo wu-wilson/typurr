@@ -56,13 +56,13 @@ paths:
 - A sign out tells the tabs at once and again once the cookie is cleared, since one may land a sign in's account in between.
 - The window opens blank in the press, ahead of the lock, or a pop up blocker stops it.
 - A browser that refuses the lock signs in without it. One with no `BroadcastChannel` can't sign in, since `signed-in.html` answers on it.
-- `tsc` doesn't check `signed-in.html`, so change it together with the store's `TabEvent` and the server's `#ok=`.
+- `tsc` doesn't check `signed-in.html`, so change it together with the store's `TabEvent` and the `#ok=` that `sign-in.md` describes.
 - The window's `closed` reads true on some of Google's pages while it's open. So focus coming back to the page stands in for it (`watchFocusDuringSignIn`).
 
 ## Deleting
 
 - A delete reads the account first, so one pressed offline or after its session ended is never sent. That's why a 401 after a delete that got no answer (`deleteUnanswered`) means the account is gone.
-- A read that finds the account settles such a delete only after `DELETE_OVER_MS`, when it can't still be running. That adds up the server's timeouts, so change them together (`database.md`).
+- A read that finds the account settles such a delete only after `DELETE_OVER_MS`, when it can't still be running. It has to match the server's timeouts, which `database.md` adds up.
 - The store takes that read itself, even with an earlier one still on its way, so the box settles alone. Keep my account waits for it outside `inTurn`, so it holds up no change.
 - An account made again has the same `sub`. So `follow` lands a guest first after such a delete, and everything that resets when `sub` changes does.
 - A delete that went through counts even if another tab signed the account out before its answer came.

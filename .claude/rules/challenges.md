@@ -34,8 +34,8 @@ How the client keeps, loads and shows a challenge. The `typing-engine` skill has
 ## Names and links
 
 - Another player's name goes in as text through `FriendName`, whose `bdi` keeps a right to left name from reordering the sentence. Use `shownName` where only a string fits, like a label.
-- A name stops at 24 characters in `useNameEditor`, the server's `shownName.ts` and `schema.sql`, so change all three.
-- `maxLength` stops it, since cutting in `onChange` would move the caret and break what an input method is composing. It counts UTF-16 units and the server code points, so `useNameEditor` adds back one for each astral character.
+- `useNameEditor` has the same limit as the server, so change it with the two checks that `challenge-input.md` names.
+- `maxLength` stops a name, since cutting it in `onChange` would move the caret and break what an input method is composing. It counts an astral character twice and the server once, so `useNameEditor` adds one back for each.
 - An input method can run past `maxLength`, so `keep` cuts the name too, its accents composed first as the server counts them.
 - Anything that closes the name's field keeps what was typed, apart from Esc.
 - Safari copies a link or opens the share menu only straight from a press. So the link is there before it, and `useShareLink` awaits nothing first.
