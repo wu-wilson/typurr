@@ -62,7 +62,14 @@ export const NoteTitle: React.FC<NoteTitleProps> = ({ note, name }) => {
     case 'sent':
       return (
         <>
-          Sent to <FriendName name={name} midSentence /> as <FriendName name={yours} />.
+          Sent to <FriendName name={name} midSentence />
+          {yours !== null && (
+            <>
+              {' '}
+              as <FriendName name={yours} />
+            </>
+          )}
+          .
         </>
       );
     case 'unsaved':
