@@ -122,8 +122,7 @@ function deriveLook([bg, , , , acc]: Seeds): Look {
   };
 }
 
-const LOOKS: Record<string, Look> = Object.fromEntries(Object.entries(SEEDS).map(([id, seeds]) => [id, TUNED[id] ?? deriveLook(seeds)]));
-
 export function lookFor(catId: string | null): Look {
-  return (catId && LOOKS[catId]) || GUEST_LOOK;
+  if (catId === null || !SEEDS[catId]) return GUEST_LOOK;
+  return TUNED[catId] ?? deriveLook(SEEDS[catId]);
 }
