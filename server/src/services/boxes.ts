@@ -12,8 +12,7 @@ import { BOX_COST, SEATS, STARTER_BOXES } from '../constants';
 
 import type { OwnedCat, OwnedCatRow } from './cats';
 import type { UnmetCat } from './shop';
-
-type BoxKind = 'starter' | 'shop';
+import type { BoxKind } from '../schemas/openBoxBody';
 
 type BoxOutcome =
   | { status: 'opened'; cat: OwnedCat; kibble: number; worn: string | null }
