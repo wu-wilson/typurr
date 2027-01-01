@@ -44,7 +44,8 @@ export const SentStrip: React.FC<SentStripProps> = ({ id, name, sending }) => {
     if (event.target === event.currentTarget) event.preventDefault();
   };
   const handleShare = (): void => {
-    editor.keep();
+    if (editing) editor.keep();
+    else editor.drop();
     share(challengeLink(id));
   };
 
