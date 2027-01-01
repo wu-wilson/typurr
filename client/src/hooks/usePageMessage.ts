@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useMatch } from 'react-router';
+import { matchPath, useLocation } from 'react-router';
 
 import { CHALLENGE_PATH } from '../components/common/places';
 import { giftCopy, newsCopy, NOTICE_COPY, unsavedCopy } from '../components/Notices/copy';
@@ -11,6 +11,8 @@ import { unsavedHere, usePlayer } from '../store/player';
 import { useUi } from '../store/ui';
 
 import type { TestPhase } from './useTypingTest';
+
+const PAGES_WITH_NEWS = [CHALLENGE_PATH, '/challenges'];
 
 interface MessagePress {
   label: string;
@@ -42,7 +44,8 @@ export function usePageMessage(signInStep: boolean, phase?: TestPhase, toldId: s
   const unsaved = usePlayer((state) => unsavedHere(state).length);
   const resending = usePlayer((state) => state.resending);
   const resendUnsaved = usePlayer((state) => state.resendUnsaved);
-  const onChallenge = useMatch(CHALLENGE_PATH) !== null;
+  const { pathname } = useLocation();
+  const pageTellsNews = PAGES_WITH_NEWS.some((path) => matchPath(path, pathname));
   const news = useNextNews(toldId);
   const openGift = useGiftReveal((state) => state.start);
   const gifts = usePlayer((state) => (state.auth === 'signedIn' && state.cats.length > 0 ? state.gifts.length : 0));
@@ -63,7 +66,7 @@ export function usePageMessage(signInStep: boolean, phase?: TestPhase, toldId: s
     return { key: 'unsaved', ...unsavedCopy(unsaved), step: { label: resending ? 'Saving' : 'Try again', press: () => void resendUnsaved(), waiting: resending } };
   }
   if (phase && phase !== 'ready') return null;
-  if (news && !onChallenge) {
+  if (news && !pageTellsNews) {
     return { key: news.id, ...newsCopy(news), step: { label: news.kind === 'finished' ? 'See who won' : 'Start', to: `/c/${news.id}` }, readOnce: true };
   }
   if (gifts === 0) return null;
