@@ -294,12 +294,10 @@ async function saveToAccount(input: TestInput, answer: ChallengeAnswer | undefin
   try {
     save = await write<SaveTestResult>(askedIn, '/api/tests', { method: 'POST', body });
   } catch (err) {
-    const refusedBySchema = err instanceof ApiError && err.status === 400;
-    if (refusedBySchema) return { ok: false, reason: 'refused' };
+    if (err instanceof ApiError && err.status === 400) return { ok: false, reason: 'refused' };
     return { ok: false, reason: askedIn === session ? 'failed' : 'stale' };
   }
   const { result, kibble, earnsLeftToday, challenge } = save;
-  if (result.status === 'refused') return { ok: false, reason: 'refused' };
   const { wpm, raw, accuracy, best } = result;
   const current = askedIn === session ? confirmed : null;
   const { cats, bests, kibble: before } = current ?? typist;
