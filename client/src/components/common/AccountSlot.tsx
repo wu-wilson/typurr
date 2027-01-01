@@ -27,7 +27,7 @@ interface AccountDropdownProps {
 const AccountDropdown: React.FC<AccountDropdownProps> = ({ buttonRef }) => {
   const menuRef = useRef<HTMLDivElement>(null);
   const closeMenu = useUi((state) => state.closeMenu);
-  const signInAsked = useUi((state) => state.signInOpen);
+  const signInPresses = useUi((state) => state.signInPresses);
   const inside = (target: Element): boolean =>
     menuRef.current?.contains(target) || buttonRef.current?.contains(target) || target.closest('[data-sign-in]') !== null;
   useEscape(closeMenu);
@@ -36,15 +36,14 @@ const AccountDropdown: React.FC<AccountDropdownProps> = ({ buttonRef }) => {
 
   useLayoutEffect(() => {
     const menu = menuRef.current;
-    if (document.activeElement?.closest('main')) buttonRef.current?.focus({ preventScroll: true });
     return () => {
       if (isFocusLost() || menu?.contains(document.activeElement)) buttonRef.current?.focus({ preventScroll: true });
     };
   }, [buttonRef]);
 
   useLayoutEffect(() => {
-    if (signInAsked && document.activeElement?.closest('main')) buttonRef.current?.focus({ preventScroll: true });
-  }, [signInAsked, buttonRef]);
+    if (document.activeElement?.closest('main')) buttonRef.current?.focus({ preventScroll: true });
+  }, [signInPresses, buttonRef]);
 
   return (
     <div

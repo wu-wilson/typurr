@@ -8,9 +8,8 @@ import { useUi } from '../store/ui';
 import { focusMain, isFocusLost } from '../lib/focus';
 
 export function useSignInFlow(): void {
-  const signInOpen = useUi((state) => state.signInOpen);
   const menuOpen = useUi((state) => state.menuOpen);
-  const { closeSignIn, openMenu, closeMenu } = useUi.getState();
+  const closeMenu = useUi((state) => state.closeMenu);
   const auth = usePlayer((state) => state.auth);
   const status = usePlayer((state) => state.signInStatus);
   const sub = usePlayer((state) => state.sub);
@@ -19,12 +18,6 @@ export function useSignInFlow(): void {
   const lastStatus = useRef(status);
   const lastSub = useRef(sub);
   const lastMenuOpen = useRef(menuOpen);
-
-  useEffect(() => {
-    if (!signInOpen) return;
-    closeSignIn();
-    if (auth === 'signedOut') openMenu();
-  }, [signInOpen, auth, closeSignIn, openMenu]);
 
   useEffect(() => {
     const before = lastStatus.current;
