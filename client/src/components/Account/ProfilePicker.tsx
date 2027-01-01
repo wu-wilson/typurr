@@ -49,7 +49,7 @@ export const ProfilePicker: React.FC = () => {
 
   const help = picking ? "Any cat you've unlocked. Picking one changes it at once." : "Any cat you've unlocked.";
   return (
-    <SettingRow title={catName(profile)} help={help} failed={failed !== null}>
+    <SettingRow title={catName(profile)} help={help} status={failed === null ? 'idle' : 'failed'}>
       <button ref={linkRef} type="button" aria-expanded={picking} onClick={() => setPicking(!picking)} className="lnk tap relative text-ui">
         {picking ? 'Done' : 'Change picture'}
       </button>

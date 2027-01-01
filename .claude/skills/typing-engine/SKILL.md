@@ -48,7 +48,7 @@ Rematch deals new words of the finished challenge's kind, on Type. Whoever press
 
 - Until it's typed it sits beside practice in `store/test.ts`, and starting either one ends the other.
 - It lasts through Tab, a test left alone, Back and other pages, with new words each time.
-- Not now, a reload, a friend's rematch opening, Next test on a challenge's result or a test started from Stats ends it.
+- Not now, a reload, a friend's rematch opening, Next test on a challenge's result, a test started from Stats or `deletion` turning `gone` ends it.
 - One finish uses it up, unless the test didn't add up. Next test then goes back to the player's own kind, while Same words is a normal test and makes the rematch's kind their pick.
 - It belongs to the account that pressed Rematch. A test under way when that account signs out still sends it, once it saves.
 - Two players have one open rematch at most. If the friend's is already waiting, Rematch opens it, and if theirs gets in first, yours still counts as a normal test.
@@ -85,7 +85,7 @@ consistency = max(0, 100 × (1 − stddev / mean)) over the per second raw speed
 
 ## Plausibility
 
-The server refuses a test that breaks one of these. The client's `isPlausible` checks them first, with what the server's schema checks, so such a test is never sent.
+The server refuses a test that breaks one of these. The client's `isPlausible` checks only what its own engine can break, a words test's `durationMs` and the speeds, so such a test is never sent.
 
 | What | Limit |
 |---|---|
@@ -96,7 +96,7 @@ The server refuses a test that breaks one of these. The client's `isPlausible` c
 | The counts | whole numbers from 0, with something typed |
 | `keyCounts` | no key has more misses than presses, and the presses cover the correct and incorrect characters |
 
-The limits are in `constants.ts` on the server and `constants/typing.ts` on the client. `schema.sql` checks the lengths and top speeds too, so change all three.
+The limits are in `constants.ts` on the server, and the client's `constants/typing.ts` has the ones it uses. `schema.sql` checks the lengths and top speeds too, so change a limit everywhere it's set. A challenge's `MAX_SPEED` follows the top wpm and the longest time test, and has to fit a `smallint`. It covers a words test only because 100 words can't hold as many characters, so check it before adding a longer one.
 
 ## Keys and focus
 

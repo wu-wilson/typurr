@@ -10,6 +10,7 @@ import { usePlayer } from '../../store/player';
 import { isFocusLost } from '../../lib/focus';
 
 import { catName } from '../../constants/cats';
+import { IDLE_END_MS } from '../../constants/typing';
 
 interface LeftAloneProps {
   onStartAgain: () => void;
@@ -49,7 +50,7 @@ export const LeftAlone: React.FC<LeftAloneProps> = ({ onStartAgain }) => {
       }
     >
       <ShelfMessage title={titleReadOnFocus} headingRef={headingRef}>
-        No keys for 10 seconds, so this one won't count.
+        No keys for {IDLE_END_MS / 1000} seconds, so this one won't count.
       </ShelfMessage>
     </Shelf>
   );

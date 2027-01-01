@@ -1,6 +1,6 @@
 import type { Mode } from '../types/test';
 
-export const LENGTHS: Record<Mode, readonly number[]> = { time: [15, 30, 60], words: [10, 25, 50, 100] };
+export const LENGTHS = { time: [15, 30, 60], words: [10, 25, 50, 100] } as const satisfies Record<Mode, readonly number[]>;
 
 export const MODES: readonly Mode[] = ['time', 'words'];
 
@@ -18,5 +18,4 @@ export const IDLE_END_MS = 10_000;
 
 export const MAX_WPM = 300;
 export const MAX_RAW = 500;
-export const TIME_TEST_SLACK_MS = 1000;
 export const WORDS_TEST_MS = { min: 1000, max: 60 * 60 * 1000 };

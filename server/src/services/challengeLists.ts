@@ -7,25 +7,20 @@ import { CHALLENGE_DAYS } from '../constants';
 
 import type { Player, PlayerRow } from './challenges';
 
-interface Listed extends Player {
+interface ListedChallenge extends Player {
   id: string;
 }
 
 interface ChallengeLists {
-  yourTurn: Listed[];
-  waiting: (Listed & { rematch: boolean; expiresAt: string })[];
-  finished: (Listed & { wpm: { you: number; them: number } })[];
-}
-
-interface News {
-  id: string;
-  kind: 'finished' | 'rematch';
-  name: string | null;
+  yourTurn: ListedChallenge[];
+  waiting: (ListedChallenge & { rematch: boolean; expiresAt: string })[];
+  finished: (ListedChallenge & { wpm: { you: number; them: number } })[];
 }
 
 export interface ChallengeNews {
-  challengeNews: News[];
-  challengeTurns: number;
+  id: string;
+  kind: 'finished' | 'rematch';
+  name: string | null;
 }
 
 export interface ChallengeRecord {
@@ -48,7 +43,7 @@ const MOST_NEWS = 20;
 
 const YOUR_TURN = `c.opponent_id = $1 AND ${OPEN_REMATCH} AND ${IN_TIME}`;
 
-function toListed(row: ListedRow): Listed {
+function toListed(row: ListedRow): ListedChallenge {
   return { id: row.id, ...toPlayer(row) };
 }
 
@@ -93,8 +88,8 @@ export async function listChallenges(userId: number): Promise<ChallengeLists> {
   });
 }
 
-export async function loadChallengeNews(userId: number): Promise<ChallengeNews> {
-  const { rows } = await query<NamedRow & { id: string; kind: News['kind']; seen: boolean }>(
+export async function loadChallengeNews(userId: number): Promise<{ challengeNews: ChallengeNews[]; challengeTurns: number }> {
+  const { rows } = await query<NamedRow & { id: string; kind: ChallengeNews['kind']; seen: boolean }>(
     `SELECT c.id, c.kind, c.seen, u.challenge_name, u.name AS google_name
        FROM ((SELECT id, 'finished' AS kind, seen, answered_at AS happened_at, opponent_id AS their_id
                 FROM challenges WHERE challenger_id = $1 AND answered_at IS NOT NULL AND NOT seen ORDER BY answered_at DESC LIMIT $2)

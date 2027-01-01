@@ -92,7 +92,7 @@ export const DeleteAccount: React.FC = () => {
     );
   }
   const keep = (
-    <button type="button" aria-disabled={busy} onClick={handleKeep} className={`tap relative text-ui ${busy ? 'font-medium text-ink-3' : 'lnk'}`}>
+    <button type="button" aria-disabled={busy} onClick={handleKeep} className="lnk tap relative text-ui">
       {checking ? 'Checking' : 'Keep my account'}
     </button>
   );

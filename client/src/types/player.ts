@@ -2,7 +2,7 @@ import type { Gift, Me } from './api';
 import type { OwnedCat } from './cat';
 import type { ChallengeAnswer, LinkedTest, SettledChallenge } from './challenge';
 import type { Notice } from './notice';
-import type { DeviceSettings, Settings, SettingsPatch } from './settings';
+import type { Settings, SettingsPatch } from './settings';
 import type { TestInput } from './test';
 
 type AuthStatus = 'loading' | 'unreachable' | 'signedOut' | 'signedIn';
@@ -37,13 +37,15 @@ type DownloadOutcome = { ok: true; name: string } | { ok: false; reason: 'limite
 
 export type ChangeOutcome = { ok: true } | { ok: false; reason: 'replaced' | 'refused' } | Failed;
 
-export type LinkOutcome = { ok: true; id: string } | Failed;
+type LinkOutcome = { ok: true; id: string } | Failed;
 
 type GiftOutcome = { ok: true; gift: Gift } | Failed;
 
+export type BoxKind = 'starter' | 'shop';
+
 export type BoxOutcome = { ok: true; cat: OwnedCat } | { ok: false; reason: 'short' } | Failed;
 
-export interface PlayerState extends DeviceSettings, Omit<Me, 'sub' | 'email' | 'settings'> {
+export interface PlayerState extends Omit<Me, 'sub' | 'email' | 'settings'> {
   auth: AuthStatus;
   signInStatus: SignInStatus;
   deletion: Deletion;
@@ -63,7 +65,7 @@ export interface PlayerActions {
   saveTest: (input: TestInput, answer?: ChallengeAnswer) => Promise<SaveOutcome>;
   keepUnsaved: (test: UnsavedTest) => void;
   resendUnsaved: () => Promise<void>;
-  openBox: (kind: 'starter' | 'shop') => Promise<BoxOutcome>;
+  openBox: (kind: BoxKind) => Promise<BoxOutcome>;
   claimGift: (id: number) => Promise<GiftOutcome>;
   makeLink: (test: LinkedTest) => Promise<LinkOutcome>;
   setChallengeName: (name: string) => Promise<ChangeOutcome>;
@@ -73,7 +75,6 @@ export interface PlayerActions {
   setSettings: (patch: SettingsPatch) => Promise<ChangeOutcome>;
   markSeen: (challengeId: string) => Promise<void>;
   countTurns: (sub: string | null, turns: number) => void;
-  setDeviceSetting: <K extends keyof DeviceSettings>(key: K, value: DeviceSettings[K]) => void;
   signIn: () => void;
   cancelSignIn: () => void;
   signOut: () => Promise<void>;

@@ -25,9 +25,10 @@ paths:
 - A rollback that changes nothing on screen says nothing (`replaced`), as when a later change to the same thing is still on its way.
 - `markSeen` stays applied when it fails, so its message comes back only with the next read.
 - Changes, the download and the store's own reads of `/api/me` run one at a time and in order (`inTurn`), so a read never crosses a change. One still queued at a sign in or out is dropped, or it would carry the next session's cookie.
-- An answer that outlives its `session` changes nothing and resolves as `stale`, as does an action made while another tab's sign in is being read. Only a test the server saved still counts.
+- An answer that outlives its `session` changes nothing and resolves as `stale`, as does an action made while another tab's sign in is being read. Only a test the server saved still counts, and a box goes again once the same account lands. Its request id lasts until another account or a guest lands, so that never opens a second box.
 - `sendTwice` retries a dropped request, so use it only for idempotent ones.
 - Only a 4xx proves a change didn't land (`mayHaveLanded`). A 503 can follow a commit, so the other tabs hear about it, as they do when no answer came.
+- `isTimeout` takes an `AbortError` too, since Safari gives every timed out request that name, and Firefox does once the body has started.
 - A box's cat and all it changed stay off screen (`holdBoxCats`) until the reveal brings the cat out or closes, so nothing under the scrim gives it away.
 
 ## Whose it is

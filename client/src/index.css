@@ -448,6 +448,10 @@
     }
   }
 
+  .lnk[aria-disabled='true'] {
+    @apply text-ink-3 no-underline;
+  }
+
   .tip {
     @apply absolute z-tip rounded bg-ink px-2.5 py-2 text-caption text-white shadow-pop;
   }
@@ -503,10 +507,14 @@
     }
   }
 
-  .gbtn-wait {
+  .gbtn[aria-disabled='true'] {
     background: #ffffff61;
     border-color: #1f1f1f1f;
     color: #1f1f1f61;
+
+    .gbtn-g {
+      opacity: 0.38;
+    }
   }
 
   .gbtn-g {
