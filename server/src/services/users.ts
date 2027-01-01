@@ -23,7 +23,6 @@ export interface Account {
 }
 
 export interface LockedUser {
-  dayZone: string;
   wornCatId: string | null;
 }
 
@@ -34,6 +33,7 @@ function knownToPostgres(zoneSql: string): string {
 }
 
 export const DAY_ZONE = `CASE WHEN ${knownToPostgres('time_zone')} THEN time_zone ELSE 'UTC' END`;
+export const LOCAL_DAY = `(now() AT TIME ZONE ${DAY_ZONE})::date`;
 
 function failsZoneCheck(err: unknown): boolean {
   return sqlState(err) === CHECK_VIOLATION && typeof err === 'object' && err !== null && 'constraint' in err && err.constraint === 'users_time_zone_check';
@@ -100,12 +100,12 @@ export async function updateTimeZone(userId: number, zone: string): Promise<void
 }
 
 export async function lockUser(userId: number): Promise<LockedUser> {
-  const { rows } = await query<{ day_zone: string; worn_cat_id: string | null }>(
-    `SELECT ${DAY_ZONE} AS day_zone, worn_cat_id FROM users WHERE id = $1 FOR NO KEY UPDATE`,
+  const { rows } = await query<{ worn_cat_id: string | null }>(
+    'SELECT worn_cat_id FROM users WHERE id = $1 FOR NO KEY UPDATE',
     [userId],
   );
   if (rows.length === 0) throw new HttpError(401, 'Not signed in');
-  return { dayZone: rows[0].day_zone, wornCatId: rows[0].worn_cat_id };
+  return { wornCatId: rows[0].worn_cat_id };
 }
 
 export async function countKibble(userId: number): Promise<number> {

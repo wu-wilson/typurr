@@ -9,7 +9,7 @@ interface CastCat {
   bio: string;
 }
 
-export const CAST: readonly CastCat[] = [
+export const CAST = [
   { id: 'miso', name: 'Miso', coat: 'Calico', rarity: 'common', trait: 'Daisy', bio: 'Naps wherever the sun is.' },
   { id: 'soot', name: 'Soot', coat: 'Black', rarity: 'common', trait: 'Witch hat', bio: 'Knows a few spells. Mostly naps.' },
   { id: 'juniper', name: 'Juniper', coat: 'Siamese', rarity: 'rare', trait: 'Science goggles', bio: 'Runs small experiments on your keyboard.' },
@@ -60,7 +60,9 @@ export const CAST: readonly CastCat[] = [
   { id: 'crumble', name: 'Crumble', coat: 'Sand tabby', rarity: 'common', trait: 'Hard hat', bio: 'Builds forts out of boxes.' },
   { id: 'taffy', name: 'Taffy', coat: 'Gray', rarity: 'common', trait: 'Top hat', bio: 'Pulls treats out of hats.' },
   { id: 'paprika', name: 'Paprika', coat: 'Cream tabby', rarity: 'common', trait: 'Fire helmet', bio: 'Rescues treats from high shelves.' },
-];
+] as const satisfies readonly CastCat[];
+
+export type CatId = (typeof CAST)[number]['id'];
 
 export const CAST_BY_ID: ReadonlyMap<string, CastCat> = new Map(CAST.map((cat) => [cat.id, cat]));
 
