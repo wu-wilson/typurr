@@ -54,6 +54,7 @@ export interface PlayerState extends Omit<Me, 'sub' | 'email' | 'settings'> {
   email: string | null;
   settings: Settings;
   chosenSettings: Partial<Settings>;
+  startersLeft: number;
   unsaved: UnsavedTest[];
   resending: boolean;
   notice: Notice | null;

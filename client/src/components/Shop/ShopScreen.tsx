@@ -6,7 +6,7 @@ import { ShopReveal } from './ShopReveal';
 import { PageLayout } from '../common/PageLayout';
 import { StarterCafe } from '../Onboarding/StarterCafe';
 import { StarterFlow } from '../Onboarding/StarterFlow';
-import { SignInPage } from '../SignIn/SignInPage';
+import { SignedIn } from '../SignIn/SignedIn';
 
 import { useShop } from '../../hooks/useShop';
 import { useShopBox } from '../../hooks/useShopBox';
@@ -73,8 +73,4 @@ const ShopPage: React.FC = () => {
   );
 };
 
-export const ShopScreen: React.FC = () => {
-  const signedIn = usePlayer((state) => state.auth === 'signedIn');
-  const sub = usePlayer((state) => state.sub);
-  return signedIn ? <ShopPage key={sub} /> : <SignInPage title="Shop" line="Kibble lives in your account. Sign in to start earning it." />;
-};
+export const ShopScreen: React.FC = () => <SignedIn page={ShopPage} title="Shop" line="Kibble lives in your account. Sign in to start earning it." />;

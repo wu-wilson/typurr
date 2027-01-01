@@ -8,11 +8,12 @@ import { RarityLine } from '../common/RarityStars';
 import { Swatches } from '../common/Swatches';
 
 import { useBreakpoint } from '../../hooks/useBreakpoint';
-import { startersOf, useOnboarding } from '../../hooks/useOnboarding';
+import { useOnboarding } from '../../hooks/useOnboarding';
 import { usePerchScale } from '../../hooks/usePerchScale';
 import { usePlayer } from '../../store/player';
 import { useUi } from '../../store/ui';
 
+import { startersOf } from '../../lib/account';
 import { focusMain } from '../../lib/focus';
 
 import { CAST_BY_ID, catName } from '../../constants/cats';

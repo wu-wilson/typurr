@@ -9,6 +9,10 @@ import type { PlayerState } from '../types/player';
 
 type AccountView = Omit<PlayerState, 'signInStatus' | 'deletion' | 'deleteUnanswered' | 'unsaved' | 'resending' | 'notice'>;
 
+export function startersOf(cats: readonly OwnedCat[]): string[] {
+  return cats.filter((cat) => cat.starterSlot !== null).map((cat) => cat.id);
+}
+
 export function guestView(): AccountView {
   return {
     auth: 'signedOut',
@@ -41,7 +45,7 @@ export function accountView(me: Me, current: PlayerState): AccountView {
     profile: me.profile ?? me.worn,
     settings: me.settings === current.chosenSettings ? current.settings : withDefaults(me.settings),
     chosenSettings: me.settings,
-    startersLeft: Math.min(me.startersLeft, catsNotMet),
+    startersLeft: Math.min(STARTER_BOXES - startersOf(me.cats).length, catsNotMet),
   };
 }
 
@@ -54,7 +58,6 @@ export function beforeBox(me: Me, catId: string): Me {
     kibble: shop ? me.kibble + BOX_COST : me.kibble,
     cats: me.cats.filter((owned) => owned !== cat),
     worn: me.worn === catId ? null : me.worn,
-    startersLeft: shop ? me.startersLeft : me.startersLeft + 1,
   };
 }
 

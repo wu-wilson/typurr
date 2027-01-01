@@ -23,7 +23,6 @@ export interface Me {
   worn: string | null;
   profile: string | null;
   settings: Partial<Settings>;
-  startersLeft: number;
   earnsLeftToday: number;
   bests: Best[];
   testCount: number;
