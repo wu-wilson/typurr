@@ -67,7 +67,7 @@ export const SentStrip: React.FC<SentStripProps> = ({ id, name, sending }) => {
           {editing && problem && <Message title={problem} />}
         </div>
       </div>
-      <Button variant="secondary" full={phone} onClick={handleShare} className={`flex-none max-md:min-h-11 md:-my-px md:ml-auto ${sending ? 'invisible' : ''}`}>
+      <Button variant="secondary" full={phone} onClick={handleShare} className={`flex-none max-md:min-h-11 md:-my-px ${sending ? 'invisible' : ''}`}>
         {label}
       </Button>
       <LiveRegion className="sr-only">{problem ?? (state === 'copied' && 'Link copied.')}</LiveRegion>
