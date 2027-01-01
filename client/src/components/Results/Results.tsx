@@ -22,14 +22,14 @@ import type { RematchNews } from '../Challenge/rematchNews';
 
 interface ResultsProps {
   result: TestResult;
-  outcome?: Outcome | null;
-  rematch?: RematchNews | null;
+  outcome: Outcome | null;
+  rematch: RematchNews | null;
   onNext: () => void;
   onSameWords?: () => void;
   onRetry: () => void;
 }
 
-export const Results: React.FC<ResultsProps> = ({ result, outcome = null, rematch = null, onNext, onSameWords, onRetry }) => {
+export const Results: React.FC<ResultsProps> = ({ result, outcome, rematch, onNext, onSameWords, onRetry }) => {
   const phone = useBreakpoint() === 'phone';
   const headingRef = useRef<HTMLHeadingElement>(null);
   const view = useResultView(result);

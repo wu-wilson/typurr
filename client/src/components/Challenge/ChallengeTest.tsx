@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 
 import { outcomeOf } from './outcome';
-import { Results } from '../Results/Results';
 import { TestPage } from '../Test/TestPage';
 import { TestView } from '../Test/TestView';
 
@@ -24,7 +23,7 @@ export const ChallengeTest: React.FC<ChallengeTestProps> = ({ challenge, instead
   const sub = usePlayer((state) => state.sub);
   const nextTest = useNextTest();
   const endRematch = useTestOptions((state) => state.endRematch);
-  const { phase, result, retrySave } = test;
+  const { phase, result } = test;
 
   useEffect(() => {
     if (challenge.rematch) endRematch();
@@ -34,12 +33,8 @@ export const ChallengeTest: React.FC<ChallengeTestProps> = ({ challenge, instead
   const outcome = result && outcomeOf(result, sub);
 
   return (
-    <TestPage name="Challenge" test={test} outcome={outcome} shown view={result ? 'results' : 'test'}>
-      {result ? (
-        <Results result={result} outcome={outcome} onNext={nextTest} onRetry={retrySave} />
-      ) : (
-        <TestView test={test} stage={null} shown />
-      )}
+    <TestPage name="Challenge" test={test} outcome={outcome} shown onNext={nextTest}>
+      <TestView test={test} stage={null} shown />
     </TestPage>
   );
 };
