@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { challengeLink } from '../components/common/places';
 import { wholeSpeeds } from '../components/Test/speed';
 
 import { usePlayer } from '../store/player';
@@ -25,7 +26,7 @@ export function useChallengeLink({ input, words, points, save }: TestResult): Us
     setFailed(false);
     void makeLink({ clientId: input.clientId, words, speeds: wholeSpeeds(points) }).then((outcome) => {
       if (cancelled) return;
-      if (outcome.ok) setLink(`${window.location.origin}/c/${outcome.id}`);
+      if (outcome.ok) setLink(challengeLink(outcome.id));
       else setFailed(true);
     });
     return () => {

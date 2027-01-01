@@ -72,6 +72,7 @@ export interface PlayerActions {
   setOut: (catIds: string[]) => Promise<ChangeOutcome>;
   setSettings: (patch: SettingsPatch) => Promise<ChangeOutcome>;
   markSeen: (challengeId: string) => Promise<void>;
+  countTurns: (sub: string | null, turns: number) => void;
   setDeviceSetting: <K extends keyof DeviceSettings>(key: K, value: DeviceSettings[K]) => void;
   signIn: () => void;
   cancelSignIn: () => void;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 import { wholeSpeeds } from '../components/Test/speed';
 
+import { moveOnceClosed } from './useChallengeLists';
 import { signInSettled, usePlayer } from '../store/player';
 import { useTestOptions } from '../store/test';
 
@@ -108,6 +109,7 @@ export function useTestResult(): UseTestResult {
   const save = useCallback(
     (sent: TestResult) => {
       void saveTest(sent.input, answerOf(sent)).then((outcome) => {
+        if (outcome.ok && outcome.challenge) moveOnceClosed(outcome.challenge);
         const answered = { ...sent, save: settled(outcome) };
         if (resultRef.current?.input === sent.input) setResult(answered);
         else keepIfUnsaved(answered);

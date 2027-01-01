@@ -8,6 +8,10 @@ interface Place {
 
 export const CHALLENGE_PATH = '/c/:id';
 
+export function challengeLink(id: string): string {
+  return `${window.location.origin}/c/${id}`;
+}
+
 export const PLACES: readonly Place[] = [
   { to: '/', label: 'Type', icon: 'type' },
   { to: '/cafe', label: 'Cafe', icon: 'cafe' },

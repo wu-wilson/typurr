@@ -30,6 +30,7 @@ export interface Me {
   timeTypedMs: number;
   gifts: Gift[];
   challengeNews: ChallengeNews[];
+  challengeTurns: number;
 }
 
 interface ServerResult {

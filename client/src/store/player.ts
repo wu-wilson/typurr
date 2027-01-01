@@ -100,6 +100,7 @@ function guestView(): AccountView {
     timeTypedMs: 0,
     gifts: [],
     challengeNews: [],
+    challengeTurns: 0,
   };
 }
 
@@ -450,7 +451,7 @@ async function saveToAccount(input: TestInput, answer: ChallengeAnswer | undefin
   const catless = cats.length === 0;
   const maybeCountedAlready = result.status === 'duplicate';
   const changedElsewhere = kibble !== before + earned || (catless && earned > 0);
-  const behind = !current || maybeCountedAlready || changedElsewhere;
+  const behind = !current || maybeCountedAlready || changedElsewhere || answer !== undefined;
   if (behind && confirmed?.sub === typist.sub) void refresh();
   const record = { wpm, raw, accuracy, best };
   const beforeFirstCat = catless && earned === 0;
@@ -587,6 +588,10 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
     if (askedIn !== session) return;
     pending = pending.filter((item) => item !== seen);
     updateMe(seen);
+  },
+
+  countTurns: (sub, turns) => {
+    if (confirmed?.sub === sub && confirmed.challengeTurns !== turns) updateMe((me) => ({ ...me, challengeTurns: turns }));
   },
 
   setDeviceSetting: (key, value) => {
