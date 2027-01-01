@@ -42,6 +42,6 @@ Look and feel come first: clean, calm, dense and professional, on a white page, 
 
 - `.claude/rules/code-style.md`: TypeScript, imports, naming and error handling.
 - `.claude/rules/component-patterns.md`: file structure, state and the account store, tabs and sign in, data loading, Back and scroll, focus and Esc, sound and messages.
-- `.claude/rules/styling.md`: the visual language, tokens and the look, the shared components and their sizes, corners and shadows, type, interactive states and motion.
-- `.claude/rules/responsive.md`: breakpoints, the column, the header and a phone's bars, the room, tap targets and safe areas.
+- `.claude/rules/styling.md`: the look, which shared component to use, type, states, forced colors and motion.
+- `.claude/rules/responsive.md`: breakpoints, the column, touch and the viewport.
 - `.claude/rules/server-patterns.md`: routes, validation, the database, security and the cron.
