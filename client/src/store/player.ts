@@ -45,10 +45,12 @@ let unrevealedCat: string | null = null;
 const awaitingLanding: (() => void)[] = [];
 const answersSent = new Map<string, Promise<SaveOutcome>>();
 
-function show(): void {
-  if (!confirmed) return;
-  const me = pending.reduce((account, apply) => apply(account), confirmed);
-  usePlayer.setState((state) => accountView(unrevealedCat === null ? me : beforeBox(me, unrevealedCat), state));
+function show(account: Me | null = confirmed): void {
+  if (!account) return;
+  const me = pending.reduce((changed, apply) => apply(changed), account);
+  const view = accountView(unrevealedCat === null ? me : beforeBox(me, unrevealedCat), usePlayer.getState());
+  confirmed = account;
+  usePlayer.setState(view);
 }
 
 function endSession(): void {
@@ -64,17 +66,18 @@ function land(me: Me | null, notice: NoticeKind | null = null): void {
   const { sub: shown } = usePlayer.getState();
   const switched = me !== null && shown !== null && me.sub !== shown;
   const raised = switched ? 'accountSwitched' : notice;
+  const view = me === GUEST ? guestView() : accountView(me, usePlayer.getState());
   endSession();
   if (me?.sub !== shown) boxRequestIds = {};
   confirmed = me;
-  usePlayer.setState((state) => ({
-    ...(me ? accountView(me, state) : guestView()),
+  usePlayer.setState({
+    ...view,
     signInStatus: 'idle',
     deletion: 'none',
     deleteUnanswered: false,
     resending: false,
     notice: raised && { kind: raised, id: ++noticeId },
-  }));
+  });
   for (const resume of awaitingLanding.splice(0)) resume();
   readWhenDue();
 }
@@ -95,9 +98,7 @@ function accountGone(sub: string, askedIn: number): void {
 }
 
 function updateMe(update: Change): void {
-  if (!confirmed) return;
-  confirmed = update(confirmed);
-  show();
+  if (confirmed) show(update(confirmed));
 }
 
 function raiseChangeFailed(): void {
@@ -159,19 +160,18 @@ async function refresh(): Promise<boolean> {
   const askedIn = session;
   const askedAt = performance.now();
   readAt = Date.now();
-  let me: Me;
   try {
-    me = await inTurn(askedIn, () => call<Me>('/api/me', {}, ANYONE));
+    const me = await inTurn(askedIn, () => call<Me>('/api/me', {}, ANYONE));
+    if (askedIn !== session) return false;
+    if (confirmed?.sub !== me.sub) {
+      land(me);
+      return false;
+    }
+    updateMe(() => me);
   } catch {
     if (askedIn === session) readAt = UNREAD;
     return false;
   }
-  if (askedIn !== session) return false;
-  if (confirmed?.sub !== me.sub) {
-    land(me);
-    return false;
-  }
-  updateMe(() => me);
   if (askedAt < deleteOverAt) readAt = UNREAD;
   else usePlayer.setState({ deleteUnanswered: false });
   return true;
@@ -188,10 +188,12 @@ async function landWhoIsSignedIn(): Promise<void> {
   endSession();
   const askedIn = session;
   readAt = Date.now();
-  const me = await inTurn(askedIn, () => sendTwice(askedIn, () => api<Me>('/api/me'))).catch(() => GUEST);
-  if (askedIn !== session) return;
-  const signedOut = me === GUEST && usePlayer.getState().sub !== null;
-  land(me, signedOut ? 'sessionEnded' : null);
+  try {
+    const me = await inTurn(askedIn, () => sendTwice(askedIn, () => api<Me>('/api/me')));
+    if (askedIn === session) land(me);
+  } catch {
+    if (askedIn === session) land(GUEST, usePlayer.getState().sub === null ? null : 'sessionEnded');
+  }
 }
 
 async function follow(sub: string): Promise<void> {
