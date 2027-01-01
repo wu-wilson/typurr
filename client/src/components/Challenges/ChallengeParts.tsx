@@ -4,7 +4,7 @@ import { ChallengeRow } from './ChallengeRow';
 import { UnusedLink } from './UnusedLink';
 import { FriendName } from '../Challenge/FriendName';
 import { ButtonLink } from '../common/Button';
-import { SettingsSection } from '../Settings/SettingsSection';
+import { Section } from '../common/Section';
 
 import { shownName } from '../../lib/format';
 
@@ -36,9 +36,9 @@ interface PartProps {
 const Part: React.FC<PartProps> = ({ id, title, children }) => {
   if (children.length === 0) return null;
   return (
-    <SettingsSection id={id} title={title}>
+    <Section id={id} title={title}>
       <ul>{children}</ul>
-    </SettingsSection>
+    </Section>
   );
 };
 

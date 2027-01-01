@@ -11,9 +11,11 @@ import { DEVICE_SETTING_DEFAULTS, SETTING_DEFAULTS } from '../constants/settings
 import type { PlayerState } from '../types/player';
 import type { DeviceSettings, Settings, SettingsPatch } from '../types/settings';
 
-export type SettingKey = keyof Settings | keyof DeviceSettings;
+type SettingKey = keyof Settings | keyof DeviceSettings;
 
 export type SettingGroup = 'test' | 'look';
+
+export type SettingStatus = 'idle' | 'saved' | 'fading' | 'failed';
 
 const GROUP_KEYS: Record<SettingGroup, SettingKey[]> = {
   test: ['defaultTest', 'quickRestart', 'caret', 'timeLeft', 'liveSpeed', 'textSize'],
@@ -33,9 +35,9 @@ function choicesAt({ chosenSettings }: PlayerState, at: string): string {
 const isOnDevice = (key: SettingKey): key is keyof DeviceSettings => key in DEVICE_SETTING_DEFAULTS;
 
 export interface SettingsEditor {
-  saved: { key: SettingKey; fading: boolean } | null;
-  reset: { group: SettingGroup; restore: () => void } | null;
+  reset: SettingGroup | null;
   failed: string | null;
+  statusOf: (key: SettingKey) => SettingStatus;
   set: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
   setOnDevice: <K extends keyof DeviceSettings>(key: K, value: DeviceSettings[K]) => void;
   resetGroup: (group: SettingGroup) => void;
@@ -48,8 +50,8 @@ export function useSettingsEditor(): SettingsEditor {
   const device = usePlayer(useShallow(({ reduceMotion, sound }): DeviceSettings => ({ reduceMotion, sound })));
   const { setSettings, setDeviceSetting } = usePlayer.getState();
   const { failed, send } = useChangeLine(undefined, choicesAt);
-  const [saved, setSaved] = useState<SettingsEditor['saved']>(null);
-  const [reset, setReset] = useState<SettingsEditor['reset']>(null);
+  const [saved, setSaved] = useState<{ key: SettingKey; fading: boolean } | null>(null);
+  const [reset, setReset] = useState<{ group: SettingGroup; restore: () => void } | null>(null);
   const timers = useRef<number[]>([]);
 
   const differs = (key: SettingKey): boolean => {
@@ -110,5 +112,11 @@ export function useSettingsEditor(): SettingsEditor {
     setReset(null);
   };
 
-  return { saved, reset, failed, set, setOnDevice, resetGroup, undo, changed };
+  const statusOf = (key: SettingKey): SettingStatus => {
+    if (failed === key) return 'failed';
+    if (saved?.key !== key) return 'idle';
+    return saved.fading ? 'fading' : 'saved';
+  };
+
+  return { reset: reset?.group ?? null, failed, statusOf, set, setOnDevice, resetGroup, undo, changed };
 }
