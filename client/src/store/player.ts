@@ -20,7 +20,7 @@ import type { AccountFile, BoxResult, GiftClaim, Me, SaveTestResult } from '../t
 import type { OwnedCat } from '../types/cat';
 import type { ChallengeAnswer, ChallengeLink } from '../types/challenge';
 import type { Notice, NoticeKind } from '../types/notice';
-import type { ChangeOutcome, PlayerActions, PlayerState, SaveOutcome, UnsavedTest } from '../types/player';
+import type { BoxKind, BoxOutcome, ChangeOutcome, PlayerActions, PlayerState, SaveOutcome, UnsavedTest } from '../types/player';
 import type { Settings, SettingsPatch } from '../types/settings';
 import type { TestInput } from '../types/test';
 
@@ -46,14 +46,14 @@ let cookieRenewals = 0;
 let confirmed: Me | null = null;
 let pending: Change[] = [];
 let queue: Promise<unknown> = Promise.resolve();
-let boxRequestIds: Partial<Record<'starter' | 'shop', string>> = {};
+let boxRequestIds: Partial<Record<BoxKind, string>> = {};
 let readAt = UNREAD;
 let deleteOverAt = 0;
 let noticeId = 0;
 let displaced: { by: number; notice: Notice } | null = null;
 let boxReveals = 0;
 let unrevealedCat: string | null = null;
-const readsAwaitingSession: (() => void)[] = [];
+const awaitingLanding: (() => void)[] = [];
 const answersSent = new Map<string, Promise<SaveOutcome>>();
 
 function openTabs(): BroadcastChannel | null {
@@ -128,7 +128,6 @@ function endSession(): void {
   confirmed = null;
   pending = [];
   queue = Promise.resolve();
-  boxRequestIds = {};
   deleteOverAt = 0;
   unrevealedCat = null;
 }
@@ -138,6 +137,7 @@ function land(me: Me | null, notice: NoticeKind | null = null): void {
   const switched = me !== null && shown !== null && me.sub !== shown;
   const raised = switched ? 'accountSwitched' : notice;
   endSession();
+  if (me?.sub !== shown) boxRequestIds = {};
   confirmed = me;
   usePlayer.setState((state) => ({
     ...(me ? accountView(me, state) : guestView()),
@@ -147,8 +147,12 @@ function land(me: Me | null, notice: NoticeKind | null = null): void {
     resending: false,
     notice: raised && { kind: raised, id: ++noticeId },
   }));
-  for (const resume of readsAwaitingSession.splice(0)) resume();
+  for (const resume of awaitingLanding.splice(0)) resume();
   readWhenDue();
+}
+
+function nextLanding(): Promise<void> {
+  return new Promise((resume) => awaitingLanding.push(resume));
 }
 
 function dropUnsavedOf(sub: string): void {
@@ -438,6 +442,46 @@ async function saveToAccount(input: TestInput, answer: ChallengeAnswer | undefin
   return { ok: true, saved, challenge };
 }
 
+async function sendBox(kind: BoxKind, requestId: string): Promise<BoxOutcome> {
+  const askedIn = session;
+  if (!confirmed) return { ok: false, reason: 'stale' };
+  let box: BoxResult;
+  try {
+    box = await write<BoxResult>(askedIn, '/api/boxes', { method: 'POST', body: { requestId, kind } });
+  } catch (err) {
+    if (askedIn !== session) return { ok: false, reason: 'stale' };
+    if (!(err instanceof ApiError && err.status === 409)) return { ok: false, reason: 'failed' };
+    const balance: unknown = err.body && typeof err.body === 'object' ? Reflect.get(err.body, 'kibble') : null;
+    const noBoxLeft = typeof balance !== 'number';
+    if (noBoxLeft) {
+      await refresh();
+      return { ok: false, reason: askedIn === session ? 'failed' : 'stale' };
+    }
+    updateMe((me) => ({ ...me, kibble: balance }));
+    void refresh();
+    return { ok: false, reason: 'short' };
+  }
+  if (askedIn !== session || !confirmed) return { ok: false, reason: 'stale' };
+  if (boxRequestIds[kind] === requestId) delete boxRequestIds[kind];
+  const { cats, kibble, startersLeft } = confirmed;
+  const isNew = !cats.some((cat) => cat.id === box.cat.id);
+  if (boxReveals > 0 && isNew) unrevealedCat = box.cat.id;
+  updateMe((me) => ({
+    ...me,
+    kibble: box.kibble,
+    worn: box.worn,
+    cats: isNew ? [...me.cats, box.cat] : me.cats,
+    startersLeft: isNew && kind === 'starter' ? me.startersLeft - 1 : me.startersLeft,
+  }));
+  const seated = cats.filter((cat) => cat.out !== null).length;
+  const nextSeat = seated < SEATS ? seated + 1 : null;
+  const nextStarter = kind === 'starter' ? STARTER_BOXES - startersLeft + 1 : null;
+  const spent = isNew && kind === 'shop' ? BOX_COST : 0;
+  const changedElsewhere = (isNew && (box.cat.out !== nextSeat || box.cat.starterSlot !== nextStarter)) || box.kibble !== kibble - spent;
+  if (changedElsewhere) void refresh();
+  return { ok: true, cat: box.cat };
+}
+
 export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   ...guestView(),
   auth: 'loading',
@@ -479,45 +523,14 @@ export const usePlayer = create<PlayerState & PlayerActions>()((set, get) => ({
   },
 
   openBox: async (kind) => {
-    const askedIn = session;
-    if (!confirmed) return { ok: false, reason: 'stale' };
     const requestId = boxRequestIds[kind] ?? crypto.randomUUID();
     boxRequestIds[kind] = requestId;
-    let box: BoxResult;
-    try {
-      box = await write<BoxResult>(askedIn, '/api/boxes', { method: 'POST', body: { requestId, kind } });
-    } catch (err) {
-      if (askedIn !== session) return { ok: false, reason: 'stale' };
-      if (!(err instanceof ApiError && err.status === 409)) return { ok: false, reason: 'failed' };
-      const balance: unknown = err.body && typeof err.body === 'object' ? Reflect.get(err.body, 'kibble') : null;
-      const noBoxLeft = typeof balance !== 'number';
-      if (noBoxLeft) {
-        await refresh();
-        return { ok: false, reason: askedIn === session ? 'failed' : 'stale' };
-      }
-      updateMe((me) => ({ ...me, kibble: balance }));
-      void refresh();
-      return { ok: false, reason: 'short' };
+    let outcome = await sendBox(kind, requestId);
+    while (!outcome.ok && outcome.reason === 'stale' && boxRequestIds[kind] === requestId) {
+      if (confirmed) outcome = await sendBox(kind, requestId);
+      else await nextLanding();
     }
-    if (askedIn !== session || !confirmed) return { ok: false, reason: 'stale' };
-    if (boxRequestIds[kind] === requestId) delete boxRequestIds[kind];
-    const { cats, kibble, startersLeft } = confirmed;
-    const isNew = !cats.some((cat) => cat.id === box.cat.id);
-    if (boxReveals > 0 && isNew) unrevealedCat = box.cat.id;
-    updateMe((me) => ({
-      ...me,
-      kibble: box.kibble,
-      worn: box.worn,
-      cats: isNew ? [...me.cats, box.cat] : me.cats,
-      startersLeft: isNew && kind === 'starter' ? me.startersLeft - 1 : me.startersLeft,
-    }));
-    const seated = cats.filter((cat) => cat.out !== null).length;
-    const nextSeat = seated < SEATS ? seated + 1 : null;
-    const nextStarter = kind === 'starter' ? STARTER_BOXES - startersLeft + 1 : null;
-    const spent = isNew && kind === 'shop' ? BOX_COST : 0;
-    const changedElsewhere = (isNew && (box.cat.out !== nextSeat || box.cat.starterSlot !== nextStarter)) || box.kibble !== kibble - spent;
-    if (changedElsewhere) void refresh();
-    return { ok: true, cat: box.cat };
+    return outcome;
   },
 
   claimGift: async (id) => {
@@ -722,7 +735,7 @@ export async function readAccount<T>(path: string): Promise<T> {
         if (askedIn === session) throw err;
       }
     }
-    if (askedIn === session) await new Promise<void>((resume) => readsAwaitingSession.push(resume));
+    if (askedIn === session) await nextLanding();
     if (usePlayer.getState().sub !== sub) return new Promise<T>(() => {});
   }
 }
