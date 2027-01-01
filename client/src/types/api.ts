@@ -75,7 +75,6 @@ export interface ByRarity {
 export interface Shop {
   cost: number;
   odds: ByRarity;
-  left: ByRarity;
 }
 
 export interface GiftClaim {
