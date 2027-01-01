@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
-import { readAccount, usePlayer } from '../store/player';
-
-import { toUserMessage } from '../lib/api';
+import { useAccountRead } from './useAccountRead';
+import { usePlayer } from '../store/player';
 
 import { catName } from '../constants/cats';
 
@@ -11,7 +10,6 @@ import type { CatStats } from '../types/api';
 interface CatLoad {
   id: string;
   together: CatStats | null;
-  error: string | null;
 }
 
 interface UseCatPageResult {
@@ -24,31 +22,13 @@ interface UseCatPageResult {
 export function useCatPage(id: string): UseCatPageResult {
   const cats = usePlayer((state) => state.cats);
   const testCount = usePlayer((state) => state.testCount);
-  const [load, setLoad] = useState<CatLoad | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const [load, setLoad] = useState<CatLoad>({ id, together: null });
+  if (load.id !== id) setLoad({ id, together: null });
 
   const box = cats.findIndex((cat) => cat.id === id);
   const met = box < 0 ? null : { metAt: cats[box].metAt, box: box + 1 };
-  const isMet = met !== null;
+  const path = met && `/api/cats/${encodeURIComponent(id)}`;
+  const { error, retry } = useAccountRead<CatStats>(path, [testCount], `Your tests with ${catName(id)} didn't load.`, (together) => setLoad({ id, together }));
 
-  useEffect(() => {
-    if (!isMet) return;
-    let cancelled = false;
-    setLoad((current) => ({ id, together: current?.id === id ? current.together : null, error: null }));
-    readAccount<CatStats>(`/api/cats/${encodeURIComponent(id)}`)
-      .then((page) => {
-        if (!cancelled) setLoad({ id, together: page, error: null });
-      })
-      .catch((err: unknown) => {
-        const error = toUserMessage(err, `Your tests with ${catName(id)} didn't load.`);
-        if (!cancelled) setLoad({ id, together: null, error });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [id, isMet, testCount, attempt]);
-
-  const mine = isMet && load?.id === id ? load : null;
-
-  return { met, together: mine?.together ?? null, error: mine?.error ?? null, retry: () => setAttempt((count) => count + 1) };
+  return { met, together: load.together, error, retry };
 }
