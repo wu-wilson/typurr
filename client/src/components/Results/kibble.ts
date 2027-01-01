@@ -70,7 +70,7 @@ export function resultNews(result: TestResult, sub: string | null, kibble: numbe
   const { save } = result;
   if (save.status === 'practice') return { kind: 'practice' };
   const signedIn = sub !== null;
-  if (result.sub === null) return signedIn ? null : { kind: 'guest' };
+  if (save.status === 'guest') return signedIn ? null : { kind: 'guest' };
   if (fromAnotherAccount(result, sub)) return null;
   if (save.status === 'saving') return { kind: 'saving', likely: savedNews(save.likely, save.likely.kibble, catsLeft, hasCat, signedIn) };
   if (save.status === 'saved') return savedNews(save.saved, signedIn ? kibble : save.saved.kibble, catsLeft, hasCat, signedIn);
