@@ -5,9 +5,10 @@ import { wakeSounds } from './useSounds';
 import { usePlayer } from '../store/player';
 import { useUi } from '../store/ui';
 
+import { startersOf } from '../lib/account';
+
 import { STARTER_BOXES } from '../constants/economy';
 
-import type { OwnedCat } from '../types/cat';
 import type { BoxOutcome } from '../types/player';
 
 const GRAY_LOOK = 'gray';
@@ -39,10 +40,6 @@ let sending: Promise<BoxOutcome> | null = null;
 let starterScreens = 0;
 
 let meetOnLanding = false;
-
-export function startersOf(cats: readonly OwnedCat[]): string[] {
-  return cats.filter((cat) => cat.starterSlot !== null).map((cat) => cat.id);
-}
 
 export const useOnboarding = create<OnboardingState>((set, get) => {
   const open = async (): Promise<void> => {

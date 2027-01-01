@@ -9,6 +9,10 @@ import type { PlayerState } from '../types/player';
 
 type AccountView = Omit<PlayerState, 'signInStatus' | 'deletion' | 'deleteUnanswered' | 'unsaved' | 'resending' | 'notice'>;
 
+export function startersOf(cats: readonly OwnedCat[]): string[] {
+  return cats.filter((cat) => cat.starterSlot !== null).map((cat) => cat.id);
+}
+
 export function guestView(): AccountView {
   return {
     auth: 'signedOut',
