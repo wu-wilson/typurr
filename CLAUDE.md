@@ -43,8 +43,11 @@ Look and feel come first: clean, calm, dense and professional, on a white page, 
 
 A new file matches no narrow path, so first read the rules for what it does.
 
-- `.claude/rules/code-style.md`: TypeScript, imports, naming and error handling.
-- `.claude/rules/component-patterns.md`: file structure, state and the account store, tabs and sign in, data loading, Back and scroll, focus and Esc, sound and messages.
+- `.claude/rules/code-style.md`: TypeScript, imports, naming, error handling and what earns a place in these docs.
+- `.claude/rules/component-patterns.md`: the account, state, loading data, screens, menus, presses, sound and messages, for any client file.
+- `.claude/rules/account-store.md`: requests, other tabs, sign in and deleting an account, on the client.
+- `.claude/rules/challenges.md`: a challenge's state, loading, names, links and news, on the client.
+- `.claude/rules/focus-and-scroll.md`: how scroll and focus move after Back, a route change or a layout switch.
 - `.claude/rules/styling.md`: the look, which shared component to use, type, states, forced colors and motion.
 - `.claude/rules/responsive.md`: breakpoints, the column, touch and the viewport.
 - `.claude/rules/server-patterns.md`: routes, validation, security, errors, logging and config, for the server and the cron.

@@ -5,7 +5,7 @@ description: How kibble is earned, given and spent, and what boxes hold. Read be
 
 # Economy
 
-The server decides everything, from `server/src/constants.ts`. `client/src/constants/economy.ts` repeats the few numbers the client shows, and `schema.sql` checks the slots, seats, lengths and top speeds. Change them together.
+The server decides everything, from `server/src/constants.ts`. `client/src/constants/economy.ts` repeats the few numbers the client shows, and `schema.sql` checks the slots and seats. Change them together.
 
 | Constant | Value |
 |---|---|
