@@ -22,6 +22,7 @@ import { probeDb } from './services/db';
 import { isGoogleSignInOn } from './services/google';
 
 import { describeError } from './lib/describeError';
+import { HttpError } from './lib/httpError';
 
 const app = express();
 
@@ -50,8 +51,8 @@ app.use('/api', giftsRouter);
 app.use('/api', challengesRouter);
 app.use('/api', accountRouter);
 
-app.use((_req, res) => {
-  res.status(404).json({ error: 'Not found' });
+app.use(() => {
+  throw new HttpError(404, 'Not found');
 });
 
 app.use(errorHandler);
