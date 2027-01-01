@@ -1,6 +1,6 @@
 import type { Gift, Me } from './api';
 import type { OwnedCat } from './cat';
-import type { Challenge, ChallengeAnswer, LinkedTest } from './challenge';
+import type { ChallengeAnswer, LinkedTest, SettledChallenge } from './challenge';
 import type { Notice } from './notice';
 import type { DeviceSettings, Settings, SettingsPatch } from './settings';
 import type { TestInput } from './test';
@@ -31,7 +31,7 @@ type Failed = {
   reason: 'failed' | 'stale';
 };
 
-export type SaveOutcome = { ok: true; saved: SavedTest; challenge: Challenge | null } | { ok: false; reason: 'refused' } | Failed;
+export type SaveOutcome = { ok: true; saved: SavedTest; challenge: SettledChallenge | null } | { ok: false; reason: 'refused' } | Failed;
 
 type DownloadOutcome = { ok: true; name: string } | { ok: false; reason: 'limited' } | Failed;
 

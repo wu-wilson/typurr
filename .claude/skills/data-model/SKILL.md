@@ -89,12 +89,13 @@ interface Side {                          // one player's half of a challenge
 type Challenge =
   | { status: 'open'; id: string; kind: TestKind; words: string[]; rematch: boolean; them: Side }   // for the visitor to type
   | { status: 'waiting'; id: string }     // their own, not answered yet
-  | { status: 'own'; id: string }         // their own, only ever as a test's answer, below
   | { status: 'done'; id: string; kind: TestKind; you: Side; them: Side;   // answered, for its two players
       unseen: boolean;                                       // true until the challenger has opened it, never for the one who answered
       wins: { you: number; them: number } | null;            // between the two up to this one, null on their first
       rematch: { id: string; turn: 'you' | 'them' } | null } // the one open between the two now, and who types it
   | { status: 'taken' | 'expired'; id: string; name: string | null; catId: string | null };   // the challenger's. taken is for anyone but its players
+
+type SettledChallenge = Challenge | { status: 'own'; id: string };
 
 type TestChallenge =                      // what a test was typed for, sent and saved with it
   | { id: string; speeds: number[] }      // answers a challenge
@@ -134,7 +135,7 @@ Any change can carry `sub: string` beside the fields below, the `Me.sub` of the 
 | `GET /api/auth/google/callback?code&state` | | Google's answer. Signs in and sets the session cookie, then a 303 to the app's `signed-in.html#ok=` and the account's `sub`, or `#error` on any failure |
 | `POST /api/auth/sign-out` | `{}` | 204 and clears the cookie, even with no session |
 | `GET /api/me` | | `Me`, or 401 |
-| `POST /api/tests` | `{ test: TestInput, timeZone, challenge?: TestChallenge }` | `{ result: ServerResult, kibble, earnsLeftToday, challenge: Challenge \| null }`, below. A refused test answers 200 with `status: 'refused'` |
+| `POST /api/tests` | `{ test: TestInput, timeZone, challenge?: TestChallenge }` | `{ result: ServerResult, kibble, earnsLeftToday, challenge: SettledChallenge \| null }`, below. A refused test answers 200 with `status: 'refused'` |
 | `GET /api/stats?mode&length&punctuation&numbers&range` | | `Stats`, below |
 | `GET /api/cats/:id` | | `{ testsTogether, bestTogether }`, 404 for any id the account hasn't met, a malformed one included |
 | `GET /api/shop` | | `{ cost: 100, odds: { common, rare, legendary }, left: { common, rare, legendary } }` |

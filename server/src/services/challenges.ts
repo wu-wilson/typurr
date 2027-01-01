@@ -27,11 +27,13 @@ interface Standing {
   rematch: { id: string; turn: 'you' | 'them' } | null;
 }
 
-export type Challenge =
+type Challenge =
   | { status: 'open'; id: string; kind: TestKind; words: string[]; rematch: boolean; them: Side }
-  | { status: 'waiting' | 'own'; id: string }
+  | { status: 'waiting'; id: string }
   | ({ status: 'done'; id: string; kind: TestKind; you: Side; them: Side; unseen: boolean } & Standing)
   | ({ status: 'taken' | 'expired'; id: string } & Player);
+
+export type SettledChallenge = Challenge | { status: 'own'; id: string };
 
 export interface PlayerRow {
   challenge_name: string | null;
@@ -177,7 +179,7 @@ async function answerChallenge(
   clientId: string,
   { id, speeds }: AnswerInput,
   retry: boolean,
-): Promise<Challenge | null> {
+): Promise<SettledChallenge | null> {
   const { rows } = await query<{ own: boolean }>(
     `SELECT c.challenger_id = $1 AS own FROM ${OF_THE_SAME_KIND}
       WHERE c.id = $3 AND (NOT (${OPEN_REMATCH}) OR $1 IN (c.challenger_id, c.opponent_id))`,
@@ -256,7 +258,7 @@ export async function settleChallenge(
   clientId: string,
   challenge: AnswerInput | RematchInput,
   retry: boolean,
-): Promise<Challenge | null> {
+): Promise<SettledChallenge | null> {
   return 'id' in challenge
     ? answerChallenge(userId, clientId, challenge, retry)
     : sendRematch(userId, clientId, challenge, retry);
