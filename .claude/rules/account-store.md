@@ -34,7 +34,7 @@ paths:
 ## Whose it is
 
 - `call` says who's on screen with every request, since the tabs share one cookie. One that reaches another account is a 412: the server refuses a change, and `api` a read's answer (`Account-Sub`).
-- An account's read answered for a guest is a 401, since a challenge opens without a session too and wouldn't say that one ended. An error with no `Account-Sub` stands, since a 503 can come before the session is found.
+- A signed in player's read that comes back as a guest's is a 401, since a challenge opens without a session and never says one has ended. An error with no `Account-Sub` stands, since a 503 can come before the session is found.
 - A guest's read answered for an account goes again without the cookie, which outlasts a slow or failed sign out. Never sending it would cost everyone who opens a friend's link a second connection.
 - `refresh` passes `'anyone'`, since `/api/me` says whose it is and another account can land from that one answer.
 - After a 412, read who's signed in before landing anyone (`landWhoIsSignedIn`), or someone signed in would be asked to sign in. It doesn't mean the account is gone, even after a delete that got no answer.

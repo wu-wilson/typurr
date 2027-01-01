@@ -33,7 +33,7 @@ A challenge is in one of three states:
 
 ## Shapes
 
-A cat's id is its lowercase name (`miso`). `clientId` and `requestId` are UUIDs the browser makes as idempotency keys. Times are ISO 8601 in UTC, and dates `YYYY-MM-DD`.
+A cat's id is its lowercase name (`miso`). `clientId` and `requestId` are UUIDs the browser makes. Times are ISO 8601 in UTC, and dates `YYYY-MM-DD`.
 
 ```ts
 type Mode = 'time' | 'words';            // time: 15, 30, 60 seconds. words: 10, 25, 50, 100
@@ -89,7 +89,7 @@ interface TestKind { mode: Mode; length: number; punctuation: boolean; numbers: 
 interface Side {                          // one player's half of a challenge
   name: string | null;                    // their challengeName, all another player is ever told
   catId: string | null;                   // the cat worn for that test, or the one worn now
-  wpm: number;                            // whole, and the higher one wins
+  wpm: number;                            // whole
   accuracy: number;
   speeds: number[];                       // the wpm so far at each second, whole, and in the thousands after a burst
 }
@@ -188,9 +188,9 @@ An answer made with a session names its account in the `Account-Sub` header, sin
 
 ### A test typed for a challenge
 
-`words` is every word the test dealt. In a words test that's exactly its length. In a time test it's at most 2,600, more than anyone can get through in a minute. Words that don't fit the test's kind, or speeds that aren't one for each second, answer 400 and save nothing.
+`words` is every word the test dealt. In a words test that's exactly its length. In a time test it's at most 2,600, more than anyone can get through in a minute. Words that don't fit the test's kind, or speeds that aren't one for each second, answer 400.
 
-Otherwise the test saves whatever becomes of its `challenge`, and the answer says which:
+Any 400 leaves the test unsaved. Otherwise it saves whatever becomes of its `challenge`, and the answer says which:
 
 | `challenge` | When |
 |---|---|

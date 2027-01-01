@@ -34,7 +34,7 @@ Split groups with a blank line, and sort each by path with the file's own folder
 
 - Pure functions, early returns, no deep nesting. 2-space indent, semicolons, single quotes in code and double quotes in JSX attributes.
 - A service catches only what it turns into an answer, like the foreign key violation for a cat the account hasn't met.
-- The client catches every failed request. A store action returns `{ ok: false, reason }` for its screen to put into words, and a data hook uses `toUserMessage`.
+- The client catches every failed request. A store action returns `{ ok: false, reason }` for its screen to put into words.
 - No dead code, unused exports or speculative abstractions.
 - No `console.*` in the client. The server and cron use `console.log` for lifecycle and outcomes, `console.warn` for refused input or Postgres out of reach at start, and `console.error` for failures.
 

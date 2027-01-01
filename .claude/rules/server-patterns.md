@@ -25,7 +25,7 @@ paths:
 ## Security
 
 - A change needs an allowed `Origin` and a JSON body, or `checkOrigin` answers 403. One with nothing to say still sends `{}`. A new method or header has to go in `cors.ts` too, including one the app reads from an answer.
-- Every `/api` route takes a limiter from `rateLimiter.ts`: `readLimiter` for a read, `accountLimiter` for a change without a bucket of its own. They count in memory, by account or by IP when signed out.
+- Every `/api` route takes a limiter from `rateLimiter.ts`: `readLimiter` for a read, `accountLimiter` for a change without a bucket of its own. They count in memory.
 - The visitor's IP is `X-Real-IP`, which Railway's edge sets over anything the visitor sends. Don't use `trust proxy`: the edge adds its own address to `X-Forwarded-For`, so `req.ip` would be the edge's.
 - `loadSession` checks a body's `sub` and names the session's account in `Account-Sub` on every route, so a new endpoint is covered. It checks in the session's own query, ahead of the rate limits, so a mismatch doesn't extend the session or count against a limit.
 - Keep the order in `index.ts`: JSON is parsed after the origin check, so a refused request is never read, and before `loadSession`, which needs the `sub`.
