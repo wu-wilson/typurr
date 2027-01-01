@@ -3,8 +3,6 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { useChangeLine } from './useChangeLine';
 import { usePlayer } from '../store/player';
 
-const MAX_LENGTH = 24;
-
 const LINES = {
   refused: "That name won't work. Try just letters.",
   failed: "Your new name didn't save.",
@@ -40,7 +38,7 @@ export function useNameEditor(): NameEditor {
   };
 
   const type = (text: string): void => {
-    setDraft((current) => current && { ...current, text: Array.from(text).slice(0, MAX_LENGTH).join('') });
+    setDraft((current) => current && { ...current, text });
   };
 
   const drop = (): void => {

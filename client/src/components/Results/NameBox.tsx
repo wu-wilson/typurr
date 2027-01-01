@@ -11,6 +11,8 @@ import { shownName } from '../../lib/format';
 
 import type { NameEditor } from '../../hooks/useNameEditor';
 
+const MAX_LENGTH = 24;
+
 const NAME = 'min-w-0 flex-1 py-2 text-left text-body text-ink pointer-coarse:text-[16px]';
 
 interface NameBoxProps {
@@ -25,6 +27,7 @@ export const NameBox: React.FC<NameBoxProps> = ({ editor, openerRef, className =
   const buttonRef = useRef<HTMLButtonElement>(null);
   const { name, draft, refused, edit, type, keep, drop } = editor;
   const editing = draft !== null;
+  const countedTwice = draft === null ? 0 : draft.length - Array.from(draft).length;
   const opener = openerRef ?? buttonRef;
   const isSecondPress = useSecondPress(editing);
 
@@ -68,6 +71,7 @@ export const NameBox: React.FC<NameBoxProps> = ({ editor, openerRef, className =
           id={id}
           dir="auto"
           value={draft}
+          maxLength={MAX_LENGTH + countedTwice}
           onChange={(event) => type(event.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={shownName(null)}
