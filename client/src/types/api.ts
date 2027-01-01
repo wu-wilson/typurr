@@ -34,7 +34,7 @@ export interface Me {
 }
 
 interface ServerResult {
-  status: 'saved' | 'refused' | 'duplicate';
+  status: 'saved' | 'duplicate';
   wpm: number;
   raw: number;
   accuracy: number;
