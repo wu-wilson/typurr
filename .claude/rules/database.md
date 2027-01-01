@@ -45,7 +45,7 @@ paths:
 
 ## Time
 
-- Work out a local day in Postgres with the zone from `DAY_ZONE`. It falls back to UTC while Postgres doesn't know the stored zone, as after an upgrade that dropped it.
+- Take a player's local day from `LOCAL_DAY`, whose zone is `DAY_ZONE`. That falls back to UTC while Postgres doesn't know the stored zone, as after an upgrade that dropped it.
 - Where clocks fall back over midnight, a day has two midnights. The stats start it at the first (`firstMidnight`).
 - Call `updateTimeZone` outside any transaction, since a zone the table's check refuses raises an error that would end it. It knows that error by the check's default name, `users_time_zone_check`, so the check has to keep it.
 - `Intl` has to check a zone before Postgres does, since Postgres reads an unknown name with an offset, like `Abc/Def+100`, as a POSIX rule.

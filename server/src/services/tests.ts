@@ -1,6 +1,6 @@
 import { settleChallenge } from './challenges';
 import { query, transaction } from './db';
-import { countKibble, DAY_ZONE, lockUser } from './users';
+import { countKibble, LOCAL_DAY, lockUser } from './users';
 
 import { firstFree } from '../lib/firstFree';
 import { computeResults, findImplausibility, round2 } from '../lib/typing';
@@ -24,11 +24,6 @@ interface SaveAnswer {
   kibble: number;
   earnsLeftToday: number;
   challenge: SettledChallenge | null;
-}
-
-interface Earning {
-  date: string;
-  slot: number;
 }
 
 const REFUSED: TestResult = { status: 'refused', wpm: 0, raw: 0, accuracy: 0, earnSlot: null, best: false };
@@ -56,14 +51,13 @@ async function findSavedTest(userId: number, clientId: string): Promise<TestResu
   };
 }
 
-async function freeEarning(userId: number, dayZone: string): Promise<Earning | null> {
-  const { rows } = await query<{ day: string; used: number[] }>(
-    `SELECT local.day, ARRAY(SELECT earn_slot FROM tests WHERE user_id = $1 AND earn_date = local.day) AS used
-       FROM (SELECT (now() AT TIME ZONE $2)::date AS day) AS local`,
-    [userId, dayZone],
+async function slotsUsedToday(userId: number): Promise<number[]> {
+  const { rows } = await query<{ earn_slot: number }>(
+    `SELECT earn_slot FROM tests
+      WHERE user_id = $1 AND earn_date = (SELECT ${LOCAL_DAY} FROM users WHERE id = $1)`,
+    [userId],
   );
-  const slot = firstFree(rows[0].used, EARNING_TESTS_PER_DAY);
-  return slot === null ? null : { date: rows[0].day, slot };
+  return rows.map((row) => row.earn_slot);
 }
 
 async function insertTest(
@@ -71,13 +65,14 @@ async function insertTest(
   input: TestInput,
   results: TypingResults,
   catId: string | null,
-  earning: Earning | null,
+  earnSlot: number | null,
 ): Promise<boolean> {
   const { rows } = await query<{ was_best: boolean }>(
     `INSERT INTO tests (user_id, client_id, mode, length, punctuation, numbers, word_list, cat_id, duration_ms,
                         correct_chars, incorrect_chars, extra_chars, missed_chars, wpm, raw_wpm, accuracy, consistency,
-                        key_counts, earn_date, earn_slot, was_best)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20,
+                        key_counts, earn_slot, earn_date, was_best)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19,
+             CASE WHEN $19::smallint IS NOT NULL THEN (SELECT ${LOCAL_DAY} FROM users WHERE id = $1) END,
              COALESCE($14 > (SELECT max(wpm) FROM tests
                               WHERE user_id = $1 AND mode = $3 AND length = $4 AND punctuation = $5 AND numbers = $6), false))
      RETURNING was_best`,
@@ -100,8 +95,7 @@ async function insertTest(
       results.accuracy,
       round2(input.consistency),
       JSON.stringify(input.keyCounts),
-      earning?.date ?? null,
-      earning?.slot ?? null,
+      earnSlot,
     ],
   );
   return rows[0].was_best;
@@ -114,18 +108,13 @@ async function saveNew(userId: number, input: TestInput, user: LockedUser): Prom
     console.warn(`Test refused for account ${userId}: ${implausibility}`);
     return REFUSED;
   }
-  const earning = user.wornCatId === null ? null : await freeEarning(userId, user.dayZone);
-  const best = await insertTest(userId, input, results, user.wornCatId, earning);
-  return { status: 'saved', ...results, earnSlot: earning?.slot ?? null, best };
+  const earnSlot = user.wornCatId === null ? null : firstFree(await slotsUsedToday(userId), EARNING_TESTS_PER_DAY);
+  const best = await insertTest(userId, input, results, user.wornCatId, earnSlot);
+  return { status: 'saved', ...results, earnSlot, best };
 }
 
 export async function earnsLeftToday(userId: number): Promise<number> {
-  const { rows } = await query<{ used: number }>(
-    `SELECT count(*) AS used FROM tests
-      WHERE user_id = $1 AND earn_date = (SELECT (now() AT TIME ZONE ${DAY_ZONE})::date FROM users WHERE id = $1)`,
-    [userId],
-  );
-  return EARNING_TESTS_PER_DAY - rows[0].used;
+  return EARNING_TESTS_PER_DAY - (await slotsUsedToday(userId)).length;
 }
 
 export async function saveTest(
