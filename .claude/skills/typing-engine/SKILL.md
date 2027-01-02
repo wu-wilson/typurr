@@ -25,10 +25,10 @@ description: Modes, words, practice, challenges, rematches, counting, the speed 
 
 ## Practice
 
-Practice these keys, on Stats, starts a test of the letters listed there.
+Practice these keys, on Stats, starts a test of the letters listed there. It's never saved.
 
-- It's never saved, so it earns nothing and changes no best, stat or key map. Whether a test is practice belongs to its run (`practiceLetters`), not the store.
-- It lasts through Tab, Enter, Same words, a new length and other pages.
+- Whether a test is practice belongs to its run (`practiceLetters`), not the store.
+- Practice lasts through Tab, Enter, Same words, a new length and other pages.
 - Back to normal tests, a reload, a sign out, a rematch or a test started from an empty chart on Stats ends it, even midway.
 - Ordinary words come in between (`KEEP_ORDINARY_CHANCE`), or one letter would bring back the same few words.
 - The rest lean toward the letters that have come up least, so each comes up as often in the long run. `TURN_SPREAD` adds chance, or the letters would take turns in order.

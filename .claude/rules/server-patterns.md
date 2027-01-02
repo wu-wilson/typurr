@@ -10,7 +10,7 @@ paths:
 
 - One `Router` per resource in `routes/`, mounted at `/api` in `index.ts`. A handler reads the session with `sessionOf(res)`, parses its input with `parseInput`, calls a service and shapes the answer. SQL and business logic stay in `services/`.
 - Handlers are async with no try/catch. Express 5 passes a rejection to `errorHandler`.
-- A service returns an expected refusal, and the route throws it as an `HttpError`: 400 for bad input that fits its schema, 404 for what isn't the account's and 409 for what can't be done now. A `switch` over a result leaves the success after it, so `tsc` catches a missed refusal.
+- A service returns an expected refusal, and the route throws it as an `HttpError`: 400 for bad input that fits its schema, 404 for what isn't the account's and 409 for what can't be done now. Handle the success after a `switch` over the result, so `tsc` catches a missed refusal.
 - An account can be deleted after `loadSession` finds it, so a service that finds no row for it throws a public 401.
 - Only Download my data is compressed, so that years of tests still arrive within the app's `API_TIMEOUT_MS`. The other answers are small.
 
@@ -25,7 +25,7 @@ paths:
 ## Security
 
 - A change needs an allowed `Origin` and a JSON body, or `checkOrigin` answers 403. One with nothing to say still sends `{}`. A new method or header has to go in `cors.ts` too, including one the app reads from an answer.
-- Every `/api` route takes a limiter from `rateLimiter.ts`: `readLimiter` for a read, `accountLimiter` for a change without a bucket of its own. They count in memory, by account or by IP when signed out.
+- Every `/api` route takes a limiter from `rateLimiter.ts`: `readLimiter` for a read, `accountLimiter` for a change without a bucket of its own. They count in memory, by account or IP.
 - The visitor's IP is `X-Real-IP`, which Railway's edge sets over anything the visitor sends. Don't use `trust proxy`: the edge adds its own address to `X-Forwarded-For`, so `req.ip` would be the edge's.
 - `loadSession` checks a body's `sub` and names the session's account in `Account-Sub` on every route, so a new endpoint is covered. It checks in the session's own query, ahead of the rate limits, so a mismatch doesn't extend the session or count against a limit.
 - Keep the order in `index.ts`: JSON is parsed after the origin check, so a refused request is never read, and before `loadSession`, which needs the `sub`.

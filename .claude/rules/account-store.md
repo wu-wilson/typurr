@@ -24,7 +24,7 @@ paths:
 - Account changes are optimistic. Each is a pure function layered over the last confirmed account, so a failed one rolls back alone.
 - A rollback that changes nothing on screen says nothing (`replaced`), as when a later change to the same thing is still on its way.
 - `markSeen` stays applied when it fails, so its message comes back only with the next read.
-- Changes, the download and the store's own reads of `/api/me` run one at a time and in order (`inTurn`), so a read never crosses a change. One still queued at a sign in or out is dropped, or it would carry the next session's cookie.
+- Changes, the download and reads of `/api/me` run one at a time and in order (`inTurn`), so a read never crosses a change. One still queued at a sign in or out is dropped, or it would carry the next session's cookie.
 - An answer that outlives its `session` changes nothing and resolves as `stale`, as does an action made while another tab's sign in is being read. Only a test the server saved still counts, and a box goes again once the same account lands. Its request id lasts until another account or a guest lands, so that never opens a second box.
 - `sendTwice` retries a dropped request, so use it only for idempotent ones.
 - Only a 4xx proves a change didn't land (`mayHaveLanded`). A 503 can follow a commit, so the other tabs hear about it, as they do when no answer came.
@@ -33,9 +33,10 @@ paths:
 
 ## Whose it is
 
-- `call` says who's on screen with every request, since the tabs share one cookie. The server refuses a change meant for another account, and `api` refuses a read's answer made for anyone else (`Account-Sub`). A guest's is a 401, since a challenge answers an ended session as it would a guest. An error that names nobody stands, since a 503 can come before the session is found.
-- A guest's read answered for an account goes again without the cookie, which outlasts a sign out that's slow or failed. Never sending it would cost everyone who opens a friend's link a second connection.
-- `refresh` passes `'anyone'`, since `/api/me` says whose it is and another account can land from that one answer. A sign out goes around `call` and names none.
+- `call` says who's on screen with every request. One that reaches another account is a 412: the server refuses a change, and `api` a read's answer (`Account-Sub`).
+- A signed in player's read that comes back as a guest's is a 401, since a challenge opens without a session and never says one has ended. An error with no `Account-Sub` stands, since a 503 can come before the session is found.
+- A guest's read answered for an account goes again without the cookie, which outlasts a slow or failed sign out. Never sending it would cost everyone who opens a friend's link a second connection.
+- `refresh` passes `'anyone'`, since `/api/me` says whose it is and another account can land from that one answer.
 - After a 412, read who's signed in before landing anyone (`landWhoIsSignedIn`), or someone signed in would be asked to sign in. It doesn't mean the account is gone, even after a delete that got no answer.
 - A test belongs to the account that started it, even if another lands before it ends. One a guest started goes to whoever is signed in as it ends.
 - A test that didn't save stays in memory under its account's `sub`, through any sign in or out, until it saves, the server refuses it or that account is deleted.
@@ -57,13 +58,14 @@ paths:
 - A sign out waits for a sign in to settle. A delete, or a sign out's Try again, fails instead, since waiting would delete or sign out the account being signed in.
 - A sign in started in another tab cancels the one waiting here, which holds the lock.
 - A sign out tells the tabs at once and again once the cookie is cleared, since one may land a sign in's account in between.
+- Another tab can be on a newer client, so check for every kind of message by name, even the last, and ignore the rest.
 - The router moves at once (`useTransitions={false}`), so a sign out and its move to Type land in one frame.
 
 ## The sign in window
 
 - It opens blank in the press, ahead of the lock, or a pop up blocker stops it.
 - A browser that refuses the lock signs in without it. One with no `BroadcastChannel` can't sign in, since `signed-in.html` answers on it.
-- `tsc` doesn't check `signed-in.html`, so change it together with `TabEvent` in `lib/tabs.ts` and the `#ok=` that `sign-in.md` describes. Tabs on an older build ignore a kind they don't know.
+- `tsc` doesn't check `signed-in.html`, so change it together with `TabEvent` in `lib/tabs.ts` and the `#ok=` that `sign-in.md` describes.
 - Its `closed` reads true on some of Google's pages while it's open. So focus coming back to the page stands in for it (`watchFocusDuringSignIn`).
 
 ## Deleting

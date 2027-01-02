@@ -17,13 +17,13 @@ description: What the tables hold, and the JSON contract for every endpoint. Rea
 | `tests` | `client_id` is the idempotency key. `earn_date` and `earn_slot` are NULL for a test that earned nothing |
 | `kibble_gifts` | Kibble given by hand. The `economy` skill has how, and who one with no `user_id` reaches |
 | `kibble_gift_claims` | The gifts an account claimed. `gift_id` has no cascade, and an account's delete still works because its claims go in the same statement |
-| `challenges` | One test's words, sent to one other player. The cats, results and kind of test live in `tests`, so deleting either account deletes the challenge |
+| `challenges` | One test's words, sent to one other player. The cats, results and kind of test live in `tests`, so deleting either account deletes the challenge. The check on `id` repeats `lib/challengeId.ts` |
 
 A challenge is in one of three states:
 
 | State | Columns set | Limit |
 |---|---|---|
-| Open link | no opponent | One a test (`challenges_open_link_idx`). Asking again starts its week over |
+| Open link | no opponent | One a test (`challenges_open_link_idx`) |
 | Open rematch | `opponent_id` | One a pair, whoever sent it (`challenges_open_rematch_idx`). An expired one keeps its place until the next replaces it |
 | Answered | every opponent column and `answered_at` | A test answers one at most |
 
@@ -33,7 +33,7 @@ A challenge is in one of three states:
 
 ## Shapes
 
-A cat's id is its lowercase name (`miso`). `clientId` and `requestId` are UUIDs the browser makes as idempotency keys. Times are ISO 8601 in UTC, and dates `YYYY-MM-DD`.
+A cat's id is its lowercase name (`miso`). `clientId` and `requestId` are UUIDs the browser makes. Times are ISO 8601 in UTC, and dates `YYYY-MM-DD`.
 
 ```ts
 type Mode = 'time' | 'words';            // time: 15, 30, 60 seconds. words: 10, 25, 50, 100
@@ -89,7 +89,7 @@ interface TestKind { mode: Mode; length: number; punctuation: boolean; numbers: 
 interface Side {                          // one player's half of a challenge
   name: string | null;                    // their challengeName, all another player is ever told
   catId: string | null;                   // the cat worn for that test, or the one worn now
-  wpm: number;                            // whole, and the higher one wins
+  wpm: number;                            // whole
   accuracy: number;
   speeds: number[];                       // the wpm so far at each second, whole, and in the thousands after a burst
 }
@@ -137,7 +137,7 @@ interface Stats {                         // one combination, within the range
   best: { wpm: number; finishedAt: string; catId: string | null } | null;
   last10: { wpm: number; accuracy: number; consistency: number } | null;   // means
   previous10Wpm: number | null;           // the mean of up to 10 tests before those
-  recent: { wpm: number; raw: number }[];   // the range's last 50, oldest first
+  recent: { wpm: number; raw: number }[];   // the range's last 50 (RECENT_TESTS and the client's CHART_TESTS), oldest first
   keys: KeyCounts;
 }
 ```
@@ -155,7 +155,7 @@ Every error body has an `error` string.
 | 429 | Over a rate limit |
 | 503 | Postgres is out of reach, or a statement timed out |
 
-Every tab shares one cookie, so a change can carry `sub`, the `Me.sub` it's meant for, in case another tab has just switched accounts. A mismatch isn't a 401, which the client takes as its session ending. Without a `sub`, a change applies to the session's account, so a tab still running an older client keeps working.
+Every tab shares one cookie, so a change can carry `sub`, the `Me.sub` it's meant for, in case another tab has just switched accounts. A mismatch isn't a 401, which the client takes as its session ending. Without a `sub`, a change applies to the session's account, so a tab on an older client keeps working.
 
 An answer made with a session names its account in the `Account-Sub` header, since a read has no body to carry a `sub` and an account's id doesn't belong in a URL. The client only shows an answer to whoever it was made for, so losing the header would sign players out.
 
@@ -174,7 +174,7 @@ An answer made with a session names its account in the `Account-Sub` header, sin
 | `GET /api/shop` | | `{ cost: 100, odds: { common, rare, legendary } }` |
 | `POST /api/boxes` | `{ requestId, kind: 'starter' \| 'shop' }` | `{ cat: OwnedCat, kibble, worn }`. 409 `{ error, kibble }` when kibble is short, 409 when no starter box is left or every cat is met |
 | `POST /api/gifts/:id/claim` | `{}` | `{ gift: Gift, kibble }`, the same again for a gift already claimed. 404 for a gift that isn't the account's own or one to everyone since it was made |
-| `POST /api/challenges` | `{ clientId, words, speeds }` | `{ id }`, a link for one of the account's saved tests. Until someone answers it, asking again gives the same one with a new week. 404 when the account has no such test, and 400 when the words don't fit its kind or the speeds aren't one for each second |
+| `POST /api/challenges` | `{ clientId, words, speeds }` | `{ id }`, a link for one of the account's saved tests. Until someone answers it, asking again gives the same one with a new week. 404 when the account has no such test |
 | `GET /api/challenges` | | `ChallengeLists` |
 | `GET /api/challenges/:id` | | `Challenge`, signed out too. 404 for an unknown or malformed id and for an unanswered rematch between two other players, and 401 for an unanswered rematch opened signed out |
 | `PUT /api/challenges/:id/seen` | `{}` | 204, seen already or not. 404 when the news isn't for this account |
@@ -188,9 +188,9 @@ An answer made with a session names its account in the `Account-Sub` header, sin
 
 ### A test typed for a challenge
 
-`words` is every word the test dealt. In a words test that's exactly its length. In a time test it's at most 2,600, more than anyone can get through in a minute. Words that don't fit the test's kind, or speeds that aren't one for each second, answer 400 and save nothing, like a test that isn't plausible.
+`words` is every word the test dealt. In a words test that's exactly its length. In a time test it's at most 2,600, more than anyone can get through in a minute. Words that don't fit the test's kind, or speeds that aren't one for each second, answer 400.
 
-Otherwise the test saves whatever becomes of its `challenge`, and the answer says which:
+Any 400 leaves the test unsaved. Otherwise it saves whatever becomes of its `challenge`, and the answer says which:
 
 | `challenge` | When |
 |---|---|

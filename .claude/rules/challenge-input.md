@@ -15,7 +15,6 @@ Another player sees a challenge's words and its maker's name, so both are held t
 ## Words and speeds
 
 - The server takes only words that `client/src/lib/words.ts` can make. Change both checks with it: `WordSchema` in `challengeBody.ts`, and `wordsFit` in `challengeInput.ts` for what Punctuation and Numbers allow.
-- A rematch whose words fail either one is a 400, and its test isn't saved.
 - The speeds only draw the chart, so they're kept as sent, one for each second of the test. Each is the wpm so far, so when dictation puts a phrase in at once, a whole test's characters can count in its first second. `MAX_SPEED` is that for the longest time test at the top wpm, and its second of slack leaves room for a word typed and then cleared.
 
 ## Names
